@@ -1,0 +1,21 @@
+{
+  "name": "tecos-workbench",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Tecos Workbench: SD cards for the TEC-1G, and the machine itself, in a web page",
+  "license": "GPL-3.0-or-later",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "tec-os/node_modules/.bin/esbuild --servedir=dist --serve=127.0.0.1:8765",
+    "tecos": "node tools/tecos.mjs",
+    "web": "node tools/build.mjs",
+    "page": "npm run tecos && npm run web && node tools/page.mjs",
+    "preview": "npm run page && node tools/preview.mjs",
+    "test": "node --test --test-concurrency=1 test/*.test.mjs",
+    "test:strict": "bash tools/test-serial.sh",
+    "quick": "node --test --test-concurrency=1 --test-name-pattern=\"bundle|serial board\" test/web-bundle.test.mjs test/boards.test.mjs"
+  }
+}

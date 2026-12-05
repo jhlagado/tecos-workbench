@@ -1,0 +1,57 @@
+{
+  "status": "Qualified; pushed to main and hosting branch. Live-site HTTP verification blocked by executor proxy.",
+  "firmware": "1dd75f5bc97672d71a885010ba3aff9c2f598d6c",
+  "sourceOnly": true,
+  "gameFileBytes": 37248,
+  "observerLogicUnchanged": true,
+  "receivingChanges": [
+    "Rebound ROM opcode spans and full identities",
+    "Reassembled pinned shell symbols and padded-file identity",
+    "Replaced removed SAVE built-in fixture with native 32-record make/write/close program, checking all 4096 bytes"
+  ],
+  "initialFullRun": {
+    "pass": 189,
+    "fail": 13,
+    "reason": "Twelve stale shell identity guards and removed SAVE command fixture"
+  },
+  "targetedReceiving": {
+    "tests": 22,
+    "pass": 22,
+    "fail": 0
+  },
+  "fullBeforeFinalProse": {
+    "tests": 202,
+    "pass": 202,
+    "fail": 0,
+    "skipped": 0
+  },
+  "gameSha256": "d2ad7340741da02f5f5553875128b14f23bfb9f9db6d9c55e8be5d033f152301",
+  "sourceSha256": "b9bb843da998b757297831e46fbacd7e4de405d995807ee462351332e5c5e880",
+  "fullOnSharedHost": {
+    "tests": 202,
+    "pass": 201,
+    "fail": 1,
+    "skipped": 0,
+    "failure": "One representative card-image copy exceeded 50ms; runtime and storage functional checks passed. No limit changed."
+  },
+  "fullIsolated": {
+    "tests": 202,
+    "pass": 202,
+    "fail": 0,
+    "skipped": 0
+  },
+  "unchangedResourceLimitsPassed": true,
+  "finalPinRuntimeDiffEmpty": true,
+  "freshBrowserTrial": true,
+  "viewerSourceCommit": "d90925012de391a6b7e1c5dbddd011820dcd44e8",
+  "hostingCommit": "0a02a27d8ce1a16332562e9766595e0d530d82f8",
+  "testedAndPublishedHtmlIdentical": true,
+  "standaloneSha256": "2a64b408ac3b5ef2103c9965d63ebc528e6960666f02841bb3a06058e6e7d9bd",
+  "liveHttpVerification": {
+    "verified": false,
+    "reason": "Executor CONNECT proxy returns HTTP 403 before the public site can be reached",
+    "uploadedPayloadVerifiedViaGit": true
+  },
+  "physicalHardwareTested": false,
+  "finalAuthorReadThrough": "pending"
+}
