@@ -80,3 +80,13 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* The ROM font's notices, in the page below the application (tecos-assets.mjs). */
+.notices {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+.notices pre {
+  white-space: pre-wrap;
+}

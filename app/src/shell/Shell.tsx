@@ -80,6 +80,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <MenubarItem onSelect={() => window.open(viewerAddress, "_blank", "noopener")}>
               Open the Viewer
             </MenubarItem>
+            <MenubarItem onSelect={() => window.open("FONT-NOTICES.txt", "_blank", "noopener")}>Font notices</MenubarItem>
           </MenubarContent>
         </MenubarMenu>
       </Menubar>

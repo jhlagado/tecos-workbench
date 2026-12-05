@@ -5,6 +5,9 @@
 // checked first against pins.json by the same check the Viewer's build makes,
 // so the two get the same machine and the same card.
 //
+// The ROM's font comes with notices, which ship as the Viewer ships them:
+// checked by its hash, as FONT-NOTICES.txt beside the page and inline in it.
+//
 // The machine's runtime, @jhlagado/debug80-runtime, is the one Tecos installs:
 // every import of it resolves through the submodule, so there is one copy at
 // Tecos's pinned version.
@@ -13,6 +16,8 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+
+import { validateNotice } from "../tools/notices.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const tecos = resolve(root, "tec-os");
@@ -28,12 +33,16 @@ function symbols() {
   return Buffer.from(JSON.stringify(labels));
 }
 
+/** The font notices, checked: the text beside the page and the HTML in it. */
+const notices = () => validateNotice(new Uint8Array(readFileSync(resolve(dist, "FONT-NOTICES.txt"))), "directory");
+
 /** Each file served beside the page, by its path there, as a function giving its bytes. */
 function assets() {
   const files = new Map([
     ["starter/recipe.json", () => readFileSync(resolve(dist, "starter.recipe.json"))],
     ["roms/tecos.rom", () => readFileSync(resolve(dist, "tecos.rom"))],
     ["roms/tecos.symbols.json", symbols],
+    ["FONT-NOTICES.txt", () => notices().external],
   ]);
   for (const name of readdirSync(resolve(dist, "files"))) files.set(`starter/files/${name}`, () => readFileSync(resolve(dist, "files", name)));
   return files;
@@ -50,6 +59,11 @@ export function tecosAssets() {
         this.error(`Tecos's build doesn't match pins.json; run npm run tecos at the top of the repository.\n${e.stderr ?? e.message}`);
       }
       files = assets();
+      notices();
+    },
+    transformIndexHtml(html) {
+      if (html.split("</body>").length !== 2) throw new Error("index.html needs exactly one </body> for the font notices");
+      return html.replace("</body>", () => `  <footer class="notices">${notices().html}</footer>\n  </body>`);
     },
     async resolveId(source, importer, options) {
       if (!RUNTIME.test(source) || options?.custom?.["tecos-assets"]) return null;

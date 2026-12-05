@@ -514,6 +514,12 @@ try {
     await phone.close();
   });
 
+  await check("the ROM font's notices ship beside the page and inline in it", async () => {
+    const beside = await (await fetch(`${base}FONT-NOTICES.txt`)).text();
+    expect(beside, readFileSync(new URL("../../tec-os/dist/FONT-NOTICES.txt", import.meta.url), "utf8"), "FONT-NOTICES.txt");
+    expect((await page.locator("#font-notices pre").textContent()) === beside, true, "inline");
+  });
+
   await check("no errors while driving the pages", async () => {
     expect(errors.length, 0, `errors ${errors.join(" | ")}`);
   });
