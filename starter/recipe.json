@@ -1,0 +1,1033 @@
+{
+  "schema": "tecos-file-recipe-v1",
+  "id": "starter",
+  "revision": "38",
+  "name": "Tecos starter",
+  "instruction": "A: holds SYSTEM, the volume for the first chapters. CD ? lists the volumes; CD NAME puts one on the drive you are on and CD A:NAME on A: (CD A:ASM, CD A:BASIC, CD A:MON3 or CD A:GAMES), and CD A:SYSTEM brings this one back. Every A: volume has the shell, TED, VDP.SVC and the TBUG debugger. B: (WORK) is your work disk: type B:, copy an example and its includes there (COPY A:SAMPLE.ASM B:, then COPY A:DIGTONE.INC B:) and build and run it there; programs come from A:. C: and D: are spare drives: CD C:NAME or CD D:NAME puts a volume on one. At A:SYSTEM>, TAS SAMPLE then SAMPLE builds and runs a first program, BAZC TIMES then TIMES one in BASIC, and TED SAMPLE.ASM or TED TIMES.BAS reads one. On GAMES, CAVERNS plays the adventure (TYPE CAVERNS.TXT for instructions), BOUNCE plays a game on the VDP (tap W/A/S/D or the arrow keys, Q to quit; where the GLCD is the console, type VDP.SVC first). On BASIC, BAZC CAVERNS and BAZC BOUNCE rebuild them. On ASM, TAS DEMO then DEMO shows the hardware (TED DEMO.ASM to read it). On MON3, TAS M3DEMO DEMO.BIN builds the demo for 5000h. TAS HELLO3 HELLO3.BIN builds the LCD example and TAS SNAKE9 SNAKE9.BIN rebuilds Snake9. MON3.SVC then TBUG DEMO.BIN 5000 debugs the demo, and MRUN runs a MON-3 BIN or HEX file under MON3.SVC. Pending block writes get priority at OS calls and key waits. Acknowledged data stays in RAM for retry if its card write fails. Follow the program’s normal Save workflow and resolve write errors; browser saving is separate. Power off (Power cycle on the page) gives the card's own drives again.",
+  "profile": "tecos",
+  "drives": 4,
+  "volumes": [
+    {
+      "geometry": "G2M",
+      "label": "SYSTEM",
+      "mount": "A"
+    },
+    {
+      "geometry": "G2M",
+      "label": "WORK",
+      "mount": "B"
+    },
+    {
+      "geometry": "G2M",
+      "label": "ASM"
+    },
+    {
+      "geometry": "G2M",
+      "label": "BASIC"
+    },
+    {
+      "geometry": "G2M",
+      "label": "MON3"
+    },
+    {
+      "geometry": "G2M",
+      "label": "GAMES"
+    }
+  ],
+  "components": [
+    {
+      "id": "system-startup-cmd",
+      "name": "STARTUP.CMD",
+      "description": "the commands run at cold boot",
+      "files": [
+        {
+          "name": "STARTUP.CMD",
+          "url": "files/STARTUP.CMD",
+          "drive": "SYSTEM",
+          "bytes": 21,
+          "sha256": "83c91bbc9f81765b8338c915e286f5065b7005ebb96fd45b6ab25b1d3b3987e4"
+        }
+      ]
+    },
+    {
+      "id": "system-shell-svc",
+      "name": "SHELL.SVC",
+      "description": "the shell: history, COPY, DEL, SERVICES, the pager, ! and & lines and .CMD scripts",
+      "files": [
+        {
+          "name": "SHELL.SVC",
+          "url": "files/SHELL.SVC",
+          "drive": "SYSTEM",
+          "bytes": 3445,
+          "sha256": "d127b243b6bff413e96a907907d670cbbbf9d20570f7db3eaed496057813e85d"
+        }
+      ]
+    },
+    {
+      "id": "system-vdp-svc",
+      "name": "VDP.SVC",
+      "description": "the VDP console, a driver",
+      "files": [
+        {
+          "name": "VDP.SVC",
+          "url": "files/VDP.SVC",
+          "drive": "SYSTEM",
+          "bytes": 844,
+          "sha256": "486e2a6ad45988d80dc85eb7d5dbd687d99875b198d9e7d9601b827aca0aa1c2"
+        }
+      ]
+    },
+    {
+      "id": "system-ted-com",
+      "name": "TED.COM",
+      "description": "TED, the editor: TED NAME.ASM or NAME.BAS, ^S save, ^Q quit, ^T B build, ^T R run",
+      "files": [
+        {
+          "name": "TED.COM",
+          "url": "files/TED.COM",
+          "drive": "SYSTEM",
+          "bytes": 16208,
+          "sha256": "18c247a308982fa0d9b2bf673fb18a43357cd65a54798995f03b7c7da63ec836"
+        }
+      ]
+    },
+    {
+      "id": "system-tbug-svc",
+      "name": "TBUG.SVC",
+      "description": "TBUG, the debugger on the LCD: TBUG.SVC NAME debugs NAME.COM, with labels from the NAME.TBG file TAS writes",
+      "files": [
+        {
+          "name": "TBUG.SVC",
+          "url": "files/TBUG.SVC",
+          "drive": "SYSTEM",
+          "bytes": 11116,
+          "sha256": "796d6668d67479016b1e9a239137175ec234527c2c3573bc2ae655ff21ec7612"
+        }
+      ]
+    },
+    {
+      "id": "system-tbug-hlp",
+      "name": "TBUG.HLP",
+      "description": "the help pages H shows in TBUG",
+      "files": [
+        {
+          "name": "TBUG.HLP",
+          "url": "files/TBUG.HLP",
+          "drive": "SYSTEM",
+          "bytes": 4224,
+          "sha256": "fc1c3cb6ec8fee4175f7582758b5000c9fc8909070f4a362f5abab0fadd7db6f"
+        }
+      ]
+    },
+    {
+      "id": "system-tas-com",
+      "name": "TAS.COM",
+      "description": "TAS, the assembler: TAS NAME, NAME.ASM to NAME.COM and NAME.DBG",
+      "files": [
+        {
+          "name": "TAS.COM",
+          "url": "files/TAS.COM",
+          "drive": "SYSTEM",
+          "bytes": 11173,
+          "sha256": "570b76704691d59b86bbfc557a568457e3fcba91d03c04bf6b645cba8dc3be0d"
+        }
+      ]
+    },
+    {
+      "id": "system-bazc-com",
+      "name": "BAZC.COM",
+      "description": "BAZC, the BASIC compiler: BAZC NAME, NAME.BAS to NAME.COM",
+      "files": [
+        {
+          "name": "BAZC.COM",
+          "url": "files/BAZC.COM",
+          "drive": "SYSTEM",
+          "bytes": 18048,
+          "sha256": "c5ef29e74d3f62f8b35ad1a28a0233704b880fbe0ba5eaedd53eacb323b89bba"
+        }
+      ]
+    },
+    {
+      "id": "system-bazc-rtl",
+      "name": "BAZC.RTL",
+      "description": "BAZC's runtime library, which it copies into each program",
+      "files": [
+        {
+          "name": "BAZC.RTL",
+          "url": "files/BAZC.RTL",
+          "drive": "SYSTEM",
+          "bytes": 13824,
+          "sha256": "7de32f7bad4d15c3f1a732d100a47c164dc7fdd4c2d9e190c953d92a42c3aa2b"
+        }
+      ]
+    },
+    {
+      "id": "system-baz-com",
+      "name": "BAZ.COM",
+      "description": "BAZ, the BASIC interpreter, a preview: BAZ NAME.BAS runs it; a statement it doesn't run yet stops with NOT IMPLEMENTED",
+      "files": [
+        {
+          "name": "BAZ.COM",
+          "url": "files/BAZ.COM",
+          "drive": "SYSTEM",
+          "bytes": 23296,
+          "sha256": "060378fee22b720ccd43ef9a59f21e7b80817507737373f09997bf7e9c2f21cb"
+        }
+      ]
+    },
+    {
+      "id": "system-mon3-svc",
+      "name": "MON3.SVC",
+      "description": "MON-3 compatibility service for MRUN",
+      "files": [
+        {
+          "name": "MON3.SVC",
+          "url": "files/MON3.SVC",
+          "drive": "SYSTEM",
+          "bytes": 3093,
+          "sha256": "9368be525c91208cfe20364a4bd4e848082cd61d606ad69c796e951ed65f0058"
+        }
+      ]
+    },
+    {
+      "id": "system-mrun-com",
+      "name": "MRUN.COM",
+      "description": "Run MON-3 BIN or Intel HEX files using the installed MON3.SVC",
+      "files": [
+        {
+          "name": "MRUN.COM",
+          "url": "files/MRUN.COM",
+          "drive": "SYSTEM",
+          "bytes": 630,
+          "sha256": "ac74f36b81f9a96d1e5840bb0042403394e812f335ba256250342243fb54a1ea"
+        }
+      ]
+    },
+    {
+      "id": "system-sample-asm",
+      "name": "SAMPLE.ASM",
+      "description": "a first program to build: TAS SAMPLE, then SAMPLE",
+      "files": [
+        {
+          "name": "SAMPLE.ASM",
+          "url": "files/SAMPLE.ASM",
+          "drive": "SYSTEM",
+          "bytes": 4437,
+          "sha256": "40391bf8e5bf68e74474a32c826bef05c48ca0cfe2ed3765841daee39ba8ca61"
+        }
+      ]
+    },
+    {
+      "id": "system-digtone-inc",
+      "name": "DIGTONE.INC",
+      "description": "TAS hardware routines linked by the starter programs",
+      "files": [
+        {
+          "name": "DIGTONE.INC",
+          "url": "files/DIGTONE.INC",
+          "drive": "SYSTEM",
+          "bytes": 898,
+          "sha256": "0117f23c95fb344ebd386a65bae8d6eb0bbed55aa9c05a207f0d48e9d43c9a05"
+        }
+      ]
+    },
+    {
+      "id": "system-times-bas",
+      "name": "TIMES.BAS",
+      "description": "a first BASIC program: BAZC TIMES, then TIMES",
+      "files": [
+        {
+          "name": "TIMES.BAS",
+          "url": "files/TIMES.BAS",
+          "drive": "SYSTEM",
+          "bytes": 625,
+          "sha256": "ae26e9662fb93f583d5bd8f844a298c1adc724d211929a38a57b54013bb5972b"
+        }
+      ]
+    },
+    {
+      "id": "asm-startup-cmd",
+      "name": "STARTUP.CMD",
+      "description": "the commands run at cold boot",
+      "files": [
+        {
+          "name": "STARTUP.CMD",
+          "url": "files/STARTUP.CMD",
+          "drive": "ASM",
+          "bytes": 21,
+          "sha256": "83c91bbc9f81765b8338c915e286f5065b7005ebb96fd45b6ab25b1d3b3987e4"
+        }
+      ]
+    },
+    {
+      "id": "asm-shell-svc",
+      "name": "SHELL.SVC",
+      "description": "the shell: history, COPY, DEL, SERVICES, the pager, ! and & lines and .CMD scripts",
+      "files": [
+        {
+          "name": "SHELL.SVC",
+          "url": "files/SHELL.SVC",
+          "drive": "ASM",
+          "bytes": 3445,
+          "sha256": "d127b243b6bff413e96a907907d670cbbbf9d20570f7db3eaed496057813e85d"
+        }
+      ]
+    },
+    {
+      "id": "asm-vdp-svc",
+      "name": "VDP.SVC",
+      "description": "the VDP console, a driver",
+      "files": [
+        {
+          "name": "VDP.SVC",
+          "url": "files/VDP.SVC",
+          "drive": "ASM",
+          "bytes": 844,
+          "sha256": "486e2a6ad45988d80dc85eb7d5dbd687d99875b198d9e7d9601b827aca0aa1c2"
+        }
+      ]
+    },
+    {
+      "id": "asm-ted-com",
+      "name": "TED.COM",
+      "description": "TED, the editor: TED NAME.ASM or NAME.BAS, ^S save, ^Q quit, ^T B build, ^T R run",
+      "files": [
+        {
+          "name": "TED.COM",
+          "url": "files/TED.COM",
+          "drive": "ASM",
+          "bytes": 16208,
+          "sha256": "18c247a308982fa0d9b2bf673fb18a43357cd65a54798995f03b7c7da63ec836"
+        }
+      ]
+    },
+    {
+      "id": "asm-tbug-svc",
+      "name": "TBUG.SVC",
+      "description": "TBUG, the debugger on the LCD: TBUG.SVC NAME debugs NAME.COM, with labels from the NAME.TBG file TAS writes",
+      "files": [
+        {
+          "name": "TBUG.SVC",
+          "url": "files/TBUG.SVC",
+          "drive": "ASM",
+          "bytes": 11116,
+          "sha256": "796d6668d67479016b1e9a239137175ec234527c2c3573bc2ae655ff21ec7612"
+        }
+      ]
+    },
+    {
+      "id": "asm-tbug-hlp",
+      "name": "TBUG.HLP",
+      "description": "the help pages H shows in TBUG",
+      "files": [
+        {
+          "name": "TBUG.HLP",
+          "url": "files/TBUG.HLP",
+          "drive": "ASM",
+          "bytes": 4224,
+          "sha256": "fc1c3cb6ec8fee4175f7582758b5000c9fc8909070f4a362f5abab0fadd7db6f"
+        }
+      ]
+    },
+    {
+      "id": "asm-tas-com",
+      "name": "TAS.COM",
+      "description": "TAS, the assembler: TAS NAME, NAME.ASM to NAME.COM and NAME.DBG",
+      "files": [
+        {
+          "name": "TAS.COM",
+          "url": "files/TAS.COM",
+          "drive": "ASM",
+          "bytes": 11173,
+          "sha256": "570b76704691d59b86bbfc557a568457e3fcba91d03c04bf6b645cba8dc3be0d"
+        }
+      ]
+    },
+    {
+      "id": "asm-sample-asm",
+      "name": "SAMPLE.ASM",
+      "description": "a first program to build: TAS SAMPLE, then SAMPLE",
+      "files": [
+        {
+          "name": "SAMPLE.ASM",
+          "url": "files/SAMPLE.ASM",
+          "drive": "ASM",
+          "bytes": 4437,
+          "sha256": "40391bf8e5bf68e74474a32c826bef05c48ca0cfe2ed3765841daee39ba8ca61"
+        }
+      ]
+    },
+    {
+      "id": "asm-demo-asm",
+      "name": "DEMO.ASM",
+      "description": "a demonstration of the hardware, LCD, digits, LEDs and VDP, as source: TAS DEMO builds DEMO.COM, TED DEMO.ASM reads it",
+      "files": [
+        {
+          "name": "DEMO.ASM",
+          "url": "files/DEMO.ASM",
+          "drive": "ASM",
+          "bytes": 15221,
+          "sha256": "b438b5a7d5fbc730fa63e96e56449d965258a6069384d0568981a334f5f19a34"
+        }
+      ]
+    },
+    {
+      "id": "asm-digtone-inc",
+      "name": "DIGTONE.INC",
+      "description": "TAS hardware routines linked by the starter programs",
+      "files": [
+        {
+          "name": "DIGTONE.INC",
+          "url": "files/DIGTONE.INC",
+          "drive": "ASM",
+          "bytes": 898,
+          "sha256": "0117f23c95fb344ebd386a65bae8d6eb0bbed55aa9c05a207f0d48e9d43c9a05"
+        }
+      ]
+    },
+    {
+      "id": "asm-rtc-inc",
+      "name": "RTC.INC",
+      "description": "TAS hardware routines linked by the starter programs",
+      "files": [
+        {
+          "name": "RTC.INC",
+          "url": "files/RTC.INC",
+          "drive": "ASM",
+          "bytes": 2787,
+          "sha256": "5f14b656af6e0f69819e0488a3e1cebc577aa65a721944deefa9dd6e300d9ed7"
+        }
+      ]
+    },
+    {
+      "id": "asm-filerec-inc",
+      "name": "FILEREC.INC",
+      "description": "TAS routine: a whole file as one checked record, through the BDOS",
+      "files": [
+        {
+          "name": "FILEREC.INC",
+          "url": "files/FILEREC.INC",
+          "drive": "ASM",
+          "bytes": 2886,
+          "sha256": "5d11987e510998a04dfbb0fd950a0cce868ab3f58ea5570ef0836a602fc15900"
+        }
+      ]
+    },
+    {
+      "id": "asm-hello3-asm",
+      "name": "HELLO3.ASM",
+      "description": "HELLO3's source: TAS HELLO3 HELLO3.BIN builds it, TED HELLO3.ASM reads it",
+      "files": [
+        {
+          "name": "HELLO3.ASM",
+          "url": "files/HELLO3.ASM",
+          "drive": "ASM",
+          "bytes": 2166,
+          "sha256": "08e5d993162d869a82017fdd9aba201088417f154cc5821e0363b41860026ac8"
+        }
+      ]
+    },
+    {
+      "id": "basic-startup-cmd",
+      "name": "STARTUP.CMD",
+      "description": "the commands run at cold boot",
+      "files": [
+        {
+          "name": "STARTUP.CMD",
+          "url": "files/STARTUP.CMD",
+          "drive": "BASIC",
+          "bytes": 21,
+          "sha256": "83c91bbc9f81765b8338c915e286f5065b7005ebb96fd45b6ab25b1d3b3987e4"
+        }
+      ]
+    },
+    {
+      "id": "basic-shell-svc",
+      "name": "SHELL.SVC",
+      "description": "the shell: history, COPY, DEL, SERVICES, the pager, ! and & lines and .CMD scripts",
+      "files": [
+        {
+          "name": "SHELL.SVC",
+          "url": "files/SHELL.SVC",
+          "drive": "BASIC",
+          "bytes": 3445,
+          "sha256": "d127b243b6bff413e96a907907d670cbbbf9d20570f7db3eaed496057813e85d"
+        }
+      ]
+    },
+    {
+      "id": "basic-vdp-svc",
+      "name": "VDP.SVC",
+      "description": "the VDP console, a driver",
+      "files": [
+        {
+          "name": "VDP.SVC",
+          "url": "files/VDP.SVC",
+          "drive": "BASIC",
+          "bytes": 844,
+          "sha256": "486e2a6ad45988d80dc85eb7d5dbd687d99875b198d9e7d9601b827aca0aa1c2"
+        }
+      ]
+    },
+    {
+      "id": "basic-ted-com",
+      "name": "TED.COM",
+      "description": "TED, the editor: TED NAME.ASM or NAME.BAS, ^S save, ^Q quit, ^T B build, ^T R run",
+      "files": [
+        {
+          "name": "TED.COM",
+          "url": "files/TED.COM",
+          "drive": "BASIC",
+          "bytes": 16208,
+          "sha256": "18c247a308982fa0d9b2bf673fb18a43357cd65a54798995f03b7c7da63ec836"
+        }
+      ]
+    },
+    {
+      "id": "basic-tbug-svc",
+      "name": "TBUG.SVC",
+      "description": "TBUG, the debugger on the LCD: TBUG.SVC NAME debugs NAME.COM, with labels from the NAME.TBG file TAS writes",
+      "files": [
+        {
+          "name": "TBUG.SVC",
+          "url": "files/TBUG.SVC",
+          "drive": "BASIC",
+          "bytes": 11116,
+          "sha256": "796d6668d67479016b1e9a239137175ec234527c2c3573bc2ae655ff21ec7612"
+        }
+      ]
+    },
+    {
+      "id": "basic-tbug-hlp",
+      "name": "TBUG.HLP",
+      "description": "the help pages H shows in TBUG",
+      "files": [
+        {
+          "name": "TBUG.HLP",
+          "url": "files/TBUG.HLP",
+          "drive": "BASIC",
+          "bytes": 4224,
+          "sha256": "fc1c3cb6ec8fee4175f7582758b5000c9fc8909070f4a362f5abab0fadd7db6f"
+        }
+      ]
+    },
+    {
+      "id": "basic-tas-com",
+      "name": "TAS.COM",
+      "description": "TAS, the assembler: TAS NAME, NAME.ASM to NAME.COM and NAME.DBG",
+      "files": [
+        {
+          "name": "TAS.COM",
+          "url": "files/TAS.COM",
+          "drive": "BASIC",
+          "bytes": 11173,
+          "sha256": "570b76704691d59b86bbfc557a568457e3fcba91d03c04bf6b645cba8dc3be0d"
+        }
+      ]
+    },
+    {
+      "id": "basic-bazc-com",
+      "name": "BAZC.COM",
+      "description": "BAZC, the BASIC compiler: BAZC NAME, NAME.BAS to NAME.COM",
+      "files": [
+        {
+          "name": "BAZC.COM",
+          "url": "files/BAZC.COM",
+          "drive": "BASIC",
+          "bytes": 18048,
+          "sha256": "c5ef29e74d3f62f8b35ad1a28a0233704b880fbe0ba5eaedd53eacb323b89bba"
+        }
+      ]
+    },
+    {
+      "id": "basic-bazc-rtl",
+      "name": "BAZC.RTL",
+      "description": "BAZC's runtime library, which it copies into each program",
+      "files": [
+        {
+          "name": "BAZC.RTL",
+          "url": "files/BAZC.RTL",
+          "drive": "BASIC",
+          "bytes": 13824,
+          "sha256": "7de32f7bad4d15c3f1a732d100a47c164dc7fdd4c2d9e190c953d92a42c3aa2b"
+        }
+      ]
+    },
+    {
+      "id": "basic-baz-com",
+      "name": "BAZ.COM",
+      "description": "BAZ, the BASIC interpreter, a preview: BAZ NAME.BAS runs it; a statement it doesn't run yet stops with NOT IMPLEMENTED",
+      "files": [
+        {
+          "name": "BAZ.COM",
+          "url": "files/BAZ.COM",
+          "drive": "BASIC",
+          "bytes": 23296,
+          "sha256": "060378fee22b720ccd43ef9a59f21e7b80817507737373f09997bf7e9c2f21cb"
+        }
+      ]
+    },
+    {
+      "id": "basic-times-bas",
+      "name": "TIMES.BAS",
+      "description": "a first BASIC program: BAZC TIMES, then TIMES",
+      "files": [
+        {
+          "name": "TIMES.BAS",
+          "url": "files/TIMES.BAS",
+          "drive": "BASIC",
+          "bytes": 625,
+          "sha256": "ae26e9662fb93f583d5bd8f844a298c1adc724d211929a38a57b54013bb5972b"
+        }
+      ]
+    },
+    {
+      "id": "basic-bounce-bas",
+      "name": "BOUNCE.BAS",
+      "description": "a BASIC game with sprites on the VDP: BAZC BOUNCE, then BOUNCE; W/A/S/D or the arrow keys steer, Q quits",
+      "files": [
+        {
+          "name": "BOUNCE.BAS",
+          "url": "files/BOUNCE.BAS",
+          "drive": "BASIC",
+          "bytes": 5609,
+          "sha256": "6e54ca0664711d4eb48043ef3fb9ad42ff3296fe8c699df747842c95b093525a"
+        }
+      ]
+    },
+    {
+      "id": "basic-life-bas",
+      "name": "LIFE.BAS",
+      "description": "Conway's Game of Life on the VDP, 32 x 24 cells, four to a tile: BAZC LIFE, then LIFE, or BAZ LIFE to interpret it; R starts a new field, Q quits",
+      "files": [
+        {
+          "name": "LIFE.BAS",
+          "url": "files/LIFE.BAS",
+          "drive": "BASIC",
+          "bytes": 3488,
+          "sha256": "586c7c586130dd2c5f5c2cb3682ceec2f86aa1f75375094f5d27bf9d13a53520"
+        }
+      ]
+    },
+    {
+      "id": "basic-life-asm",
+      "name": "LIFE.ASM",
+      "description": "Conway's Game of Life in Z80 assembly, as LIFE.BAS draws it: TAS LIFE, then LIFE; R starts a new field, Q quits",
+      "files": [
+        {
+          "name": "LIFE.ASM",
+          "url": "files/LIFE.ASM",
+          "drive": "BASIC",
+          "bytes": 6547,
+          "sha256": "877468fa5d0643314fb11ffa0c6f48595aeba5527acde233349faa67ae25bbe1"
+        }
+      ]
+    },
+    {
+      "id": "basic-caverns-bas",
+      "name": "CAVERNS.BAS",
+      "description": "Caverns source for BAZC: BAZC CAVERNS rebuilds the adventure; TED CAVERNS.BAS reads it",
+      "files": [
+        {
+          "name": "CAVERNS.BAS",
+          "url": "files/CAVERNS.BAS",
+          "drive": "BASIC",
+          "bytes": 28256,
+          "sha256": "c508d80c02f39df13a57341f76eadd45d68487cc73dc93c7a6ef03d909a9e1fe"
+        }
+      ]
+    },
+    {
+      "id": "basic-caverns-txt",
+      "name": "CAVERNS.TXT",
+      "description": "Playing Caverns and rebuilding it with BAZC",
+      "files": [
+        {
+          "name": "CAVERNS.TXT",
+          "url": "files/CAVERNS.TXT",
+          "drive": "BASIC",
+          "bytes": 4767,
+          "sha256": "d9be488dac28b15f04ddf3ea3701dc2214259cb9be4d099721ae5fa485c1bb72"
+        }
+      ]
+    },
+    {
+      "id": "mon3-startup-cmd",
+      "name": "STARTUP.CMD",
+      "description": "the commands run at cold boot",
+      "files": [
+        {
+          "name": "STARTUP.CMD",
+          "url": "files/STARTUP.CMD",
+          "drive": "MON3",
+          "bytes": 21,
+          "sha256": "83c91bbc9f81765b8338c915e286f5065b7005ebb96fd45b6ab25b1d3b3987e4"
+        }
+      ]
+    },
+    {
+      "id": "mon3-shell-svc",
+      "name": "SHELL.SVC",
+      "description": "the shell: history, COPY, DEL, SERVICES, the pager, ! and & lines and .CMD scripts",
+      "files": [
+        {
+          "name": "SHELL.SVC",
+          "url": "files/SHELL.SVC",
+          "drive": "MON3",
+          "bytes": 3445,
+          "sha256": "d127b243b6bff413e96a907907d670cbbbf9d20570f7db3eaed496057813e85d"
+        }
+      ]
+    },
+    {
+      "id": "mon3-vdp-svc",
+      "name": "VDP.SVC",
+      "description": "the VDP console, a driver",
+      "files": [
+        {
+          "name": "VDP.SVC",
+          "url": "files/VDP.SVC",
+          "drive": "MON3",
+          "bytes": 844,
+          "sha256": "486e2a6ad45988d80dc85eb7d5dbd687d99875b198d9e7d9601b827aca0aa1c2"
+        }
+      ]
+    },
+    {
+      "id": "mon3-ted-com",
+      "name": "TED.COM",
+      "description": "TED, the editor: TED NAME.ASM or NAME.BAS, ^S save, ^Q quit, ^T B build, ^T R run",
+      "files": [
+        {
+          "name": "TED.COM",
+          "url": "files/TED.COM",
+          "drive": "MON3",
+          "bytes": 16208,
+          "sha256": "18c247a308982fa0d9b2bf673fb18a43357cd65a54798995f03b7c7da63ec836"
+        }
+      ]
+    },
+    {
+      "id": "mon3-tbug-svc",
+      "name": "TBUG.SVC",
+      "description": "TBUG, the debugger on the LCD: TBUG.SVC NAME debugs NAME.COM, with labels from the NAME.TBG file TAS writes",
+      "files": [
+        {
+          "name": "TBUG.SVC",
+          "url": "files/TBUG.SVC",
+          "drive": "MON3",
+          "bytes": 11116,
+          "sha256": "796d6668d67479016b1e9a239137175ec234527c2c3573bc2ae655ff21ec7612"
+        }
+      ]
+    },
+    {
+      "id": "mon3-tbug-hlp",
+      "name": "TBUG.HLP",
+      "description": "the help pages H shows in TBUG",
+      "files": [
+        {
+          "name": "TBUG.HLP",
+          "url": "files/TBUG.HLP",
+          "drive": "MON3",
+          "bytes": 4224,
+          "sha256": "fc1c3cb6ec8fee4175f7582758b5000c9fc8909070f4a362f5abab0fadd7db6f"
+        }
+      ]
+    },
+    {
+      "id": "mon3-tas-com",
+      "name": "TAS.COM",
+      "description": "TAS, the assembler: TAS NAME, NAME.ASM to NAME.COM and NAME.DBG",
+      "files": [
+        {
+          "name": "TAS.COM",
+          "url": "files/TAS.COM",
+          "drive": "MON3",
+          "bytes": 11173,
+          "sha256": "570b76704691d59b86bbfc557a568457e3fcba91d03c04bf6b645cba8dc3be0d"
+        }
+      ]
+    },
+    {
+      "id": "mon3-mon3-svc",
+      "name": "MON3.SVC",
+      "description": "MON-3 compatibility service for MRUN",
+      "files": [
+        {
+          "name": "MON3.SVC",
+          "url": "files/MON3.SVC",
+          "drive": "MON3",
+          "bytes": 3093,
+          "sha256": "9368be525c91208cfe20364a4bd4e848082cd61d606ad69c796e951ed65f0058"
+        }
+      ]
+    },
+    {
+      "id": "mon3-mrun-com",
+      "name": "MRUN.COM",
+      "description": "Run MON-3 BIN or Intel HEX files using the installed MON3.SVC",
+      "files": [
+        {
+          "name": "MRUN.COM",
+          "url": "files/MRUN.COM",
+          "drive": "MON3",
+          "bytes": 630,
+          "sha256": "ac74f36b81f9a96d1e5840bb0042403394e812f335ba256250342243fb54a1ea"
+        }
+      ]
+    },
+    {
+      "id": "mon3-snake9-asm",
+      "name": "SNAKE9.ASM",
+      "description": "Tutankhamen's Snake source: TAS SNAKE9 SNAKE9.BIN rebuilds the game",
+      "files": [
+        {
+          "name": "SNAKE9.ASM",
+          "url": "files/SNAKE9.ASM",
+          "drive": "MON3",
+          "bytes": 97956,
+          "sha256": "9528ea653fc615f1975a31489b427fc17f9217e033ab8448a64f3d9d9801d887"
+        }
+      ]
+    },
+    {
+      "id": "mon3-snake9-bin",
+      "name": "SNAKE9.BIN",
+      "description": "Tutankhamen's Snake for MON-3 on the 8×8 RGB matrix",
+      "files": [
+        {
+          "name": "SNAKE9.BIN",
+          "url": "files/SNAKE9.BIN",
+          "drive": "MON3",
+          "bytes": 6204,
+          "sha256": "c1fa08cc2e19f13a56b41a484a56d9c9d1876ffa2d9ec4a82cdb780b962c3c5d"
+        }
+      ]
+    },
+    {
+      "id": "mon3-hello3-asm",
+      "name": "HELLO3.ASM",
+      "description": "HELLO3's source: TAS HELLO3 HELLO3.BIN builds it, TED HELLO3.ASM reads it",
+      "files": [
+        {
+          "name": "HELLO3.ASM",
+          "url": "files/HELLO3.ASM",
+          "drive": "MON3",
+          "bytes": 2166,
+          "sha256": "08e5d993162d869a82017fdd9aba201088417f154cc5821e0363b41860026ac8"
+        }
+      ]
+    },
+    {
+      "id": "mon3-m3demo-asm",
+      "name": "M3DEMO.ASM",
+      "description": "MON-3 LCD demo at 5000h",
+      "files": [
+        {
+          "name": "M3DEMO.ASM",
+          "url": "files/M3DEMO.ASM",
+          "drive": "MON3",
+          "bytes": 313,
+          "sha256": "fc930e5757ce8321e624f84a1e8a088e0b074266d0a75b36dbcb845894277c77"
+        }
+      ]
+    },
+    {
+      "id": "games-startup-cmd",
+      "name": "STARTUP.CMD",
+      "description": "the commands run at cold boot",
+      "files": [
+        {
+          "name": "STARTUP.CMD",
+          "url": "files/STARTUP.CMD",
+          "drive": "GAMES",
+          "bytes": 21,
+          "sha256": "83c91bbc9f81765b8338c915e286f5065b7005ebb96fd45b6ab25b1d3b3987e4"
+        }
+      ]
+    },
+    {
+      "id": "games-shell-svc",
+      "name": "SHELL.SVC",
+      "description": "the shell: history, COPY, DEL, SERVICES, the pager, ! and & lines and .CMD scripts",
+      "files": [
+        {
+          "name": "SHELL.SVC",
+          "url": "files/SHELL.SVC",
+          "drive": "GAMES",
+          "bytes": 3445,
+          "sha256": "d127b243b6bff413e96a907907d670cbbbf9d20570f7db3eaed496057813e85d"
+        }
+      ]
+    },
+    {
+      "id": "games-vdp-svc",
+      "name": "VDP.SVC",
+      "description": "the VDP console, a driver",
+      "files": [
+        {
+          "name": "VDP.SVC",
+          "url": "files/VDP.SVC",
+          "drive": "GAMES",
+          "bytes": 844,
+          "sha256": "486e2a6ad45988d80dc85eb7d5dbd687d99875b198d9e7d9601b827aca0aa1c2"
+        }
+      ]
+    },
+    {
+      "id": "games-ted-com",
+      "name": "TED.COM",
+      "description": "TED, the editor: TED NAME.ASM or NAME.BAS, ^S save, ^Q quit, ^T B build, ^T R run",
+      "files": [
+        {
+          "name": "TED.COM",
+          "url": "files/TED.COM",
+          "drive": "GAMES",
+          "bytes": 16208,
+          "sha256": "18c247a308982fa0d9b2bf673fb18a43357cd65a54798995f03b7c7da63ec836"
+        }
+      ]
+    },
+    {
+      "id": "games-tbug-svc",
+      "name": "TBUG.SVC",
+      "description": "TBUG, the debugger on the LCD: TBUG.SVC NAME debugs NAME.COM, with labels from the NAME.TBG file TAS writes",
+      "files": [
+        {
+          "name": "TBUG.SVC",
+          "url": "files/TBUG.SVC",
+          "drive": "GAMES",
+          "bytes": 11116,
+          "sha256": "796d6668d67479016b1e9a239137175ec234527c2c3573bc2ae655ff21ec7612"
+        }
+      ]
+    },
+    {
+      "id": "games-tbug-hlp",
+      "name": "TBUG.HLP",
+      "description": "the help pages H shows in TBUG",
+      "files": [
+        {
+          "name": "TBUG.HLP",
+          "url": "files/TBUG.HLP",
+          "drive": "GAMES",
+          "bytes": 4224,
+          "sha256": "fc1c3cb6ec8fee4175f7582758b5000c9fc8909070f4a362f5abab0fadd7db6f"
+        }
+      ]
+    },
+    {
+      "id": "games-tas-com",
+      "name": "TAS.COM",
+      "description": "TAS, the assembler: TAS NAME, NAME.ASM to NAME.COM and NAME.DBG",
+      "files": [
+        {
+          "name": "TAS.COM",
+          "url": "files/TAS.COM",
+          "drive": "GAMES",
+          "bytes": 11173,
+          "sha256": "570b76704691d59b86bbfc557a568457e3fcba91d03c04bf6b645cba8dc3be0d"
+        }
+      ]
+    },
+    {
+      "id": "games-caverns-com",
+      "name": "CAVERNS.COM",
+      "description": "Caverns, the adventure: CAVERNS to play; TYPE CAVERNS.TXT for instructions",
+      "files": [
+        {
+          "name": "CAVERNS.COM",
+          "url": "files/CAVERNS.COM",
+          "drive": "GAMES",
+          "bytes": 35328,
+          "sha256": "aec3524c415cfc9f15822ae6889257ca40169b7a17d37abf2a9cb3d8ae8d178d"
+        }
+      ]
+    },
+    {
+      "id": "games-caverns-txt",
+      "name": "CAVERNS.TXT",
+      "description": "Playing Caverns and rebuilding it with BAZC",
+      "files": [
+        {
+          "name": "CAVERNS.TXT",
+          "url": "files/CAVERNS.TXT",
+          "drive": "GAMES",
+          "bytes": 4767,
+          "sha256": "d9be488dac28b15f04ddf3ea3701dc2214259cb9be4d099721ae5fa485c1bb72"
+        }
+      ]
+    },
+    {
+      "id": "games-bounce-com",
+      "name": "BOUNCE.COM",
+      "description": "a game with sprites on the VDP: BOUNCE; W/A/S/D or the arrow keys steer, Q quits",
+      "files": [
+        {
+          "name": "BOUNCE.COM",
+          "url": "files/BOUNCE.COM",
+          "drive": "GAMES",
+          "bytes": 14592,
+          "sha256": "9a6189f941d3b38fb41056894bb36fde3188cf4e09c636505ae9d47c508220da"
+        }
+      ]
+    },
+    {
+      "id": "games-life-com",
+      "name": "LIFE.COM",
+      "description": "Conway's Game of Life on the VDP, 32 x 24 cells, four to a tile: LIFE; R starts a new field, Q quits",
+      "files": [
+        {
+          "name": "LIFE.COM",
+          "url": "files/LIFE.COM",
+          "drive": "GAMES",
+          "bytes": 12928,
+          "sha256": "d5eeb6728ec05fdff21a30b424d57d0accd59765d0d629ca9cd816772c14b1be"
+        }
+      ]
+    },
+    {
+      "id": "games-mon3-svc",
+      "name": "MON3.SVC",
+      "description": "MON-3 compatibility service for MRUN",
+      "files": [
+        {
+          "name": "MON3.SVC",
+          "url": "files/MON3.SVC",
+          "drive": "GAMES",
+          "bytes": 3093,
+          "sha256": "9368be525c91208cfe20364a4bd4e848082cd61d606ad69c796e951ed65f0058"
+        }
+      ]
+    },
+    {
+      "id": "games-mrun-com",
+      "name": "MRUN.COM",
+      "description": "Run MON-3 BIN or Intel HEX files using the installed MON3.SVC",
+      "files": [
+        {
+          "name": "MRUN.COM",
+          "url": "files/MRUN.COM",
+          "drive": "GAMES",
+          "bytes": 630,
+          "sha256": "ac74f36b81f9a96d1e5840bb0042403394e812f335ba256250342243fb54a1ea"
+        }
+      ]
+    },
+    {
+      "id": "games-snake9-bin",
+      "name": "SNAKE9.BIN",
+      "description": "Tutankhamen's Snake for MON-3 on the 8×8 RGB matrix",
+      "files": [
+        {
+          "name": "SNAKE9.BIN",
+          "url": "files/SNAKE9.BIN",
+          "drive": "GAMES",
+          "bytes": 6204,
+          "sha256": "c1fa08cc2e19f13a56b41a484a56d9c9d1876ffa2d9ec4a82cdb780b962c3c5d"
+        }
+      ]
+    }
+  ]
+}
