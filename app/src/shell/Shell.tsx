@@ -14,6 +14,7 @@ import {
 import { cn } from "@/lib/utils";
 import { attempt, chooseImport, ImportChooser, startCard } from "@/cards/commands";
 import { exportCard, size, useCard, useStorage } from "@/cards/store";
+import { useEmulator } from "@/emulator/useEmulator";
 import { routes, viewerAddress } from "./routes";
 
 // The frame around every page: the menu bar for commands, navigation (a
@@ -44,6 +45,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const [onCard, params] = useRoute<{ id: string }>("/cards/:id");
   const card = useCard(onCard ? params.id : "");
   const storage = useStorage();
+  const machine = useEmulator();
   const open = (c: { id: string }) => navigate(routes.card(c.id));
 
   const items: NavItem[] = [
@@ -98,7 +100,14 @@ export function Shell({ children }: { children: ReactNode }) {
       </nav>
 
       <footer className="text-muted-foreground flex justify-between gap-4 border-t px-3 py-1 text-xs">
-        <span data-testid="emulator-card">Emulator: no card</span>
+        <span data-testid="emulator-card">
+          Emulator:{" "}
+          {machine.card
+            ? `${machine.card.name}, ${machine.power === "starting" ? "starting" : machine.running ? "running" : "paused"}`
+            : machine.power === "starting"
+              ? "starting"
+              : "no card"}
+        </span>
         <span data-testid="storage-state">
           Storage: {storage.kept}
           {storage.used !== null && ` · ${size(storage.used)} used`}

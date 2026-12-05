@@ -1,6 +1,9 @@
 import { createContainer, parseContainer, volumePayload, type VolumeInfo } from "@tecos/tools/lib/container.mjs";
 import { cpmName, CpmVolume } from "@tecos/tools/lib/cpmfs.mjs";
 import { buildRecipe } from "@tecos/tools/lib/recipe.mjs";
+import { chooseText, fromCard, type TextMode } from "@viewer/text.mjs";
+
+export type { TextMode };
 
 // A card image as the pages see it: its volumes, each volume's files, and the
 // changes the Card page makes. Tecos's own library does the reading and
@@ -52,8 +55,13 @@ export function listFiles(image: Uint8Array, index: number): CardFile[] {
     .map(({ name, user, bytes, readOnly, system }) => ({ name, user, bytes, readOnly, system }));
 }
 
-export function readFile(image: Uint8Array, index: number, file: { name: string; user: number }) {
-  return volumeOf(image, find(image, index)).read(file.name, { user: file.user });
+/**
+ * A file's bytes as they come off the card under MODE, the Viewer's rule: as
+ * text (by its name and bytes, for "auto") it ends at its ^Z with LF line
+ * ends; otherwise every byte of its whole records.
+ */
+export function readFile(image: Uint8Array, index: number, file: { name: string; user: number }, mode: TextMode = "auto") {
+  return fromCard(mode, file.name, volumeOf(image, find(image, index)).read(file.name, { user: file.user }));
 }
 
 /** The CP/M name a file from disk takes: upper case, or null if it can't be one. */
@@ -66,11 +74,15 @@ export function cardName(name: string) {
   }
 }
 
-/** A copy of IMAGE with FILES written to the volume, in user area 0, replacing any of the same name. */
-export function writeFiles(image: Uint8Array, index: number, files: { name: string; bytes: Uint8Array }[]) {
+/**
+ * A copy of IMAGE with FILES written to the volume, in user area 0, replacing
+ * any of the same name. Under MODE, a text file goes on as CP/M text, with
+ * CRLF line ends and a ^Z at its end, as the Viewer copies it.
+ */
+export function writeFiles(image: Uint8Array, index: number, files: { name: string; bytes: Uint8Array }[], mode: TextMode = "auto") {
   const copy = image.slice();
   const volume = volumeOf(copy, find(copy, index));
-  for (const file of files) volume.write(file.name, file.bytes, { user: 0 });
+  for (const file of files) volume.write(file.name, file.bytes, { user: 0, text: chooseText(mode, file.name, file.bytes) });
   return copy;
 }
 

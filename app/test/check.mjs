@@ -94,6 +94,15 @@ try {
         }),
       id,
     );
+  const screen = () => page.evaluate(() => globalThis.tecos.screen().join("\n"));
+  const onScreen = (pattern, timeout = 30000) =>
+    page.waitForFunction((source) => new RegExp(source).test(globalThis.tecos.screen().join("\n")), pattern.source, { timeout });
+  const emulatorCard = () => page.getByTestId("emulator-card").textContent();
+  // Type a command at Tecos's prompt, a key at a time as the matrix takes them.
+  const command = async (text) => {
+    await page.keyboard.type(text, { delay: 30 });
+    await page.keyboard.press("Enter");
+  };
   const tecos = (name) => readFileSync(new URL(`../../tec-os/dist/files/${name}`, import.meta.url));
   const sidebar = page.locator("nav[aria-label=Pages]").first();
   const current = () => sidebar.locator("[aria-current=page]").allTextContents();
@@ -328,6 +337,24 @@ try {
     await role("region", "Files").getByText("DROP.BAS", { exact: true }).waitFor();
   });
 
+  await check("a text file goes on as CP/M text and comes off as it went in, by the Viewer's rule", async () => {
+    await role("region", "Volumes").getByRole("button", { name: /^ASM/ }).click();
+    await page.getByTestId("upload-chooser").setInputFiles({ name: "lf.bas", mimeType: "text/plain", buffer: Buffer.from("10 PRINT 1\n20 END\n") });
+    await role("region", "Files").getByText("LF.BAS", { exact: true }).waitFor();
+    const take = async () => {
+      const saving = page.waitForEvent("download");
+      await rowCommand("LF.BAS", "Download");
+      return readFileSync(await (await saving).path()).toString("latin1");
+    };
+    expect(await take(), "10 PRINT 1\n20 END\n", "by file");
+    await role("combobox", "Copy as").selectOption("raw");
+    const raw = await take();
+    expect(raw.startsWith("10 PRINT 1\r\n20 END\r\n\x1a"), true, "on the card");
+    expect(raw.length, 128, "one record");
+    await role("combobox", "Copy as").selectOption("auto");
+    await role("region", "Volumes").getByRole("button", { name: /^B: WORK/ }).click();
+  });
+
   await check("Delete asks first, then removes the selected files", async () => {
     await role("checkbox", "Select HELLO.TXT").click();
     await role("checkbox", "Select ONE.BAS").click();
@@ -379,10 +406,85 @@ try {
     await heading("Emulator").waitFor();
   });
 
-  await check("the Emulator page opens the Viewer at its own address in a new tab", async () => {
-    const link = role("link", "Open the Viewer");
-    expect(await link.getAttribute("href"), "https://jhlagado.github.io/tecos-viewer/", "href");
-    expect(await link.getAttribute("target"), "_blank", "target");
+  await check("Run in emulator puts the card in and Tecos boots from it", async () => {
+    await page.goto(base);
+    await rowCommand("Arcade", "Run in emulator");
+    await heading("Emulator").waitFor();
+    await page.waitForFunction(() => document.querySelector("[data-testid=emulator-card]").textContent === "Emulator: Arcade, running");
+    await onScreen(/A:SYSTEM>/, 60000);
+    expect(await page.getByTestId("keys").textContent(), "Keys: TEC-1G", "keys");
+  });
+
+  await check("typed keys reach Tecos, which reads the card's own files", async () => {
+    await command("DIR B:");
+    await onScreen(/^(?=[\s\S]*DROP\.BAS)(?=[\s\S]*TWO\.BAS)[\s\S]*free on B:WORK\s+A:SYSTEM>/);
+  });
+
+  await check("keys belong to the page while a menu has focus, and to the TEC-1G after a click on the screen", async () => {
+    await role("button", "Change card").click();
+    await page.getByRole("menu").waitFor();
+    expect(await page.getByTestId("keys").textContent(), "Keys: page", "keys in the menu");
+    const before = await screen();
+    await page.keyboard.press("Escape");
+    await page.getByRole("menu").waitFor({ state: "detached" });
+    await page.locator("canvas[aria-label='PICO9918 screen']").click();
+    expect(await page.getByTestId("keys").textContent(), "Keys: TEC-1G", "keys after a click");
+    expect(await screen(), before, "the menu's keys didn't reach Tecos");
+  });
+
+  await check("what Tecos writes is saved into the run's version, and shows on the card's page", async () => {
+    await command("COPY B:TWO.BAS B:THREE.BAS");
+    await onScreen(/A:SYSTEM>\s*$/);
+    await page.waitForFunction(() => document.querySelector("[data-testid=saving]").textContent === "Saved in this browser", null, { timeout: 15000 });
+    expect(await versions(arcade) <= 3, true, "versions kept");
+    await role("link", "Files").click();
+    await heading("Arcade").waitFor();
+    await role("region", "Volumes").getByRole("button", { name: /^B: WORK/ }).click();
+    await role("region", "Files").getByText("THREE.BAS", { exact: true }).waitFor({ timeout: 10000 });
+  });
+
+  await check("the card in the emulator is view-only: its page says so, and Delete is refused", async () => {
+    await page.getByTestId("in-emulator").waitFor();
+    expect(await role("button", "Upload…").isDisabled(), true, "Upload disabled");
+    expect(await emulatorCard(), "Emulator: Arcade, running", "the machine kept running on another page");
+    await role("link", "Cards").first().click();
+    await rowCommand("Arcade", "Delete…");
+    await role("button", "Delete").click();
+    await toast("Delete failed");
+    expect((await names()).includes("Arcade"), true, "card kept");
+  });
+
+  await check("the Emulator page shows the machine as it was left", async () => {
+    await role("link", "Emulator").first().click();
+    await heading("Emulator").waitFor();
+    await onScreen(/A:SYSTEM>/);
+    expect(await page.locator("pre[aria-label^='Serial terminal']").textContent().then((t) => t.includes("[power on]")), true, "serial kept");
+  });
+
+  await check("Pause stops the machine and Run starts it again", async () => {
+    await role("button", "Pause").click();
+    await page.waitForFunction(() => document.querySelector("[data-testid=emulator-card]").textContent.endsWith("paused"));
+    expect(await page.getByTestId("speed").textContent(), "paused", "speed");
+    await role("button", "Run").click();
+    await page.waitForFunction(() => document.querySelector("[data-testid=emulator-card]").textContent.endsWith("running"));
+  });
+
+  await check("Change card powers off, puts the other card in and powers on", async () => {
+    await role("button", "Change card").click();
+    await role("menuitem", "Arcade 2").click();
+    await page.waitForFunction(() => document.querySelector("[data-testid=emulator-card]").textContent === "Emulator: Arcade 2, running", null, { timeout: 30000 });
+    await onScreen(/A:SYSTEM>/, 60000);
+    await page.goto(`${base}#/cards/${arcade}`);
+    await heading("Arcade").waitFor();
+    expect(await page.getByTestId("in-emulator").count(), 0, "Arcade is free again");
+  });
+
+  await check("Power off takes the card out", async () => {
+    await page.goto(`${base}#/emulator`);
+    await role("button", "Change card").click();
+    await role("menuitem", "Power off and take the card out").click();
+    await page.waitForFunction(() => document.querySelector("[data-testid=emulator-card]").textContent === "Emulator: no card");
+    await role("button", "Put in the card used last").waitFor();
   });
 
   await check("an unknown card or address says so and leads back to the cards", async () => {

@@ -10,7 +10,7 @@ own hash route:
 | --- | --- |
 | `#/` | Cards, the front page: the card library |
 | `#/cards/<id>` | One card: its volumes and files |
-| `#/emulator` | The TEC-1G running Tecos; until it moves here, a link to the viewer at its own address |
+| `#/emulator` | The TEC-1G running Tecos, with a card from the library |
 
 ## Cards
 
@@ -28,11 +28,35 @@ volumes and the starter recipe come from the `tec-os` submodule (`@tecos` in
 `vite.config.ts`), with their types in `src/tecos/modules.d.ts`. The
 application has no card format of its own.
 
+## The emulator
+
+The TEC-1G is the Viewer's, made a plain module, `src/emulator/emulator.mjs`:
+one machine for as long as the page is open, running Tecos's ROM through
+Tecos's own `host/machine.mjs`, with the Viewer's modules for keys, screens,
+the guest cache and saving (`@viewer`, the `src/` folder at the top of the
+repository, shared until the Viewer's page goes). The Emulator page attaches
+its screens, front panel and serial console to it, and the machine keeps
+running while another page is shown; the status bar names its card.
+
+The emulator runs a card from the library: the one used last when it first
+starts, or the one Run in emulator names. Starting a card saves it as a new
+version, and what Tecos writes is saved into that version every few seconds,
+so the version from before the run is kept. While a card is in the emulator,
+its Card page is view-only and it can't be deleted; Change card powers off,
+puts the other card in and powers on, as on the board.
+
+Keys go to the TEC-1G's matrix while the machine has focus (the screens, the
+front panel, or nothing); anywhere else they are the page's, so menus and
+dialogs keep theirs. A chip on the Emulator page says which. The serial
+terminal and the phone keyboard keep their own keys, as in the Viewer.
+
 ## Building
 
-The starter card is built in the browser from Tecos's recipe and files, which
-`starter-card.mjs` places under `starter/` beside the page. They come from
-Tecos's build, so build Tecos first, at the top of the repository:
+The application takes Tecos's ROM and symbols (under `roms/`) and the starter
+card's recipe and files (under `starter/`, where the browser builds the card)
+from Tecos's build; `tecos-assets.mjs` places them beside the page and
+resolves the machine's runtime through the submodule. So build Tecos first, at
+the top of the repository:
 
 ```sh
 git submodule update --init

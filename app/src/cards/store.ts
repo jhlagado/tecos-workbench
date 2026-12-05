@@ -12,10 +12,16 @@ import type { CardRecord, Origin } from "./db";
 export type Card = CardRecord;
 export type { Origin };
 
-type Library = { status: "loading" | "ready" | "failed"; cards: Card[]; problem: string | null };
+type Library = {
+  status: "loading" | "ready" | "failed";
+  cards: Card[];
+  problem: string | null;
+  /** The card in the emulator, which only the emulator changes (WB-5). */
+  running: string | null;
+};
 
-let library: Library = { status: "loading", cards: [], problem: null };
-let started = false;
+let library: Library = { status: "loading", cards: [], problem: null, running: null };
+let loading: Promise<void> | null = null;
 const listeners = new Set<() => void>();
 
 function set(next: Partial<Library>) {
@@ -28,10 +34,7 @@ const replace = (card: Card) => set({ cards: library.cards.map((c) => (c.id === 
 
 export function subscribe(listener: () => void) {
   listeners.add(listener);
-  if (!started) {
-    started = true;
-    void load();
-  }
+  loading ??= load();
   return () => {
     listeners.delete(listener);
   };
@@ -105,7 +108,13 @@ export async function duplicateCard(id: string) {
   return addCard(`${find(id).name} copy`, "copy", await readImage(id));
 }
 
+/** Refuse to change the card in the emulator: it is the machine's until it is powered off (WB-5). */
+function notRunning(id: string) {
+  if (library.running === id) throw new Error(`${find(id).name} is in the emulator: power it off there first`);
+}
+
 export async function deleteCards(ids: string[]) {
+  ids.forEach(notRunning);
   await db.deleteCards(ids);
   if (cached && ids.includes(cached.id)) cached = null;
   set({ cards: library.cards.filter((c) => !ids.includes(c.id)) });
@@ -143,6 +152,7 @@ export async function readImage(id: string) {
 
 /** Save CHANGE's result as the card's next version; the oldest past three goes. */
 export async function changeImage(id: string, change: (image: Uint8Array) => Uint8Array) {
+  notRunning(id);
   const image = change(await readImage(id));
   const before = find(id);
   const card = { ...before, size: image.length, version: before.version + 1, lastUsed: Date.now() };
@@ -150,6 +160,43 @@ export async function changeImage(id: string, change: (image: Uint8Array) => Uin
   cached = { id, version: card.version, image };
   replace(card);
   return image;
+}
+
+/**
+ * Put the card in the emulator: its image becomes a new version, which the run
+ * saves into, so the version from before the run is kept. The emulator gets a
+ * copy of its own to run.
+ */
+export async function beginRun(id: string) {
+  const image = await readImage(id);
+  const before = find(id);
+  const card = { ...before, version: before.version + 1, lastUsed: Date.now() };
+  await db.saveCard(card, image);
+  cached = { id, version: card.version, image };
+  set({ cards: library.cards.map((c) => (c.id === id ? card : c)), running: id });
+  return { image: image.slice(), version: card.version, name: card.name };
+}
+
+/** Save the running card's bytes into the run's version. */
+export async function saveRun(id: string, version: number, image: Uint8Array) {
+  const before = library.cards.find((c) => c.id === id);
+  if (!before || before.version !== version) throw new Error("the card is no longer in the library as the emulator started it");
+  const card = { ...before, size: image.length, lastUsed: Date.now() };
+  await db.saveCard(card, image);
+  cached = { id, version, image: image.slice() };
+  replace(card);
+}
+
+/** The emulator has let the card go. */
+export function endRun(id: string) {
+  if (library.running === id) set({ running: null });
+}
+
+/** The card the emulator would start with: the one used last, or a new starter card. */
+export async function cardToRun() {
+  await (loading ??= load());
+  const last = [...library.cards].sort((a, b) => b.lastUsed - a.lastUsed)[0];
+  return last ?? (await newStarterCard());
 }
 
 /** Save the card's image to disk as NAME.img. */
@@ -176,6 +223,7 @@ export function useCardImage(card: Card | undefined) {
   const [state, setState] = useState<{ image: Uint8Array | null; problem: string | null }>({ image: null, problem: null });
   const id = card?.id;
   const version = card?.version;
+  const saved = card?.lastUsed;
   useEffect(() => {
     if (!id) return;
     let live = true;
@@ -186,7 +234,7 @@ export function useCardImage(card: Card | undefined) {
     return () => {
       live = false;
     };
-  }, [id, version]);
+  }, [id, version, saved]);
   return state;
 }
 

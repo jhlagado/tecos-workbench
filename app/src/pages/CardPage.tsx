@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { MoreHorizontal } from "lucide-react";
 import { toast } from "sonner";
 
@@ -13,9 +13,19 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { attempt, ConfirmDialog, draggingFiles } from "@/cards/commands";
-import { changeImage, download, exportCard, size, touchCard, useCard, useCardImage, useLibrary, type Card } from "@/cards/store";
-import { cardName, deleteFiles, listFiles, readFile, readVolumes, writeFiles, type CardFile, type Volume } from "@/tecos/card";
+import { attempt, ConfirmDialog, draggingFiles, runCard } from "@/cards/commands";
+import { changeImage, download, exportCard, size, useCard, useCardImage, useLibrary, type Card } from "@/cards/store";
+import {
+  cardName,
+  deleteFiles,
+  listFiles,
+  readFile,
+  readVolumes,
+  writeFiles,
+  type CardFile,
+  type TextMode,
+  type Volume,
+} from "@/tecos/card";
 import { cn } from "@/lib/utils";
 import { useTitle } from "@/shell/Shell";
 import { routes } from "@/shell/routes";
@@ -39,6 +49,9 @@ export function CardPage({ id }: { id: string }) {
 
 function CardView({ card }: { card: Card }) {
   const [renaming, setRenaming] = useState(false);
+  const [, navigate] = useLocation();
+  // The card in the emulator is the machine's until it is powered off (WB-5).
+  const running = useLibrary().running === card.id;
   const { image, problem } = useCardImage(card);
   const read = useMemo(() => {
     if (!image) return null;
@@ -74,14 +87,15 @@ function CardView({ card }: { card: Card }) {
           <Button variant="outline" onClick={() => attempt("Export", () => exportCard(card.id))}>
             Export image
           </Button>
-          <Button asChild>
-            <Link href={routes.emulator} onClick={() => void attempt("Run", () => touchCard(card.id))}>
-              Run in emulator
-            </Link>
-          </Button>
+          <Button onClick={() => runCard(card, navigate)}>{running ? "Go to the emulator" : "Run in emulator"}</Button>
         </div>
       </div>
 
+      {running && (
+        <p className="border-b bg-amber-50 px-6 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200" data-testid="in-emulator">
+          In the emulator: power off to change it. Files can be downloaded; what Tecos writes shows here once saved.
+        </p>
+      )}
       {(problem || read?.problem) && (
         <p role="alert" className="text-destructive px-6 py-4 text-sm">
           This card can't be read: {problem ?? read?.problem}
@@ -92,7 +106,7 @@ function CardView({ card }: { card: Card }) {
       {image && volume && (
         <div className="flex min-h-0 flex-1 flex-col md:flex-row">
           <Volumes volumes={volumes} current={volume} onChoose={setChosen} />
-          <Files card={card} image={image} volume={volume} />
+          <Files card={card} image={image} volume={volume} locked={running} />
         </div>
       )}
       <RenameDialog card={renaming ? card : null} onClose={() => setRenaming(false)} />
@@ -140,11 +154,14 @@ function Volumes({ volumes, current, onChoose }: { volumes: Volume[]; current: V
 
 const keyOf = (f: { name: string; user: number }) => `${f.user}:${f.name}`;
 
-function Files({ card, image, volume }: { card: Card; image: Uint8Array; volume: Volume }) {
+function Files({ card, image, volume, locked }: { card: Card; image: Uint8Array; volume: Volume; locked: boolean }) {
+  // A read-only volume, or the card in the emulator, takes no changes.
+  const fixed = volume.readOnly || locked;
   const files = useMemo(() => listFiles(image, volume.index), [image, volume.index]);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [deleting, setDeleting] = useState<CardFile[]>([]);
   const [dropping, setDropping] = useState(false);
+  const [mode, setMode] = useState<TextMode>("auto");
   const chooser = useRef<HTMLInputElement>(null);
   useEffect(() => setSelected(new Set()), [volume.index, card.id]);
 
@@ -160,13 +177,15 @@ function Files({ card, image, volume }: { card: Card; image: Uint8Array; volume:
     });
 
   const save = (f: CardFile) => {
-    const bytes = readFile(image, volume.index, f);
+    const bytes = readFile(image, volume.index, f, mode);
     download(new Blob([bytes as Uint8Array<ArrayBuffer>], { type: "application/octet-stream" }), f.name);
   };
 
   async function upload(list: File[]) {
-    if (volume.readOnly) {
-      toast.error(`${volume.label} is read-only`, { description: "Files can't be added to it." });
+    if (fixed) {
+      toast.error(locked ? `${card.name} is in the emulator` : `${volume.label} is read-only`, {
+        description: locked ? "Power it off in the emulator to add files." : "Files can't be added to it.",
+      });
       return;
     }
     const named: { name: string; bytes: Uint8Array }[] = [];
@@ -181,7 +200,7 @@ function Files({ card, image, volume }: { card: Card; image: Uint8Array; volume:
         description: "A CP/M name is up to 8 letters or digits, then a dot and up to 3 more, as in GAME.COM.",
       });
     if (!named.length) return;
-    const done = await attempt("Upload", () => changeImage(card.id, (img) => writeFiles(img, volume.index, named)));
+    const done = await attempt("Upload", () => changeImage(card.id, (img) => writeFiles(img, volume.index, named, mode)));
     if (done) toast.success(named.length === 1 ? `${named[0].name} added to ${volume.label}` : `${named.length} files added to ${volume.label}`);
   }
 
@@ -197,7 +216,7 @@ function Files({ card, image, volume }: { card: Card; image: Uint8Array; volume:
       aria-label="Files"
       className="relative flex min-w-0 flex-1 flex-col gap-3 p-3 md:p-4"
       onDragOver={(e) => {
-        if (!draggingFiles(e) || volume.readOnly) return;
+        if (!draggingFiles(e) || fixed) return;
         e.preventDefault();
         setDropping(true);
       }}
@@ -221,12 +240,26 @@ function Files({ card, image, volume }: { card: Card; image: Uint8Array; volume:
             <Button size="sm" variant="outline" onClick={() => chosen.forEach(save)}>
               Download
             </Button>
-            <Button size="sm" variant="outline" disabled={volume.readOnly} onClick={() => setDeleting(chosen)}>
+            <Button size="sm" variant="outline" disabled={fixed} onClick={() => setDeleting(chosen)}>
               Delete…
             </Button>
           </>
         )}
-        <Button size="sm" disabled={volume.readOnly} onClick={() => chooser.current?.click()}>
+        <label className="text-muted-foreground flex items-center gap-1 text-sm">
+          Text
+          <select
+            aria-label="Copy as"
+            className="border-input bg-background h-8 rounded-md border px-2 text-sm"
+            value={mode}
+            onChange={(e) => setMode(e.currentTarget.value as TextMode)}
+            title="How files are copied on and off the card. By file: a file whose bytes are all text goes on as CP/M text, with CRLF line ends and a ^Z at its end, and comes off with LF line ends and no ^Z; .COM, .SVC, .RTL, .BIN and any file with other bytes are copied as they are."
+          >
+            <option value="auto">text or binary, by file</option>
+            <option value="text">text</option>
+            <option value="raw">binary, as it is</option>
+          </select>
+        </label>
+        <Button size="sm" disabled={fixed} onClick={() => chooser.current?.click()}>
           Upload…
         </Button>
         <input
@@ -286,7 +319,7 @@ function Files({ card, image, volume }: { card: Card; image: Uint8Array; volume:
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem onSelect={() => save(f)}>Download</DropdownMenuItem>
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem variant="destructive" disabled={volume.readOnly} onSelect={() => setDeleting([f])}>
+                        <DropdownMenuItem variant="destructive" disabled={fixed} onSelect={() => setDeleting([f])}>
                           Delete…
                         </DropdownMenuItem>
                       </DropdownMenuContent>
@@ -299,7 +332,7 @@ function Files({ card, image, volume }: { card: Card; image: Uint8Array; volume:
         </div>
       )}
 
-      {!volume.readOnly && (
+      {!fixed && (
         <p className="text-muted-foreground hidden text-center text-xs md:block">Drop files here to add them to {volume.label}.</p>
       )}
       {dropping && (

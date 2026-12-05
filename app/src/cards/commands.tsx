@@ -11,6 +11,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import * as emulator from "@/emulator/emulator.mjs";
+import { routes } from "@/shell/routes";
 import { deleteCards, importFiles, message, newBlankCard, newStarterCard, type Card } from "./store";
 
 // The library's commands as the menu bar, the Cards page and the drop zone
@@ -34,6 +36,12 @@ export async function startCard(kind: "starter" | "blank", open: (card: Card) =>
     toast.success(`${card.name} added`);
     open(card);
   }
+}
+
+/** Put CARD in the emulator, powering off whatever is in it (WB-5), and go there. */
+export function runCard(card: Card, navigate: (to: string) => void) {
+  if (emulator.snapshot().card?.id !== card.id) void emulator.insert(card.id);
+  navigate(routes.emulator);
 }
 
 /** Add the files that are Tecos cards; say which weren't, and why. */

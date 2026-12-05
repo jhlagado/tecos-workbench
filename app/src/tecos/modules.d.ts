@@ -44,7 +44,7 @@ declare module "@tecos/tools/lib/cpmfs.mjs" {
     list(options?: { user?: number }): CpmFile[];
     read(name: string, options?: { user?: number }): Uint8Array;
     erase(name: string, user?: number, options?: { force?: boolean }): number;
-    write(name: string, bytes: Uint8Array, options?: { user?: number }): unknown;
+    write(name: string, bytes: Uint8Array, options?: { user?: number; text?: boolean }): unknown;
     freeBytes(): number;
     verify(): string[];
   }
@@ -52,4 +52,11 @@ declare module "@tecos/tools/lib/cpmfs.mjs" {
 
 declare module "@tecos/tools/lib/recipe.mjs" {
   export function buildRecipe(recipe: unknown, fetchFile: (url: string) => Promise<Uint8Array>): Promise<Uint8Array>;
+}
+
+// The Viewer's rule for text files, shared until the Viewer's page goes.
+declare module "@viewer/text.mjs" {
+  export type TextMode = "auto" | "text" | "raw";
+  export function chooseText(mode: TextMode, name: string, bytes: Uint8Array): boolean;
+  export function fromCard(mode: TextMode, name: string, bytes: Uint8Array): Uint8Array;
 }

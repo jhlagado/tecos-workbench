@@ -21,7 +21,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { attempt } from "@/cards/commands";
+import { attempt, runCard } from "@/cards/commands";
 import { duplicateCard, exportCard, size, type Card } from "@/cards/store";
 import { routes } from "@/shell/routes";
 
@@ -76,7 +76,7 @@ export function RowActions({ card, onRename, onDelete }: { card: Card } & CardAc
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem onSelect={() => navigate(routes.card(card.id))}>Open</DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => navigate(routes.emulator)}>Run in emulator</DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => runCard(card, navigate)}>Run in emulator</DropdownMenuItem>
         <DropdownMenuItem onSelect={() => onRename(card)}>Rename…</DropdownMenuItem>
         <DropdownMenuItem onSelect={() => attempt("Duplicate", () => duplicateCard(card.id))}>Duplicate</DropdownMenuItem>
         <DropdownMenuItem onSelect={() => attempt("Export", () => exportCard(card.id))}>Export image</DropdownMenuItem>
