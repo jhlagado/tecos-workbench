@@ -15,7 +15,8 @@ import { ROOT, fromTecos } from "./root.mjs";
 
 const APP = resolve(ROOT, "app/src");
 const ENTRY = resolve(APP, "emulator/emulator.mjs");
-const INTERNALS = "state, persistence, frame, advance, lifecycle, liveDrives, editable, compute";
+// setView attaches a stand-in for the Emulator page's screens.
+const INTERNALS = "state, persistence, frame, advance, lifecycle, liveDrives, editable, compute, setView: (v) => { view = v; }";
 
 // Each stand-in reads the harness's current choice when it is called.
 const STUBS = {
@@ -31,12 +32,12 @@ const STUBS = {
     export const symbolsFromD8 = (d8) => new Map(d8.symbols.map((s) => [s.name, s.address]));`,
   "@tecos/host/card.mjs": `export const needsStarter = (...a) => globalThis.__harness.needsStarter(...a);
     export const prepareCard = (...a) => globalThis.__harness.prepareCard(...a);`,
-  "@viewer/guest-cache.mjs": `export const bindGuestProfile = async () => null;
+  "@core/guest-cache.mjs": `export const bindGuestProfile = async () => null;
     export class GuestCacheObserver { constructor(...a) { return globalThis.__harness.observer(...a); } }`,
-  "@viewer/keys.mjs": `export const keyInput = () => false; export const keyText = () => ""; export const pumpKeys = () => {};
+  "@core/keys.mjs": `export const keyInput = () => false; export const keyText = () => ""; export const pumpKeys = () => {};
     export const queueInput = () => {}; export const resetKeys = () => {};`,
-  "@viewer/tms.mjs": `export const isText80 = () => false; export const renderText80 = () => {}; export const renderTms = () => {};`,
-  "@viewer/lcd.mjs": `export const createLcdRenderer = () => ({ tick() {}, update() {} });`,
+  "@core/tms.mjs": `export const isText80 = () => false; export const renderText80 = () => {}; export const renderTms = () => {};`,
+  "@core/lcd.mjs": `export const createLcdRenderer = () => ({ tick() {}, update() {} });`,
   "@jhlagado/debug80-runtime/platforms/tec1g/matrix-keymap": `export const getMatrixCombosForAscii = () => [];`,
   "@jhlagado/debug80-runtime/platforms/tec1g/update-controller": `export const serializeTec1gUpdateFromRuntimeState = () => ({});`,
 };
@@ -53,7 +54,7 @@ async function bundle() {
     globalName: "__emulator",
     target: "es2022",
     logLevel: "error",
-    alias: { "@viewer": resolve(ROOT, "src"), "@tecos": resolve(ROOT, "tec-os") },
+    alias: { "@core": resolve(ROOT, "src"), "@tecos": resolve(ROOT, "tec-os") },
     plugins: [
       {
         name: "harness",

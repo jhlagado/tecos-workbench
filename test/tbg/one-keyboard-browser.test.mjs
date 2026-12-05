@@ -27,24 +27,22 @@ async function stopped(t) {
   const browser = await fromTecos("playwright").chromium.launch();
   t.after(() => browser.close());
   const { page, errors } = await open(browser, `http://127.0.0.1:${server.address().port}/`, image, "tms", "40");
-  const lcd = () => page.locator("#lcd").textContent();
+  const lcd = () => page.locator("[data-testid=lcd]").textContent();
   const screen = () => page.evaluate(() => globalThis.tecos.screen().filter((l) => l.trim()));
   const prompt = () => page.waitForFunction(() => /^A(:[A-Z0-9]+)?>\s*$/.test(globalThis.tecos?.screen().filter((l) => l.trim()).at(-1) ?? ""), null, { timeout: 15000 });
   await page.waitForFunction(() => globalThis.tecos?.screen().some((l) => /^A:?[A-Z]*>\s*$/.test(l)), null, { timeout: 15000 });
-  await page.click("#tms");
-  await page.keyboard.type("unload\n");
-  await prompt();
+  await page.click("[data-testid=tms]");
   await page.keyboard.type("tbug nops\n", { delay: 80 });
-  await page.waitForFunction(() => document.getElementById("lcd").textContent.includes("TBUG Tab Fn+1 Help"), null, { timeout: 15000 });
+  await page.waitForFunction(() => document.querySelector("[data-testid=lcd]").textContent.includes("TBUG Tab Fn+1 Help"), null, { timeout: 15000 });
   await page.waitForTimeout(1500); // The hint goes.
   return { page, errors, lcd, screen, prompt };
 }
 
 test("one arrow typed with the screen focused moves TBUG's Code selection once", { timeout: 120_000 }, async (t) => {
   const { page, errors, lcd } = await stopped(t);
-  await page.click("#tms"); // The screen, not the LCD.
+  await page.click("[data-testid=tms]"); // The screen, not the LCD.
   await page.keyboard.press("c", { delay: 100 }); // Code.
-  await page.waitForFunction(() => document.getElementById("lcd").textContent.includes("0100>NOP"), null, { timeout: 15000 });
+  await page.waitForFunction(() => document.querySelector("[data-testid=lcd]").textContent.includes("0100>NOP"), null, { timeout: 15000 });
   await page.waitForTimeout(1200); // The title goes.
   await page.keyboard.press("ArrowDown", { delay: 100 });
   await page.waitForTimeout(3000); // Long enough for a key left down to run on.
@@ -55,9 +53,9 @@ test("one arrow typed with the screen focused moves TBUG's Code selection once",
 
 test("after quitting TBUG with the LCD focused, keys typed quickly reach the prompt", { timeout: 120_000 }, async (t) => {
   const { page, errors, screen, prompt } = await stopped(t);
-  await page.locator("#lcd").click(); // The LCD, as when driving TBUG.
+  await page.locator("[data-testid=lcd]").click(); // The LCD, as when driving TBUG.
   await page.keyboard.press("q", { delay: 100 });
-  await page.waitForFunction(() => document.getElementById("lcd").textContent.includes("Quit TBUG? Y/N"), null, { timeout: 15000 });
+  await page.waitForFunction(() => document.querySelector("[data-testid=lcd]").textContent.includes("Quit TBUG? Y/N"), null, { timeout: 15000 });
   await page.keyboard.press("y", { delay: 100 });
   await prompt();
   await page.keyboard.type("dir a:\n"); // No delay: keys overlap as in fast typing.

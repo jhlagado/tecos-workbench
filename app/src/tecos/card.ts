@@ -1,7 +1,7 @@
 import { createContainer, parseContainer, volumePayload, type VolumeInfo } from "@tecos/tools/lib/container.mjs";
 import { cpmName, CpmVolume } from "@tecos/tools/lib/cpmfs.mjs";
 import { buildRecipe } from "@tecos/tools/lib/recipe.mjs";
-import { chooseText, fromCard, type TextMode } from "@viewer/text.mjs";
+import { chooseText, fromCard, type TextMode } from "@core/text.mjs";
 
 export type { TextMode };
 
@@ -67,7 +67,7 @@ export function listFiles(image: Uint8Array, index: number): CardFile[] {
 }
 
 /**
- * A file's bytes as they come off the card under MODE, the Viewer's rule: as
+ * A file's bytes as they come off the card under MODE, by the text rule: as
  * text (by its name and bytes, for "auto") it ends at its ^Z with LF line
  * ends; otherwise every byte of its whole records.
  */
@@ -88,7 +88,7 @@ export function cardName(name: string) {
 /**
  * A copy of IMAGE with FILES written to the volume, in user area 0, replacing
  * any of the same name. Under MODE, a text file goes on as CP/M text, with
- * CRLF line ends and a ^Z at its end, as the Viewer copies it.
+ * CRLF line ends and a ^Z at its end.
  */
 export function writeFiles(image: Uint8Array, index: number, files: { name: string; bytes: Uint8Array }[], mode: TextMode = "auto") {
   const copy = image.slice();

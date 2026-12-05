@@ -54,8 +54,8 @@ declare module "@tecos/tools/lib/recipe.mjs" {
   export function buildRecipe(recipe: unknown, fetchFile: (url: string) => Promise<Uint8Array>): Promise<Uint8Array>;
 }
 
-// The Viewer's rule for text files, shared until the Viewer's page goes.
-declare module "@viewer/text.mjs" {
+// The rule for text files on and off the card, from the shared core (src/text.mjs).
+declare module "@core/text.mjs" {
   export type TextMode = "auto" | "text" | "raw";
   export function chooseText(mode: TextMode, name: string, bytes: Uint8Array): boolean;
   export function fromCard(mode: TextMode, name: string, bytes: Uint8Array): Uint8Array;

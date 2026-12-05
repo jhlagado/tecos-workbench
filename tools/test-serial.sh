@@ -3,14 +3,14 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export STRICT=1
-report_dir=${TEST_REPORT_DIR:-$(mktemp -d "${TMPDIR:-/tmp}/viewer-strict.XXXXXX")}
+report_dir=${TEST_REPORT_DIR:-$(mktemp -d "${TMPDIR:-/tmp}/workbench-strict.XXXXXX")}
 test_flags=(--test --test-reporter=tap --test-concurrency=1)
-export VIEWER_TEST_ISOLATION=process
+export WORKBENCH_TEST_ISOLATION=process
 if node --test-isolation=none --version >/dev/null 2>&1; then
   test_flags+=(--test-isolation=none)
-  export VIEWER_TEST_ISOLATION=none
+  export WORKBENCH_TEST_ISOLATION=none
 fi
-printf 'strict runner: %s, per-file isolation=%s\n' "$(node --version)" "$VIEWER_TEST_ISOLATION" >&2
+printf 'strict runner: %s, per-file isolation=%s\n' "$(node --version)" "$WORKBENCH_TEST_ISOLATION" >&2
 node tools/strict-reports.mjs init "$report_dir"
 evidence_root=${TEST_EVIDENCE_DIR:-}
 while IFS= read -r -d '' test_file; do

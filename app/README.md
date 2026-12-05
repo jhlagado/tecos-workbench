@@ -1,7 +1,6 @@
 # The Workbench application
 
-The Workbench's own application, growing here beside the viewer's files until
-it reaches parity with the viewer. It has the shell every page sits in (the
+The Workbench's application. It has the shell every page sits in (the
 menu bar, the page navigation, and a status bar naming the card in the
 emulator and the state of the browser's storage) and three pages, each at its
 own hash route:
@@ -30,11 +29,11 @@ application has no card format of its own.
 
 ## The emulator
 
-The TEC-1G is the Viewer's, made a plain module, `src/emulator/emulator.mjs`:
-one machine for as long as the page is open, running Tecos's ROM through
-Tecos's own `host/machine.mjs`, with the Viewer's modules for keys, screens,
-the guest cache and saving (`@viewer`, the `src/` folder at the top of the
-repository, shared until the Viewer's page goes). The Emulator page attaches
+The TEC-1G is a plain module, `src/emulator/emulator.mjs`: one machine for as
+long as the page is open, running Tecos's ROM through Tecos's own
+`host/machine.mjs`, with the modules for keys, screens, the guest cache and
+saving from the `src/` folder at the top of the repository (`@core` in
+`vite.config.ts`), which the machine tests also use. The Emulator page attaches
 its screens, front panel and serial console to it, and the machine keeps
 running while another page is shown; the status bar names its card.
 
@@ -42,13 +41,16 @@ The emulator runs a card from the library: the one used last when it first
 starts, or the one Run in emulator names. Starting a card saves it as a new
 version, and what Tecos writes is saved into that version every few seconds,
 so the version from before the run is kept. While a card is in the emulator,
-its Card page is view-only and it can't be deleted; Change card powers off,
-puts the other card in and powers on, as on the board.
+it can't be deleted, and its Card page shows the volumes on the drives the
+running machine has them on. Files added or deleted there go on the card only
+while Tecos waits at its prompt: the change is saved, then the machine resets,
+as a reset clears Tecos's block cache. Change card powers off, puts the other
+card in and powers on, as on the board.
 
 Keys go to the TEC-1G's matrix while the machine has focus (the screens, the
 front panel, or nothing); anywhere else they are the page's, so menus and
 dialogs keep theirs. A chip on the Emulator page says which. The serial
-terminal and the phone keyboard keep their own keys, as in the Viewer.
+terminal and the phone keyboard keep their own keys.
 
 ## Building
 
@@ -71,8 +73,10 @@ npm run build    # type-check, then build into dist/
 npm run check    # drive the built pages in Chromium
 ```
 
-The build stops if Tecos's files don't match `pins.json`, by the same check the
-emulator's build uses. `npm run check` needs Playwright and Chromium on the
+The build stops if Tecos's files don't match `pins.json`, or the guest profile
+in `src/guest-profile.json` doesn't match the ROM. It writes `dist/build.json`
+last, naming both commits, whether each tree was clean and every file's hash,
+and the page's footer says which commits it was built from. `npm run check` needs Playwright and Chromium on the
 machine; it starts its own preview server on port 4173, and each run starts
 with an empty browser profile.
 

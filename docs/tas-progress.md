@@ -1,5 +1,10 @@
 # TAS progress bundle
 
+This record describes the Tecos Viewer's page and its build, `tools/build.mjs`
+and `tools/page.mjs`, which are no longer in this repository. In the Workbench
+the chain ends at `app/tecos-assets.mjs`, which places the card files under
+`app/dist/starter/`, where `test/tas-progress.test.mjs` reads `TAS.COM`.
+
 20 November 2026 (Australia/Melbourne).
 
 The former Tecos pin `318812f` shipped Thorium `7a217f9` TAS:

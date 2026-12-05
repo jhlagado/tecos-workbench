@@ -15,11 +15,11 @@ import { serializeTec1gUpdateFromRuntimeState } from "@jhlagado/debug80-runtime/
 import { Machine, symbolsFromD8 } from "@tecos/host/machine.mjs";
 import { needsStarter, prepareCard } from "@tecos/host/card.mjs";
 import { parseContainer } from "@tecos/tools/lib/container.mjs";
-import { keyInput, keyText, pumpKeys, queueInput, resetKeys } from "@viewer/keys.mjs";
-import { Persistence } from "@viewer/persistence.mjs";
-import { bindGuestProfile, GuestCacheObserver } from "@viewer/guest-cache.mjs";
-import { isText80, renderText80, renderTms } from "@viewer/tms.mjs";
-import { createLcdRenderer } from "@viewer/lcd.mjs";
+import { keyInput, keyText, pumpKeys, queueInput, resetKeys } from "@core/keys.mjs";
+import { Persistence } from "@core/persistence.mjs";
+import { bindGuestProfile, GuestCacheObserver } from "@core/guest-cache.mjs";
+import { isText80, renderText80, renderTms } from "@core/tms.mjs";
+import { createLcdRenderer } from "@core/lcd.mjs";
 import { beginRun, cardToRun, endRun, provideRunningImage, readImage, saveRun } from "@/cards/store";
 import { starterCard } from "@/tecos/card";
 

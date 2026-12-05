@@ -12,7 +12,7 @@ import { fromTecos } from "../lib/root.mjs";
 import { open, serve } from "../lib/serve.mjs";
 import { bookSource } from "./book.mjs";
 
-test("TBUG launches, steps and resumes in the Viewer", { timeout: 90_000 }, async (t) => {
+test("TBUG launches, steps and resumes in the Workbench", { timeout: 90_000 }, async (t) => {
   const image = await card();
   const volume = findVolume(parseContainer(image), "A");
   const disk = new CpmVolume(volumePayload(image, volume), volume.g, { readOnly: false });
@@ -29,31 +29,28 @@ test("TBUG launches, steps and resumes in the Viewer", { timeout: 90_000 }, asyn
   t.after(() => browser.close());
   const url = `http://127.0.0.1:${server.address().port}/`;
   const { page, errors } = await open(browser, url, image, "tms", "40");
-  const lcd = (text) => page.waitForFunction((s) => document.getElementById("lcd").textContent.includes(s), text, { timeout: 12000 }).catch(async (e) => { throw new Error(`LCD for ${text}: ${JSON.stringify(await page.locator("#lcd").textContent())}`, { cause: e }); });
+  const lcd = (text) => page.waitForFunction((s) => document.querySelector("[data-testid=lcd]").textContent.includes(s), text, { timeout: 12000 }).catch(async (e) => { throw new Error(`LCD for ${text}: ${JSON.stringify(await page.locator("[data-testid=lcd]").textContent())}`, { cause: e }); });
   const prompt = (command = "") => page.waitForFunction((expected) => {
     const lines = globalThis.tecos?.screen().filter((line) => line.trim()) ?? [];
     return /^A(:[A-Z0-9]+)?>\s*$/.test(lines.at(-1) ?? "")
       && (!expected || lines.at(-2)?.toLowerCase().endsWith(expected));
   }, command, { timeout: 12000 });
   /** Wait for a first stop at 0100h: Registers or Code, whichever TBUG shows first. */
-  const entry = () => page.waitForFunction(() => /PC[ >]0100|0100>/.test(document.getElementById("lcd").textContent), null, { timeout: 15000 });
+  const entry = () => page.waitForFunction(() => /PC[ >]0100|0100>/.test(document.querySelector("[data-testid=lcd]").textContent), null, { timeout: 15000 });
   await page.waitForFunction(() => globalThis.tecos?.screen().some((line) => /^A:?[A-Z]*>\s*$/.test(line)), null, { timeout: 12000 });
-  await page.click("#tms");
-  // Release the shell before allocating the resident debugger.
-  await page.keyboard.type("unload\n");
-  await prompt();
+  await page.click("[data-testid=tms]");
   await page.keyboard.type("tas step\n", { delay: 80 });
   await page.waitForFunction(() => {
     const lines = globalThis.tecos.screen().filter((line) => line.trim());
     return /^A(:[A-Z0-9]+)?>\s*$/.test(lines.at(-1)) && lines.some((line) => /STEP.COM written/.test(line));
   }, null, { timeout: 12000 });
-  await page.click("#tms");
+  await page.click("[data-testid=tms]");
   await page.keyboard.type("tbug step\n", { delay: 80 });
   await entry().catch(async (error) => {
-    throw new Error(`Entry stop missing. LCD: ${await page.locator("#lcd").textContent()}\n${await page.evaluate(() => globalThis.tecos.screen())}`, { cause: error });
+    throw new Error(`Entry stop missing. LCD: ${await page.locator("[data-testid=lcd]").textContent()}\n${await page.evaluate(() => globalThis.tecos.screen())}`, { cause: error });
   });
-  await page.locator("#lcd").click();
-  const video = () => page.locator("#tms").evaluate((canvas) => canvas.toDataURL());
+  await page.locator("[data-testid=lcd]").click();
+  const video = () => page.locator("[data-testid=tms]").evaluate((canvas) => canvas.toDataURL());
   const videoAtEntry = await video();
   const key = async (name) => {
     await page.keyboard.press(name, { delay: 100 });
@@ -61,9 +58,9 @@ test("TBUG launches, steps and resumes in the Viewer", { timeout: 90_000 }, asyn
   };
   /** Press NAME and wait until the LCD shows its effect. */
   const keyThen = async (name) => {
-    const before = await page.locator("#lcd").textContent();
+    const before = await page.locator("[data-testid=lcd]").textContent();
     await key(name);
-    await page.waitForFunction((b) => document.getElementById("lcd").textContent !== b, before, { timeout: 5000 });
+    await page.waitForFunction((b) => document.querySelector("[data-testid=lcd]").textContent !== b, before, { timeout: 5000 });
   };
   await key("r"); // Registers, whichever view the first stop shows.
   await lcd("PC>0100");
@@ -81,8 +78,10 @@ test("TBUG launches, steps and resumes in the Viewer", { timeout: 90_000 }, asyn
   await lcd("PC>0103");
   await key("c"); // Code.
   await lcd("0103>PUSH HL");
+  const focused = () => page.evaluate(() => { const e = document.activeElement; return e && `${e.tagName}#${e.dataset.testid ?? ""}.${e.className}`; });
+  const before = await focused();
   await key("Tab");
-  assert.equal(await page.evaluate(() => document.activeElement?.tagName), "BODY", "Tab is sent to the matrix");
+  assert.equal(await focused(), before, "Tab is sent to the matrix, and focus stays");
   await key("Shift+Tab"); // And back to Code.
   await lcd("0103>PUSH HL");
   // Code keeps its window while PC stays in it, and a label row never
@@ -130,16 +129,16 @@ test("TBUG launches, steps and resumes in the Viewer", { timeout: 90_000 }, asyn
   await lcd("Quit TBUG? Y/N");
   await key("y");
   await prompt();
-  await page.locator("#lcd").click();
-  await page.locator("#tms").click();
-  assert.equal(await page.evaluate(() => document.activeElement?.tagName), "BODY", "neither display takes keyboard focus");
+  await page.locator("[data-testid=lcd]").click();
+  await page.locator("[data-testid=tms]").click();
+  assert.equal(await page.evaluate(() => document.activeElement?.tagName), "DIV", "neither display takes keyboard focus: the machine does");
   {
-    await page.click("#tms");
+    await page.click("[data-testid=tms]");
     await page.keyboard.type("tbug line\n", { delay: 80 });
     await entry(); // The first stop, in whichever view TBUG opens.
-    await page.locator("#lcd").click();
+    await page.locator("[data-testid=lcd]").click();
     await key("F5"); // A line read under TBUG is the program's own.
-    await page.click("#tms");
+    await page.click("[data-testid=tms]");
     await page.keyboard.type("ABC\n", { delay: 100 });
     await page.waitForFunction(() => globalThis.tecos.screen().some((line) => /^RESULT=ABC\s*$/.test(line)), null, { timeout: 12000 });
     await lcd("Program ended");

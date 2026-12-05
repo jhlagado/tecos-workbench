@@ -1,34 +1,51 @@
 # Tecos Workbench
 
-A web application for building and managing the TEC-1G's SD cards and their files, with the TEC-1G running Tecos as one of its pages.
+A web application for building and managing the TEC-1G's SD cards and their
+files, with the TEC-1G running Tecos as one of its pages. Everything runs in the
+browser: the cards are kept in the browser's own storage, and nothing is sent
+anywhere.
 
-The Workbench starts from the Tecos viewer's files. Until it reaches parity, what follows describes the viewer, and the live demo stays at the viewer's address.
+It has three pages:
 
-[Open the live demo](https://jhlagado.github.io/tecos-viewer/).
-GitHub Pages serves the standalone build from the `gh-pages` branch. Its
-[build details](https://jhlagado.github.io/tecos-viewer/build-info.json) identify
-the Viewer source and firmware pin. Changes to `main` need a new demo build
-before they appear on that site.
+- **Cards**, the front page: the card library. New starter card, New blank
+  card, Import image and Duplicate add cards; Export image saves one to disk as
+  `NAME.img`. The browser keeps the last three versions of each card.
+- **Card**: one card's volumes and files. Upload adds files to the volume
+  shown, Download takes them off, and Delete removes them. The Copy as control
+  says whether a file goes as CP/M text or as it is.
+- **Emulator**: the TEC-1G running a card from the library, with its PICO9918
+  screen or GLCD, LCD, front panel and serial terminal. It keeps running while
+  another page is shown.
+
+The Workbench will be published at `workbench.tec-os.org`. Until then, the
+Tecos Viewer, the page the Workbench started from, stays at
+[jhlagado.github.io/tecos-viewer](https://jhlagado.github.io/tecos-viewer/),
+with its standalone single page and its Preview. A card kept in the Viewer
+stays there, as browsers keep each site's storage apart: export it from the
+Viewer and import it here. [app/README.md](app/README.md) describes the
+application's code and [Reading the Workbench](docs/reading.md) follows it
+through its files.
+
+## The TEC-1G
 
 The starter card includes Tutankhamen's Snake and the standalone `MON3.SVC`.
 Running the MON-3 examples from Tecos needs a compatible runner.
-The page has one keyboard, as the TEC-1G has one matrix: arrow keys reach the
-matrix keyboard from anywhere on the page but the serial pane and its controls.
-Page Up, Page Down, Home and End reach the machine as Fn with an arrow (on a
-Mac those keys are fn with an arrow already), which Tecos sends as
-`ESC [ 5 ~`, `ESC [ 6 ~`, `ESC [ H` and `ESC [ F`; Shift with an arrow is
-`ESC [ 1 ; 2` and the arrow's letter, and Shift with Tab is back-tab, `ESC [ Z`. Option (Alt) with a letter is Ctrl with it,
-for the Ctrl keys macOS keeps for itself. On the matrix, Ctrl with a letter is that
-letter's key held with Ctrl, as on the board, so `^C` breaks and TED's `^C` copies.
-To rebuild the game, run `TAS SNAKE9 SNAKE9.BIN` from the Tecos prompt.
+The machine has one keyboard, as the TEC-1G has one matrix: while the machine
+has focus, keys go to the matrix keyboard whichever display was clicked, and a
+chip on the Emulator page says where keys go. The serial terminal and the phone
+keyboard keep their own. Page Up, Page Down, Home and End reach the machine as
+Fn with an arrow (on a Mac those keys are fn with an arrow already), which Tecos
+sends as `ESC [ 5 ~`, `ESC [ 6 ~`, `ESC [ H` and `ESC [ F`; Shift with an arrow
+is `ESC [ 1 ; 2` and the arrow's letter, and Shift with Tab is back-tab,
+`ESC [ Z`. Option (Alt) with a letter is Ctrl with it, for the Ctrl keys macOS
+keeps for itself. On the matrix, Ctrl with a letter is that letter's key held
+with Ctrl, as on the board, so `^C` breaks and TED's `^C` copies. To rebuild
+the game, run `TAS SNAKE9 SNAKE9.BIN` from the Tecos prompt.
 
-[Reading the source](docs/reading.md) follows page startup, the controls, card
-storage and the build through their files.
-
-New sessions use 40 columns. Saved 32, 40 or 80-column preferences are retained.
-The **Columns** selector provides all three choices. Changing Columns or Display
-restarts the machine and restores the card's default drives and startup. Missing, invalid or
-unavailable saved preferences use 40 columns.
+New sessions use 40 columns. Saved 32, 40 or 80-column preferences are
+retained. The **Columns** selector provides all three choices. Changing
+Columns or Display restarts the machine and restores the card's default drives
+and startup. Missing, invalid or unavailable saved preferences use 40 columns.
 
 The firmware pin is Tecos `e191bbd`, ABI 6.1 with the character LCD services and the RAM service entry at `BF40h`, MRUN.COM beside the standalone `MON3.SVC`, with every program on the card saying Tecos, whose banner says "Tecos 0.1 for TEC-1G", with TBUG from tbug `8062628` (`tbug NAME`, F1 for help, the Labels view, no key repeats, the first stop in Code), a bare service name read from A: as a COM is, BOUNCE titled BAZ BASIC, BAZC, the BASIC compiler under its new name, `TAS.COM` on every A: volume, the CCP's own pager, 96-byte line history, `CLS` and the prompt `A:SYSTEM>` naming the drive's volume, with or without the shell (ABI 5.6, `TN_PAGE` and `TN_PRMPT`), Shift-Tab as back-tab, with the packed ROM font (glyphs through service 17), services claiming RST 7 alone,
 the COM launch vector `COMVEC`, the ROM's name parser exported as `TN_PARSE` (ABI 5.4) and F1-F10 on Fn with a digit key, Page Up, Page Down, Home and End on Fn with an arrow and Shift with an arrow sent as xterm sends it, with the five-volume starter card (SYSTEM, ASM,
@@ -40,7 +57,7 @@ in 12 pages, TED from TED `b2f98bc`, with F9 to build and F5 to run, which keeps
 which takes several statements on a line and writes Intel HEX, and BAZC, the compiler, from Baza `3f31488` with its runtime from the same commit
 and `BOUNCE.BAS` from Baza `7beac04`, BAZ, the BASIC interpreter, from Baza `3f31488`, with the card's `BOUNCE.BAS` and
 `TIMES.BAS` in the BASIC style, and the Compact font's notices shipped beside
-and inside the page. Tecos builds one card, and the page runs it: the starter
+in the Workbench's footer. Tecos builds one card, and the emulator runs it: the starter
 card, 14 MiB, of six volumes on three drives: SYSTEM on A:, WORK (8 MiB,
 empty, the work disk) on B:, and the themed volumes ASM, BASIC, MON3 and
 GAMES, which `CD A:NAME` puts on A:; C: is a spare drive. Every A: volume
@@ -67,8 +84,6 @@ has the rest. The shell's eleven pages leave 43,776 bytes of TPA
 with three drives (the word at `0006h` is `AC00h`), seven pages more than the
 eighteen-page shell left. `DIR`, `COPY` and `SERVICES` live in an overlay the
 shell reads from its own file, on the drive it was loaded from, when one of them runs.
-Qualification remains in progress.
-The hosted build details identify the version currently available online.
 After `CD A:ASM`, `TAS DEMO` then `DEMO` build and run the
 hardware demo, and `TED DEMO.ASM` reads it; `TAS SAMPLE` and `SAMPLE` build
 and run a first program. After `CD A:BASIC`, `BAZC TIMES` and `TIMES` build one in BASIC, and `BAZC
@@ -96,25 +111,28 @@ The listing uses ten-step line numbers, uppercase keywords and lowercase
 variables, leaving room for reader experiments. The assembly Caverns80
 comparison remains development-only.
 
-If this browser already holds a card, download it before selecting **New
-starter card** to receive the refreshed files. Reloading alone preserves your
-existing card. The firmware tests include a complete quest, a 54-room tour and
-the exact TED copy/edit/save/build/run/reopen exercise; these are emulator
-results. Physical-board and author gameplay review remain separate.
+A starter card made before an update keeps its files: New starter card makes
+one with the refreshed files, and Export image keeps a copy of the old one.
+The firmware tests include a complete quest, a 54-room tour and the exact TED
+copy/edit/save/build/run/reopen exercise; these are emulator results.
+Physical-board and author gameplay review remain separate.
 
 Saved cards with `SHELL.SVC` retain that copy. The eleven-page shell needs a
 ROM at ABI 5.4 or later and refuses to install on an older one.
 
-The card line under SD card and the Drive list show each volume on the drive
-the running machine has it on, so after `CD D:GAMES` they show `D: GAMES`. A
-reset keeps the drives as `CD` left them. After `CD A:GAMES`, a reset can
-give the bare `A>` on GAMES. The ROM's `CD ?`, `CD A:SYSTEM` and `SHELL.SVC`
-restore the shell. The prompt always returns to user area 0. Power cycle restores the card's default drives and startup.
+## Drives and the card in the emulator
 
-A browser that already holds a card keeps it; press New starter card for
-this one. A card with no `SHELL.SVC` on A: and no `MON3.SVC` that is entered
-as it installs, as a card saved before the shell is, is brought up to date as
-the page powers it on: it gets the starter card's `SHELL.SVC`, and the
+The Emulator page's drives line, and the running card's Card page, show each
+volume on the drive the running machine has it on, so after `CD D:GAMES` they
+show `D: GAMES`. A reset keeps the drives as `CD` left them. After
+`CD A:GAMES`, a reset can give the bare `A>` on GAMES. The ROM's `CD ?`,
+`CD A:SYSTEM`, `USER 0` and `SHELL.SVC` restore the shell; the Emulator page
+says so under **Recover the shell**. Power cycle restores the card's default
+drives and startup.
+
+A card with no `SHELL.SVC` on A: and no `MON3.SVC` that is entered as it
+installs, as a card saved before the shell is, is brought up to date as the
+emulator powers it on: it gets the starter card's `SHELL.SVC`, and the
 starter's `MON3.SVC` in place of its own if it has one, and `SHELL.SVC` goes
 first in `STARTUP.CMD`. The serial pane says what was written, and the card's
 other files and its volumes are as they were. So taking off both `SHELL.SVC`
@@ -124,72 +142,78 @@ ROM's bare prompt. If the files can't be written, a full A: for one, or the
 starter card can't be fetched, the card boots without the shell and the serial
 pane says why; the next power-on tries again.
 
-The saving panel under SD card reports three separate stages:
+Starting a card in the emulator saves it as a new version, and what Tecos
+writes is saved into that version every few seconds, so the version from
+before the run is kept. While a card is in the emulator it can't be deleted.
+Files added or deleted on its Card page go on the card only while Tecos waits
+at its prompt: the change is saved, then the machine resets, as a reset clears
+Tecos's block cache. Change card powers off, puts the other card in and powers
+on, as on the board.
 
-- **Guest cache** reports a pending-block count at validated firmware boundaries.
-  “Last check” describes an earlier observation; “unavailable” means the page
-  cannot validate this firmware or memory state. A zero count does not prove
-  that an application closed its file.
-- **Card image** is the current emulated SD contents. File browsing and
-  **Download image** read these bytes, excluding pending guest RAM and an
-  application's unclosed buffers or directory information.
-- **Browser storage** shows pending, saving, saved, failed or protected state.
-  “Saved card image in this browser” follows a completed IndexedDB transaction
-  for the current card bytes. It can appear alongside pending guest data.
+## Saving
 
-The page attempts autosaves at two-second intervals; this is a retry opportunity,
-not a completion deadline. A failed save leaves the card in memory and keeps its
-failure visible while retrying. If a stored record cannot be read or parsed,
-saving stays disabled to protect it, including after Open image, New starter
-card or imports. Download image keeps the session's card bytes; reload retries
-the protected read. Browser storage can fail or be cleared.
+The Emulator page reports two separate facts:
+
+- **Guest cache** reports a pending-block count at validated firmware
+  boundaries. "Last check" describes an earlier observation; "unavailable"
+  means the emulator cannot validate this firmware or memory state. A zero
+  count does not prove that an application closed its file.
+- **Browser storage** shows pending, saving, saved or failed. "Saved in this
+  browser" follows a completed IndexedDB transaction for the current card
+  bytes. It can appear alongside pending guest data.
+
+The card image is the current emulated SD contents. File browsing, Download and
+Export image read these bytes, excluding pending guest RAM and an
+application's unclosed buffers or directory information. Saving is attempted
+every two seconds; this is a retry opportunity, not a completion deadline. A
+failed save leaves the card in memory and keeps its failure visible while
+retrying. Browser storage can fail or be cleared, so export the cards you
+want to keep.
 
 Tecos separately holds pending writes in the machine's memory. OS calls
 prioritise that work, combining changes to the same block while queued.
-Required input tries to drain pending writes before waiting. Failed acknowledged
-data writes stay pending and are reported for retry. A rejected directory update
-is not published; a prompt alone cannot certify a failed flush. Housekeeping is
-cooperative: it cannot run while a program keeps the CPU without calling the OS.
-It does not complete an application's unclosed file or promise crash-proof storage.
-The page never advances a paused guest to inspect or flush it.
+Required input tries to drain pending writes before waiting. Failed
+acknowledged data writes stay pending and are reported for retry. A rejected
+directory update is not published; a prompt alone cannot certify a failed
+flush. Housekeeping is cooperative: it cannot run while a program keeps the
+CPU without calling the OS. It does not complete an application's unclosed
+file or promise crash-proof storage. The emulator never advances a paused
+guest to inspect or flush it.
 
 If disk state cannot be rebuilt, `Disk reset failed` / `Enter retries` waits
-for Enter before normal commands resume. Reset, Power cycle, New starter card,
-Open image, Copy file to drive and a change of Columns or Display restart the
-machine and discard writes still in its RAM cache and unclosed application work.
-Check and resolve disk errors before restarting. Copy file stages and saves the
-changed card when browser saving is available, then resets the guest. New starter
-card and Open image also replace the card. The saving panel reports stages rather
-than an overall guarantee that every application change has been saved.
+for Enter before normal commands resume. Reset, Power cycle, Change card, a
+change to the running card's files and a change of Columns or Display restart
+the machine and discard writes still in its RAM cache and unclosed application
+work. Check and resolve disk errors before restarting.
 
-Copy is disabled while a card operation is running or the current drive selection
-cannot be read safely. Its availability line is separate from save and error
-status. If the guest leaves input wait while a file picker is open, Copy can
-still refuse without reading the files or changing the card; return to console
-input and select the files again. Availability does not certify a flushed cache.
+## Building and testing
 
 [Qualification](docs/qualification.md) records the pin, its ROM and the tests
-that pass on it.
+that passed on it.
 
-Tecos is a submodule at `tec-os/`, and its commit there is the pin. The page imports Tecos's machine, card and recipe libraries
-from it and holds no copy of them. The viewer installs nothing of its own: the runtime, esbuild and Playwright resolve from
-`tec-os/node_modules`, which `npm run tecos` installs. `pins.json` holds the SHA-256 of the ROM, of each file on the card and of the starter recipe's canonical form,
-as Tecos's build at the pin gives them.
+Tecos is a submodule at `tec-os/`, and its commit there is the pin. The
+Workbench imports Tecos's machine, card and recipe libraries from it and holds
+no copy of them. `pins.json` holds the SHA-256 of the ROM, of each file on the
+card and of the starter recipe's canonical form, as Tecos's build at the pin
+gives them. The application's own dependencies are in `app/`; the tests take
+the runtime, esbuild and Playwright from `tec-os/node_modules`, which
+`npm run tecos` installs.
 
 `npm run tecos` needs read access to seven repositories: jhlagado/tecos, the `tec-os` submodule, at the pin, and the six its
 inputs come from, at the commits Tecos's `test/inputs.json` pins: jhlagado/tas (`e153f0b` for `TAS.COM` and the runner),
 jhlagado/ted (`716ce03` for `TED.COM`), jhlagado/baza (`5ddbc30` for the compiler, the runtime and `BAZ.COM`, `7beac04` for
 BOUNCE), jhlagado/tbug (`8062628` for `TBUG.SVC` and `TBUG.HLP`, its Preview build), jhlagado/tecos-mon3 (`332379b` for
-`MON3.SVC` and `MRUN.COM`) and jhlagado/debug80-tec1g-mon3 (`000c052`, MON-3's ROM and sources). Without that access, supply the inputs in `tec-os/.inputs/`, or use the [live demo](https://jhlagado.github.io/tecos-viewer/).
+`MON3.SVC` and `MRUN.COM`) and jhlagado/debug80-tec1g-mon3 (`000c052`, MON-3's ROM and sources). Without that access, supply the inputs in `tec-os/.inputs/`.
 
 ```
-git clone --recurse-submodules https://github.com/jhlagado/tecos-viewer.git
-npm run page
-npm start
+git clone --recurse-submodules https://github.com/jhlagado/tecos-workbench.git
+cd tecos-workbench
+npm run tecos
+npm --prefix app install
+npm run dev
 ```
 
-Open `http://localhost:8765`. For an existing build, just run `npm start`.
-The local server uses esbuild from the submodule; Python is not needed.
+`npm run dev` serves the application with Vite, at the address it prints.
 
 Tecos builds its ROM, card files and services with TAS, run on the host from TAS's runner. `npm run tecos` takes the
 runner from `TECOS_TAS_HOST` when set, else `tec-os/.inputs/tas-host`; when neither is there it clones TAS at the runner commit Tecos pins into `tec-os/.inputs/tas-host` and installs its dependencies, as
@@ -202,24 +226,23 @@ Tecos's README describes, and Tecos checks the runner against its pins.
   each from its variable there (`TAS_COM`, `BAZC_COM` and the rest) when set, else `tec-os/.inputs/`, else a pinned sibling checkout
   beside `tec-os/`, as Tecos's README says, else fetches it, and refuses any that differs from its pin. To supply the files
   without fetching them, put them in `tec-os/.inputs/` or name them in those variables.
-- `npm run web` bundles the page into `dist/`, with the ROM, the card's files and `FONT-NOTICES.txt`; the font notices also appear in the
-  page. It writes `dist/build.json` last, naming both commits, whether each tree was clean and every file's hash.
-- `npm run page` runs both, then writes `dist/tec-os-viewer.html`, one page with everything embedded, labelled with this
-  repository's commit and Tecos's. It refuses, naming the cause, unless `dist/build.json` records a clean build of the current
-  commits and every file in `dist/` still matches it.
-- `npm run preview` runs `npm run page`, then stages the Viewer Preview in `dist/preview/`: `index.html`, the page, and
-  `build-info.json`, which names both commits, the ROM's hash and ABI, the storage name and each outside component's commit and
-  hash, all read from the build. A clean `--recurse-submodules` checkout of the same commits gives the same bytes. To publish,
-  copy both files into `preview/` on `gh-pages` in one commit.
+- `npm run build` builds the application into `app/dist/`. It stops, naming
+  the cause, if Tecos's files don't match `pins.json` or the guest profile
+  doesn't match the ROM. It places the ROM, its symbols, the starter recipe and
+  the card's files beside the page, puts the build label and the Compact font's
+  notices in the page's footer, and writes `app/dist/build.json` last, naming
+  both commits, whether each tree was clean and every file's hash.
+- `npm run preview` serves that build; `npm run check` drives it in Chromium.
 - After moving the `tec-os` pin, `node tools/guest-profile.mjs --rebind` binds `src/guest-profile.json` to the new ROM. It prints
   each changed byte of the observed code; commit the result only when every change is an address operand.
-- `npm test` runs every test; `npm run quick` runs the bundle and the serial board's boot, in seconds. Both need `npm run tecos` first.
+- `npm test` builds the application and runs every test against it;
+  `npm run quick` runs the bundle and the serial board's boot, in seconds. Both
+  need `npm run tecos` and the application's `npm install` first.
 
 Browser tests normally use Playwright's installed Chromium. Where browser
 downloads are unavailable, `TEST_CHROMIUM=/usr/bin/chromium npm test` selects
 an installed real Chromium explicitly. Record its version with the test result;
 this is not qualification of Playwright's separately distributed browser build.
-
 
 For a complete strict run under Origo's shared memory guard, use
 `TEST_CHROMIUM=/path/to/chromium npm run test:strict`. Each test entry file
@@ -228,7 +251,7 @@ input requirements. The enclosing guard covers the entire suite. Set
 `TEST_REPORT_DIR` to a fresh empty directory to retain every per-file TAP
 and the verified `full-suite.json` aggregate; otherwise a temporary directory
 is created. Missing, changed, incomplete, failed or skipped evidence refuses
-qualification. Normal `npm test` is unchanged.
+qualification.
 
 Browser save and stored-card scenarios have individual entry files so each
 scenario has its own process lifetime. Shared helpers register no tests.
@@ -237,11 +260,10 @@ the native storage transaction completes.
 
 ## TBUG, the LCD debugger
 
-The page's card carries TBUG.SVC and TBUG.HLP on every A: volume. At the
-prompt, type `unload`, then `tbug name` for a COM on the card, such as
-`tbug step`; from B:, `tbug step` still finds A:TBUG.SVC. TBUG's first
-stop opens in Code. Keys typed anywhere on the page but the serial pane, the
-phone keyboard and the page's controls go to the matrix with their Shift or
+The starter card carries TBUG.SVC and TBUG.HLP on every A: volume. At the
+prompt, type `tbug name` for a COM on the card, such as `tbug step`; from B:, `tbug step` still finds A:TBUG.SVC. TBUG's first
+stop opens in Code. Keys typed while the machine has focus, the serial pane and the
+phone keyboard aside, go to the matrix with their Shift or
 Ctrl, whichever display was clicked, and F1 to F10 go as Fn with a digit (F10
 as Fn+0), as on the TEC-1G. On a Mac, press fn with the F-key unless the
 keyboard sends standard function keys. The matrix doesn't repeat: a key held
@@ -263,8 +285,8 @@ is one press, and it lifts at its keyup. TBUG's keys:
 - Ctrl+Esc held breaks in at the next BDOS call, during F7 and F6 too. The [TBUG book](https://tec-os.org/tbug/) walks through a first
 session.
 
-The TBUG browser tests are outside `npm test`. Run them with
-`TEST_CHROMIUM=/usr/bin/chromium node --test test/tbg/*.test.mjs`. The first
+The TBUG browser tests, in `test/tbg/`, are part of `npm test`. The first
 assembles the book's STEP.ASM with TAS on the card, starts it with `tbug step`, steps,
 sets a breakpoint and checks the labels from STEP.TBG. The second drives Code,
-G, Esc, F5 to a line, step out and the help pages.
+G, Esc, F5 to a line, step out and the help pages, and the third the one keyboard
+shared by the screen and the LCD.

@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import { runInNewContext } from 'node:vm';
 import { A00 } from '../src/lcd-a00.mjs';
+import { createContainer } from '../tec-os/tools/lib/container.mjs';
+import { emulatorHarness, stubLibrary } from './lib/emulator-harness.mjs';
 import { renderLcd, createLcdRenderer, lcdText, LCD_WIDTH, LCD_HEIGHT, LCD_BACKGROUND as BG, LCD_FOREGROUND as FG } from '../src/lcd.mjs';
 
 const image = () => ({ width: LCD_WIDTH, height: LCD_HEIGHT, data: new Uint8ClampedArray(LCD_WIDTH * LCD_HEIGHT * 4) });
@@ -111,11 +111,13 @@ test('repeated state updates do not restart 500ms cursor phases', () => {
   r.update({ lcdState: { cursorBlink: false, displayOn: true } }, 1200); glyph(c.image, 0, 0, Array(8).fill(0));
 });
 
-test('the actual page frame advances LCD blink while guest execution is paused', () => {
+test('the emulator\'s frame advances LCD blink while guest execution is paused', async () => {
   const c = canvas(), r = createLcdRenderer(c); r.update({ lcd: blank(), lcdState: { cursorBlink: true } }, 0);
-  const source = readFileSync(new URL('../src/main.mjs', import.meta.url), 'utf8');
-  const body = (name) => { const start = source.indexOf(`function ${name}(`); return source.slice(start, source.indexOf('\n}\n', start) + 3); }, fn = body('frame') + body('advance');
-  const context = { state: { machine: { step() { throw Error('paused CPU executed'); } }, running: false }, last: 0, cyclesWindow: 0, windowStart: 0, lcdRenderer: r, refreshGuestStatus() {}, refreshCopyAvailability() {}, requestAnimationFrame() {} };
-  runInNewContext(fn + '\nthis.frame=frame;', context); context.frame(500);
+  const { emulator, internals } = await emulatorHarness({ store: stubLibrary({ a: createContainer([{ geometry: 'G1M', label: 'SYSTEM', mount: 'A' }]) }) });
+  await emulator.insert('a');
+  internals.state.machine.step = () => { throw Error('paused CPU executed'); };
+  emulator.setRunning(false);
+  internals.setView({ lcd: r });
+  internals.frame(500);
   glyph(c.image, 0, 0, Array(8).fill(0));
 });

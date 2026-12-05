@@ -21,12 +21,12 @@ test("TBUG's Code, stepping and help keys work on the standard card", { timeout:
   t.after(() => browser.close());
   const url = `http://127.0.0.1:${server.address().port}/`;
   const { page, errors } = await open(browser, url, image, "tms", "40");
-  const text = () => page.locator("#lcd").textContent();
-  const lcd = (s) => page.waitForFunction((x) => document.getElementById("lcd").textContent.includes(x), s, { timeout: 15000 })
+  const text = () => page.locator("[data-testid=lcd]").textContent();
+  const lcd = (s) => page.waitForFunction((x) => document.querySelector("[data-testid=lcd]").textContent.includes(x), s, { timeout: 15000 })
     .catch(async (e) => { throw new Error(`waiting for ${JSON.stringify(s)}; LCD: ${JSON.stringify(await text())}`, { cause: e }); });
   const prompt = () => page.waitForFunction(() => /^A(:[A-Z0-9]+)?>\s*$/.test(globalThis.tecos?.screen().filter((l) => l.trim()).at(-1) ?? ""), null, { timeout: 15000 });
   /** Wait for a first stop at 0100h: Registers or Code, whichever TBUG shows first. */
-  const entry = () => page.waitForFunction(() => /PC[ >]0100|0100>/.test(document.getElementById("lcd").textContent), null, { timeout: 15000 });
+  const entry = () => page.waitForFunction(() => /PC[ >]0100|0100>/.test(document.querySelector("[data-testid=lcd]").textContent), null, { timeout: 15000 });
   const key = async (name) => {
     await page.keyboard.press(name, { delay: 100 });
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
@@ -35,15 +35,13 @@ test("TBUG's Code, stepping and help keys work on the standard card", { timeout:
   const keyThen = async (name) => {
     const before = await text();
     await key(name);
-    await page.waitForFunction((b) => document.getElementById("lcd").textContent !== b, before, { timeout: 5000 });
+    await page.waitForFunction((b) => document.querySelector("[data-testid=lcd]").textContent !== b, before, { timeout: 5000 });
   };
   await page.waitForFunction(() => globalThis.tecos?.screen().some((l) => /^A:?[A-Z]*>\s*$/.test(l)), null, { timeout: 15000 });
-  await page.click("#tms");
-  await page.keyboard.type("unload\n");
-  await prompt();
+  await page.click("[data-testid=tms]");
   await page.keyboard.type("tbug over\n", { delay: 80 });
   await entry(); // The first stop.
-  await page.locator("#lcd").click();
+  await page.locator("[data-testid=lcd]").click();
   await key("c"); // Code, whichever view the first stop shows.
   await lcd("0100>CALL $+16");
   await key("Enter"); // Enter follows the call.
@@ -71,11 +69,11 @@ test("TBUG's Code, stepping and help keys work on the standard card", { timeout:
   await keyThen("q"); // Q asks first.
   await lcd("Quit TBUG? Y/N");
   await key("y");
-  await page.click("#tms");
+  await page.click("[data-testid=tms]");
   await prompt();
   await page.keyboard.type("tbug rec\n", { delay: 80 });
   await entry();
-  await page.locator("#lcd").click();
+  await page.locator("[data-testid=lcd]").click();
   await key("r"); // Registers.
   await lcd("PC>0100");
   for (let i = 0; i < 5; i += 1) await key("F8");

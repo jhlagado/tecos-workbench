@@ -1,5 +1,10 @@
 # LCD and bare command receiving candidate
 
+This record describes the Tecos Viewer's page, `index.html` and `src/main.mjs`
+built by `tools/build.mjs` and `tools/page.mjs`, from which the Workbench
+started. That page and its build are no longer in this repository; the Viewer
+keeps them. The pins, ROM and card files it names are the ones recorded here.
+
 This candidate combines the LCD renderer, prompt history and exact-extension
 fixes with the published TAS and Snake9 inputs. Native `2410a75` retains
 506 free ROM bytes and the approved eighteen-page shell leaves 41,728 bytes

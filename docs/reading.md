@@ -1,7 +1,7 @@
-# Reading the viewer
+# Reading the Workbench
 
-This repository connects a browser page to the TEC-1G machine model and Tecos
-firmware. The page code is here. Firmware implementation and the shared
+This repository is a web application for the TEC-1G's SD cards, with the
+TEC-1G running Tecos as one of its pages. The application's code is here. Firmware implementation and the shared
 machine, card and file-system libraries are in the `tec-os/` submodule.
 
 ## 1. Establish the version
@@ -19,7 +19,7 @@ the document on the card for files up to 65,535 bytes, TAS from TAS `f1e4dbc`
 with chained lines and Intel HEX output, BAZC, the compiler, from Baza `3f31488` with
 its runtime from the same commit, BOUNCE from `7beac04`, BAZ, the interpreter, from `3f31488`, and the 19-page
 `MON3.SVC`. Tecos builds one card, the starter card, of five
-volumes, and the page runs it. Its `STARTUP.CMD` loads `SHELL.SVC`, which then
+volumes, and the emulator runs it. Its `STARTUP.CMD` loads `SHELL.SVC`, which then
 holds the prompt: `CD`, `COPY`, `DEL`, `DIR` with a row of name and size for
 each file, the `[more]` pager,
 the history on Up/Down and ^W/^N, and lines joined by `!` and `&`. The card also holds
@@ -35,36 +35,50 @@ recipe digests.
 ROM means read-only memory, containing the firmware image.
 
 The [Compact font and cold 40-column offer](compact-source-offer.md) is
-received in this pin. The page retains a saved width of 32, 40 or 80
+received in this pin. The emulator retains a saved width of 32, 40 or 80
 columns and uses 40 when that preference is missing, invalid or unavailable;
 a new session starts at 40.
-A newer firmware checkout elsewhere does not change this page's dependency.
+A newer firmware checkout elsewhere does not change this dependency.
 
-## 2. Follow page startup
+## 2. Follow the application's startup
 
-[index.html](../index.html) defines the controls and screen elements.
-[style.css](../style.css) supplies their presentation.
-[src/main.mjs](../src/main.mjs) connects the elements to machine state.
-Its final startup block owns the first lifecycle turn: it loads and validates
-the saved card or makes a starter, prepares the card and powers on the machine,
-attempts browser persistence, then starts the animation loop.
+[app/index.html](../app/index.html) holds the element the application renders
+into. [app/src/main.tsx](../app/src/main.tsx) follows the system's light or
+dark setting and renders [App.tsx](../app/src/App.tsx): the shell every page
+sits in, [Shell.tsx](../app/src/shell/Shell.tsx), and three pages at hash
+routes, Cards (`#/`), one Card (`#/cards/<id>`) and the Emulator
+(`#/emulator`), from [app/src/pages/](../app/src/pages/).
 
-`starterCard` fetches a recipe and builds its card through the shared library.
-`powerOnNow` prepares that card for the selected display and width, loads the
-ROM and symbols, then creates a `Machine`. The frame loop steps that machine
-and renders its state. Lifecycle requests queue before file/fetch awaits, so a
-slow earlier request cannot publish over a later choice. Guest execution is
-suppressed during each turn; the user's Pause/Run intent remains separate.
-Reset calls the existing machine's reset method. Power cycle creates a new
-machine with the current card. Columns and Display use that power-on path.
+The card library is [app/src/cards/store.ts](../app/src/cards/store.ts). It
+loads the cards from IndexedDB through [db.ts](../app/src/cards/db.ts), keeps
+the list in memory, and writes every change through: each change saves a new
+version of the card's image and drops the oldest of three. On a first visit it
+starts the library with the starter card, which
+[app/src/tecos/card.ts](../app/src/tecos/card.ts) builds from Tecos's recipe
+through Tecos's own container and CP/M libraries.
 
-The width and display preferences use browser localStorage. The card image
-uses IndexedDB, a separate browser database.
+The machine is [app/src/emulator/emulator.mjs](../app/src/emulator/emulator.mjs):
+one module, one machine, for as long as the application is open. The Emulator
+page's first `attach()` starts the card used last. `insert` checks the card,
+starts its run (which saves it as a new version), prepares it for the chosen
+display and width, loads the ROM and symbols, then creates a `Machine`. The
+frame loop steps that machine and renders its state; it keeps running while
+another page is shown, and `detach()` only lets the page's elements go.
+Lifecycle requests queue in `lifecycle()`, so a slow earlier request cannot
+publish over a later choice. Guest execution is suppressed during each turn;
+the user's Pause/Run intent remains separate. Reset calls the existing
+machine's reset method. Power cycle creates a new machine with the current
+card. Columns and Display use that power-on path. Change card powers off, puts
+the other card in and powers on.
+
+The width and display preferences use browser localStorage. The cards use
+IndexedDB, in the database `tecos-workbench`.
 
 ## 3. Connect the controls to the display
 
-The rendering, keyboard and controls sections in `main.mjs` contain the page's
-event handlers. The page has one keyboard, as the TEC-1G has one matrix: a key
+The rendering and keyboard sections of
+[emulator.mjs](../app/src/emulator/emulator.mjs) hold the machine's event
+handlers, which `attach()` adds to the Emulator page's elements. The page has one keyboard, as the TEC-1G has one matrix: a key
 typed anywhere on the page takes the matrix-keyboard route, whichever display
 was clicked, and only the serial terminal, the phone keyboard and the page's
 controls keep their keys, the serial terminal by the serial route. [src/keys.mjs](../src/keys.mjs) says what each
@@ -82,21 +96,27 @@ release nothing clears once the program ends, doesn't either. The next key
 waits as long again with no key down, so a program that reads the matrix
 itself never sees two keys go down back to back. Until startup is over, and on
 CRT: and UC1:, keys wait for Tecos's scan. Touch input passes through the
-hidden text field and the extra keys defined in `index.html`.
+hidden text field and the extra keys the Emulator page defines.
 
 [src/tms.mjs](../src/tms.mjs) renders 80-column text, 40-column text and
 Graphics I from video registers and video memory. Other modes use the runtime's
-framebuffer. `main.mjs` also draws the front-panel digits, lights and displays.
+framebuffer. `emulator.mjs` also draws the front-panel digits, lights and displays.
 PICO9918 is the main video display. GLCD is the graphics liquid crystal display.
 The firmware's console and device routines remain in `tec-os/src/` and
 `tec-os/drivers/`.
 
 ## 4. Trace a card change
 
-The card section in `main.mjs` shows each volume on the drive the running
-machine has it on, read from Tecos's `DRVIDX`, lists files, downloads images and stages imported
-files on a copy. A successful import publishes the staged card and resets the
-machine. Its storage step precedes publication when browser saving is enabled.
+The Card page, [CardPage.tsx](../app/src/pages/CardPage.tsx), shows a card's
+volumes and lists the chosen volume's files. For the card in the emulator it
+shows each volume on the drive the running machine has it on, read from
+Tecos's `DRVIDX`. Upload and Delete change a copy of the card's image through
+[card.ts](../app/src/tecos/card.ts). For a card in the library the copy is
+saved as a new version. For the card in the emulator the change goes through
+the emulator's `editCard`, and only while Tecos waits at its prompt, when it
+has written what it was writing: the changed card is saved, then the machine
+resets, as a reset clears Tecos's block cache (WB-6).
+
 [src/text.mjs](../src/text.mjs) decides, for each file copied onto or off the
 card, whether it is CP/M text. By default a file is text only when its bytes
 are: printable ASCII with TAB, LF, FF and CR, and a final ^Z, plus bytes from
@@ -106,24 +126,20 @@ nothing but ^Z and 00h follows its first ^Z, or, with no ^Z, when its 00h
 padding lies within its last record; it comes off with LF line ends.
 `.COM`, `.SVC`, `.RTL`, `.BIN` and any file with other bytes are copied as
 they are. A short binary whose bytes all happen to be text can still pass
-for text; "binary, as it is" copies it unchanged. The Copy as control forces text or
-binary instead, for Copy file to drive and for Download.
+for text; "binary, as it is" copies it unchanged. The Copy as control forces
+text or binary instead, for Upload and for Download.
 
-[src/persistence.mjs](../src/persistence.mjs) serializes owned snapshots for
-all save sources. Card epochs and revisions distinguish current bytes from an
-older completed snapshot. Writer admission captures the token and an owned copy
-before any asynchronous database open; later autosave intents coalesce rather
-than retaining another full image each tick. Staged operations hold the writer
-through transaction completion and synchronous publication. Obsolete machine
-callbacks and continuations cannot dirty or resume a replacement image.
-
-[src/store.mjs](../src/store.mjs) performs the actual IndexedDB operation. Save
-success means transaction `oncomplete`, not request success. Only completion
-for the still-current card token can produce the browser Saved label. Failures
-remain visible during retry; an unreadable stored record is protected across
-imports/replacements and the session remains in memory. File-operation errors,
-card information and persistence feedback have separate display regions, so
-periodic refreshes cannot erase a still-relevant saving failure.
+[src/persistence.mjs](../src/persistence.mjs) serializes owned snapshots of
+the running card for every save. Card epochs and revisions distinguish current
+bytes from an older completed snapshot. Writer admission captures the token and
+an owned copy before any asynchronous database open; later autosave intents
+coalesce rather than retaining another full image each tick. Staged operations
+hold the writer through transaction completion and publication. Obsolete
+machine callbacks and continuations cannot dirty or resume a replacement image.
+The emulator saves the run's writes into the run's version with `saveRun`,
+which refuses if the card is no longer in the library as the run started it.
+Save success means the IndexedDB transaction's `oncomplete`, not a request's
+success, and only completion for the still-current card shows Saved.
 
 [src/guest-cache.mjs](../src/guest-cache.mjs) passively observes selected normal
 steps in the existing instruction loop. Its [binding profile](../src/guest-profile.json)
@@ -136,50 +152,52 @@ internal firmware symbols are not a public flush/status API.
 
 Guest cache, current SD bytes and completed browser storage are separate facts.
 Failed guest writes can remain pending at an input wait; neither a prompt nor
-a zero count completes an application's unclosed file. The page's Download
-image reads current card bytes and never drains RAM. While paused, browser
-saving can complete but guest housekeeping cannot run. Copy deliberately resets
-after successful host publication and can discard pending/unclosed guest work;
-the nearby text describes that effect before activation.
+a zero count completes an application's unclosed file. Download and Export
+image read the current card bytes and never drain RAM. While paused, browser
+saving can complete but guest housekeeping cannot run.
 
 ## 5. Follow the build and its checks
 
-[package.json](../package.json) names the commands. Their implementation is:
+[package.json](../package.json) names the commands; `build`, `dev`, `preview`
+and `check` run the application's own, in [app/package.json](../app/package.json).
 
 - [tools/tecos.mjs](../tools/tecos.mjs): build firmware and media with TAS,
-  preparing its host runner when it is missing,
-  then check the submodule pin, clean state, ROM/card-file digests and the
-  starter recipe, structurally and by its pinned canonical digest.
-- [tools/build.mjs](../tools/build.mjs): bundle `src/main.mjs` with esbuild and
-  copy the page, ROM, derived symbols, recipe and card files into `dist/`.
-  It checks the observer binding, validates and ships the font notices, beside the page and inline, and
-  writes `dist/build.json` last. Dependencies resolve from `tec-os/node_modules`.
-- [tools/page.mjs](../tools/page.mjs): embed that distribution's assets into
-  `dist/tec-os-viewer.html`. Its fetch shim supplies embedded files. It labels
-  the page with both repository commits only when `dist/build.json` shows a
-  clean build of the current commits that still matches `dist/`.
+  preparing its host runner when it is missing, then check the submodule pin,
+  clean state, ROM/card-file digests and the starter recipe, structurally and
+  by its pinned canonical digest.
+- [app/vite.config.ts](../app/vite.config.ts) and
+  [app/tecos-assets.mjs](../app/tecos-assets.mjs): the Vite build. Before it
+  bundles anything it runs the same Tecos check and the guest profile's binding;
+  it places the ROM, derived symbols, recipe and card files beside the page,
+  puts the build label and the Compact font's notices in the page's footer,
+  and writes `dist/build.json` last, naming both commits, whether each tree was
+  clean and every file's hash. A failed build leaves no `build.json`.
 
-`npm start` serves `dist/`. The README contains the build commands.
-
-For test reading, [web-bundle](../test/web-bundle.test.mjs) checks browser
-bundling and [boards](../test/boards.test.mjs) follows card boot on the supported
-boards. [worked-example](../test/worked-example.test.mjs) follows the card's
-sample through assembly and editing. [stored-cards](../test/stored-cards.test.mjs),
-[page-boundaries](../test/page-boundaries.test.mjs) and
-[web-store](../test/web-store.test.mjs) cover storage and import boundaries.
-[single-page](../test/single-page.test.mjs) covers standalone delivery, and
-[held-key](../test/held-key.test.mjs) the matrix keys under `CON TTY`, on CRT:
-and at the GLCD board's start.
-[persistence](../test/persistence.test.mjs) and
-[store transactions](../test/store-snapshots.test.mjs) exercise writer/token
-and transaction-completion boundaries. [Guest cache units](../test/guest-cache.test.mjs)
-are distinct from [actual CPU returns](../test/guest-cache-runtime.test.mjs) and
+The tests run against `app/dist`, which the first test to need it builds. For
+reading, [web-bundle](../test/web-bundle.test.mjs) checks the bundle, and
+[boards](../test/boards.test.mjs) follows card boot on the supported boards.
+[worked-example](../test/worked-example.test.mjs) follows the card's sample
+through assembly and editing. [stored-cards](../test/stored-cards.test.mjs) and
+[web-store](../test/web-store.test.mjs) cover the library in the browser, and
+[library-store](../test/library-store.test.mjs) its IndexedDB layer's failures.
+[emulator-lifecycle](../test/emulator-lifecycle.test.mjs) runs `emulator.mjs` in
+Node with its lifecycle, saving and run loop real and the rest controlled, by
+[test/lib/emulator-harness.mjs](../test/lib/emulator-harness.mjs).
+[single-page](../test/single-page.test.mjs) checks that the build boots with no
+request but to its own site, and [held-key](../test/held-key.test.mjs) the
+matrix keys under `CON TTY`, on CRT: and at the GLCD board's start.
+[persistence](../test/persistence.test.mjs) exercises writer/token boundaries.
+[Guest cache units](../test/guest-cache.test.mjs) are distinct from
+[actual CPU returns](../test/guest-cache-runtime.test.mjs) and
 [actual failure/callback traces](../test/guest-cache-errors-runtime.test.mjs).
 [Browser pending data](../test/guest-save-feedback-browser.test.mjs) and
-[real transactions/costs](../test/guest-save-transaction-browser.test.mjs) exercise
-the actual page; representative cost bounds are recorded in the test fixture.
-The shared setup in [test/lib/page.mjs](../test/lib/page.mjs) relates generated
-assets to the machine and card helpers.
+[real transactions/costs](../test/guest-save-transaction-browser.test.mjs)
+exercise the Emulator page; representative cost bounds are recorded in the test
+fixture. [test/tbg/](../test/tbg/) drives TBUG on the Emulator page. The shared
+setup in [test/lib/page.mjs](../test/lib/page.mjs) relates the built assets to
+the machine and card helpers, [serve.mjs](../test/lib/serve.mjs) serves the
+build with a card already in its library, and
+[workbench.mjs](../test/lib/workbench.mjs) drives its pages.
 
 The separate [qualification engineering sources](../tools/qualification/README.md)
 are inactive work. They are outside the ordinary test command and supply no
