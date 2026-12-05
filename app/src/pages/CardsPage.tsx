@@ -102,6 +102,10 @@ export function CardsPage() {
       <p className="text-muted-foreground hidden text-center text-xs md:block">
         Drop a .img file anywhere on this page to add it to the library.
       </p>
+      <p className="text-muted-foreground text-center text-xs" data-testid="viewer-cards">
+        A card kept in the Viewer stays there: browsers keep each site's storage apart. Export it from the Viewer and
+        import it here.
+      </p>
       {dropping && (
         <div className="border-primary bg-background/80 pointer-events-none absolute inset-2 flex items-center justify-center rounded-lg border-2 border-dashed text-sm font-medium">
           Drop to add the card to the library

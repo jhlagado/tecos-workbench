@@ -120,6 +120,7 @@ try {
     await role("link", "Starter card").first().waitFor({ timeout: 20000 });
     expect((await names()).join("|"), "Starter card", "the library");
     expect(await page.locator("tbody tr td:nth-child(5)").first().textContent(), "The starter", "came from");
+    expect((await page.getByTestId("viewer-cards").textContent()).startsWith("A card kept in the Viewer stays there"), true, "the Viewer's cards");
     expect(errors.length, 0, `errors ${errors.join(" | ")}`);
   });
 
