@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useMemo } from "react";
 import { Link, useLocation } from "wouter";
 import { ArrowUpDown, MoreHorizontal } from "lucide-react";
 import {
@@ -21,7 +21,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { mib, type Card } from "@/cards/store";
+import { attempt } from "@/cards/commands";
+import { duplicateCard, exportCard, size, type Card } from "@/cards/store";
 import { routes } from "@/shell/routes";
 
 // The card library as a table: select, sort, open a card, and each row's
@@ -39,10 +40,20 @@ const helper = createColumnHelper<typeof features, Card>();
 
 const origins: Record<Card["origin"], string> = {
   starter: "The starter",
+  blank: "A blank card",
   import: "An imported file",
-  hardware: "Read from a card",
   copy: "A copy",
 };
+
+/** Today at 10:15, or 30 Nov 2026. */
+export function when(time: number) {
+  const date = new Date(time);
+  if (date.toDateString() === new Date().toDateString())
+    return `Today, ${date.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}`;
+  return date.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+}
+
+export type CardActions = { onRename: (card: Card) => void; onDelete: (card: Card) => void };
 
 type Sortable = { toggleSorting: (desc: boolean) => void; getIsSorted: () => false | "asc" | "desc" };
 
@@ -54,7 +65,7 @@ function SortHeader({ label, column }: { label: string; column: Sortable }) {
   );
 }
 
-function RowActions({ card, onRename }: { card: Card; onRename: (card: Card) => void }) {
+export function RowActions({ card, onRename, onDelete }: { card: Card } & CardActions) {
   const [, navigate] = useLocation();
   return (
     <DropdownMenu>
@@ -67,18 +78,18 @@ function RowActions({ card, onRename }: { card: Card; onRename: (card: Card) => 
         <DropdownMenuItem onSelect={() => navigate(routes.card(card.id))}>Open</DropdownMenuItem>
         <DropdownMenuItem onSelect={() => navigate(routes.emulator)}>Run in emulator</DropdownMenuItem>
         <DropdownMenuItem onSelect={() => onRename(card)}>Rename…</DropdownMenuItem>
-        <DropdownMenuItem disabled>Duplicate</DropdownMenuItem>
-        <DropdownMenuItem disabled>Export image</DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => attempt("Duplicate", () => duplicateCard(card.id))}>Duplicate</DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => attempt("Export", () => exportCard(card.id))}>Export image</DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem variant="destructive" disabled>
-          Delete
+        <DropdownMenuItem variant="destructive" onSelect={() => onDelete(card)}>
+          Delete…
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
 }
 
-function makeColumns(onRename: (card: Card) => void) {
+function makeColumns(actions: CardActions) {
   return helper.columns([
     helper.display({
       id: "select",
@@ -108,33 +119,44 @@ function makeColumns(onRename: (card: Card) => void) {
     }),
     helper.accessor("size", {
       header: ({ column }) => <SortHeader label="Size" column={column} />,
-      cell: ({ getValue }) => mib(getValue()),
+      cell: ({ getValue }) => size(getValue()),
     }),
-    helper.accessor("lastUsed", { header: "Last used" }),
+    helper.accessor("lastUsed", {
+      header: ({ column }) => <SortHeader label="Last used" column={column} />,
+      cell: ({ getValue }) => when(getValue()),
+    }),
     helper.accessor("origin", { header: "Came from", cell: ({ getValue }) => origins[getValue()] }),
-    helper.display({ id: "actions", cell: ({ row }) => <RowActions card={row.original} onRename={onRename} /> }),
+    helper.display({ id: "actions", cell: ({ row }) => <RowActions card={row.original} {...actions} /> }),
   ]);
 }
 
+export type Selection = Record<string, true>;
+
 export function CardTable({
   cards,
-  onRename,
+  actions,
+  selection,
   onSelectionChange,
 }: {
   cards: Card[];
-  onRename: (card: Card) => void;
-  onSelectionChange: (ids: string[]) => void;
+  actions: CardActions;
+  selection: Selection;
+  onSelectionChange: (selection: Selection) => void;
 }) {
-  const columns = useMemo(() => makeColumns(onRename), [onRename]);
-  const table = useTable({ features, columns, data: cards, getRowId: (row) => row.id });
-  const selected = table.getSelectedRowIds().join(",");
-
-  useEffect(() => {
-    onSelectionChange(selected ? selected.split(",") : []);
-  }, [selected]);
+  const columns = useMemo(() => makeColumns(actions), [actions]);
+  // The page owns the selection, so a deleted card leaves it.
+  const table = useTable({
+    features,
+    columns,
+    data: cards,
+    getRowId: (row) => row.id,
+    initialState: { sorting: [{ id: "lastUsed", desc: true }] },
+    state: { rowSelection: selection },
+    onRowSelectionChange: (change) => onSelectionChange(typeof change === "function" ? change(selection) : change),
+  });
 
   return (
-    <div className="rounded-md border">
+    <div className="hidden rounded-md border md:block">
       <Table>
         <TableHeader>
           {table.getHeaderGroups().map((group) => (
@@ -160,5 +182,25 @@ export function CardTable({
         </TableBody>
       </Table>
     </div>
+  );
+}
+
+/** The library on a phone: a list, newest first, each card with its commands. */
+export function CardList({ cards, actions }: { cards: Card[]; actions: CardActions }) {
+  const newest = [...cards].sort((a, b) => b.lastUsed - a.lastUsed);
+  return (
+    <ul className="divide-y rounded-md border md:hidden" aria-label="Cards">
+      {newest.map((card) => (
+        <li key={card.id} className="flex items-center gap-3 px-3 py-2">
+          <Link href={routes.card(card.id)} className="min-w-0 flex-1">
+            <span className="block truncate font-medium">{card.name}</span>
+            <span className="text-muted-foreground block text-xs">
+              {size(card.size)} · {when(card.lastUsed)}
+            </span>
+          </Link>
+          <RowActions card={card} {...actions} />
+        </li>
+      ))}
+    </ul>
   );
 }

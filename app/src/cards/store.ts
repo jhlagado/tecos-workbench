@@ -1,48 +1,231 @@
-import { useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+
+import { blankCard, cardFromFile, starterCard } from "@/tecos/card";
+import * as db from "./db";
+import type { CardRecord, Origin } from "./db";
 
 // The card library as the pages see it: a list to read, a way to subscribe to
-// changes, and the commands that change it. For now it holds sample cards in
-// memory; the IndexedDB library replaces the inside of this module, not its
-// shape.
+// changes, and the commands that change it. The cards live in IndexedDB
+// (db.ts); this module keeps the list in memory and writes every change
+// through. On the first visit the library starts with the starter card.
 
-export type Card = {
-  id: string;
-  name: string;
-  size: number;
-  lastUsed: string;
-  origin: "starter" | "import" | "hardware" | "copy";
-};
+export type Card = CardRecord;
+export type { Origin };
 
-let cards: Card[] = [
-  { id: "starter", name: "Starter card", size: 14_680_064, lastUsed: "2026-12-05", origin: "starter" },
-  { id: "games", name: "Games", size: 9_437_184, lastUsed: "2026-12-01", origin: "copy" },
-  { id: "blank", name: "Blank card", size: 2_097_152, lastUsed: "2026-11-28", origin: "import" },
-  { id: "basic", name: "BASIC work", size: 5_242_880, lastUsed: "2026-11-30", origin: "copy" },
-];
+type Library = { status: "loading" | "ready" | "failed"; cards: Card[]; problem: string | null };
 
+let library: Library = { status: "loading", cards: [], problem: null };
+let started = false;
 const listeners = new Set<() => void>();
-const changed = () => listeners.forEach((listener) => listener());
+
+function set(next: Partial<Library>) {
+  library = { ...library, ...next };
+  listeners.forEach((listener) => listener());
+  if (storageListeners.size) void readStorage();
+}
+
+const replace = (card: Card) => set({ cards: library.cards.map((c) => (c.id === card.id ? card : c)) });
 
 export function subscribe(listener: () => void) {
   listeners.add(listener);
+  if (!started) {
+    started = true;
+    void load();
+  }
   return () => {
     listeners.delete(listener);
   };
 }
 
-export const getCards = () => cards;
+const getLibrary = () => library;
+export const useLibrary = () => useSyncExternalStore(subscribe, getLibrary);
+export const useCards = () => useLibrary().cards;
+export const useCard = (id: string) => useLibrary().cards.find((card) => card.id === id);
 
-export function renameCard(id: string, name: string) {
-  cards = cards.map((card) => (card.id === id ? { ...card, name } : card));
-  changed();
+export const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
+
+async function load() {
+  try {
+    const cards = await db.allCards();
+    set({ status: "ready", cards });
+    if (cards.length === 0 && !(await db.getMeta("started"))) {
+      await db.setMeta("started", Date.now());
+      await newStarterCard();
+    }
+  } catch (e) {
+    set({ status: library.status === "loading" ? "failed" : library.status, problem: message(e) });
+  }
 }
 
-export function useCards() {
-  return useSyncExternalStore(subscribe, getCards);
+function newId() {
+  for (;;) {
+    const id = Array.from(crypto.getRandomValues(new Uint8Array(4)), (b) => b.toString(16).padStart(2, "0")).join("");
+    if (!library.cards.some((c) => c.id === id)) return id;
+  }
 }
 
-export function useCard(id: string) {
-  return useCards().find((card) => card.id === id);
+/** NAME, or NAME 2, NAME 3 and so on if the library has it already. */
+function freeName(name: string) {
+  const taken = new Set(library.cards.map((c) => c.name));
+  if (!taken.has(name)) return name;
+  for (let n = 2; ; n += 1) if (!taken.has(`${name} ${n}`)) return `${name} ${n}`;
 }
 
-export const mib = (bytes: number) => `${Math.round(bytes / 1_048_576)} MiB`;
+async function addCard(name: string, origin: Origin, image: Uint8Array) {
+  const now = Date.now();
+  const card: Card = { id: newId(), name: freeName(name), origin, size: image.length, created: now, lastUsed: now, version: 1 };
+  await db.saveCard(card, image);
+  set({ cards: [...library.cards, card], problem: null });
+  askToKeep();
+  return card;
+}
+
+export async function newStarterCard() {
+  return addCard("Starter card", "starter", await starterCard());
+}
+
+export const newBlankCard = () => addCard("Blank card", "blank", blankCard());
+
+/** Add each file that is a Tecos card, and say why for each that isn't. */
+export async function importFiles(files: File[]) {
+  const added: Card[] = [];
+  const refused: { name: string; why: string }[] = [];
+  for (const file of files) {
+    try {
+      const image = cardFromFile(new Uint8Array(await file.arrayBuffer()));
+      added.push(await addCard(file.name.replace(/\.img$/i, ""), "import", image));
+    } catch (e) {
+      refused.push({ name: file.name, why: message(e) });
+    }
+  }
+  return { added, refused };
+}
+
+export async function duplicateCard(id: string) {
+  return addCard(`${find(id).name} copy`, "copy", await readImage(id));
+}
+
+export async function deleteCards(ids: string[]) {
+  await db.deleteCards(ids);
+  if (cached && ids.includes(cached.id)) cached = null;
+  set({ cards: library.cards.filter((c) => !ids.includes(c.id)) });
+}
+
+export async function renameCard(id: string, name: string) {
+  const card = { ...find(id), name };
+  await db.saveCard(card);
+  replace(card);
+}
+
+/** Mark the card as used now: run or exported. */
+export async function touchCard(id: string) {
+  const card = { ...find(id), lastUsed: Date.now() };
+  await db.saveCard(card);
+  replace(card);
+}
+
+function find(id: string) {
+  const card = library.cards.find((c) => c.id === id);
+  if (!card) throw new Error(`no card ${id}`);
+  return card;
+}
+
+// The image read last, so moving between a card's volumes doesn't read it again.
+let cached: { id: string; version: number; image: Uint8Array } | null = null;
+
+export async function readImage(id: string) {
+  const card = find(id);
+  if (cached?.id === id && cached.version === card.version) return cached.image;
+  const image = await db.latestImage(card);
+  cached = { id, version: card.version, image };
+  return image;
+}
+
+/** Save CHANGE's result as the card's next version; the oldest past three goes. */
+export async function changeImage(id: string, change: (image: Uint8Array) => Uint8Array) {
+  const image = change(await readImage(id));
+  const before = find(id);
+  const card = { ...before, size: image.length, version: before.version + 1, lastUsed: Date.now() };
+  await db.saveCard(card, image);
+  cached = { id, version: card.version, image };
+  replace(card);
+  return image;
+}
+
+/** Save the card's image to disk as NAME.img. */
+export async function exportCard(id: string) {
+  const card = find(id);
+  const image = await readImage(id);
+  download(new Blob([image as Uint8Array<ArrayBuffer>], { type: "application/octet-stream" }), `${fileName(card.name)}.img`);
+  await touchCard(id);
+}
+
+export function download(blob: Blob, name: string) {
+  const url = URL.createObjectURL(blob);
+  const a = Object.assign(document.createElement("a"), { href: url, download: name });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+const fileName = (name: string) => name.replace(/[\\/:*?"<>|]+/g, "-").trim() || "card";
+
+/** The card's image, read once for each version, for a page that shows it. */
+export function useCardImage(card: Card | undefined) {
+  const [state, setState] = useState<{ image: Uint8Array | null; problem: string | null }>({ image: null, problem: null });
+  const id = card?.id;
+  const version = card?.version;
+  useEffect(() => {
+    if (!id) return;
+    let live = true;
+    readImage(id).then(
+      (image) => live && setState({ image, problem: null }),
+      (e) => live && setState({ image: null, problem: message(e) }),
+    );
+    return () => {
+      live = false;
+    };
+  }, [id, version]);
+  return state;
+}
+
+// Whether the browser has promised to keep the site's storage, and how much
+// it uses. The status bar shows both: the browser gives no warning before it
+// clears a site's storage, and a card kept only here would go with it.
+
+type StorageState = { kept: "unknown" | "persistent" | "may be cleared"; used: number | null };
+let storage: StorageState = { kept: "unknown", used: null };
+const storageListeners = new Set<() => void>();
+
+async function readStorage() {
+  const kept = await navigator.storage?.persisted?.().catch(() => undefined);
+  const used = (await navigator.storage?.estimate?.().catch(() => undefined))?.usage ?? null;
+  storage = { kept: kept === undefined ? "unknown" : kept ? "persistent" : "may be cleared", used };
+  storageListeners.forEach((listener) => listener());
+}
+
+/** Ask the browser to keep the library. It decides; the status bar shows its answer. */
+function askToKeep() {
+  void (async () => {
+    if (storage.kept !== "persistent") await navigator.storage?.persist?.().catch(() => false);
+    await readStorage();
+  })();
+}
+
+function subscribeStorage(listener: () => void) {
+  storageListeners.add(listener);
+  void readStorage();
+  return () => {
+    storageListeners.delete(listener);
+  };
+}
+
+export const useStorage = () => useSyncExternalStore(subscribeStorage, () => storage);
+
+/** Bytes as people read them: 512 bytes, 1.5 KB, 14 MiB. */
+export function size(bytes: number) {
+  if (bytes < 1024) return `${bytes} bytes`;
+  if (bytes < 1_048_576) return `${+(bytes / 1024).toFixed(bytes < 10_240 ? 1 : 0)} KB`;
+  return `${+(bytes / 1_048_576).toFixed(bytes < 10_485_760 ? 1 : 0)} MiB`;
+}

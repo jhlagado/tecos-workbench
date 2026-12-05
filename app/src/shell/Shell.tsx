@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from "react";
 import { Link, useLocation, useRoute } from "wouter";
 import { HardDrive, Library, Monitor } from "lucide-react";
+import { Toaster } from "sonner";
 
 import {
   Menubar,
@@ -11,9 +12,9 @@ import {
   MenubarTrigger,
 } from "@/components/ui/menubar";
 import { cn } from "@/lib/utils";
-import { useCard } from "@/cards/store";
+import { attempt, chooseImport, ImportChooser, startCard } from "@/cards/commands";
+import { exportCard, size, useCard, useStorage } from "@/cards/store";
 import { routes, viewerAddress } from "./routes";
-import { useStorageState } from "./useStorageState";
 
 // The frame around every page: the menu bar for commands, navigation (a
 // sidebar, or a bottom bar on a phone) and the status bar naming the card in
@@ -42,7 +43,8 @@ export function Shell({ children }: { children: ReactNode }) {
   const [location, navigate] = useLocation();
   const [onCard, params] = useRoute<{ id: string }>("/cards/:id");
   const card = useCard(onCard ? params.id : "");
-  const storage = useStorageState();
+  const storage = useStorage();
+  const open = (c: { id: string }) => navigate(routes.card(c.id));
 
   const items: NavItem[] = [
     { label: "Cards", href: routes.cards, icon: <Library className="size-4" />, current: location === routes.cards },
@@ -58,10 +60,13 @@ export function Shell({ children }: { children: ReactNode }) {
         <MenubarMenu>
           <MenubarTrigger>Card</MenubarTrigger>
           <MenubarContent>
-            <MenubarItem disabled>New starter card</MenubarItem>
-            <MenubarItem disabled>Import image…</MenubarItem>
+            <MenubarItem onSelect={() => startCard("starter", open)}>New starter card</MenubarItem>
+            <MenubarItem onSelect={() => startCard("blank", open)}>New blank card</MenubarItem>
+            <MenubarItem onSelect={chooseImport}>Import image…</MenubarItem>
             <MenubarSeparator />
-            <MenubarItem disabled>Export image</MenubarItem>
+            <MenubarItem disabled={!card} onSelect={() => card && attempt("Export", () => exportCard(card.id))}>
+              Export image
+            </MenubarItem>
           </MenubarContent>
         </MenubarMenu>
         <MenubarMenu>
@@ -94,8 +99,13 @@ export function Shell({ children }: { children: ReactNode }) {
 
       <footer className="text-muted-foreground flex justify-between gap-4 border-t px-3 py-1 text-xs">
         <span data-testid="emulator-card">Emulator: no card</span>
-        <span data-testid="storage-state">Storage: {storage}</span>
+        <span data-testid="storage-state">
+          Storage: {storage.kept}
+          {storage.used !== null && ` · ${size(storage.used)} used`}
+        </span>
       </footer>
+      <ImportChooser />
+      <Toaster theme="system" position="bottom-right" richColors closeButton />
     </div>
   );
 }

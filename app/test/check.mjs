@@ -1,9 +1,13 @@
 // Drive the built application in Chromium, by mouse and by keyboard: the
-// shell, its hash routes, and shadcn/ui's menu bar, dialog, drop-down menu and
-// data table under Preact (WB-2, WB-19). Run `npm run build` first. Prints one
-// line per check and exits non-zero if any fails. Set CHECK_SCREENSHOT to a
-// file name to keep a picture of the Cards page.
+// shell and its hash routes; shadcn/ui's menu bar, dialog, drop-down menu and
+// data table under Preact (WB-2, WB-19); and the card library: the starter
+// card on a first visit, new, import, export, duplicate, rename and delete,
+// and a card's volumes and files, with the versions each card keeps. Run
+// `npm run build` first. Each run starts with an empty browser profile. Prints
+// one line per check and exits non-zero if any fails. Set CHECK_SCREENSHOT to
+// a file name to keep a picture of the Cards page.
 import { spawn } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
 import { createRequire } from "node:module";
 
@@ -59,6 +63,38 @@ try {
   const hash = () => page.evaluate(() => location.hash);
   const selection = () => page.getByTestId("selection").textContent();
   const names = () => page.locator("tbody tr td:nth-child(2)").allTextContents();
+  const files = () => role("region", "Files").locator("tbody tr td:nth-child(2)").allTextContents();
+  const toast = (text) => page.locator("[data-sonner-toast]").filter({ hasText: text }).first().waitFor();
+  const rowCommand = async (card, command) => {
+    await role("button", `Commands for ${card}`).click();
+    await role("menuitem", command).click();
+  };
+  const idOf = async (card) => (await role("link", card).first().getAttribute("href")).replace("#/cards/", "");
+  // Files dropped on a region, as a drag from the desktop delivers them.
+  const drop = (target, list) =>
+    target.evaluate((el, list) => {
+      const data = new DataTransfer();
+      for (const { name, text } of list) data.items.add(new File([text], name));
+      for (const type of ["dragover", "drop"]) el.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: data }));
+    }, list);
+  // How many versions IndexedDB holds for a card.
+  const versions = (id) =>
+    page.evaluate(
+      (id) =>
+        new Promise((resolve, reject) => {
+          const open = indexedDB.open("tecos-workbench");
+          open.onerror = () => reject(open.error);
+          open.onsuccess = () => {
+            const count = open.result.transaction("versions").objectStore("versions").count(IDBKeyRange.bound([id, 0], [id, Infinity]));
+            count.onsuccess = () => {
+              resolve(count.result);
+              open.result.close();
+            };
+          };
+        }),
+      id,
+    );
+  const tecos = (name) => readFileSync(new URL(`../../tec-os/dist/files/${name}`, import.meta.url));
   const sidebar = page.locator("nav[aria-label=Pages]").first();
   const current = () => sidebar.locator("[aria-current=page]").allTextContents();
   const focusIs = async (pattern) => {
@@ -76,19 +112,22 @@ try {
 
   await page.goto(base);
 
-  await check("the Cards page is the front page, rendered by Preact with no errors", async () => {
+  await check("the Cards page is the front page, and a first visit makes the starter card", async () => {
     await heading("Cards").waitFor();
     expect(await page.title(), "Cards · Tecos Workbench", "title");
     expect((await current()).join("|"), "Cards", "current page in the sidebar");
     expect(await page.evaluate(() => "__k" in document.getElementById("app")), true, "Preact's root marker");
+    await role("link", "Starter card").first().waitFor({ timeout: 20000 });
+    expect((await names()).join("|"), "Starter card", "the library");
+    expect(await page.locator("tbody tr td:nth-child(5)").first().textContent(), "The starter", "came from");
     expect(errors.length, 0, `errors ${errors.join(" | ")}`);
   });
 
   await check("the status bar names the emulator's card and the storage state", async () => {
     expect(await page.getByTestId("emulator-card").textContent(), "Emulator: no card", "emulator");
-    await page.waitForFunction(() => !document.querySelector("[data-testid=storage-state]").textContent.endsWith("unknown"));
+    await page.waitForFunction(() => !document.querySelector("[data-testid=storage-state]").textContent.includes("unknown"));
     const storage = await page.getByTestId("storage-state").textContent();
-    expect(/^Storage: (persistent|may be cleared)$/.test(storage), true, `storage "${storage}"`);
+    expect(/^Storage: (persistent|may be cleared)( · [\d.]+ (bytes|KB|MiB) used)?$/.test(storage), true, `storage "${storage}"`);
   });
 
   await check("menu bar: View, Emulator goes to the Emulator page", async () => {
@@ -113,43 +152,56 @@ try {
     expect(await hash(), "#/", "address");
   });
 
-  await check("menu bar: commands not built yet are shown disabled, and Escape closes", async () => {
+  await check("menu bar: Card, New blank card makes an empty card and opens it", async () => {
     await role("menuitem", "Card").click();
-    expect(await role("menuitem", "New starter card").getAttribute("aria-disabled"), "true", "disabled");
-    await page.keyboard.press("Escape");
-    await page.getByRole("menu").waitFor({ state: "detached" });
+    expect(await role("menuitem", "Export image").getAttribute("aria-disabled"), "true", "Export without a card");
+    await role("menuitem", "New blank card").click();
+    await heading("Blank card").waitFor();
+    await toast("Blank card added");
+    const volumes = await role("region", "Volumes").locator("button").allTextContents();
+    expect(volumes.map((v) => v.split("2 MiB")[0]).join("|"), "A: SYSTEM|B: WORK", "volumes");
+    await page.getByText("No files on SYSTEM.").waitFor();
+  });
+
+  await check("New starter card on the Cards page adds a second, under a name of its own", async () => {
+    await role("link", "Cards").first().click();
+    await role("button", "New starter card").click();
+    await heading("Starter card 2").waitFor({ timeout: 20000 });
+    await role("link", "Cards").first().click();
+    await heading("Cards").waitFor();
+    expect((await names()).length, 3, "three cards");
   });
 
   await check("table: Name sorts ascending, then descending", async () => {
     await role("button", "Name").click();
-    expect((await names()).join("|"), "BASIC work|Blank card|Games|Starter card", "ascending");
+    expect((await names()).join("|"), "Blank card|Starter card|Starter card 2", "ascending");
     await role("button", "Name").click();
-    expect((await names()).join("|"), "Starter card|Games|Blank card|BASIC work", "descending");
+    expect((await names()).join("|"), "Starter card 2|Starter card|Blank card", "descending");
   });
 
   await check("table: Size sorts by number, not text", async () => {
     await role("button", "Size").click();
     const sizes = await page.locator("tbody tr td:nth-child(3)").allTextContents();
-    expect(sizes.join("|"), "2 MiB|5 MiB|9 MiB|14 MiB", "ascending sizes");
+    expect(sizes.join("|"), "5 MiB|13 MiB|13 MiB", "ascending sizes");
   });
 
   await check("table: a row checkbox selects that row", async () => {
-    await role("checkbox", "Select Games").click();
-    expect(await selection(), "1 of 4 selected", "count");
-    expect(await page.locator("tr", { hasText: "Games" }).getAttribute("data-state"), "selected", "row state");
+    await role("checkbox", "Select Blank card").click();
+    expect(await selection(), "1 of 3 selected", "count");
+    expect(await page.locator("tr", { hasText: "Blank card" }).getAttribute("data-state"), "selected", "row state");
   });
 
   await check("table: the header checkbox shows some, then selects all and none", async () => {
     const all = role("checkbox", "Select all");
     expect(await all.getAttribute("data-state"), "indeterminate", "some selected");
     await all.click();
-    expect(await selection(), "4 of 4 selected", "all");
+    expect(await selection(), "3 of 3 selected", "all");
     await all.click();
-    expect(await selection(), "0 of 4 selected", "none");
+    expect(await selection(), "0 of 3 selected", "none");
   });
 
   await check("drop-down: keyboard opens a row's commands, Escape closes, focus returns", async () => {
-    const trigger = role("button", "Commands for Games");
+    const trigger = role("button", "Commands for Starter card 2");
     await trigger.focus();
     await page.keyboard.press("Enter");
     await page.getByRole("menu").waitFor();
@@ -159,8 +211,7 @@ try {
   });
 
   await check("dialog: Rename from a row opens with focus inside, and Tab stays inside", async () => {
-    await role("button", "Commands for Games").click();
-    await role("menuitem", "Rename…").click();
+    await rowCommand("Starter card 2", "Rename…");
     const dialog = role("dialog", "Rename card");
     await dialog.waitFor();
     for (let i = 0; i < 6; i++) {
@@ -172,17 +223,16 @@ try {
   await check("dialog: Escape closes it without a change", async () => {
     await page.keyboard.press("Escape");
     await page.getByRole("dialog").waitFor({ state: "detached" });
-    expect((await names()).includes("Games"), true, "name kept");
+    expect((await names()).includes("Starter card 2"), true, "name kept");
   });
 
   await check("dialog: a new name and Enter renames the card", async () => {
-    await role("button", "Commands for Games").click();
-    await role("menuitem", "Rename…").click();
+    await rowCommand("Starter card 2", "Rename…");
     const input = role("textbox", "Card name");
     await input.fill("Arcade");
     await input.press("Enter");
     await page.getByRole("dialog").waitFor({ state: "detached" });
-    expect((await names()).includes("Arcade"), true, "new name in the table");
+    await role("link", "Arcade").waitFor();
   });
 
   if (process.env.CHECK_SCREENSHOT) {
@@ -191,34 +241,139 @@ try {
     await role("checkbox", "Select Arcade").click();
   }
 
-  await check("a card's name opens its page, with the card in the sidebar", async () => {
+  let exported;
+  await check("Export image saves the card as NAME.img, a Tecos card of its own size", async () => {
+    const saving = page.waitForEvent("download");
+    await rowCommand("Arcade", "Export image");
+    const file = await saving;
+    expect(file.suggestedFilename(), "Arcade.img", "file name");
+    exported = readFileSync(await file.path());
+    expect(exported.length, 13 * 1_048_576, "bytes");
+    expect(exported.subarray(0, 8).toString("latin1"), "TECOSVOL", "magic");
+  });
+
+  await check("Import image adds a card from a file, and refuses a file that isn't a card", async () => {
+    await page.getByTestId("import-chooser").setInputFiles([
+      { name: "Arcade.img", mimeType: "application/octet-stream", buffer: exported },
+      { name: "notes.img", mimeType: "application/octet-stream", buffer: Buffer.from("not a card") },
+    ]);
+    await role("link", "Arcade 2").waitFor();
+    expect(await page.locator("tr", { hasText: "Arcade 2" }).locator("td:nth-child(5)").textContent(), "An imported file", "came from");
+    await toast("notes.img isn't a Tecos card");
+  });
+
+  await check("a file dropped on the page is imported, or refused with the reason", async () => {
+    await drop(page.locator("main > div").first(), [{ name: "photo.img", text: "JFIF" }]);
+    await toast("photo.img isn't a Tecos card");
+  });
+
+  await check("Duplicate copies a card under a name of its own", async () => {
+    await rowCommand("Arcade", "Duplicate");
+    await role("link", "Arcade copy").waitFor();
+    expect(await page.locator("tr", { hasText: "Arcade copy" }).locator("td:nth-child(5)").textContent(), "A copy", "came from");
+  });
+
+  let arcade;
+  await check("a card's name opens its page: its volumes, and drive A's files", async () => {
+    arcade = await idOf("Arcade");
     await role("link", "Arcade").click();
     await heading("Arcade").waitFor();
-    expect(await hash(), "#/cards/games", "address");
+    expect(await hash(), `#/cards/${arcade}`, "address");
     expect(await page.title(), "Arcade · Tecos Workbench", "title");
     expect((await current()).join("|"), "Arcade", "current page");
-    await role("region", "Volumes").waitFor();
-    await role("region", "Files").waitFor();
+    const volumes = await role("region", "Volumes").locator("button").allTextContents();
+    expect(volumes.map((v) => v.split("2 MiB")[0]).join("|"), "A: SYSTEM|B: WORK|ASM|BASIC|MON3|GAMES", "volumes");
+    await role("region", "Files").getByRole("heading", { name: /^SYSTEM/ }).waitFor();
+    for (const name of ["SHELL.SVC", "STARTUP.CMD", "TAS.COM"]) expect((await files()).includes(name), true, name);
+  });
+
+  await check("choosing a volume shows its files", async () => {
+    await role("region", "Volumes").getByRole("button", { name: /^GAMES/ }).click();
+    await role("region", "Files").getByRole("heading", { name: /^GAMES/ }).waitFor();
+    expect((await files()).includes("CAVERNS.COM"), true, "CAVERNS.COM");
+  });
+
+  await check("a file downloads with its bytes as Tecos built them", async () => {
+    await role("region", "Volumes").getByRole("button", { name: /^A: SYSTEM/ }).click();
+    const saving = page.waitForEvent("download");
+    await rowCommand("TAS.COM", "Download");
+    const file = await saving;
+    expect(file.suggestedFilename(), "TAS.COM", "name");
+    const bytes = readFileSync(await file.path());
+    const built = tecos("TAS.COM");
+    expect(bytes.length, Math.ceil(built.length / 128) * 128, "whole records");
+    expect(bytes.subarray(0, built.length).equals(built), true, "the bytes");
+  });
+
+  await check("Upload adds files to the volume in CP/M names, and the card keeps three versions", async () => {
+    await role("region", "Volumes").getByRole("button", { name: /^B: WORK/ }).click();
+    const chooser = page.getByTestId("upload-chooser");
+    for (const name of ["hello.txt", "one.bas", "two.bas"]) {
+      await chooser.setInputFiles({ name, mimeType: "text/plain", buffer: Buffer.from(`${name}\r\n`) });
+      await role("region", "Files").getByText(name.toUpperCase(), { exact: true }).waitFor();
+    }
+    expect((await files()).join("|"), "HELLO.TXT|ONE.BAS|TWO.BAS", "files");
+    expect(await versions(arcade), 3, "versions kept");
+  });
+
+  await check("a name CP/M can't hold is refused, saying why", async () => {
+    await page.getByTestId("upload-chooser").setInputFiles({ name: "much-too-long.text", mimeType: "text/plain", buffer: Buffer.from("x") });
+    await toast("much-too-long.text can't go on the card");
+    expect((await files()).length, 3, "nothing added");
+  });
+
+  await check("files dropped on the file list are added to the volume", async () => {
+    await drop(role("region", "Files"), [{ name: "drop.bas", text: "10 PRINT 1\r\n" }]);
+    await role("region", "Files").getByText("DROP.BAS", { exact: true }).waitFor();
+  });
+
+  await check("Delete asks first, then removes the selected files", async () => {
+    await role("checkbox", "Select HELLO.TXT").click();
+    await role("checkbox", "Select ONE.BAS").click();
+    expect(await page.getByTestId("file-selection").textContent(), "2 selected", "selection");
+    await role("region", "Files").getByRole("button", { name: "Delete…" }).click();
+    await role("dialog", "Delete 2 files?").waitFor();
+    await role("button", "Delete").click();
+    await toast("2 files deleted");
+    await page.getByRole("dialog").waitFor({ state: "detached" });
+    expect((await files()).join("|"), "DROP.BAS|TWO.BAS", "files left");
+  });
+
+  await check("the library and its changes are there after a reload", async () => {
+    await page.reload();
+    await heading("Arcade").waitFor();
+    await role("region", "Volumes").getByRole("button", { name: /^B: WORK/ }).click();
+    expect((await files()).join("|"), "DROP.BAS|TWO.BAS", "files after reload");
   });
 
   await check("Back and Forward move between pages", async () => {
-    await page.goBack();
+    await role("link", "Cards").first().click();
     await heading("Cards").waitFor();
-    await page.goForward();
+    await page.goBack();
     await heading("Arcade").waitFor();
+    await page.goForward();
+    await heading("Cards").waitFor();
+  });
+
+  await check("Delete asks first, then removes the selected cards and clears the selection", async () => {
+    await role("checkbox", "Select Arcade copy").click();
+    await role("checkbox", "Select Blank card").click();
+    await role("button", "Delete…").click();
+    await role("dialog", "Delete 2 cards?").waitFor();
+    await role("button", "Delete").click();
+    await toast("2 cards deleted");
+    expect((await names()).sort().join("|"), "Arcade|Arcade 2|Starter card", "cards left");
+    expect(await selection(), "0 of 3 selected", "selection");
   });
 
   await check("a row's Open command goes to that card", async () => {
-    await role("link", "Cards").first().click();
-    await role("button", "Commands for BASIC work").click();
-    await role("menuitem", "Open").click();
-    await heading("BASIC work").waitFor();
-    expect(await hash(), "#/cards/basic", "address");
+    await rowCommand("Arcade 2", "Open");
+    await heading("Arcade 2").waitFor();
   });
 
   await check("an address typed in opens its page directly", async () => {
-    await page.goto(`${base}#/cards/blank`);
-    await heading("Blank card").waitFor();
+    await page.goto(`${base}#/cards/${arcade}`);
+    await heading("Arcade").waitFor();
     await page.goto(`${base}#/emulator`);
     await heading("Emulator").waitFor();
   });
@@ -239,11 +394,15 @@ try {
     await heading("Cards").waitFor();
   });
 
-  await check("on a phone the sidebar gives way to a bottom bar that navigates", async () => {
+  await check("on a phone the cards are a list and a bottom bar navigates", async () => {
+    // A page of its own is a profile of its own: a first visit again.
     const phone = await browser.newPage({ viewport: { width: 390, height: 844 } });
     phone.on("pageerror", (e) => errors.push(e.message));
     await phone.goto(base);
     await phone.getByRole("heading", { name: "Cards", exact: true }).waitFor();
+    const list = phone.getByRole("list", { name: "Cards", exact: true });
+    await list.getByRole("link", { name: /^Starter card/ }).waitFor({ timeout: 20000 });
+    expect(await phone.locator("table").first().isVisible(), false, "table hidden");
     const navs = phone.locator("nav[aria-label=Pages]");
     expect(await navs.nth(0).isVisible(), false, "sidebar hidden");
     expect(await navs.nth(1).isVisible(), true, "bottom bar shown");

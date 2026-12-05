@@ -10,6 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { attempt } from "@/cards/commands";
 import { renameCard, type Card } from "@/cards/store";
 
 // Renames one card. Closing without Save, by Cancel or Escape, changes nothing.
@@ -19,7 +20,7 @@ export function RenameDialog({ card, onClose }: { card: Card | null; onClose: ()
 
   const save = () => {
     const trimmed = name.trim();
-    if (card && trimmed) renameCard(card.id, trimmed);
+    if (card && trimmed && trimmed !== card.name) void attempt("Rename", () => renameCard(card.id, trimmed));
     onClose();
   };
 

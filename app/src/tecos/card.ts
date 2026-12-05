@@ -1,0 +1,112 @@
+import { createContainer, parseContainer, volumePayload, type VolumeInfo } from "@tecos/tools/lib/container.mjs";
+import { cpmName, CpmVolume } from "@tecos/tools/lib/cpmfs.mjs";
+import { buildRecipe } from "@tecos/tools/lib/recipe.mjs";
+
+// A card image as the pages see it: its volumes, each volume's files, and the
+// changes the Card page makes. Tecos's own library does the reading and
+// writing; a change is made on a copy, so a failure leaves the card as it was.
+
+export type Volume = {
+  index: number;
+  label: string;
+  drive: string | null;
+  readOnly: boolean;
+  bytes: number;
+  free: number;
+  fileCount: number;
+};
+
+export type CardFile = { name: string; user: number; bytes: number; readOnly: boolean; system: boolean };
+
+const BLOCK = 512;
+
+function volumeOf(image: Uint8Array, v: VolumeInfo) {
+  return new CpmVolume(volumePayload(image, v), v.g, { readOnly: v.readOnly });
+}
+
+function find(image: Uint8Array, index: number) {
+  const v = parseContainer(image).volumes[index];
+  if (!v) throw new Error(`the card has no volume ${index + 1}`);
+  return v;
+}
+
+/** The card's volumes in the container's order. Throws if the image isn't a Tecos card. */
+export function readVolumes(image: Uint8Array): Volume[] {
+  return parseContainer(image).volumes.map((v) => {
+    const cpm = volumeOf(image, v);
+    return {
+      index: v.index,
+      label: v.label,
+      drive: v.drive,
+      readOnly: v.readOnly,
+      bytes: v.g.payloadBytes,
+      free: cpm.freeBytes(),
+      fileCount: cpm.list().length,
+    };
+  });
+}
+
+export function listFiles(image: Uint8Array, index: number): CardFile[] {
+  return volumeOf(image, find(image, index))
+    .list()
+    .map(({ name, user, bytes, readOnly, system }) => ({ name, user, bytes, readOnly, system }));
+}
+
+export function readFile(image: Uint8Array, index: number, file: { name: string; user: number }) {
+  return volumeOf(image, find(image, index)).read(file.name, { user: file.user });
+}
+
+/** The CP/M name a file from disk takes: upper case, or null if it can't be one. */
+export function cardName(name: string) {
+  try {
+    cpmName(name);
+    return name.toUpperCase();
+  } catch {
+    return null;
+  }
+}
+
+/** A copy of IMAGE with FILES written to the volume, in user area 0, replacing any of the same name. */
+export function writeFiles(image: Uint8Array, index: number, files: { name: string; bytes: Uint8Array }[]) {
+  const copy = image.slice();
+  const volume = volumeOf(copy, find(copy, index));
+  for (const file of files) volume.write(file.name, file.bytes, { user: 0 });
+  return copy;
+}
+
+/** A copy of IMAGE without FILES. A file marked read-only is refused, as Tecos refuses it. */
+export function deleteFiles(image: Uint8Array, index: number, files: { name: string; user: number }[]) {
+  const copy = image.slice();
+  const volume = volumeOf(copy, find(copy, index));
+  for (const file of files) volume.erase(file.name, file.user);
+  return copy;
+}
+
+/**
+ * A card from a file: the container alone, without anything after it, so a
+ * whole SD card read by a disk tool comes in at the card's own size. Throws,
+ * saying why, if the file isn't a Tecos card.
+ */
+export function cardFromFile(bytes: Uint8Array) {
+  const info = parseContainer(bytes);
+  return bytes.slice(0, info.containerBlocks * BLOCK);
+}
+
+/** A new card with nothing on it: SYSTEM on A: and WORK on B:, 2 MiB each. */
+export function blankCard() {
+  return createContainer([
+    { geometry: "G2M", label: "SYSTEM", mount: "A" },
+    { geometry: "G2M", label: "WORK", mount: "B" },
+  ]);
+}
+
+/** The starter card, built from Tecos's recipe and files, which the build places under starter/. */
+export async function starterCard() {
+  const get = async (path: string) => {
+    const response = await fetch(`starter/${path}`, { cache: "no-cache" });
+    if (!response.ok) throw new Error(`starter/${path}: ${response.status}`);
+    return response;
+  };
+  const recipe = await (await get("recipe.json")).json();
+  return buildRecipe(recipe, async (url) => new Uint8Array(await (await get(url)).arrayBuffer()));
+}

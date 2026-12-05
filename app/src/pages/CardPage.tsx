@@ -1,51 +1,323 @@
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
+import { MoreHorizontal } from "lucide-react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { mib, useCard } from "@/cards/store";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { attempt, ConfirmDialog, draggingFiles } from "@/cards/commands";
+import { changeImage, download, exportCard, size, touchCard, useCard, useCardImage, useLibrary, type Card } from "@/cards/store";
+import { cardName, deleteFiles, listFiles, readFile, readVolumes, writeFiles, type CardFile, type Volume } from "@/tecos/card";
+import { cn } from "@/lib/utils";
 import { useTitle } from "@/shell/Shell";
 import { routes } from "@/shell/routes";
+import { when } from "./CardTable";
 import { NotFound } from "./NotFound";
 import { RenameDialog } from "./RenameDialog";
 
 // One card: its volumes down the left and the chosen volume's files on the
-// right. The volumes and files come when the library reads card images.
+// right, to download, upload, drop in and delete. Each change is saved as the
+// card's next version.
 export function CardPage({ id }: { id: string }) {
+  const { status } = useLibrary();
   const card = useCard(id);
-  useTitle(card?.name ?? "No such card");
-  const [renaming, setRenaming] = useState(false);
+  useTitle(card?.name ?? (status === "loading" ? "Cards" : "No such card"));
+  if (!card) {
+    if (status === "loading") return <p className="text-muted-foreground p-6 text-sm">Reading the library…</p>;
+    return <NotFound what={`No card called “${id}”.`} />;
+  }
+  return <CardView card={card} />;
+}
 
-  if (!card) return <NotFound what={`No card called “${id}”.`} />;
+function CardView({ card }: { card: Card }) {
+  const [renaming, setRenaming] = useState(false);
+  const { image, problem } = useCardImage(card);
+  const read = useMemo(() => {
+    if (!image) return null;
+    try {
+      return { volumes: readVolumes(image), problem: null };
+    } catch (e) {
+      return { volumes: [], problem: e instanceof Error ? e.message : String(e) };
+    }
+  }, [image]);
+  const [chosen, setChosen] = useState<number | null>(null);
+  const volumes = read?.volumes ?? [];
+  const volume = volumes.find((v) => v.index === chosen) ?? volumes.find((v) => v.drive === "A") ?? volumes[0];
 
   return (
-    <div className="flex h-full flex-col">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b px-6 py-4">
-        <div>
-          <h1 className="text-xl font-semibold">{card.name}</h1>
+    <div className="flex min-h-full flex-col">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-4 md:px-6">
+        <div className="min-w-0">
+          <p className="text-muted-foreground text-xs">
+            <Link href={routes.cards} className="hover:underline">
+              Cards
+            </Link>{" "}
+            / {card.name}
+          </p>
+          <h1 className="truncate text-xl font-semibold">{card.name}</h1>
           <p className="text-muted-foreground text-sm">
-            {mib(card.size)} · last used {card.lastUsed}
+            {size(card.size)} · {volumes.length} volumes · changed {when(card.lastUsed)}
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={() => setRenaming(true)}>
             Rename…
           </Button>
+          <Button variant="outline" onClick={() => attempt("Export", () => exportCard(card.id))}>
+            Export image
+          </Button>
           <Button asChild>
-            <Link href={routes.emulator}>Run in emulator</Link>
+            <Link href={routes.emulator} onClick={() => void attempt("Run", () => touchCard(card.id))}>
+              Run in emulator
+            </Link>
           </Button>
         </div>
       </div>
-      <div className="flex min-h-0 flex-1">
-        <section aria-label="Volumes" className="w-56 shrink-0 border-r p-4">
-          <h2 className="mb-2 text-sm font-medium">Volumes</h2>
-          <p className="text-muted-foreground text-sm">Not read yet.</p>
-        </section>
-        <section aria-label="Files" className="flex-1 p-4">
-          <h2 className="mb-2 text-sm font-medium">Files</h2>
-          <p className="text-muted-foreground text-sm">Choose a volume to see its files.</p>
-        </section>
-      </div>
+
+      {(problem || read?.problem) && (
+        <p role="alert" className="text-destructive px-6 py-4 text-sm">
+          This card can't be read: {problem ?? read?.problem}
+        </p>
+      )}
+      {!image && !problem && <p className="text-muted-foreground px-6 py-4 text-sm">Reading the card…</p>}
+
+      {image && volume && (
+        <div className="flex min-h-0 flex-1 flex-col md:flex-row">
+          <Volumes volumes={volumes} current={volume} onChoose={setChosen} />
+          <Files card={card} image={image} volume={volume} />
+        </div>
+      )}
       <RenameDialog card={renaming ? card : null} onClose={() => setRenaming(false)} />
     </div>
+  );
+}
+
+function Volumes({ volumes, current, onChoose }: { volumes: Volume[]; current: Volume; onChoose: (index: number) => void }) {
+  return (
+    <section aria-label="Volumes" className="shrink-0 border-b p-3 md:w-60 md:border-r md:border-b-0">
+      <h2 className="text-muted-foreground mb-2 px-1 text-xs font-medium tracking-wide uppercase">Volumes</h2>
+      <ul className="flex gap-1 overflow-x-auto md:flex-col">
+        {volumes.map((v) => (
+          <li key={v.index}>
+            <button
+              type="button"
+              aria-current={v === current ? "true" : undefined}
+              onClick={() => onChoose(v.index)}
+              className={cn(
+                "w-full min-w-36 rounded-md px-2 py-1.5 text-left text-sm",
+                v === current ? "bg-accent text-accent-foreground" : "hover:bg-accent/50",
+              )}
+            >
+              <span className="flex justify-between gap-2">
+                <span className="font-medium">
+                  {v.drive ? `${v.drive}: ` : ""}
+                  {v.label}
+                </span>
+                <span className="text-muted-foreground">{size(v.bytes)}</span>
+              </span>
+              <span className="text-muted-foreground block text-xs">
+                {v.fileCount ? `${v.fileCount} files · ${size(v.free)} free` : "Empty"}
+                {v.readOnly && " · read-only"}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <p className="text-muted-foreground mt-2 hidden px-1 text-xs md:block">
+        A letter shows the drive a volume is on at power-on.
+      </p>
+    </section>
+  );
+}
+
+const keyOf = (f: { name: string; user: number }) => `${f.user}:${f.name}`;
+
+function Files({ card, image, volume }: { card: Card; image: Uint8Array; volume: Volume }) {
+  const files = useMemo(() => listFiles(image, volume.index), [image, volume.index]);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [deleting, setDeleting] = useState<CardFile[]>([]);
+  const [dropping, setDropping] = useState(false);
+  const chooser = useRef<HTMLInputElement>(null);
+  useEffect(() => setSelected(new Set()), [volume.index, card.id]);
+
+  // User areas are shown only where a file is outside area 0 (WB-13).
+  const users = files.some((f) => f.user !== 0);
+  const chosen = files.filter((f) => selected.has(keyOf(f)));
+  const toggle = (f: CardFile, on: boolean) =>
+    setSelected((now) => {
+      const next = new Set(now);
+      if (on) next.add(keyOf(f));
+      else next.delete(keyOf(f));
+      return next;
+    });
+
+  const save = (f: CardFile) => {
+    const bytes = readFile(image, volume.index, f);
+    download(new Blob([bytes as Uint8Array<ArrayBuffer>], { type: "application/octet-stream" }), f.name);
+  };
+
+  async function upload(list: File[]) {
+    if (volume.readOnly) {
+      toast.error(`${volume.label} is read-only`, { description: "Files can't be added to it." });
+      return;
+    }
+    const named: { name: string; bytes: Uint8Array }[] = [];
+    const bad: string[] = [];
+    for (const file of list) {
+      const name = cardName(file.name);
+      if (name) named.push({ name, bytes: new Uint8Array(await file.arrayBuffer()) });
+      else bad.push(file.name);
+    }
+    if (bad.length)
+      toast.error(`${bad.join(", ")} can't go on the card`, {
+        description: "A CP/M name is up to 8 letters or digits, then a dot and up to 3 more, as in GAME.COM.",
+      });
+    if (!named.length) return;
+    const done = await attempt("Upload", () => changeImage(card.id, (img) => writeFiles(img, volume.index, named)));
+    if (done) toast.success(named.length === 1 ? `${named[0].name} added to ${volume.label}` : `${named.length} files added to ${volume.label}`);
+  }
+
+  async function remove(list: CardFile[]) {
+    const done = await attempt("Delete", () => changeImage(card.id, (img) => deleteFiles(img, volume.index, list)));
+    if (!done) return;
+    setSelected(new Set());
+    toast.success(list.length === 1 ? `${list[0].name} deleted` : `${list.length} files deleted`);
+  }
+
+  return (
+    <section
+      aria-label="Files"
+      className="relative flex min-w-0 flex-1 flex-col gap-3 p-3 md:p-4"
+      onDragOver={(e) => {
+        if (!draggingFiles(e) || volume.readOnly) return;
+        e.preventDefault();
+        setDropping(true);
+      }}
+      onDragLeave={(e) => e.currentTarget === e.target && setDropping(false)}
+      onDrop={(e) => {
+        if (!draggingFiles(e)) return;
+        e.preventDefault();
+        setDropping(false);
+        void upload([...(e.dataTransfer?.files ?? [])]);
+      }}
+    >
+      <div className="flex flex-wrap items-center gap-2">
+        <h2 className="mr-auto font-medium">
+          {volume.label} <span className="text-muted-foreground text-sm font-normal">{files.length} files</span>
+        </h2>
+        {chosen.length > 0 && (
+          <>
+            <span className="text-muted-foreground text-sm" data-testid="file-selection">
+              {chosen.length} selected
+            </span>
+            <Button size="sm" variant="outline" onClick={() => chosen.forEach(save)}>
+              Download
+            </Button>
+            <Button size="sm" variant="outline" disabled={volume.readOnly} onClick={() => setDeleting(chosen)}>
+              Delete…
+            </Button>
+          </>
+        )}
+        <Button size="sm" disabled={volume.readOnly} onClick={() => chooser.current?.click()}>
+          Upload…
+        </Button>
+        <input
+          ref={chooser}
+          type="file"
+          multiple
+          hidden
+          data-testid="upload-chooser"
+          onChange={(e) => {
+            const list = [...(e.currentTarget.files ?? [])];
+            e.currentTarget.value = "";
+            if (list.length) void upload(list);
+          }}
+        />
+      </div>
+
+      {files.length === 0 ? (
+        <p className="text-muted-foreground text-sm">No files on {volume.label}.</p>
+      ) : (
+        <div className="overflow-x-auto rounded-md border">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="w-8">
+                  <Checkbox
+                    aria-label="Select all files"
+                    checked={chosen.length === files.length || (chosen.length > 0 && "indeterminate")}
+                    onCheckedChange={(on) => setSelected(on ? new Set(files.map(keyOf)) : new Set())}
+                  />
+                </TableHead>
+                <TableHead>Name</TableHead>
+                <TableHead className="text-right">Size</TableHead>
+                <TableHead>Flags</TableHead>
+                {users && <TableHead>User</TableHead>}
+                <TableHead className="w-10" />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {files.map((f) => (
+                <TableRow key={keyOf(f)} data-state={selected.has(keyOf(f)) ? "selected" : undefined}>
+                  <TableCell>
+                    <Checkbox aria-label={`Select ${f.name}`} checked={selected.has(keyOf(f))} onCheckedChange={(on) => toggle(f, !!on)} />
+                  </TableCell>
+                  <TableCell className="font-mono">{f.name}</TableCell>
+                  <TableCell className="text-right tabular-nums">{size(f.bytes)}</TableCell>
+                  <TableCell className="text-muted-foreground text-xs">
+                    {[f.readOnly && "R/O", f.system && "SYS"].filter(Boolean).join(" ")}
+                  </TableCell>
+                  {users && <TableCell className="tabular-nums">{f.user}</TableCell>}
+                  <TableCell>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="icon-sm" aria-label={`Commands for ${f.name}`}>
+                          <MoreHorizontal />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem onSelect={() => save(f)}>Download</DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem variant="destructive" disabled={volume.readOnly} onSelect={() => setDeleting([f])}>
+                          Delete…
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      )}
+
+      {!volume.readOnly && (
+        <p className="text-muted-foreground hidden text-center text-xs md:block">Drop files here to add them to {volume.label}.</p>
+      )}
+      {dropping && (
+        <div className="border-primary bg-background/80 pointer-events-none absolute inset-2 flex items-center justify-center rounded-lg border-2 border-dashed text-sm font-medium">
+          Drop to add the files to {volume.label}
+        </div>
+      )}
+
+      <ConfirmDialog
+        open={deleting.length > 0}
+        title={deleting.length === 1 ? `Delete ${deleting[0].name}?` : `Delete ${deleting.length} files?`}
+        action="Delete"
+        onClose={() => setDeleting([])}
+        onConfirm={() => void remove(deleting)}
+      >
+        {deleting.length === 1 ? "The file goes" : "The files go"} from {volume.label} on {card.name}. The card keeps its
+        last three versions.
+      </ConfirmDialog>
+    </section>
   );
 }
