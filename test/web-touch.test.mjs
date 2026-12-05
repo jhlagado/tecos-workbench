@@ -1,6 +1,7 @@
 // Route touch-keyboard edits to
 // the PICO9918 screen in Chromium at a
-// phone-sized viewport. Tap the canvas,
+// phone-sized viewport, on a first
+// visit's Emulator page. Tap the canvas,
 // then enter dir through beforeinput
 // and input on the focused text field.
 // Do not inject canvas keydown events.
@@ -9,9 +10,8 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { resolve } from "node:path";
-import { ROOT, fromTecos } from "./lib/root.mjs";
+import { fromTecos } from "./lib/root.mjs";
+import { web } from "./lib/page.mjs";
 import { serve } from "./lib/serve.mjs";
 
 /**
@@ -35,7 +35,7 @@ function phoneType(text) {
 }
 
 test("on a phone, tapping the screen and typing dir on the phone's keyboard lists the directory", async (t) => {
-  execFileSync(process.execPath, [resolve(ROOT, "tools/build.mjs")], { stdio: "pipe" });
+  web();
   const { chromium } = fromTecos("playwright");
   const server = await serve();
   t.after(() => {
@@ -47,27 +47,27 @@ test("on a phone, tapping the screen and typing dir on the phone's keyboard list
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto(`http://127.0.0.1:${server.address().port}/`);
-  await page.waitForFunction(() => document.getElementById("serial").textContent.includes("[power on]"), null, { timeout: 30_000 });
+  await page.goto(`http://127.0.0.1:${server.address().port}/#/emulator`);
+  await page.waitForFunction(() => document.querySelector("[data-testid=serial]")?.textContent.includes("[power on]"), null, { timeout: 30_000 });
 
-  await page.tap("#tms");
+  await page.tap("[data-testid=tms]");
   const focused = await page.evaluate(() => {
     const el = document.activeElement;
-    return { tag: el?.tagName, id: el?.id, autocorrect: el?.getAttribute("autocorrect"), autocapitalize: el?.getAttribute("autocapitalize"), spellcheck: el?.spellcheck };
+    return { tag: el?.tagName, id: el?.getAttribute("aria-label"), autocorrect: el?.getAttribute("autocorrect"), autocapitalize: el?.getAttribute("autocapitalize"), spellcheck: el?.spellcheck };
   });
   assert.ok(
     focused.tag === "TEXTAREA" || focused.tag === "INPUT",
     `tapping the screen focused ${focused.tag}#${focused.id}, not a text field, so no phone keyboard comes up`,
   );
   assert.deepEqual([focused.autocorrect, focused.autocapitalize, focused.spellcheck], ["off", "off", false], "autocorrect, autocapitalise and spellcheck are off");
-  assert.ok(await page.isVisible("#touchkeys"), "the row of keys a phone keyboard lacks is shown");
+  assert.ok(await page.isVisible("[data-testid=touchkeys]"), "the row of keys a phone keyboard lacks is shown");
 
   // Read the running machine's screen
   // through the page's test hook.
   const screen = () => page.evaluate(() => globalThis.tecos.screen());
   await page.waitForFunction(() => globalThis.tecos?.screen().some((l) => /^A:SYSTEM>$/.test(l)), null, { timeout: 60_000 });
 
-  assert.equal(await page.evaluate(() => document.activeElement?.id), focused.id,
+  assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("aria-label")), focused.id,
     "startup completion preserves the phone keyboard's focus");
   await page.evaluate(phoneType, "dir\n");
   await page.waitForFunction(() => globalThis.tecos.screen().some((l) => /^\d+ free on A:SYSTEM$/.test(l)), null, { timeout: 60_000 }).catch(() => {});

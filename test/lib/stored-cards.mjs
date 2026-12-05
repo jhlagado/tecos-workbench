@@ -1,4 +1,5 @@
-// Load older cards in Chromium. Replace
+// Load older cards in Chromium, each planted in the Workbench's library and
+// started on the Emulator page. Replace
 // PICO.SVC and its startup line with
 // CON VDP 40 after SHELL.SVC's, then
 // check A:SYSTEM> and the stored image. Reject
@@ -24,8 +25,7 @@ import { CpmVolume } from "../../tec-os/tools/lib/cpmfs.mjs";
 import { cardProblem } from "../../tec-os/host/card.mjs";
 import { card, prepareCard, web } from "./page.mjs";
 import { ROOT, fromTecos } from "./root.mjs";
-import { open as openPage, serve } from "./serve.mjs";
-import { STORAGE } from "../../src/store.mjs";
+import { LIBRARY, PLANTED, open as openPage, serve } from "./serve.mjs";
 
 // Reuse the seeded tab for a fresh app document. The shared helper keeps
 // native storage completion, route removal and supplied setup in order.
@@ -99,23 +99,28 @@ async function preShellCard() {
   return image;
 }
 
-/** Hash the stored card with SHA-256. */
+/** Hash the planted card's newest version in the library with SHA-256. */
 const storedSha = (page) =>
   page.evaluate(
-    (name) =>
+    ([name, id]) =>
       new Promise((ok) => {
         const r = indexedDB.open(name, 1);
         r.onsuccess = () => {
-          const get = r.result.transaction("cards").objectStore("cards").get("current");
-          get.onsuccess = async () => {
-            const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", get.result));
-            r.result.close();
-            ok(Array.from(digest, (b) => b.toString(16).padStart(2, "0")).join(""));
+          const tx = r.result.transaction(["cards", "versions"]);
+          const card = tx.objectStore("cards").get(id);
+          card.onsuccess = () => {
+            const get = tx.objectStore("versions").get([id, card.result.version]);
+            get.onsuccess = async () => {
+              const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", get.result.image));
+              r.result.close();
+              ok(Array.from(digest, (b) => b.toString(16).padStart(2, "0")).join(""));
+            };
           };
         };
       }),
-    STORAGE,
+    [LIBRARY, PLANTED.id],
   );
+
 
 export async function legacyCardUpgrade(t) {
   web();
@@ -149,7 +154,7 @@ export async function legacyCardUpgrade(t) {
   // Later startup output remains visible.
   assert.ok(rows.some((l) => /^A:SYSTEM>USER 0\s*$/.test(l)), `the startup file's other line ran:\n${rows.join("\n")}`);
   assert.ok(!rows.some((l) => /PICO\.SVC/.test(l)), `and not PICO.SVC's:\n${rows.join("\n")}`);
-  await upgraded.page.waitForFunction(() => !/not saved/.test(document.getElementById("cardinfo").textContent), null, { timeout: 30_000 });
+  await upgraded.page.waitForFunction(() => document.querySelector("[data-testid=saving]")?.textContent === "Saved in this browser", null, { timeout: 30_000 });
   const stored = async () => (await storedSha(upgraded.page)) === sha(want);
   for (let i = 0; i < 20 && !(await stored()); i += 1) await upgraded.page.waitForTimeout(500);
   assert.ok(await stored(), "the stored card is Node's prepared card, byte for byte");
@@ -163,7 +168,7 @@ export async function legacyCardUpgrade(t) {
   const words = cardProblem(drv, "tms");
   assert.match(words ?? "", /older Tecos: this ROM doesn't load GLCD\.DRV/, "Node's reading");
   const refused = await open(browser, url, drv, "tms", "80");
-  await refused.page.waitForFunction((w) => document.getElementById("serial").textContent.includes(`[${w}]`), words, { timeout: 60_000 });
+  await refused.page.waitForFunction((w) => document.querySelector("[data-testid=serial]")?.textContent.includes(`[${w}]`), words, { timeout: 60_000 });
   assert.deepEqual(refused.errors, []);
   await refused.context.close();
 }
@@ -198,12 +203,12 @@ export async function preShellUpgrade(t) {
 
   const opened = await open(browser, url, old, "tms", "40");
   const { page } = opened;
-  await page.waitForFunction((w) => document.getElementById("serial").textContent.includes(`[${w}]`), prepared.note, { timeout: 60_000 });
+  await page.waitForFunction((w) => document.querySelector("[data-testid=serial]")?.textContent.includes(`[${w}]`), prepared.note, { timeout: 60_000 });
   await page.waitForFunction(() => globalThis.tecos?.screen().some((l) => /^A:SYSTEM>\s*$/.test(l)), null, { timeout: 60_000 });
   const stored = async () => (await storedSha(page)) === sha(want);
   for (let i = 0; i < 20 && !(await stored()); i += 1) await page.waitForTimeout(500);
   assert.ok(await stored(), "the stored card is Node's upgraded card, byte for byte");
-  await page.click("#tms");
+  await page.click("[data-testid=tms]");
   await page.keyboard.type("services\n");
   await page.waitForFunction(() => globalThis.tecos.screen().some((l) => /^SHELL\b/.test(l)), null, { timeout: 60_000 }).catch(() => {});
   const rows = await page.evaluate(() => globalThis.tecos.screen());
@@ -227,7 +232,7 @@ async function browse(t) {
 
 /** Wait until PAGE's serial pane shows NOTE in brackets, then for the bare A:SYSTEM>. */
 async function noteThenPrompt(page, note) {
-  await page.waitForFunction((w) => document.getElementById("serial").textContent.includes(`[${w}]`), note, { timeout: 60_000 });
+  await page.waitForFunction((w) => document.querySelector("[data-testid=serial]")?.textContent.includes(`[${w}]`), note, { timeout: 60_000 });
   await page.waitForFunction(() => globalThis.tecos?.screen().some((l) => /^A:SYSTEM>\s*$/.test(l)), null, { timeout: 60_000 });
 }
 
@@ -250,7 +255,7 @@ export async function fullDirectoryRecovery(t) {
   assert.match(note ?? "", /^This card is from before the shell, and the page couldn't add the shell to it/);
   assert.equal(drive(want, "A").find("SHELL.SVC"), undefined, "no SHELL.SVC written");
   let fetched = 0;
-  const setup = (context) => context.route(`${url}starter.recipe.json`, (route) => ((fetched += 1), route.continue()));
+  const setup = (context) => context.route(`${url}starter/recipe.json`, (route) => ((fetched += 1), route.continue()));
   const opened = await open(browser, url, old, "tms", "40", { setup });
   await noteThenPrompt(opened.page, note);
   const stored = async () => (await storedSha(opened.page)) === sha(want);
@@ -258,9 +263,9 @@ export async function fullDirectoryRecovery(t) {
   assert.ok(await stored(), "the stored card is Node's prepared card, byte for byte");
   // A power cycle tries again with the
   // starter card the page already has.
-  const shown = await opened.page.evaluate(() => document.getElementById("serial").textContent.split(`[`).length);
-  await opened.page.click("#power");
-  await opened.page.waitForFunction((n) => document.getElementById("serial").textContent.split(`[`).length > n + 1, shown, { timeout: 60_000 });
+  const shown = await opened.page.evaluate(() => document.querySelector("[data-testid=serial]").textContent.split(`[`).length);
+  await opened.page.getByRole("button", { name: "Power cycle", exact: true }).click();
+  await opened.page.waitForFunction((n) => document.querySelector("[data-testid=serial]").textContent.split(`[`).length > n + 1, shown, { timeout: 60_000 });
   await noteThenPrompt(opened.page, note);
   assert.equal(fetched, 1, "the starter card fetched once");
   assert.deepEqual(opened.errors, []);
@@ -270,10 +275,10 @@ export async function fullDirectoryRecovery(t) {
 export async function missingStarterRecovery(t) {
   const { browser, url } = await browse(t);
   const old = await preShellCard();
-  const setup = (context) => context.route(`${url}starter.recipe.json`, (route) => route.abort());
+  const setup = (context) => context.route(`${url}starter/recipe.json`, (route) => route.abort());
   const opened = await open(browser, url, old, "tms", "40", { setup });
-  await noteThenPrompt(opened.page, "This card is from before the shell, and the page couldn't fetch the starter card to add the shell to it, so it boots without the shell. The next power-on tries again.");
-  await opened.page.click("#tms");
+  await noteThenPrompt(opened.page, "This card is from before the shell, and the Workbench couldn't build the starter card to add the shell to it, so it boots without the shell. The next power-on tries again.");
+  await opened.page.click("[data-testid=tms]");
   await opened.page.keyboard.type("services\n");
   await opened.page.waitForFunction(() => globalThis.tecos.screen().some((l) => /SERVICES\?/.test(l)), null, { timeout: 60_000 });
   assert.deepEqual(opened.errors, []);

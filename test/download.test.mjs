@@ -1,8 +1,6 @@
-// Report a damaged file entry in
-// the file-problem line without a page
-// exception or download. Plant the card
-// in Chromium's store. Run npm run tecos
-// before this test.
+// A damaged file entry: Download says why, in Tecos's words, and the page
+// throws nothing and downloads nothing. The card is planted in the library.
+// Run npm run tecos before this test.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -11,12 +9,9 @@ import { CpmVolume } from "../tec-os/tools/lib/cpmfs.mjs";
 import { card, web } from "./lib/page.mjs";
 import { fromTecos } from "./lib/root.mjs";
 import { open, serve } from "./lib/serve.mjs";
+import { cardPage, fileRow } from "./lib/workbench.mjs";
 
-/**
- * Damage MON3.SVC with a block beyond
- * A:'s maximum block number, DSM.
- * Return the card and its read error.
- */
+/** Damage MON3.SVC with a block beyond A:'s maximum block number, DSM. Give the card and its read error. */
 async function damagedCard() {
   const image = await card();
   const v = findVolume(parseContainer(image), "A");
@@ -41,18 +36,19 @@ test("Download of a file whose entry names a block past DSM says why, and the pa
   assert.match(words ?? "", /MON3\.SVC: extent 0 .* names block \d+, beyond DSM \d+/, "Tecos's read refuses it, naming the entry");
   const { chromium } = fromTecos("playwright");
   const server = await serve();
-  t.after(() => {
-    server.close();
-  });
+  t.after(() => server.close());
   const browser = await chromium.launch();
   t.after(() => browser.close());
-  const { context, page, errors } = await open(browser, `http://127.0.0.1:${server.address().port}/`, image, "tms", "80");
+  const { context, page, errors, id } = await open(browser, `http://127.0.0.1:${server.address().port}/`, image, "tms", "80", { route: "#/cards" });
   const downloads = [];
   page.on("download", (d) => downloads.push(d.suggestedFilename()));
-  const row = page.locator("#filelist tbody tr", { hasText: "MON3.SVC" });
-  await row.waitFor({ timeout: 60_000 });
-  await row.locator("button").click();
-  await page.waitForFunction((w) => document.getElementById("cardproblem").textContent === `Not downloaded: ${w}`, words, { timeout: 10_000 });
+  await cardPage(page, id);
+  await fileRow(page, "MON3.SVC").waitFor({ timeout: 60_000 });
+  await page.getByRole("button", { name: "Commands for MON3.SVC", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Download", exact: true }).click();
+  const shown = page.locator("[data-sonner-toast]").filter({ hasText: "Download of MON3.SVC failed" });
+  await shown.waitFor({ timeout: 10_000 });
+  assert.ok((await shown.textContent()).includes(words), `the toast gives Tecos's words: ${await shown.textContent()}`);
   assert.deepEqual(downloads, [], "nothing downloaded");
   assert.deepEqual(errors, [], "nothing thrown in the page");
   await context.close();

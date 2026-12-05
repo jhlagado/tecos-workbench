@@ -1,19 +1,22 @@
-// Serve dist/ on a free local port.
-// Open a page with a stored card and
-// selected display preferences.
+// Serve the Workbench's build on a free local port, and open it in Chromium
+// with a card already in its library and the emulator's display and width
+// chosen, as a visitor who had put the card there would have it.
 
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, resolve, sep } from "node:path";
-import { ROOT } from "./root.mjs";
-import { STORAGE } from "../../src/store.mjs";
+import { DIST } from "./assets.mjs";
 
-const DIST = resolve(ROOT, "dist");
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json" };
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".txt": "text/plain" };
+
+/** The library's database and the emulator's settings, as the application names them. */
+export const LIBRARY = "tecos-workbench";
+/** The planted card's id and name in the library. */
+export const PLANTED = { id: "planted", name: "Planted card" };
 
 /**
- * Serve dist/ at 127.0.0.1 on the port
- * returned by server.address().port.
+ * Serve app/dist at 127.0.0.1 on the port returned by server.address().port.
+ * SEEDIMAGE, if given, is served once at /planted.img.
  */
 export function serve(options = {}) {
   const { directory = DIST, seedImage: seed = null } = typeof options === "string" ? { directory: options } : options;
@@ -47,36 +50,46 @@ export function serve(options = {}) {
 }
 
 /**
- * Plant the card and display/width
- * preferences before opening the app
- * at the same origin. SETUP, if given,
- * gets the browser context just before
- * the app opens.
+ * Put IMAGE in the library as the card used last, choose DISPLAY and WIDTH
+ * for the emulator, and open the Workbench at ROUTE (the Emulator page unless
+ * given), at the same origin, so the emulator starts the card. SETUP, if
+ * given, gets the browser context just before the application opens.
+ * REUSESETUPPAGE opens the application in the tab that planted the card.
+ * SERVERSEED takes the card from the server's /planted.img rather than from a
+ * route in the browser.
  */
-export async function open(browser, url, image, display, width, { setup, reuseSetupPage = false, serverSeed = false } = {}) {
+export async function open(browser, url, image, display, width, { setup, reuseSetupPage = false, serverSeed = false, route = "#/emulator" } = {}) {
   const context = await browser.newContext();
   const plantedUrl = `${url}planted.img`;
-  const plant = (route) => route.fulfill({ status: 200, body: reuseSetupPage
-    ? Buffer.from(image.buffer, image.byteOffset, image.byteLength) : Buffer.from(image) });
+  const plant = (r) => r.fulfill({ status: 200, body: Buffer.from(image.buffer, image.byteOffset, image.byteLength) });
   if (!serverSeed) await context.route(plantedUrl, plant);
   const planter = await context.newPage();
-  await planter.goto(`${url}__test_setup__`); // Set the origin without running the app.
+  await planter.goto(`${url}__test_setup__`); // Set the origin without running the application.
   await planter.evaluate(
-    async ([display, width, name]) => {
+    async ([display, width, name, card]) => {
       localStorage.setItem(`${name}.display`, display);
       localStorage.setItem(`${name}.width`, width);
       const bytes = await fetch("planted.img").then((r) => r.arrayBuffer());
-      await new Promise((ok) => {
+      await new Promise((ok, no) => {
         const r = indexedDB.open(name, 1);
-        r.onupgradeneeded = () => r.result.createObjectStore("cards");
+        r.onupgradeneeded = () => {
+          r.result.createObjectStore("cards", { keyPath: "id" });
+          r.result.createObjectStore("versions", { keyPath: ["card", "version"] });
+          r.result.createObjectStore("meta");
+        };
+        r.onerror = () => no(r.error);
         r.onsuccess = () => {
-          const tx = r.result.transaction("cards", "readwrite");
-          tx.objectStore("cards").put(bytes, "current");
+          const tx = r.result.transaction(["cards", "versions", "meta"], "readwrite");
+          const now = Date.now();
+          tx.objectStore("cards").put({ ...card, origin: "import", size: bytes.byteLength, created: now, lastUsed: now, version: 1 });
+          tx.objectStore("versions").put({ card: card.id, version: 1, saved: now, image: bytes });
+          tx.objectStore("meta").put(now, "started");
           tx.oncomplete = () => (r.result.close(), ok());
+          tx.onerror = () => no(tx.error);
         };
       });
     },
-    [display, width, STORAGE],
+    [display, width, LIBRARY, PLANTED],
   );
   if (reuseSetupPage) {
     if (!serverSeed) await context.unroute(plantedUrl, plant);
@@ -85,6 +98,6 @@ export async function open(browser, url, image, display, width, { setup, reuseSe
   const page = reuseSetupPage ? planter : await context.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto(url);
-  return { context, page, errors };
+  await page.goto(`${url}${route}`);
+  return { context, page, errors, id: PLANTED.id };
 }

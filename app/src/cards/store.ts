@@ -199,10 +199,18 @@ export async function cardToRun() {
   return last ?? (await newStarterCard());
 }
 
-/** Save the card's image to disk as NAME.img. */
+// The emulator's bytes for the card it runs, which can be ahead of the last
+// save: the emulator gives them here, so Export takes the card as it is now,
+// as the Viewer's Save image does.
+let runningImage: (() => Uint8Array | null) | null = null;
+export function provideRunningImage(give: () => Uint8Array | null) {
+  runningImage = give;
+}
+
+/** Save the card's image to disk as NAME.img: the emulator's bytes if it is running, else the last version. */
 export async function exportCard(id: string) {
   const card = find(id);
-  const image = await readImage(id);
+  const image = (library.running === id && runningImage?.()) || (await readImage(id));
   download(new Blob([image as Uint8Array<ArrayBuffer>], { type: "application/octet-stream" }), `${fileName(card.name)}.img`);
   await touchCard(id);
 }

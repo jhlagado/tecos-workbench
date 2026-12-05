@@ -159,9 +159,10 @@ function Volumes({
                 <span className="text-muted-foreground">{size(v.bytes)}</span>
               </span>
               <span className="text-muted-foreground block text-xs">
-                {v.fileCount ? `${v.fileCount} files · ${size(v.free)} free` : "Empty"}
+                {v.fileCount ? `${v.fileCount} files${v.free === null ? "" : ` · ${size(v.free)} free`}` : "Empty"}
                 {v.readOnly && " · read-only"}
               </span>
+              {v.problem && <span className="text-destructive block text-xs">Damaged: {v.problem}</span>}
             </button>
           </li>
         ))}
@@ -217,10 +218,13 @@ function Files({
       return next;
     });
 
-  const save = (f: CardFile) => {
-    const bytes = readFile(image, volume.index, f, mode);
-    download(new Blob([bytes as Uint8Array<ArrayBuffer>], { type: "application/octet-stream" }), f.name);
-  };
+  // A file Tecos can't read, such as one whose entry names a block past the
+  // volume's end, isn't downloaded; the toast says why, in Tecos's words.
+  const save = (f: CardFile) =>
+    void attempt(`Download of ${f.name}`, async () => {
+      const bytes = readFile(image, volume.index, f, mode);
+      download(new Blob([bytes as Uint8Array<ArrayBuffer>], { type: "application/octet-stream" }), f.name);
+    });
 
   async function upload(list: File[]) {
     if (fixed) {

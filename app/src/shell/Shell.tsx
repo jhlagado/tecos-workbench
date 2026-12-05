@@ -47,6 +47,8 @@ export function Shell({ children }: { children: ReactNode }) {
   const storage = useStorage();
   const machine = useEmulator();
   const open = (c: { id: string }) => navigate(routes.card(c.id));
+  // Export image takes the card shown: on the Emulator page, the one running.
+  const exporting = card?.id ?? (location === routes.emulator ? machine.card?.id : undefined);
 
   const items: NavItem[] = [
     { label: "Cards", href: routes.cards, icon: <Library className="size-4" />, current: location === routes.cards },
@@ -66,7 +68,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <MenubarItem onSelect={() => startCard("blank", open)}>New blank card</MenubarItem>
             <MenubarItem onSelect={chooseImport}>Import image…</MenubarItem>
             <MenubarSeparator />
-            <MenubarItem disabled={!card} onSelect={() => card && attempt("Export", () => exportCard(card.id))}>
+            <MenubarItem disabled={!exporting} onSelect={() => exporting && attempt("Export", () => exportCard(exporting))}>
               Export image
             </MenubarItem>
           </MenubarContent>

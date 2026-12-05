@@ -9,13 +9,14 @@ import { open, serve } from './serve.mjs';
 import { fromTecos } from './root.mjs';
 import { createContainer, parseContainer, findVolume, volumePayload } from '../../tec-os/tools/lib/container.mjs';
 import { CpmVolume } from '../../tec-os/tools/lib/cpmfs.mjs';
-import { STORAGE } from '../../src/store.mjs';
+import { LIBRARY, PLANTED } from './serve.mjs';
+import { DIST } from './assets.mjs';
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const costBytes = readFileSync(new URL('../fixtures/viewer-feedback-cost.json', import.meta.url));
 const costCriteria = JSON.parse(costBytes);
 const pendingText = 'Guest cache: last check: 1 pending blocks';
-const savedText = 'Saved card image in this browser';
+const savedText = 'Saved in this browser';
 // Compare all bytes without making a whole-card assertion diff on failure.
 // The snapshots remain separate; Buffer views add no duplicate card copy.
 function sameCard(actual, expected, label) {
@@ -60,21 +61,25 @@ async function testCard(small) {
 // completion, allowing the page's Saving state to be checked before commit.
 function observeTransactions() {
   const p = window.saveProbe = { armed: false, hold: false, starts: [], completions: [], aborts: [], errors: [], putSuccesses: 0, keepReads: 0, keepError: null, recordRates: false, speedUpdates: [], rateObserverError: null };
-  const status = () => ({ at: performance.now(), guest: document.getElementById('gueststatus')?.textContent,
-    browser: document.getElementById('browserstatus')?.textContent, pause: document.getElementById('pause')?.textContent });
+  const text = id => document.querySelector(`[data-testid=${id}]`)?.textContent;
+  const status = () => ({ at: performance.now(), guest: text('guest'), browser: text('saving'), pause: text('pause') });
+  // The application draws the Emulator page after the document loads, so the
+  // speed label is watched once it appears. Its data-window counts each
+  // second's measurement, so a measurement that repeats the last is seen.
   const watchSpeed = () => {
-    const element = document.getElementById('speed');
-    if (!element) { p.rateObserverError = 'speed element missing'; return; }
+    const element = document.querySelector('[data-testid=speed]');
+    if (!element) { requestAnimationFrame(watchSpeed); return; }
     let previousAt = null;
     new MutationObserver(() => {
       const at = performance.now(), label = element.textContent;
       if (p.armed && p.recordRates) p.speedUpdates.push({ previousAt, at, label, MHz: Number.parseFloat(label),
         startedTransactions: p.starts.length, completedTransactions: p.completions.length });
       previousAt = at;
-    }).observe(element, { childList: true, characterData: true, subtree: true });
+    }).observe(element, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['data-window'] });
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchSpeed, { once: true });
   else watchSpeed();
+  setTimeout(() => { if (!document.querySelector('[data-testid=speed]')) p.rateObserverError = 'speed element missing'; }, 30_000);
   const transact = IDBDatabase.prototype.transaction;
   IDBDatabase.prototype.transaction = function (...args) {
     const tx = transact.apply(this, args);
@@ -104,22 +109,26 @@ function observeTransactions() {
     return request;
   };
 }
+// Export image from the Card menu, which on the Emulator page takes the running card as it is now.
 async function downloadImage(page) {
-  const [download] = await Promise.all([page.waitForEvent('download'), page.click('#saveimg')]);
-  assert.equal(download.suggestedFilename(), 'tecos-card.img');
+  await page.getByRole('menuitem', { name: 'Card', exact: true }).click();
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('menuitem', { name: 'Export image', exact: true }).click()]);
+  assert.equal(download.suggestedFilename(), `${PLANTED.name}.img`);
   const bytes = readFileSync(await download.path());
   // Each read owns fresh bytes; keep its view instead of copying the card.
   return new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength);
 }
 async function storedSummary(page, block, measureCopies = false) {
-  return page.evaluate(({ block, measureCopies, name }) => new Promise((resolve, reject) => {
+  return page.evaluate(({ block, measureCopies, name, id }) => new Promise((resolve, reject) => {
     const request = indexedDB.open(name, 1); request.onerror = () => reject(request.error);
     request.onsuccess = () => {
-      const db = request.result, tx = db.transaction('cards'), get = tx.objectStore('cards').get('current');
-      get.onerror = () => reject(get.error); tx.onabort = () => reject(tx.error);
+      const db = request.result, tx = db.transaction(['cards', 'versions']); let get;
+      const card = tx.objectStore('cards').get(id);
+      card.onsuccess = () => { get = tx.objectStore('versions').get([id, card.result.version]); get.onerror = () => reject(get.error); };
+      card.onerror = () => reject(card.error); tx.onabort = () => reject(tx.error);
       tx.oncomplete = async () => {
         try {
-          const bytes = new Uint8Array(get.result), copyMs = []; let copy;
+          const bytes = new Uint8Array(get.result.image), copyMs = []; let copy;
           if (measureCopies) for (let i = 0; i < 8; i++) {
             const began = performance.now(); copy = new Uint8Array(bytes); copyMs.push(performance.now() - began);
           }
@@ -133,7 +142,7 @@ async function storedSummary(page, block, measureCopies = false) {
         finally { db.close(); }
       };
     };
-  }), { block, measureCopies, name: STORAGE });
+  }), { block, measureCopies, name: LIBRARY, id: PLANTED.id });
 }
 function recorder(name, page, browser, errors, program, pageBuild, imageBytes, allocation, block) {
   const facts = [], images = [], dir = process.env.TEST_EVIDENCE_DIR;
@@ -146,8 +155,8 @@ function recorder(name, page, browser, errors, program, pageBuild, imageBytes, a
       if (dir) { const file = `${name}-${suffix}.img`; writeFileSync(join(dir, file), bytes); images.push({ name: file, bytes: bytes.length, sha256: sha(bytes) }); }
     },
     async phase(phase, extra = {}) {
-      const state = await page.evaluate(() => ({ guest: document.getElementById('gueststatus').textContent,
-        browser: document.getElementById('browserstatus').textContent, pause: document.getElementById('pause').textContent,
+      const state = await page.evaluate(() => ({ guest: document.querySelector('[data-testid=guest]').textContent,
+        browser: document.querySelector('[data-testid=saving]').textContent, pause: document.querySelector('[data-testid=pause]').textContent,
         probe: structuredClone(window.saveProbe) }));
       facts.push({ phase, ...state, ...extra }); return state;
     },
@@ -176,7 +185,7 @@ function recorder(name, page, browser, errors, program, pageBuild, imageBytes, a
 }
 async function fixture(t, small, name) {
   web();
-  const build = readFileSync(new URL('../../dist/build.json', import.meta.url));
+  const build = readFileSync(`${DIST}/build.json`);
   const pageBuild = { ...JSON.parse(build), sha256: sha(build) };
   const image = await testCard(small), fs = fileSystem(image), program = guestProgram();
   if (!small) assert.equal(image.length, costCriteria.scope.cardBytes);
@@ -197,16 +206,16 @@ async function fixture(t, small, name) {
 async function baseline(f, hold) {
   const { page, evidence, block } = f;
   await page.waitForFunction(() => globalThis.tecos?.screen().some(line => /^A:SYSTEM>\s*$/.test(line)), null, { timeout: 60_000 });
-  await page.waitForFunction(() => document.getElementById('browserstatus').textContent === 'Saved card image in this browser');
-  await page.waitForFunction(() => /^Guest cache: (?:last check: )?0 pending blocks$/.test(document.getElementById('gueststatus').textContent));
+  await page.waitForFunction(() => document.querySelector('[data-testid=saving]').textContent === 'Saved in this browser');
+  await page.waitForFunction(() => /^Guest cache: (?:last check: )?0 pending blocks$/.test(document.querySelector('[data-testid=guest]').textContent));
   const before = await downloadImage(page); evidence.image('before', before);
   assert.deepEqual(before.subarray(block * 512, (block + 1) * 512), new Uint8Array(512));
   const predicted = before.slice(); fileSystem(predicted).write('OBSREV.DAT', new Uint8Array());
   assert.notEqual(sha(predicted), sha(before));
   await evidence.phase('baseline', { image: sha(before), predicted: sha(predicted) });
   await page.evaluate(hold => { window.saveProbe.armed = true; window.saveProbe.hold = hold; window.saveProbe.recordRates = !hold; }, hold);
-  await page.click('#tms'); await page.keyboard.type('revprobe\n');
-  await page.waitForFunction(expected => document.getElementById('gueststatus').textContent === expected, pendingText, { timeout: 30_000 });
+  await page.click('[data-testid=tms]'); await page.keyboard.type('revprobe\n');
+  await page.waitForFunction(expected => document.querySelector('[data-testid=guest]').textContent === expected, pendingText, { timeout: 30_000 });
   await evidence.phase('new pending'); return { before, predicted };
 }
 async function finalBytes(f, predicted, copies = false) {
@@ -217,8 +226,8 @@ async function finalBytes(f, predicted, copies = false) {
   assert.deepEqual(stored.block, [...new Uint8Array(512)]);
   assert.equal(fileSystem(after).find('OBSREV.DAT').records, 0);
   assert.equal(fileSystem(after).find('OBSPEND.DAT').records, 4);
-  assert.equal(await page.locator('#gueststatus').textContent(), pendingText);
-  assert.equal(await page.locator('#browserstatus').textContent(), savedText);
+  assert.equal(await page.getByTestId('guest').textContent(), pendingText);
+  assert.equal(await page.getByTestId('saving').textContent(), savedText);
   assert.deepEqual(f.errors, []); return stored;
 }
 
@@ -227,14 +236,14 @@ export async function pausedSave(t) {
   try {
     const { predicted } = await baseline(f, true);
     await page.waitForFunction(() => window.saveProbe.starts.length === 1 && window.saveProbe.putSuccesses === 1 && window.saveProbe.keepReads > 0);
-    await page.waitForFunction(() => /^Saving card image/.test(document.getElementById('browserstatus').textContent));
-    await page.click('#pause');
+    await page.waitForFunction(() => /^Saving/.test(document.querySelector('[data-testid=saving]').textContent));
+    await page.getByTestId('pause').click();
     const held = await evidence.phase('native put succeeded, transaction held');
-    assert.equal(held.guest, pendingText); assert.equal(held.pause, 'Run'); assert.match(held.browser, /^Saving card image/);
+    assert.equal(held.guest, pendingText); assert.equal(held.pause, 'Run'); assert.match(held.browser, /^Saving/);
     assert.equal(held.probe.completions.length, 0); assert.deepEqual(held.probe.aborts, []); assert.deepEqual(held.probe.errors, []); assert.equal(held.probe.keepError, null);
     const pending = await downloadImage(page); evidence.image('pending', pending); sameCard(pending, predicted, 'pending card');
     await page.evaluate(() => { window.saveProbe.hold = false; });
-    await page.waitForFunction(() => window.saveProbe.completions.length === 1 && document.getElementById('browserstatus').textContent === 'Saved card image in this browser');
+    await page.waitForFunction(() => window.saveProbe.completions.length === 1 && document.querySelector('[data-testid=saving]').textContent === 'Saved in this browser');
     const completed = await evidence.phase('native transaction completed');
     assert.equal(completed.pause, 'Run'); assert.equal(completed.guest, pendingText);
     assert.equal(completed.probe.completions[0].guest, pendingText); assert.equal(completed.probe.completions[0].pause, 'Run');
@@ -254,12 +263,12 @@ export async function normalSaveCost(t) {
       assert.ok(Number.isFinite(rate.at) && (i === 0 || rate.at > rates[i - 1].at));
     }
     for (const expected of costCriteria.individualControlStates) {
-      await page.locator('#pause').scrollIntoViewIfNeeded();
-      const began = performance.now(); await page.click('#pause'); const ms = performance.now() - began;
-      assert.equal(await page.locator('#pause').textContent(), expected); assert.ok(Number.isFinite(ms) && ms > 0);
+      await page.getByTestId('pause').scrollIntoViewIfNeeded();
+      const began = performance.now(); await page.getByTestId('pause').click(); const ms = performance.now() - began;
+      assert.equal(await page.getByTestId('pause').textContent(), expected); assert.ok(Number.isFinite(ms) && ms > 0);
       controls.push({ expected, roundTripMs: ms });
     }
-    await page.waitForFunction(() => window.saveProbe.completions.length >= 1 && document.getElementById('browserstatus').textContent === 'Saved card image in this browser');
+    await page.waitForFunction(() => window.saveProbe.completions.length >= 1 && document.querySelector('[data-testid=saving]').textContent === 'Saved in this browser');
     const measured = await evidence.phase('normal save and controls', { rates, controls,
       rateScope: 'four fresh speed-label DOM updates around the normal save; timestamps are observation times, not private CPU window boundaries',
       controlScope: 'three individual real button clicks (pause, run, pause) after scrolling into view, including automation overhead' });

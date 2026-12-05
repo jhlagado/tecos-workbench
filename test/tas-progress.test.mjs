@@ -4,11 +4,12 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { findVolume, parseContainer, volumePayload } from '../tec-os/tools/lib/container.mjs';
 import { CpmVolume } from '../tec-os/tools/lib/cpmfs.mjs';
-import { card, power, recipeOn } from './lib/page.mjs';
+import { card, power, recipeOn, web, DIST } from './lib/page.mjs';
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const pins = JSON.parse(readFileSync(new URL('../pins.json', import.meta.url), 'utf8'));
-const bundled = readFileSync(new URL('../dist/files/TAS.COM', import.meta.url));
+web();
+const bundled = readFileSync(`${DIST}/starter/files/TAS.COM`);
 const expected = pins.files['TAS.COM'];
 const limit = 800_000_000;
 

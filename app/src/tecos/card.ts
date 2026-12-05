@@ -15,8 +15,11 @@ export type Volume = {
   drive: string | null;
   readOnly: boolean;
   bytes: number;
-  free: number;
+  /** Free bytes, or null if a damaged directory entry keeps them from being counted. */
+  free: number | null;
   fileCount: number;
+  /** Why the volume isn't whole, in Tecos's words: its files still list, and each that reads still comes off. */
+  problem: string | null;
 };
 
 export type CardFile = { name: string; user: number; bytes: number; readOnly: boolean; system: boolean };
@@ -37,14 +40,22 @@ function find(image: Uint8Array, index: number) {
 export function readVolumes(image: Uint8Array): Volume[] {
   return parseContainer(image).volumes.map((v) => {
     const cpm = volumeOf(image, v);
+    let free: number | null = null;
+    let problem: string | null = null;
+    try {
+      free = cpm.freeBytes();
+    } catch (e) {
+      problem = e instanceof Error ? e.message : String(e);
+    }
     return {
       index: v.index,
       label: v.label,
       drive: v.drive,
       readOnly: v.readOnly,
       bytes: v.g.payloadBytes,
-      free: cpm.freeBytes(),
+      free,
       fileCount: cpm.list().length,
+      problem,
     };
   });
 }

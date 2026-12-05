@@ -1,14 +1,13 @@
-// Observe each arrow separately through real browser key events and the
+// A first visit to the Emulator page runs the starter card. Observe each arrow separately through real browser key events and the
 // running page's screen, then complete and execute the partial command.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {execFileSync} from 'node:child_process';
-import {resolve} from 'node:path';
-import {ROOT,fromTecos} from './lib/root.mjs';
+import {fromTecos} from './lib/root.mjs';
+import {web} from './lib/page.mjs';
 import {serve} from './lib/serve.mjs';
 
 test('browser arrows preserve empty history and recall, edit and execute stored commands', {timeout:120_000}, async t=>{
- execFileSync(process.execPath,[resolve(ROOT,'tools/build.mjs')],{stdio:'pipe'});
+ web();
  const server=await serve();
  t.after(()=>server.close());
  const browser=await fromTecos('playwright').chromium.launch();
@@ -16,9 +15,9 @@ test('browser arrows preserve empty history and recall, edit and execute stored 
  const page=await browser.newPage();
  const errors=[];
  page.on('pageerror',error=>errors.push(error.message));
- await page.goto(`http://127.0.0.1:${server.address().port}/`);
+ await page.goto(`http://127.0.0.1:${server.address().port}/#/emulator`);
  await page.waitForFunction(()=>globalThis.tecos?.screen().includes('A:SYSTEM>'),null,{timeout:60_000});
- await page.click('#tms');
+ await page.click('[data-testid=tms]');
  await page.keyboard.type('TY');
  await page.waitForFunction(()=>globalThis.tecos.screen().includes('A:SYSTEM>TY'));
  // The following character witnesses that the earlier arrow left the FIFO.

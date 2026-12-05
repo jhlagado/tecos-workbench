@@ -141,10 +141,10 @@ export function EmulatorPage() {
         >
           Power cycle
         </Button>
-        <Button variant="outline" size="sm" disabled={!power} onClick={() => emulator.setRunning(!now.running)}>
+        <Button variant="outline" size="sm" disabled={!power} data-testid="pause" onClick={() => emulator.setRunning(!now.running)}>
           {now.running ? "Pause" : "Run"}
         </Button>
-        <span className="text-muted-foreground text-sm tabular-nums" data-testid="speed">
+        <span className="text-muted-foreground text-sm tabular-nums" data-testid="speed" data-window={now.speedWindow}>
           {!power ? "" : now.running ? (now.mhz ? `${now.mhz} MHz` : "") : "paused"}
         </span>
         <span
@@ -177,8 +177,8 @@ export function EmulatorPage() {
 
       <div ref={machine} tabIndex={-1} className="grid gap-4 p-4 outline-none lg:grid-cols-[3fr_2fr]">
         <section className="flex flex-col gap-2">
-          <canvas ref={el.tms} className="screen" width={1024} height={768} aria-label="PICO9918 screen" />
-          <div ref={el.touchkeys} className="touchkeys" role="toolbar" aria-label="Keys a phone keyboard lacks">
+          <canvas ref={el.tms} data-testid="tms" className="screen" width={1024} height={768} aria-label="PICO9918 screen" />
+          <div ref={el.touchkeys} data-testid="touchkeys" className="touchkeys" role="toolbar" aria-label="Keys a phone keyboard lacks">
             <button type="button" tabIndex={-1} data-key="Control" aria-pressed="false">
               Ctrl
             </button>
@@ -211,10 +211,10 @@ export function EmulatorPage() {
         <div className="flex flex-col gap-4">
           <section className="board flex flex-col gap-3 rounded-lg p-3" aria-label="TEC-1G front panel">
             <div ref={el.digits} className="digits" />
-            <canvas ref={el.lcd} className="lcd" width={240} height={72} role="img" aria-label="20 by 4 LCD" />
+            <canvas ref={el.lcd} data-testid="lcd" className="lcd" width={240} height={72} role="img" aria-label="20 by 4 LCD" />
             <div className="flex flex-wrap items-start gap-3">
               <div ref={el.leds} className="leds" aria-label="8 by 8 RGB LEDs" />
-              <canvas ref={el.glcd} className="glcd" width={256} height={128} aria-label="128 by 64 GLCD" />
+              <canvas ref={el.glcd} data-testid="glcd" className="glcd" width={256} height={128} aria-label="128 by 64 GLCD" />
             </div>
             <div ref={el.latch} className="latch" />
           </section>
@@ -223,7 +223,7 @@ export function EmulatorPage() {
             <h2 className="mb-1 text-sm font-medium">
               Serial console <span className="text-muted-foreground font-normal">4800 baud</span>
             </h2>
-            <pre ref={el.serial} className="serial" tabIndex={0} aria-label="Serial terminal: click to type" />
+            <pre ref={el.serial} data-testid="serial" className="serial" tabIndex={0} aria-label="Serial terminal: click to type" />
           </section>
 
           <section aria-label="Card saving" className="text-muted-foreground border-l-2 border-emerald-500 pl-3 text-sm">
@@ -232,9 +232,19 @@ export function EmulatorPage() {
               {now.saving}
             </p>
             <p className="mt-1 text-xs">
-              What Tecos has written to the card is saved in this browser every few seconds. Pending guest data and a
-              program's unclosed files aren't on the card until Tecos writes them.
+              What Tecos has written to the card is saved in this browser every few seconds, and Export image takes it
+              as it is now. Pending guest data and a program's unclosed files aren't on the card until Tecos writes
+              them; Reset and Power cycle don't write them first. Browser storage can fail or be cleared.
             </p>
+            <details className="mt-2 text-xs" data-testid="recover-shell">
+              <summary className="cursor-pointer">Recover the shell after changing A:'s directory</summary>
+              <p className="mt-1">
+                At the bare prompt, list the volumes and put SYSTEM back on A:, choose user area 0, then load the shell.
+                CD changes the volume a drive has.
+              </p>
+              <pre className="bg-muted my-1 rounded p-2 font-mono">{"A>CD ?\nA>CD A:SYSTEM\nA>USER 0\nA>SHELL.SVC"}</pre>
+              <p>A reset keeps the volume CD put on A:; Power cycle gives the card's own drives back.</p>
+            </details>
           </section>
         </div>
       </div>

@@ -10,6 +10,8 @@ export type Snapshot = {
   power: "off" | "starting" | "on";
   running: boolean;
   mhz: string | null;
+  /** How many one-second windows the speed has been measured over. */
+  speedWindow: number;
   width: "32" | "40" | "80";
   display: "tms" | "glcd";
   guest: string;

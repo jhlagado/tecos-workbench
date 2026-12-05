@@ -22,7 +22,7 @@ async function fixture(t, image) {
   const opened = await open(browser, url, await legacyMon3(image), 'tms', 40);
   t.after(() => opened.context.close());
   await opened.page.waitForFunction(() => globalThis.tecos?.screen().some(l => /^A:\w+>$/.test(l.trim())));
-  await opened.page.click('#tms'); await opened.page.keyboard.type('mon3\n');
+  await opened.page.click('[data-testid=tms]'); await opened.page.keyboard.type('mon3\n');
   await opened.page.waitForFunction(() => globalThis.tecos?.screen().some(l => l.trim() === 'MON3>'));
   return opened;
 }
@@ -36,7 +36,7 @@ async function load(page, name) {
 }
 async function cells(page, row, column, count) {
   return page.evaluate(({ row, column, count }) => {
-    const canvas = document.getElementById('lcd');
+    const canvas = document.querySelector('[data-testid=lcd]');
     if (canvas.width !== 240 || canvas.height !== 72) throw Error('LCD pixel geometry differs');
     const d = canvas.getContext('2d').getImageData(0, 0, 240, 72).data;
     return Array.from({ length: count }, (_, cell) => Array.from({ length: 8 }, (_, y) => {
@@ -67,30 +67,30 @@ async function evidence(page, name, record) {
   const dir = process.env.TEST_EVIDENCE_DIR;
   if (!dir) return;
   mkdirSync(dir, { recursive: true });
-  await page.locator('#lcd').screenshot({ path: join(dir, `${name}.png`) });
-  writeFileSync(join(dir, `${name}.json`), JSON.stringify({ ...record, scope: 'Actual guest through MON3 and real page keyboard, no guest-memory shortcuts.', build: JSON.parse(readFileSync(join(DIST, 'build.json'), 'utf8')), snakeSourceSha256: sha(source), shippedSnakeBinSha256: sha(readFileSync(new URL('../tec-os/dist/files/SNAKE9.BIN', import.meta.url))) }, null, 2) + '\n');
+  await page.getByTestId('lcd').screenshot({ path: join(dir, `${name}.png`) });
+  writeFileSync(join(dir, `${name}.json`), JSON.stringify({ ...record, scope: 'Actual guest through MON3 and real page keyboard, no guest-memory shortcuts.', build: JSON.parse(readFileSync(join(DIST, 'build.json'), 'utf8')), snakeSourceSha256: sha(source), shippedSnakeBinSha256: sha(readFileSync(join(DIST, 'starter/files/SNAKE9.BIN'))) }, null, 2) + '\n');
 }
 
 test('Snake9 settings render inverse labels and refresh unchanged custom codes', { timeout: 120000 }, async t => {
   const { page, errors } = await fixture(t, await card(recipeOn('MON3')));
   await load(page, 'SNAKE9.BIN');
-  await page.waitForFunction(() => document.getElementById('lcd').textContent.includes("Tutankhamen's Snake"));
+  await page.waitForFunction(() => document.querySelector('[data-testid=lcd]').textContent.includes("Tutankhamen's Snake"));
   for (const label of ['A small snake fled', 'Keypad:', '7segs:', 'Speed:']) {
     await page.keyboard.press('Enter');
-    await page.waitForFunction(label => document.getElementById('lcd').textContent.includes(label), label);
+    await page.waitForFunction(label => document.querySelector('[data-testid=lcd]').textContent.includes(label), label);
   }
   const elderly = await waitWord(page, 0, 7, 'ELDERLY');
-  await page.waitForFunction(() => document.getElementById('lcd').textContent.includes('Longer is harder.'));
-  const beforeText = await page.locator('#lcd').textContent();
+  await page.waitForFunction(() => document.querySelector('[data-testid=lcd]').textContent.includes('Longer is harder.'));
+  const beforeText = await page.getByTestId('lcd').textContent();
   await evidence(page, 'snake-elderly', { label: 'ELDERLY', rows: elderly });
   await page.keyboard.press('ArrowUp');
   const midlife = await waitWord(page, 0, 7, 'MIDLIFE');
-  await page.waitForFunction(() => document.getElementById('lcd').textContent.includes('Longer is harder.'));
-  assert.equal(await page.locator('#lcd').textContent(), beforeText, 'accessible custom-cell placeholders unchanged; PUTNAME source supplies the code identity');
+  await page.waitForFunction(() => document.querySelector('[data-testid=lcd]').textContent.includes('Longer is harder.'));
+  assert.equal(await page.getByTestId('lcd').textContent(), beforeText, 'accessible custom-cell placeholders unchanged; PUTNAME source supplies the code identity');
   assert.notDeepEqual(midlife, elderly);
   await page.keyboard.press('ArrowRight');
   await waitWord(page, 2, 8, 'ADDER');
-  assert.ok((await page.locator('#lcd').textContent()).includes('MIDLIFE'));
+  assert.ok((await page.getByTestId('lcd').textContent()).includes('MIDLIFE'));
   await page.keyboard.press('ArrowUp');
   const python = await waitWord(page, 2, 8, 'PYTHON');
   await evidence(page, 'snake-python', { label: 'PYTHON', rows: python });
@@ -112,16 +112,16 @@ test('LCD cursor block continues blinking after CPU pause and reset replaces its
   new CpmVolume(volumePayload(image, a), a.g, { readOnly: false }).write('LCDPROBE.BIN', cursorProgram());
   const { page, errors } = await fixture(t, image);
   await load(page, 'LCDPROBE.BIN');
-  await page.waitForFunction(() => document.getElementById('lcd').textContent.startsWith('\ufffc'));
-  await page.click('#pause'); assert.equal(await page.locator('#pause').textContent(), 'Run');
+  await page.waitForFunction(() => document.querySelector('[data-testid=lcd]').textContent.startsWith('\ufffc'));
+  await page.getByTestId('pause').click(); assert.equal(await page.getByTestId('pause').textContent(), 'Run');
   const phase = on => page.waitForFunction(on => {
-    const d = document.getElementById('lcd').getContext('2d').getImageData(1, 1, 1, 1).data;
+    const d = document.querySelector('[data-testid=lcd]').getContext('2d').getImageData(1, 1, 1, 1).data;
     return [...d].join() === (on ? '28,42,6,255' : '159,194,58,255');
   }, on, { timeout: 3000 });
   await phase(false); await phase(true);
   await evidence(page, 'lcd-paused-cursor', { cpuPaused: true, observedGlyphAndBlockPhases: true, programSha256: sha(cursorProgram()) });
-  await page.click('#reset');
-  await page.waitForFunction(() => !document.getElementById('lcd').textContent.includes('\ufffc'));
-  assert.equal(await page.locator('#pause').textContent(), 'Run');
+  await page.getByRole('button', { name: 'Reset', exact: true }).click();
+  await page.waitForFunction(() => !document.querySelector('[data-testid=lcd]').textContent.includes('\ufffc'));
+  assert.equal(await page.getByTestId('pause').textContent(), 'Run');
   assert.deepEqual(errors, []);
 });

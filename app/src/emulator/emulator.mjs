@@ -20,7 +20,7 @@ import { Persistence } from "@viewer/persistence.mjs";
 import { bindGuestProfile, GuestCacheObserver } from "@viewer/guest-cache.mjs";
 import { isText80, renderText80, renderTms } from "@viewer/tms.mjs";
 import { createLcdRenderer } from "@viewer/lcd.mjs";
-import { beginRun, cardToRun, endRun, saveRun } from "@/cards/store";
+import { beginRun, cardToRun, endRun, provideRunningImage, readImage, saveRun } from "@/cards/store";
 import { starterCard } from "@/tecos/card";
 
 const CPU_HZ = 4_000_000;
@@ -62,6 +62,7 @@ const state = {
   escape: 0,
   problem: null,
   mhz: null,
+  speedWindow: 0, // Counts the one-second windows the speed is measured over, so each measurement can be told apart.
   started: false,
 };
 
@@ -121,6 +122,7 @@ function compute() {
     power: state.machine ? "on" : state.lifecyclePending ? "starting" : "off",
     running: state.running,
     mhz: state.mhz,
+    speedWindow: state.speedWindow,
     width: state.width,
     display: state.display,
     guest: guestText(),
@@ -281,13 +283,27 @@ export function insert(id = null) {
   return lifecycle(async () => {
     await powerOffNow();
     const card = id ?? (await cardToRun()).id;
+    // A card that can't be read or isn't a Tecos card is refused before its
+    // run begins, so it gains no version and stays as it was.
+    parseContainer(await readImage(card));
     const run = await beginRun(card);
-    state.run = { id: card, version: run.version, name: run.name };
-    state.card = run.image;
-    state.volumes = parseContainer(run.image).volumes.map((v) => ({ index: v.index, label: v.label, drive: v.drive }));
-    persistence.adopt(state.card, { stored: true });
-    state.problem = null;
-    await powerOnNow(options);
+    try {
+      state.run = { id: card, version: run.version, name: run.name };
+      state.card = run.image;
+      state.volumes = parseContainer(run.image).volumes.map((v) => ({ index: v.index, label: v.label, drive: v.drive }));
+      persistence.adopt(state.card, { stored: true });
+      state.problem = null;
+      await powerOnNow(options);
+    } catch (error) {
+      // The card goes back to the library, so it can be changed or deleted.
+      state.machine = null;
+      state.run = null;
+      state.card = null;
+      state.volumes = [];
+      persistence.adopt(null);
+      endRun(card);
+      throw error;
+    }
     startLoop();
   }).catch((error) => problem(`The card couldn't be started: ${error.message}`));
 }
@@ -394,6 +410,9 @@ export function setRunning(running) {
 
 setInterval(() => persistence.autosave(), 2000);
 
+// Export takes a copy of the bytes now, so later writes don't change it.
+provideRunningImage(() => state.card?.slice() ?? null);
+
 // ---- Run loop
 
 let last = performance.now();
@@ -449,6 +468,7 @@ function advance(now) {
   view?.lcd.tick(now);
   if (now - windowStart > 1000) {
     state.mhz = state.machine && state.running ? (cyclesWindow / ((now - windowStart) * 1000)).toFixed(2) : null;
+    state.speedWindow++;
     cyclesWindow = 0;
     windowStart = now;
   }

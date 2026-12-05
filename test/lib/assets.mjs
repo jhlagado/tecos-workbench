@@ -7,27 +7,34 @@ import { resolve } from "node:path";
 import { buildRecipe } from "../../tec-os/tools/lib/recipe.mjs";
 import { ROOT } from "./root.mjs";
 
-export const DIST = resolve(ROOT, "dist");
+export const APP = resolve(ROOT, "app");
+export const DIST = resolve(APP, "dist");
+
+/** Build the Workbench into app/dist, as npm run build there does, but without its type check. */
+export function build() {
+  execFileSync(process.execPath, [resolve(APP, "node_modules/vite/bin/vite.js"), "build", "--logLevel", "error"], { cwd: APP, stdio: ["ignore", "pipe", "pipe"] });
+}
 
 let built = false;
-/** Build dist/ once per test process. */
+/** Build app/dist once per test process. */
 export function web() {
-  if (!built) execFileSync(process.execPath, [resolve(ROOT, "tools/build.mjs")], { stdio: ["ignore", "pipe", "pipe"] });
+  if (!built) build();
   built = true;
 }
 
 /** Load the page card recipe. */
 export function recipe() {
   web();
-  return JSON.parse(readFileSync(resolve(DIST, "starter.recipe.json"), "utf8"));
+  return JSON.parse(readFileSync(resolve(DIST, "starter/recipe.json"), "utf8"));
 }
 
 /**
  * Build a card from the recipe using
- * the page's distribution-file paths.
+ * the page's distribution-file paths,
+ * which are under starter/.
  */
 export async function card(r = recipe()) {
-  return buildRecipe(r, async (url) => new Uint8Array(readFileSync(resolve(DIST, url))));
+  return buildRecipe(r, async (url) => new Uint8Array(readFileSync(resolve(DIST, "starter", url))));
 }
 
 /**

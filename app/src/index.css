@@ -90,3 +90,6 @@
 .notices pre {
   white-space: pre-wrap;
 }
+.notices .build {
+  margin-bottom: 0.5rem;
+}

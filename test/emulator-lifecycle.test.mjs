@@ -1,0 +1,495 @@
+// The emulator's lifecycle, saving and run loop with controlled I/O: the real
+// module, app/src/emulator/emulator.mjs, with a stand-in library, machine and
+// browser (lib/emulator-harness.mjs). These carry the Viewer's page tests over
+// to the Workbench: a card's changes saved before another goes in, an old
+// machine fenced off from the new card, a change to the running card made
+// whole or not at all and only at Tecos's prompt, the width and display kept
+// between visits, and saving that says when it keeps failing.
+
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createContainer, parseContainer, volumePayload } from "../tec-os/tools/lib/container.mjs";
+import { CpmVolume } from "../tec-os/tools/lib/cpmfs.mjs";
+import { prepareCard } from "../tec-os/host/card.mjs";
+import { emulatorHarness, gate, stubLibrary, tick } from "./lib/emulator-harness.mjs";
+
+const card = () => createContainer([{ geometry: "G1M", label: "SYSTEM", mount: "A" }]);
+const fs = (image) => {
+  const v = parseContainer(image).volumes[0];
+  return new CpmVolume(volumePayload(image, v), v.g);
+};
+const withFile = (name, bytes = Uint8Array.of(65)) => (image) => (fs(image).write(name, bytes), image);
+
+/** A harness with card "a" (and "b") in the library, "a" running. */
+async function running(options = {}) {
+  const { cards = { a: card(), b: card() }, save, ...overrides } = options;
+  const store = stubLibrary(cards, { save });
+  const h = await emulatorHarness({ store, ...overrides });
+  await h.emulator.insert("a");
+  assert.equal(h.emulator.snapshot().power, "on");
+  return { ...h, store, cards, state: h.internals.state, persistence: h.internals.persistence };
+}
+
+// ---- Change card, power on and the old machine
+
+test("a card put in while the running card is still saving goes in after its last changes are saved", async () => {
+  const held = gate();
+  let first = true;
+  const h = await running({
+    save: async () => {
+      if (first) {
+        first = false;
+        await held.promise;
+      }
+    },
+  });
+  h.persistence.dirty();
+  const saving = h.persistence.autosave();
+  await tick();
+  const changed = h.emulator.insert("b");
+  await tick();
+  assert.equal(h.state.run.id, "a", "the old card stays in until its save completes");
+  held.release();
+  await Promise.all([saving, changed]);
+  assert.equal(h.state.run.id, "b");
+  assert.equal(h.store.saves[0].id, "a", "card a's changes saved");
+  assert.equal(h.store.running, "b");
+});
+
+test("power-on stops the old machine before it prepares the card, and prepares a copy", async () => {
+  const seen = [];
+  const h = await running();
+  const old = h.state.machine;
+  const image = h.state.card;
+  h.harness.prepareCard = (staged) => {
+    seen.push(h.state.machine);
+    assert.notEqual(staged, image, "preparation works on a copy");
+    return { changed: true };
+  };
+  await h.emulator.powerCycle();
+  assert.deepEqual(seen, [null]);
+  assert.notEqual(h.state.machine, old);
+  assert.equal(h.state.machine.options.sdImage, image, "the machine runs the card's own bytes");
+});
+
+test("an old machine's write callbacks can't mark the card changed after a power cycle or Change card", async () => {
+  const h = await running({ prepareCard: () => ({ changed: true }) });
+  const first = h.state.machine;
+  await h.emulator.powerCycle();
+  const token = h.persistence.token();
+  first.options.onSdWrite();
+  assert.deepEqual(h.persistence.token(), token, "the old machine is fenced off");
+  h.state.machine.options.onSdWrite();
+  assert.equal(h.persistence.revision, token.revision + 1, "the current machine's writes count");
+  const second = h.state.machine;
+  await h.emulator.insert("b");
+  const replacement = h.persistence.token();
+  second.options.onSdWrite();
+  assert.deepEqual(h.persistence.token(), replacement, "card a's machine can't touch card b");
+});
+
+test("a card that isn't a Tecos card is refused before its run begins: no new version, and it isn't left in the emulator", async () => {
+  const store = stubLibrary({ a: card(), bad: Uint8Array.of(7, 7, 7, 1, 2, 3) });
+  let begun = 0;
+  const beginRun = store.beginRun;
+  store.beginRun = (...a) => ((begun += 1), beginRun(...a));
+  const h = await emulatorHarness({ store });
+  await h.emulator.insert("bad");
+  assert.equal(begun, 0, "no version saved for it");
+  assert.equal(store.running, null);
+  assert.match(h.emulator.snapshot().problem, /^The card couldn't be started: /);
+  assert.equal(h.emulator.snapshot().power, "off");
+  await h.emulator.insert("a");
+  assert.equal(h.emulator.snapshot().problem, null, "a card that starts clears the problem");
+});
+
+test("a card whose power-on fails goes back to the library", async () => {
+  const store = stubLibrary({ a: card() });
+  const h = await emulatorHarness({
+    store,
+    prepareCard: () => {
+      throw new Error("preparation failed");
+    },
+  });
+  await h.emulator.insert("a");
+  assert.equal(store.running, null, "it can be changed or deleted again");
+  assert.equal(h.emulator.snapshot().card, null);
+  assert.match(h.emulator.snapshot().problem, /preparation failed/);
+});
+
+// ---- The run loop
+
+test("a frame doesn't step a machine during a lifecycle turn or while paused, and stops when the machine is replaced", async () => {
+  let steps = 0;
+  const held = gate();
+  const h = await running();
+  const old = h.state.machine;
+  old.step = () => {
+    steps += 1;
+    old.cycles += 4;
+  };
+  const pending = h.internals.lifecycle(() => held.promise);
+  h.internals.frame(10);
+  assert.equal(steps, 0, "suppressed during the turn");
+  held.release();
+  await pending;
+  h.emulator.setRunning(false);
+  h.internals.frame(20);
+  assert.equal(steps, 0, "paused");
+  h.emulator.setRunning(true);
+  old.step = () => {
+    steps += 1;
+    old.cycles += 4;
+    h.state.machineGeneration += 1;
+  };
+  h.internals.frame(30);
+  assert.equal(steps, 1, "one step, then the replaced machine's loop ends");
+});
+
+test("an observer of another machine or image can't watch steps, and the guest line says the state is unavailable", async () => {
+  for (const mismatch of ["machine", "image"]) {
+    let observed = 0;
+    const h = await running();
+    const machine = h.state.machine;
+    h.state.observer = {
+      machine: mismatch === "machine" ? {} : machine,
+      image: mismatch === "image" ? new Uint8Array(1) : h.state.card,
+      beforeStep: () => (observed += 1),
+      afterStep: () => (observed += 1),
+      invalidate() {},
+      reset() {},
+      status: () => ({ supported: true, error: true, resolvedPending: true, sample: { count: 0 }, current: true }),
+    };
+    machine.step = () => {
+      machine.cycles += 4;
+      h.state.machineGeneration += 1;
+    };
+    h.internals.frame(10);
+    assert.equal(observed, 0, mismatch);
+    assert.equal(h.emulator.snapshot().guest, "Guest cache: state unavailable");
+  }
+});
+
+test("Export takes the running card's bytes as they are when asked, which later writes don't change", async () => {
+  const h = await running();
+  const expected = h.state.card.slice();
+  const exported = h.store.runningImage();
+  h.state.card.fill(0x5a);
+  assert.deepEqual(exported, expected);
+  assert.notEqual(exported.buffer, h.state.card.buffer);
+});
+
+// ---- Changing the running card (WB-6)
+
+test("the running card is changed whole: saved, then the machine resets", async () => {
+  const h = await running();
+  await h.emulator.editCard(withFile("GOOD.TXT"));
+  assert.ok(fs(h.state.card).find("GOOD.TXT"));
+  assert.ok(fs(h.store.saves.at(-1).image).find("GOOD.TXT"), "saved");
+  assert.equal(h.state.machine.resets, 1);
+  assert.equal(h.persistence.status().saved, true);
+});
+
+test("a change that fails leaves the card's bytes and the machine as they were", async () => {
+  const h = await running();
+  const before = h.state.card.slice();
+  const machine = h.state.machine;
+  await assert.rejects(
+    h.emulator.editCard((image) => {
+      withFile("GOOD.TXT")(image);
+      fs(image).write("HUGE.DAT", new Uint8Array(2 * 1024 * 1024));
+      return image;
+    }),
+  );
+  assert.deepEqual(h.state.card, before);
+  assert.equal(h.store.saves.length, 0);
+  assert.equal(h.state.machine, machine);
+  assert.equal(machine.resets ?? 0, 0);
+});
+
+for (const runningIntent of [true, false])
+  for (const failure of [null, "save"]) {
+    test(`a change keeps Pause or Run as it was (running=${runningIntent}) after ${failure ?? "success"}`, async () => {
+      const save = gate();
+      let saves = 0;
+      let h;
+      h = await running({
+        save: async () => {
+          saves += 1;
+          assert.ok(h.state.lifecyclePending, "inside the lifecycle turn");
+          assert.equal(h.state.machine, null, "the machine is stopped while it saves");
+          await save.promise;
+          if (failure) throw new Error("save failed");
+        },
+      });
+      h.emulator.setRunning(runningIntent);
+      const before = h.state.card.slice();
+      const machine = h.state.machine;
+      const pending = h.emulator.editCard(withFile("KEEP.TXT"));
+      await tick();
+      assert.equal(saves, 1);
+      assert.deepEqual(h.state.card, before, "nothing published before the save");
+      save.release();
+      await (failure ? assert.rejects(pending, /save failed/) : pending);
+      assert.equal(h.state.lifecyclePending, 0);
+      assert.equal(h.emulator.snapshot().running, runningIntent);
+      assert.equal(h.state.machine, machine);
+      assert.equal(machine.resets ?? 0, failure ? 0 : 1);
+      if (failure) assert.deepEqual(h.state.card, before);
+    });
+  }
+
+test("changes, a power cycle and Pause made together take their turns in order", async () => {
+  const save = gate();
+  let writes = 0;
+  const h = await running({
+    save: async () => {
+      writes += 1;
+      await save.promise;
+    },
+  });
+  const first = h.emulator.editCard(withFile("FIRST.TXT"));
+  const second = h.emulator.editCard(withFile("SECOND.TXT"));
+  const power = h.emulator.powerCycle();
+  await tick();
+  assert.ok(h.state.lifecyclePending);
+  h.emulator.setRunning(false);
+  assert.equal(h.emulator.snapshot().running, false, "Pause takes effect at once");
+  save.release();
+  await Promise.all([first, second, power]);
+  assert.ok(fs(h.state.card).find("FIRST.TXT"));
+  assert.ok(fs(h.state.card).find("SECOND.TXT"));
+  assert.equal(writes, 2);
+  assert.equal(h.emulator.snapshot().running, false);
+  assert.equal(h.state.lifecyclePending, 0);
+});
+
+test("a width chosen while a change is saving is applied after the change", async () => {
+  const save = gate();
+  const prepared = [];
+  const h = await running({
+    save: async () => save.promise,
+    prepareCard: (bytes, _display, width) => {
+      prepared.push(width);
+      fs(bytes).write("WIDTH.TXT", new TextEncoder().encode(width));
+      return { changed: true };
+    },
+  });
+  prepared.length = 0;
+  const changed = h.emulator.editCard(withFile("NEW.TXT"));
+  await tick();
+  const width = h.emulator.setWidth("80");
+  await tick();
+  assert.deepEqual(prepared, [], "the width waits for the change's turn");
+  save.release();
+  await changed;
+  await width;
+  assert.ok(fs(h.state.card).find("NEW.TXT"));
+  assert.equal(new TextDecoder().decode(fs(h.state.card).read("WIDTH.TXT")).replace(/\0+$/, ""), "80");
+  assert.deepEqual(prepared, ["80"]);
+  assert.equal(h.persistence.status().saved, false, "the width's preparation is a new change to save");
+});
+
+test("a change is refused, without calling it, while Tecos isn't waiting at its prompt", async () => {
+  const h = await running();
+  const before = h.state.card.slice();
+  let called = 0;
+  h.state.machine.waitingForInput = () => false;
+  await assert.rejects(
+    h.emulator.editCard((image) => ((called += 1), image)),
+    /Tecos isn't waiting at its prompt/,
+  );
+  assert.equal(called, 0);
+  assert.equal(h.store.saves.length, 0);
+  assert.deepEqual(h.state.card, before);
+});
+
+test("a change saved whose reset then fails says the card changed, and the machine stays off", async () => {
+  const h = await running();
+  h.state.machine.reset = () => {
+    throw new Error("reset failed");
+  };
+  await assert.rejects(h.emulator.editCard(withFile("KEEP.TXT")), /the card changed, but the machine didn't restart: reset failed/);
+  assert.ok(fs(h.state.card).find("KEEP.TXT"));
+  assert.ok(fs(h.store.saves.at(-1).image).find("KEEP.TXT"));
+  assert.equal(h.persistence.status().saved, true);
+  assert.equal(h.state.machine, null);
+  h.internals.frame(10);
+  assert.equal(h.state.machine, null);
+});
+
+test("the drives aren't read while Tecos moves a volume, so the drop to none between its writes isn't shown", async () => {
+  const h = await running();
+  let waiting = true;
+  const selected = [1, 2, 3, 0];
+  const m = { symbols: new Map([["DRVIDX", 100], ["STPOS", 10]]), sysCtrl: 0, waitingForInput: () => waiting, read: (at) => (at === 10 ? 0x80 : selected[at - 100]) };
+  assert.deepEqual(Array.from(h.internals.liveDrives(m)), [1, 2, 3, 0]);
+  waiting = false;
+  selected[0] = 0;
+  assert.equal(h.internals.liveDrives(m), null);
+  selected[0] = 4;
+  assert.equal(h.internals.liveDrives(m), null);
+  waiting = true;
+  assert.deepEqual(Array.from(h.internals.liveDrives(m)), [4, 2, 3, 0]);
+});
+
+test("whether the card takes changes follows the prompt, the drives and lifecycle turns, even while paused", async () => {
+  const h = await running();
+  h.emulator.setRunning(false);
+  const machine = h.state.machine;
+  let waiting = true;
+  machine.waitingForInput = () => waiting;
+  h.internals.frame(10);
+  assert.equal(h.emulator.snapshot().editable, true);
+  waiting = false;
+  h.internals.frame(20);
+  assert.equal(h.emulator.snapshot().editable, false, "not between prompts");
+  waiting = true;
+  const held = gate();
+  const pending = h.internals.lifecycle(() => held.promise);
+  assert.equal(h.emulator.snapshot().editable, false, "not during a turn, at once");
+  held.release();
+  await pending;
+  assert.equal(h.emulator.snapshot().editable, true, "again when the turn ends, without a step");
+  assert.equal(h.emulator.snapshot().running, false);
+  h.state.machine = null;
+  h.internals.frame(40);
+  assert.equal(h.emulator.snapshot().editable, false);
+});
+
+// ---- Width and display
+
+async function startup(saved = {}, { readFails = false } = {}) {
+  const reads = [];
+  const values = new Map(Object.entries(saved).map(([k, v]) => [`tecos-workbench.${k}`, v]));
+  const h = await emulatorHarness({
+    localStorage: {
+      getItem(key) {
+        reads.push(key);
+        if (readFails) throw new Error("storage unavailable");
+        return values.get(key) ?? null;
+      },
+      setItem(key, value) {
+        values.set(key, value);
+      },
+    },
+  });
+  assert.equal(reads.filter((k) => k === "tecos-workbench.width").length, 1, "the width read once");
+  assert.equal(reads.filter((k) => k === "tecos-workbench.display").length, 1, "the display read once");
+  return h.emulator.snapshot();
+}
+
+test("a width saved as 32, 40 or 80 is kept; anything else, or none, starts at 40", async () => {
+  for (const width of [null, "", "20", "80 ", "garbage"]) assert.equal((await startup(width === null ? {} : { width })).width, "40", String(width));
+  for (const width of ["32", "40", "80"]) assert.equal((await startup({ width })).width, width);
+});
+
+test("a display saved as tms or glcd is kept, with its own width; anything else starts on the PICO9918", async () => {
+  for (const display of [null, "", "TMS", "GLCD", "tms ", " glcd", "garbage", "40"]) {
+    const s = await startup(display === null ? {} : { display });
+    assert.equal(s.display, "tms", String(display));
+    assert.equal(s.width, "40");
+  }
+  for (const display of ["tms", "glcd"])
+    for (const width of ["32", "40", "80"]) {
+      const s = await startup({ display, width });
+      assert.deepEqual([s.display, s.width], [display, width]);
+    }
+});
+
+test("storage that can't be read starts on the PICO9918 at 40 columns", async () => {
+  const s = await startup({ display: "glcd", width: "80" }, { readFails: true });
+  assert.deepEqual([s.display, s.width], ["tms", "40"]);
+});
+
+test("each width chosen is kept for the next visit and prepares the card, even when storage can't keep it", async () => {
+  for (const writeFails of [false, true]) {
+    const image = card();
+    const a = fs(image);
+    a.write("STARTUP.CMD", Buffer.from("USER 0\r\n\x1a", "latin1"));
+    // The VDP's console is VDP.SVC, which card.mjs requires on the card.
+    a.write("VDP.SVC", readFileSync(new URL("../tec-os/dist/files/VDP.SVC", import.meta.url)));
+    const writes = [];
+    const values = new Map();
+    const h = await running({
+      cards: { a: image },
+      prepareCard,
+      localStorage: {
+        getItem: (key) => values.get(key) ?? null,
+        setItem(key, value) {
+          writes.push([key, value]);
+          if (writeFails) throw new Error("storage full");
+          values.set(key, value);
+        },
+      },
+    });
+    const startup = () => Buffer.from(fs(h.state.card).read("STARTUP.CMD", { text: true })).toString("latin1");
+    assert.equal(startup(), "CON VDP 40\nUSER 0\n");
+    for (const width of ["32", "80", "40"]) {
+      await h.emulator.setWidth(width);
+      assert.equal(h.emulator.snapshot().width, width);
+      assert.equal(startup(), `CON VDP ${width}\nUSER 0\n`);
+      assert.equal(values.get("tecos-workbench.width"), writeFails ? undefined : width);
+    }
+    assert.deepEqual(
+      writes.filter(([k]) => k.endsWith(".width")),
+      [["tecos-workbench.width", "32"], ["tecos-workbench.width", "80"], ["tecos-workbench.width", "40"]],
+    );
+  }
+});
+
+// ---- Saving
+
+test("the card is saved one save at a time, and after three failures the page says saving keeps failing", async () => {
+  const held = gate();
+  let calls = 0;
+  let fail = false;
+  const h = await running({
+    save: async () => {
+      calls += 1;
+      if (fail) throw new Error("quota exceeded");
+      await held.promise;
+    },
+  });
+  h.persistence.dirty();
+  const first = h.autosave();
+  await tick();
+  h.state.card[0] ^= 1;
+  h.persistence.dirty();
+  const second = h.autosave();
+  assert.equal(calls, 1, "the second waits for the first");
+  held.release();
+  await Promise.all([first, second]);
+  assert.equal(calls, 2);
+  fail = true;
+  for (let i = 1; i <= 3; i += 1) {
+    h.persistence.dirty();
+    await h.autosave();
+    assert.match(h.emulator.snapshot().saving, i < 3 ? /^Card not saved in this browser: quota exceeded/ : /^Card not saved in this browser: saving keeps failing: quota exceeded/);
+  }
+  fail = false;
+  h.persistence.dirty();
+  await h.autosave();
+  assert.equal(h.emulator.snapshot().saving, "Saved in this browser", "saved once storage works");
+});
+
+test("a change made during an autosave is saved after it, so the library ends with the change", async () => {
+  const held = gate();
+  const h = await running({
+    save: async () => {
+      if (!h.store.saves.length) await held.promise;
+    },
+  });
+  h.persistence.dirty();
+  const timer = h.autosave();
+  await tick();
+  const changed = h.emulator.editCard(withFile("COPIED.TXT"));
+  const queued = h.autosave();
+  await tick();
+  assert.equal(h.store.saves.length, 0);
+  held.release();
+  await Promise.all([timer, changed, queued]);
+  assert.ok(!fs(h.store.saves[0].image).find("COPIED.TXT"), "the autosave's own bytes first");
+  assert.ok(fs(h.store.saves.at(-1).image).find("COPIED.TXT"), "then the change");
+});

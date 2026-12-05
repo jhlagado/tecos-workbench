@@ -4,29 +4,32 @@ import assert from 'node:assert/strict';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
-import { card, web } from './lib/page.mjs';
-import { open, serve } from './lib/serve.mjs';
+import { card, web, DIST } from './lib/page.mjs';
+import { LIBRARY, PLANTED, open, serve } from './lib/serve.mjs';
 import { fromTecos } from './lib/root.mjs';
 import { program } from './lib/guest-probe.mjs';
 import { parseContainer, findVolume, volumePayload } from '../tec-os/tools/lib/container.mjs';
 import { CpmVolume } from '../tec-os/tools/lib/cpmfs.mjs';
-import { STORAGE } from '../src/store.mjs';
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
+// Export image from the Card menu, which on the Emulator page takes the running card as it is now.
 async function downloadImage(page) {
-  const [download] = await Promise.all([page.waitForEvent('download'), page.click('#saveimg')]);
-  assert.equal(download.suggestedFilename(), 'tecos-card.img');
+  await page.getByRole('menuitem', { name: 'Card', exact: true }).click();
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('menuitem', { name: 'Export image', exact: true }).click()]);
+  assert.equal(download.suggestedFilename(), `${PLANTED.name}.img`);
   return new Uint8Array(readFileSync(await download.path()));
 }
 async function storedSummary(page, block) {
-  return page.evaluate(([block, name]) => new Promise((resolve, reject) => {
+  return page.evaluate(([block, name, id]) => new Promise((resolve, reject) => {
     const request = indexedDB.open(name, 1);
     request.onerror = () => reject(request.error);
     request.onsuccess = () => {
-      const db = request.result, transaction = db.transaction('cards'), get = transaction.objectStore('cards').get('current');
-      get.onerror = () => reject(get.error);
+      const db = request.result, transaction = db.transaction(['cards', 'versions']); let get;
+      const card = transaction.objectStore('cards').get(id);
+      card.onsuccess = () => { get = transaction.objectStore('versions').get([id, card.result.version]); get.onerror = () => reject(get.error); };
+      card.onerror = () => reject(card.error);
       transaction.oncomplete = async () => {
         try {
-          const bytes = new Uint8Array(get.result);
+          const bytes = new Uint8Array(get.result.image);
           const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
           resolve({ bytes: bytes.length, sha256: Array.from(hash, b => b.toString(16).padStart(2, '0')).join(''),
             block: Array.from(bytes.subarray(block * 512, (block + 1) * 512)) });
@@ -35,12 +38,12 @@ async function storedSummary(page, block) {
       };
       transaction.onabort = () => reject(transaction.error);
     };
-  }), [block, STORAGE]);
+  }), [block, LIBRARY, PLANTED.id]);
 }
 
 test('a paused guest has pending data while its already stored card remains saved and downloadable', { timeout: 120_000 }, async t => {
   web();
-  const buildBytes = readFileSync(new URL('../dist/build.json', import.meta.url));
+  const buildBytes = readFileSync(join(DIST, 'build.json'));
   const pageBuild = { ...JSON.parse(buildBytes), sha256: sha(buildBytes) };
   const image = await card(), v = findVolume(parseContainer(image), 'A'), fs = new CpmVolume(volumePayload(image, v), v.g);
   const p = program(), code = p.bytes.slice();
@@ -61,31 +64,31 @@ test('a paused guest has pending data while its already stored card remains save
   };
   try {
     await page.waitForFunction(() => globalThis.tecos?.screen().some(line => /^A:SYSTEM>\s*$/.test(line)), null, { timeout: 60_000 });
-    await page.waitForFunction(() => document.getElementById('browserstatus').textContent === 'Saved card image in this browser');
-    await page.waitForFunction(() => /^Guest cache: (?:last check: )?0 pending blocks$/.test(document.getElementById('gueststatus').textContent));
+    await page.waitForFunction(() => document.querySelector('[data-testid=saving]').textContent === 'Saved in this browser');
+    await page.waitForFunction(() => /^Guest cache: (?:last check: )?0 pending blocks$/.test(document.querySelector('[data-testid=guest]').textContent));
     const before = await downloadImage(page);
     retainImage('before.img', before);
-    facts.push({ phase: 'baseline', guest: await page.locator('#gueststatus').textContent(), browser: await page.locator('#browserstatus').textContent(), image: sha(before) });
+    facts.push({ phase: 'baseline', guest: await page.getByTestId('guest').textContent(), browser: await page.getByTestId('saving').textContent(), image: sha(before) });
     assert.deepEqual(before.subarray(block * 512, (block + 1) * 512), new Uint8Array(512));
-    await page.click('#tms'); await page.keyboard.type('obsprobe\n');
+    await page.click('[data-testid=tms]'); await page.keyboard.type('obsprobe\n');
     const expectedPending = 'Guest cache: last check: 1 pending blocks';
-    await page.waitForFunction(expected => document.getElementById('gueststatus').textContent === expected, expectedPending, { timeout: 30_000 });
-    facts.push({ phase: 'new pending', guest: await page.locator('#gueststatus').textContent() });
-    await page.click('#pause'); assert.equal(await page.locator('#pause').textContent(), 'Run');
-    await page.waitForFunction(() => document.getElementById('browserstatus').textContent === 'Saved card image in this browser');
-    facts.push({ phase: 'paused', guest: await page.locator('#gueststatus').textContent(), browser: await page.locator('#browserstatus').textContent(), pause: await page.locator('#pause').textContent() });
-    assert.equal(await page.locator('#gueststatus').textContent(), expectedPending);
+    await page.waitForFunction(expected => document.querySelector('[data-testid=guest]').textContent === expected, expectedPending, { timeout: 30_000 });
+    facts.push({ phase: 'new pending', guest: await page.getByTestId('guest').textContent() });
+    await page.getByTestId('pause').click(); assert.equal(await page.getByTestId('pause').textContent(), 'Run');
+    await page.waitForFunction(() => document.querySelector('[data-testid=saving]').textContent === 'Saved in this browser');
+    facts.push({ phase: 'paused', guest: await page.getByTestId('guest').textContent(), browser: await page.getByTestId('saving').textContent(), pause: await page.getByTestId('pause').textContent() });
+    assert.equal(await page.getByTestId('guest').textContent(), expectedPending);
     await page.waitForTimeout(2200); // Remain paused longer than the configured autosave interval.
     const saved = await storedSummary(page, block), downloaded = await downloadImage(page);
     retainImage('after.img', downloaded);
-    facts.push({ phase: 'after interval and download', guest: await page.locator('#gueststatus').textContent(), browser: await page.locator('#browserstatus').textContent(), saved, downloaded: sha(downloaded) });
+    facts.push({ phase: 'after interval and download', guest: await page.getByTestId('guest').textContent(), browser: await page.getByTestId('saving').textContent(), saved, downloaded: sha(downloaded) });
     assert.equal(saved.sha256, sha(downloaded)); assert.equal(saved.bytes, downloaded.length);
     assert.deepEqual(downloaded, before, 'no OS call or browser action committed the pending RAM record');
     assert.deepEqual(saved.block, [...new Uint8Array(512)]);
     assert.deepEqual(downloaded.subarray(block * 512, (block + 1) * 512), new Uint8Array(512));
-    assert.equal(await page.locator('#gueststatus').textContent(), expectedPending);
-    assert.equal(await page.locator('#browserstatus').textContent(), 'Saved card image in this browser');
-    const recovery = page.locator('details.note'); await recovery.locator('summary').click();
+    assert.equal(await page.getByTestId('guest').textContent(), expectedPending);
+    assert.equal(await page.getByTestId('saving').textContent(), 'Saved in this browser');
+    const recovery = page.getByTestId('recover-shell'); await recovery.locator('summary').click();
     assert.equal(await recovery.locator('pre').isVisible(), true);
     assert.match(await recovery.locator('pre').textContent(), /CD A:SYSTEM/);
     facts.push({ phase: 'visible recovery', commands: await recovery.locator('pre').textContent() });
@@ -93,8 +96,8 @@ test('a paused guest has pending data while its already stored card remains save
     success = true;
   } finally {
     try {
-      facts.push({ phase: 'final page', guest: await page.locator('#gueststatus').textContent(),
-        browser: await page.locator('#browserstatus').textContent(), pause: await page.locator('#pause').textContent(),
+      facts.push({ phase: 'final page', guest: await page.getByTestId('guest').textContent(),
+        browser: await page.getByTestId('saving').textContent(), pause: await page.getByTestId('pause').textContent(),
         screen: await page.evaluate(() => globalThis.tecos?.screen() ?? []) });
       if (artifacts) await page.screenshot({ path: join(artifacts, 'page.png'), fullPage: true });
     } catch (error) { captureError = error.message; }
