@@ -156,6 +156,11 @@ export function EmulatorPage() {
         </span>
       </div>
 
+      {now.card && (
+        <p className="text-muted-foreground px-4 pt-2 font-mono text-xs" data-testid="drives">
+          {now.drives.map((d) => `${d.drive}: ${d.label}`).join("   ")}
+        </p>
+      )}
       {now.problem && (
         <p role="alert" className="text-destructive px-4 pt-3 text-sm">
           {now.problem}

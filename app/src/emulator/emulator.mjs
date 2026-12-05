@@ -52,6 +52,8 @@ const state = {
   upgradeStarter: null, // The starter card an old card's upgrade copies from.
   card: null, // The running image.
   run: null, // { id, version, name }: the library card in the machine.
+  volumes: [], // The running card's volumes: { index, label, drive }.
+  drives: null, // Each drive's volume as the machine last had it, from DRVIDX.
   lifecyclePending: 0,
   machineGeneration: 0,
   running: true,
@@ -91,9 +93,31 @@ function saveText() {
   return "Changes pending";
 }
 
+/**
+ * The drives A: to D: and the volume on each: as the running machine has
+ * them, after CD has moved them, or else as the card mounts them at power-on.
+ */
+function driveList() {
+  const live = state.drives && !state.drives.some((i) => i > state.volumes.length) ? state.drives : null;
+  const list = [];
+  for (let d = 0; d < 4; d += 1) {
+    const letter = String.fromCharCode(65 + d);
+    const volume = live ? state.volumes[live[d] - 1] : state.volumes.find((v) => v.drive === letter);
+    if (volume) list.push({ drive: letter, index: volume.index, label: volume.label });
+  }
+  return { list, live: Boolean(live) };
+}
+
+/** Whether a file can be copied to the card now: Tecos is at its prompt with nothing pending (WB-6). */
+const editable = () => Boolean(state.machine && !state.lifecyclePending && liveDrives(state.machine));
+
 function compute() {
+  const drives = driveList();
   return {
     card: state.run ? { id: state.run.id, name: state.run.name } : null,
+    drives: drives.list,
+    liveDrives: drives.live,
+    editable: editable(),
     power: state.machine ? "on" : state.lifecyclePending ? "starting" : "off",
     running: state.running,
     mhz: state.mhz,
@@ -223,6 +247,7 @@ async function powerOnNow(options) {
   state.observer = new GuestCacheObserver(machine, loaded.cacheBinding, memoryProfile, image);
   state.width = options.width;
   state.display = options.display;
+  state.drives = null;
   state.serialSeen = 0;
   appendSerial("\n[power on]\n");
   const note = prepared.note ?? (prepared.problem ? null : unfetched);
@@ -244,6 +269,8 @@ async function powerOffNow() {
   }
   state.run = null;
   state.card = null;
+  state.volumes = [];
+  state.drives = null;
   persistence.adopt(null);
 }
 
@@ -255,9 +282,9 @@ export function insert(id = null) {
     await powerOffNow();
     const card = id ?? (await cardToRun()).id;
     const run = await beginRun(card);
-    parseContainer(run.image);
     state.run = { id: card, version: run.version, name: run.name };
     state.card = run.image;
+    state.volumes = parseContainer(run.image).volumes.map((v) => ({ index: v.index, label: v.label, drive: v.drive }));
     persistence.adopt(state.card, { stored: true });
     state.problem = null;
     await powerOnNow(options);
@@ -295,21 +322,69 @@ export const powerCycle = () => powerCycleWith({ width: state.width, display: st
 export const setWidth = (width) => powerCycleWith({ width, display: state.display });
 export const setDisplay = (display) => powerCycleWith({ width: state.width, display });
 
+function resetNow() {
+  state.observer?.reset();
+  state.machineGeneration++;
+  if (state.machine) resetKeys(state.machine);
+  try {
+    state.machine?.reset();
+  } catch (error) {
+    state.machine = null;
+    throw error;
+  }
+  appendSerial("\n[reset]\n");
+  if (state.machine) render(state.machine);
+}
+
 /** The reset button: RAM and the card keep their contents. */
 export function reset() {
-  return lifecycle(() => {
-    state.observer?.reset();
+  return lifecycle(resetNow).catch((error) => problem(`Reset failed: ${error.message}`));
+}
+
+/**
+ * Each drive's volume, A: to D:, as M has it: a descriptor index plus one, 0
+ * for none. CD changes them, and a reset keeps them, so the card's own mounts
+ * can be out of date. Null when they can't be read: before startup, or while
+ * a program has EXPAND 1 in the window that holds them. TN_MOUNT removes the
+ * old selection before publishing the new one, and a frame may end between
+ * those writes, so the mapping is read only while Tecos waits for input.
+ */
+function liveDrives(m) {
+  const at = m.symbols.get("DRVIDX");
+  const pos = m.symbols.get("STPOS");
+  if (!m.waitingForInput() || at === undefined || pos === undefined || m.sysCtrl & 0x04 || m.read(pos) < 0x80) return null;
+  return [0, 1, 2, 3].map((d) => m.read(at + d));
+}
+
+/**
+ * Change the running card as the Viewer's Copy file does (WB-6): only while
+ * Tecos waits at its prompt, when it has written what it was writing; the
+ * change is saved, then the machine resets, as a reset clears Tecos's block
+ * cache. RAM work a program hasn't put on the card is lost, as on the board.
+ * CHANGE takes a copy of the card's bytes and gives the changed bytes back.
+ */
+export function editCard(change) {
+  return lifecycle(async () => {
+    const machine = state.machine;
+    if (!state.card || !machine || !liveDrives(machine)) throw new Error("Tecos isn't waiting at its prompt; try again when it is");
+    const staged = change(state.card.slice());
+    state.machine = null;
     state.machineGeneration++;
-    if (state.machine) resetKeys(state.machine);
+    let published = false;
     try {
-      state.machine?.reset();
+      await persistence.commit(staged);
+      published = true;
+      state.machine = machine;
+      resetNow();
     } catch (error) {
-      state.machine = null;
+      if (published) {
+        state.machine = null;
+        throw new Error(`the card changed, but the machine didn't restart: ${error.message}`);
+      }
+      state.machine = machine;
       throw error;
     }
-    appendSerial("\n[reset]\n");
-    if (state.machine) render(state.machine);
-  }).catch((error) => problem(`Reset failed: ${error.message}`));
+  });
 }
 
 export function setRunning(running) {
@@ -365,7 +440,11 @@ function advance(now) {
       if ((++n & 1023) === 0 && performance.now() > deadline) break;
     }
     cyclesWindow += m.cycles - start;
-    if (state.machine === m && state.machineGeneration === generation) render(m, now);
+    if (state.machine === m && state.machineGeneration === generation) {
+      render(m, now);
+      const live = liveDrives(m);
+      if (live && live.join() !== state.drives?.join()) state.drives = live;
+    }
   }
   view?.lcd.tick(now);
   if (now - windowStart > 1000) {

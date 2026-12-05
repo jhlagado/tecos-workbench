@@ -443,15 +443,45 @@ try {
     await role("region", "Files").getByText("THREE.BAS", { exact: true }).waitFor({ timeout: 10000 });
   });
 
-  await check("the card in the emulator is view-only: its page says so, and Delete is refused", async () => {
+  await check("the card in the emulator can't be deleted, and its page says it is in the emulator", async () => {
     await page.getByTestId("in-emulator").waitFor();
-    expect(await role("button", "Upload…").isDisabled(), true, "Upload disabled");
     expect(await emulatorCard(), "Emulator: Arcade, running", "the machine kept running on another page");
     await role("link", "Cards").first().click();
     await rowCommand("Arcade", "Delete…");
     await role("button", "Delete").click();
     await toast("Delete failed");
     expect((await names()).includes("Arcade"), true, "card kept");
+  });
+
+  await check("CD moves a drive, and both pages show the volume where the machine has it", async () => {
+    await role("link", "Emulator").first().click();
+    await heading("Emulator").waitFor();
+    await onScreen(/A:SYSTEM>\s*$/);
+    await command("CD C:GAMES");
+    await onScreen(/A:SYSTEM>\s*$/);
+    await page.waitForFunction(() => document.querySelector("[data-testid=drives]").textContent.includes("C: GAMES"));
+    await role("link", "Files").click();
+    await heading("Arcade").waitFor();
+    await role("region", "Volumes").getByRole("button", { name: /^C: GAMES/ }).waitFor();
+  });
+
+  await check("a file added to the running card goes on at Tecos's prompt, and the machine resets", async () => {
+    await role("region", "Volumes").getByRole("button", { name: /^B: WORK/ }).click();
+    await page.getByTestId("upload-chooser").setInputFiles({ name: "note.txt", mimeType: "text/plain", buffer: Buffer.from("hello\n") });
+    await toast("NOTE.TXT added to WORK");
+    await role("region", "Files").getByText("NOTE.TXT", { exact: true }).waitFor();
+    await role("link", "Emulator").first().click();
+    await heading("Emulator").waitFor();
+    await page.waitForFunction(() => document.querySelector("pre[aria-label^='Serial terminal']").textContent.includes("[reset]"));
+    await onScreen(/A:SYSTEM>\s*$/, 60000);
+    await command("DIR B:");
+    await onScreen(/NOTE\.TXT[\s\S]*free on B:WORK\s+A:SYSTEM>/);
+  });
+
+  await check("Power cycle gives the card's own drives again", async () => {
+    await role("button", "Power cycle").click();
+    await page.waitForFunction(() => !document.querySelector("[data-testid=drives]").textContent.includes("GAMES"), null, { timeout: 30000 });
+    await onScreen(/A:SYSTEM>/, 60000);
   });
 
   await check("the Emulator page shows the machine as it was left", async () => {

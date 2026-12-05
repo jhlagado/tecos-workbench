@@ -27,6 +27,8 @@ import {
   type Volume,
 } from "@/tecos/card";
 import { cn } from "@/lib/utils";
+import * as emulator from "@/emulator/emulator.mjs";
+import { useEmulator } from "@/emulator/useEmulator";
 import { useTitle } from "@/shell/Shell";
 import { routes } from "@/shell/routes";
 import { when } from "./CardTable";
@@ -52,6 +54,9 @@ function CardView({ card }: { card: Card }) {
   const [, navigate] = useLocation();
   // The card in the emulator is the machine's until it is powered off (WB-5).
   const running = useLibrary().running === card.id;
+  const machine = useEmulator();
+  // The running card's drives are the machine's: CD may have moved them.
+  const live = running && machine.card?.id === card.id ? machine : null;
   const { image, problem } = useCardImage(card);
   const read = useMemo(() => {
     if (!image) return null;
@@ -93,7 +98,8 @@ function CardView({ card }: { card: Card }) {
 
       {running && (
         <p className="border-b bg-amber-50 px-6 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200" data-testid="in-emulator">
-          In the emulator: power off to change it. Files can be downloaded; what Tecos writes shows here once saved.
+          In the emulator. Files added or deleted here go on the card while Tecos waits at its prompt, and the machine
+          then resets: work a program hasn't saved is lost, as on the board. What Tecos writes shows here once saved.
         </p>
       )}
       {(problem || read?.problem) && (
@@ -105,8 +111,13 @@ function CardView({ card }: { card: Card }) {
 
       {image && volume && (
         <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-          <Volumes volumes={volumes} current={volume} onChoose={setChosen} />
-          <Files card={card} image={image} volume={volume} locked={running} />
+          <Volumes
+            volumes={live ? volumes.map((v) => ({ ...v, drive: live.drives.find((d) => d.index === v.index)?.drive ?? null })) : volumes}
+            current={volume}
+            onChoose={setChosen}
+            live={Boolean(live?.liveDrives)}
+          />
+          <Files card={card} image={image} volume={volume} running={running} editable={Boolean(live?.editable)} />
         </div>
       )}
       <RenameDialog card={renaming ? card : null} onClose={() => setRenaming(false)} />
@@ -114,7 +125,17 @@ function CardView({ card }: { card: Card }) {
   );
 }
 
-function Volumes({ volumes, current, onChoose }: { volumes: Volume[]; current: Volume; onChoose: (index: number) => void }) {
+function Volumes({
+  volumes,
+  current,
+  onChoose,
+  live,
+}: {
+  volumes: Volume[];
+  current: Volume;
+  onChoose: (index: number) => void;
+  live: boolean;
+}) {
   return (
     <section aria-label="Volumes" className="shrink-0 border-b p-3 md:w-60 md:border-r md:border-b-0">
       <h2 className="text-muted-foreground mb-2 px-1 text-xs font-medium tracking-wide uppercase">Volumes</h2>
@@ -123,11 +144,11 @@ function Volumes({ volumes, current, onChoose }: { volumes: Volume[]; current: V
           <li key={v.index}>
             <button
               type="button"
-              aria-current={v === current ? "true" : undefined}
+              aria-current={v.index === current.index ? "true" : undefined}
               onClick={() => onChoose(v.index)}
               className={cn(
                 "w-full min-w-36 rounded-md px-2 py-1.5 text-left text-sm",
-                v === current ? "bg-accent text-accent-foreground" : "hover:bg-accent/50",
+                v.index === current.index ? "bg-accent text-accent-foreground" : "hover:bg-accent/50",
               )}
             >
               <span className="flex justify-between gap-2">
@@ -146,7 +167,7 @@ function Volumes({ volumes, current, onChoose }: { volumes: Volume[]; current: V
         ))}
       </ul>
       <p className="text-muted-foreground mt-2 hidden px-1 text-xs md:block">
-        A letter shows the drive a volume is on at power-on.
+        {live ? "A letter shows the drive a volume is on in the running machine." : "A letter shows the drive a volume is on at power-on."}
       </p>
     </section>
   );
@@ -154,9 +175,29 @@ function Volumes({ volumes, current, onChoose }: { volumes: Volume[]; current: V
 
 const keyOf = (f: { name: string; user: number }) => `${f.user}:${f.name}`;
 
-function Files({ card, image, volume, locked }: { card: Card; image: Uint8Array; volume: Volume; locked: boolean }) {
-  // A read-only volume, or the card in the emulator, takes no changes.
+function Files({
+  card,
+  image,
+  volume,
+  running,
+  editable,
+}: {
+  card: Card;
+  image: Uint8Array;
+  volume: Volume;
+  running: boolean;
+  editable: boolean;
+}) {
+  // A read-only volume takes no changes, and the card in the emulator takes
+  // them only while Tecos waits at its prompt (WB-6).
+  const locked = running && !editable;
   const fixed = volume.readOnly || locked;
+  /** Change the card: through the emulator, which saves and resets, if it is running there. */
+  const apply = async (change: (image: Uint8Array) => Uint8Array) => {
+    if (running) await emulator.editCard(change);
+    else await changeImage(card.id, change);
+    return true;
+  };
   const files = useMemo(() => listFiles(image, volume.index), [image, volume.index]);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [deleting, setDeleting] = useState<CardFile[]>([]);
@@ -183,8 +224,8 @@ function Files({ card, image, volume, locked }: { card: Card; image: Uint8Array;
 
   async function upload(list: File[]) {
     if (fixed) {
-      toast.error(locked ? `${card.name} is in the emulator` : `${volume.label} is read-only`, {
-        description: locked ? "Power it off in the emulator to add files." : "Files can't be added to it.",
+      toast.error(locked ? `${card.name} is busy in the emulator` : `${volume.label} is read-only`, {
+        description: locked ? "Files go on it while Tecos waits at its prompt." : "Files can't be added to it.",
       });
       return;
     }
@@ -200,12 +241,12 @@ function Files({ card, image, volume, locked }: { card: Card; image: Uint8Array;
         description: "A CP/M name is up to 8 letters or digits, then a dot and up to 3 more, as in GAME.COM.",
       });
     if (!named.length) return;
-    const done = await attempt("Upload", () => changeImage(card.id, (img) => writeFiles(img, volume.index, named, mode)));
+    const done = await attempt("Upload", () => apply((img) => writeFiles(img, volume.index, named, mode)));
     if (done) toast.success(named.length === 1 ? `${named[0].name} added to ${volume.label}` : `${named.length} files added to ${volume.label}`);
   }
 
   async function remove(list: CardFile[]) {
-    const done = await attempt("Delete", () => changeImage(card.id, (img) => deleteFiles(img, volume.index, list)));
+    const done = await attempt("Delete", () => apply((img) => deleteFiles(img, volume.index, list)));
     if (!done) return;
     setSelected(new Set());
     toast.success(list.length === 1 ? `${list[0].name} deleted` : `${list.length} files deleted`);
