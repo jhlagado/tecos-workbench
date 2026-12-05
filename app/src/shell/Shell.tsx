@@ -1,0 +1,108 @@
+import { useEffect, type ReactNode } from "react";
+import { Link, useLocation, useRoute } from "wouter";
+import { HardDrive, Library, Monitor } from "lucide-react";
+
+import {
+  Menubar,
+  MenubarContent,
+  MenubarItem,
+  MenubarMenu,
+  MenubarSeparator,
+  MenubarTrigger,
+} from "@/components/ui/menubar";
+import { cn } from "@/lib/utils";
+import { useCard } from "@/cards/store";
+import { routes, viewerAddress } from "./routes";
+import { useStorageState } from "./useStorageState";
+
+// The frame around every page: the menu bar for commands, navigation (a
+// sidebar, or a bottom bar on a phone) and the status bar naming the card in
+// the emulator and the state of the browser's storage.
+
+type NavItem = { label: string; href: string; icon: ReactNode; current: boolean };
+
+function NavLink({ item, compact }: { item: NavItem; compact?: boolean }) {
+  return (
+    <Link
+      href={item.href}
+      aria-current={item.current ? "page" : undefined}
+      className={cn(
+        "flex items-center gap-2 rounded-md px-3 py-2 text-sm",
+        compact && "flex-1 flex-col gap-0.5 px-1 py-1.5 text-xs",
+        item.current ? "bg-accent text-accent-foreground font-medium" : "text-muted-foreground hover:bg-accent/50",
+      )}
+    >
+      {item.icon}
+      <span className="truncate">{item.label}</span>
+    </Link>
+  );
+}
+
+export function Shell({ children }: { children: ReactNode }) {
+  const [location, navigate] = useLocation();
+  const [onCard, params] = useRoute<{ id: string }>("/cards/:id");
+  const card = useCard(onCard ? params.id : "");
+  const storage = useStorageState();
+
+  const items: NavItem[] = [
+    { label: "Cards", href: routes.cards, icon: <Library className="size-4" />, current: location === routes.cards },
+    ...(card
+      ? [{ label: card.name, href: routes.card(card.id), icon: <HardDrive className="size-4" />, current: true }]
+      : []),
+    { label: "Emulator", href: routes.emulator, icon: <Monitor className="size-4" />, current: location === routes.emulator },
+  ];
+
+  return (
+    <div className="flex h-dvh flex-col">
+      <Menubar className="rounded-none border-x-0 border-t-0">
+        <MenubarMenu>
+          <MenubarTrigger>Card</MenubarTrigger>
+          <MenubarContent>
+            <MenubarItem disabled>New starter card</MenubarItem>
+            <MenubarItem disabled>Import image…</MenubarItem>
+            <MenubarSeparator />
+            <MenubarItem disabled>Export image</MenubarItem>
+          </MenubarContent>
+        </MenubarMenu>
+        <MenubarMenu>
+          <MenubarTrigger>View</MenubarTrigger>
+          <MenubarContent>
+            <MenubarItem onSelect={() => navigate(routes.cards)}>Cards</MenubarItem>
+            <MenubarItem onSelect={() => navigate(routes.emulator)}>Emulator</MenubarItem>
+            <MenubarSeparator />
+            <MenubarItem onSelect={() => window.open(viewerAddress, "_blank", "noopener")}>
+              Open the Viewer
+            </MenubarItem>
+          </MenubarContent>
+        </MenubarMenu>
+      </Menubar>
+
+      <div className="flex min-h-0 flex-1">
+        <nav aria-label="Pages" className="hidden w-52 shrink-0 flex-col gap-1 border-r p-2 md:flex">
+          {items.map((item) => (
+            <NavLink key={item.href} item={item} />
+          ))}
+        </nav>
+        <main className="min-w-0 flex-1 overflow-auto">{children}</main>
+      </div>
+
+      <nav aria-label="Pages" className="flex border-t p-1 md:hidden">
+        {items.map((item) => (
+          <NavLink key={item.href} item={item} compact />
+        ))}
+      </nav>
+
+      <footer className="text-muted-foreground flex justify-between gap-4 border-t px-3 py-1 text-xs">
+        <span data-testid="emulator-card">Emulator: no card</span>
+        <span data-testid="storage-state">Storage: {storage}</span>
+      </footer>
+    </div>
+  );
+}
+
+// Sets the browser tab's title for the page being shown.
+export function useTitle(title: string) {
+  useEffect(() => {
+    document.title = `${title} · Tecos Workbench`;
+  }, [title]);
+}

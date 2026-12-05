@@ -1,14 +1,24 @@
 # The Workbench application
 
 The Workbench's own application, growing here beside the viewer's files until
-it reaches parity with the viewer. For now it holds the first build step: a
-check that shadcn/ui's menu bar, dialog, drop-down menu and data table work
-under Preact.
+it reaches parity with the viewer. It has the shell every page sits in (the
+menu bar, the page navigation, and a status bar naming the card in the
+emulator and the state of the browser's storage) and three pages, each at its
+own hash route:
+
+| Address | Page |
+| --- | --- |
+| `#/` | Cards, the front page: the card library |
+| `#/cards/<id>` | One card: its volumes and files |
+| `#/emulator` | The TEC-1G running Tecos; until it moves here, a link to the viewer at its own address |
+
+The cards are samples held in memory until the card library reads and keeps
+real images. Commands not built yet are shown disabled.
 
 ```sh
 npm install
 npm run build    # type-check, then build into dist/
-npm run check    # drive the built page in Chromium
+npm run check    # drive the built pages in Chromium
 ```
 
 `npm run check` needs Playwright and Chromium on the machine; it starts its own
