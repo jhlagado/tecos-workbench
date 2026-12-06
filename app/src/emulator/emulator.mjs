@@ -605,12 +605,12 @@ function drawLeds(p) {
 // emulator's own.
 const GLCD_LOOK = { back: "#bccce8", lit: [30, 38, 86], unlit: [178, 194, 226] };
 
-// An LCD answers slowly: a dot darkens over some tens of milliseconds and
-// fades more slowly still, so a change shows briefly as a ghost. Each dot's
-// shade eases toward what the machine set, with these time constants. Not a
-// model of the panel, only its feel.
-const GLCD_RISE_MS = 30;
-const GLCD_FALL_MS = 70;
+// An LCD answers slowly: a dot darkens quickly and fades a little more
+// slowly, so a change shows for a moment as a ghost. Each dot's shade eases
+// toward what the machine set, with these time constants: the panel's feel,
+// kept short so it doesn't get in the way of reading.
+const GLCD_RISE_MS = 8;
+const GLCD_FALL_MS = 22;
 
 /** Take the dots the machine has set as the GLCD's targets; glcdTick shows them. */
 function setGlcd(bytes, glcdState) {

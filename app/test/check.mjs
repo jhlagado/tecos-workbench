@@ -607,6 +607,16 @@ try {
     expect((await page.locator("#font-notices pre").textContent()) === beside, true, "inline");
   });
 
+  await check("the page has its icon, beside it as SVG, ICO and a touch icon, where a browser asks for one", async () => {
+    const icons = await page.evaluate(() => [...document.querySelectorAll("link[rel=icon], link[rel=apple-touch-icon]")].map((l) => l.href));
+    expect(icons.length, 3, "icon links");
+    for (const href of [...icons, `${base}favicon.ico`]) {
+      const response = await fetch(href);
+      expect(response.status, 200, href);
+      expect((await response.arrayBuffer()).byteLength > 100, true, `${href} has bytes`);
+    }
+  });
+
   await check("no errors while driving the pages", async () => {
     expect(errors.length, 0, `errors ${errors.join(" | ")}`);
   });
