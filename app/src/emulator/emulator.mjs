@@ -52,6 +52,8 @@ const state = {
   width: ["32", "40", "80"].includes(savedWidth) ? savedWidth : "40",
   display: ["lcd", "glcd", "vdp"].includes(savedDisplay) ? savedDisplay : "lcd",
   console: null, // The display Tecos's console is on: "lcd", "glcd" or "vdp".
+  consoleSeen: null, // The display read last, and since when: { display, since }.
+  prepareProblem: null, // Why the card in now couldn't be prepared, as shown.
   machine: null,
   observer: null,
   upgradeStarter: null, // The starter card an old card's upgrade copies from.
@@ -257,13 +259,19 @@ async function powerOnNow(options) {
   state.machine = machine;
   state.observer = new GuestCacheObserver(machine, loaded.cacheBinding, memoryProfile, image);
   state.width = options.width;
+  // The main spot stays where it was until the new start settles on a display.
+  state.console ??= state.display;
+  state.consoleSeen = null;
   state.display = options.display;
-  state.console = null;
   state.drives = null;
   state.serialSeen = 0;
   appendSerial("\n[power on]\n");
   const note = prepared.note ?? (prepared.problem ? null : unfetched);
   for (const words of [prepared.problem, note]) if (words) appendSerial(`[${words}]\n`);
+  // Why the card didn't start where it was asked shows on the page, not only on the serial terminal.
+  if (state.problem && state.problem === state.prepareProblem) state.problem = null;
+  state.prepareProblem = prepared.problem;
+  if (prepared.problem) state.problem = prepared.problem;
   render(machine);
 }
 
@@ -373,6 +381,28 @@ export function reset() {
  * displays where they were, and while it can't be read: while Tecos is busy,
  * as it is starting up, or with EXPAND 1 in the window.
  */
+/**
+ * The page follows the console once Tecos has held it on one display for
+ * STEADY ms while waiting for input, so a start doesn't flash through the
+ * displays its STARTUP.CMD passes. Starts on follows it too: where CON or a
+ * card's own STARTUP.CMD puts the console is where the selector says it is,
+ * and where the next start goes.
+ */
+const STEADY = 300;
+function followConsole(shown, now) {
+  if (!shown) return;
+  if (shown !== state.consoleSeen?.display) {
+    state.consoleSeen = { display: shown, since: now };
+    return;
+  }
+  if (now - state.consoleSeen.since < STEADY) return;
+  if (shown !== state.console) state.console = shown;
+  if (shown !== state.display) {
+    state.display = shown;
+    localStorageSet(`${PREFIX}.display`, shown);
+  }
+}
+
 function consoleDisplay(m) {
   if (!m.waitingForInput() || m.sysCtrl & 0x04) return null;
   const shown = m.consoleDisplay();
@@ -483,8 +513,7 @@ function advance(now) {
     cyclesWindow += m.cycles - start;
     if (state.machine === m && state.machineGeneration === generation) {
       render(m, now);
-      const shown = consoleDisplay(m);
-      if (shown) state.console = shown;
+      followConsole(consoleDisplay(m), now);
       const live = liveDrives(m);
       if (live && live.join() !== state.drives?.join()) state.drives = live;
     }

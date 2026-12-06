@@ -104,6 +104,9 @@ export function EmulatorPage() {
   }, []);
 
   const power = now.power === "on";
+  // After a control has been used the keys go back to the TEC-1G, so typing
+  // reaches the machine without a click on its screen first.
+  const giveKeys = () => machine.current?.focus({ preventScroll: true });
   return (
     <div className="tec1g flex min-h-full flex-col">
       <h1 className="sr-only">Emulator</h1>
@@ -114,7 +117,13 @@ export function EmulatorPage() {
               {now.card ? now.card.name : now.power === "starting" ? "Starting…" : "No card"} <ChevronDown />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start">
+          <DropdownMenuContent
+            align="start"
+            onCloseAutoFocus={(e) => {
+              e.preventDefault();
+              giveKeys();
+            }}
+          >
             <DropdownMenuLabel>Change card: power off, put it in, power on</DropdownMenuLabel>
             {cards.map((card) => (
               <DropdownMenuItem key={card.id} disabled={card.id === now.card?.id} onSelect={() => emulator.insert(card.id)}>
@@ -139,7 +148,10 @@ export function EmulatorPage() {
             className={select}
             value={now.width}
             disabled={!power}
-            onChange={(e) => emulator.setWidth(e.currentTarget.value as "32" | "40" | "80")}
+            onChange={(e) => {
+              emulator.setWidth(e.currentTarget.value as "32" | "40" | "80");
+              giveKeys();
+            }}
           >
             <option value="80">80</option>
             <option value="40">40</option>
@@ -152,8 +164,11 @@ export function EmulatorPage() {
             className={select}
             value={now.display}
             disabled={!power}
-            title="The display Tecos starts on, which the page writes in STARTUP.CMD. Changing it restarts the machine. CON LCD, CON GLCD and CON VDP move the console at the prompt"
-            onChange={(e) => emulator.setDisplay(e.currentTarget.value as "lcd" | "glcd" | "vdp")}
+            title="The display Tecos's console is on, and starts on next time: the page writes it in STARTUP.CMD. Changing it restarts the machine on that display. CON LCD, CON GLCD and CON VDP move the console at the prompt, and this follows"
+            onChange={(e) => {
+              emulator.setDisplay(e.currentTarget.value as "lcd" | "glcd" | "vdp");
+              giveKeys();
+            }}
           >
             <option value="lcd">LCD</option>
             <option value="glcd">GLCD</option>
@@ -165,7 +180,10 @@ export function EmulatorPage() {
           size="sm"
           disabled={!power}
           title="The reset button: RAM and the card keep their contents, and each drive keeps the volume CD put on it; writes Tecos hasn't put on the card yet are lost, as on the board"
-          onClick={() => emulator.reset()}
+          onClick={() => {
+            emulator.reset();
+            giveKeys();
+          }}
         >
           Reset
         </Button>
@@ -174,11 +192,19 @@ export function EmulatorPage() {
           size="sm"
           disabled={!now.card}
           title="Power cycle: RAM is lost and the card is kept; the card's own drives and startup come back. Writes Tecos hasn't put on the card yet are lost, as on the board"
-          onClick={() => emulator.powerCycle()}
+          onClick={() => {
+            emulator.powerCycle();
+            giveKeys();
+          }}
         >
           Power cycle
         </Button>
-        <Button variant="outline" size="sm" disabled={!power} data-testid="pause" onClick={() => emulator.setRunning(!now.running)}>
+        <Button variant="outline" size="sm" disabled={!power} data-testid="pause"
+          onClick={() => {
+            emulator.setRunning(!now.running);
+            giveKeys();
+          }}
+        >
           {now.running ? "Pause" : "Run"}
         </Button>
         <span className="text-muted-foreground text-sm tabular-nums" data-testid="speed" data-window={now.speedWindow}>

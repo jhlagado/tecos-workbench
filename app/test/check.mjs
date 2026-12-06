@@ -539,7 +539,11 @@ try {
         return { dark, between };
       });
     const mainSpot = () => page.evaluate(() => document.querySelector("[data-testid=main-spot]").firstElementChild.className);
-    const consoleOn = (display) => page.waitForFunction((d) => document.querySelector("[data-console]").dataset.console === d, display, { timeout: 30000 });
+    const consoleOn = async (display) => {
+      await page.waitForFunction((d) => document.querySelector("[data-console]").dataset.console === d, display, { timeout: 30000 });
+      // Starts on follows the console, so the selector and the main spot agree.
+      await page.waitForFunction((d) => document.querySelector("select[title^='The display Tecos']").value === d, display, { timeout: 5000 });
+    };
     expect(await mainSpot(), "screen", "the VDP in the main spot");
     expect(await page.getByTestId("glcd").isVisible(), true, "the GLCD is shown too");
     await page.getByTestId("vdp").click();
