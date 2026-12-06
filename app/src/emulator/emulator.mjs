@@ -937,5 +937,8 @@ export function detach() {
   view = null;
 }
 
-// The VDP's text rows, for the checks.
-globalThis.tecos = { screen: () => state.machine?.screen() ?? [] };
+// The VDP's text rows, and the GLCD's graphics RAM (16 bytes a row), for the checks.
+globalThis.tecos = {
+  screen: () => state.machine?.screen() ?? [],
+  glcd: () => Array.from(state.machine?.tec1g.state.display.glcdCtrl?.glcd ?? []),
+};
