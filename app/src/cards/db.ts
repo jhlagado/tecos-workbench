@@ -2,6 +2,8 @@
 // last KEEP versions of each (WB-14). A change adds a version and drops the
 // oldest past KEEP in the same transaction, so a card never has none.
 
+import { LIBRARY } from "@/edition";
+
 export type Origin = "starter" | "blank" | "import" | "copy";
 
 export type CardRecord = {
@@ -17,7 +19,7 @@ export type CardRecord = {
 type VersionRecord = { card: string; version: number; saved: number; image: ArrayBuffer };
 
 export const KEEP = 3;
-const DB = "tecos-workbench";
+const DB = LIBRARY;
 const CARDS = "cards";
 const VERSIONS = "versions";
 const META = "meta";

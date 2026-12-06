@@ -22,9 +22,10 @@ import { isText80, renderText80, renderVdp } from "@core/vdp.mjs";
 import { createLcdRenderer } from "@core/lcd.mjs";
 import { beginRun, cardToRun, endRun, provideRunningImage, readImage, saveRun } from "@/cards/store";
 import { starterCard } from "@/tecos/card";
+import { LIBRARY } from "@/edition";
 
 const CPU_HZ = 4_000_000;
-const PREFIX = "tecos-workbench";
+const PREFIX = LIBRARY;
 const memoryProfile = { ram96: false, windowRam: true, mains: 2, expands: 2 };
 
 function localStorageGet(key) {
