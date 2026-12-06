@@ -12,7 +12,7 @@ import {
   MenubarTrigger,
 } from "@/components/ui/menubar";
 import { cn } from "@/lib/utils";
-import { attempt, chooseImport, ImportChooser, startCard } from "@/cards/commands";
+import { attempt, chooseImport, ImportChooser, startCard, useMakingStarter } from "@/cards/commands";
 import { exportCard, size, useCard, useStorage } from "@/cards/store";
 import { useEmulator } from "@/emulator/useEmulator";
 import { routes, viewerAddress } from "./routes";
@@ -48,6 +48,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const storage = useStorage();
   const machine = useEmulator();
   const open = (c: { id: string }) => navigate(routes.card(c.id));
+  const makingStarter = useMakingStarter();
   // Export image takes the card shown: on the Emulator page, the one running.
   const exporting = card?.id ?? (location === routes.emulator ? machine.card?.id : undefined);
 
@@ -65,8 +66,10 @@ export function Shell({ children }: { children: ReactNode }) {
         <MenubarMenu>
           <MenubarTrigger>Card</MenubarTrigger>
           <MenubarContent>
-            <MenubarItem onSelect={() => startCard("starter", open)}>New starter card</MenubarItem>
-            <MenubarItem onSelect={() => startCard("blank", open)}>New blank card</MenubarItem>
+            <MenubarItem disabled={makingStarter} onSelect={() => startCard("starter", open, navigate)}>
+              {makingStarter ? "Making starter card…" : "New starter card"}
+            </MenubarItem>
+            <MenubarItem onSelect={() => startCard("blank", open, navigate)}>New blank card</MenubarItem>
             <MenubarItem onSelect={chooseImport}>Import image…</MenubarItem>
             <MenubarSeparator />
             <MenubarItem disabled={!exporting} onSelect={() => exporting && attempt("Export", () => exportCard(exporting))}>

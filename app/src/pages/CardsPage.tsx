@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useLocation } from "wouter";
 
 import { Button } from "@/components/ui/button";
-import { attempt, chooseImport, DeleteCardsDialog, draggingFiles, importCards, startCard } from "@/cards/commands";
+import { attempt, chooseImport, DeleteCardsDialog, draggingFiles, importCards, startCard, useMakingStarter } from "@/cards/commands";
 import { exportCard, useLibrary, type Card } from "@/cards/store";
 import { useTitle } from "@/shell/Shell";
 import { routes } from "@/shell/routes";
@@ -23,6 +23,7 @@ export function CardsPage() {
   const actions: CardActions = useMemo(() => ({ onRename: setRenaming, onDelete: (card) => setDeleting([card]) }), []);
   const selected = cards.filter((card) => selection[card.id]);
   const open = (card: Card) => navigate(routes.card(card.id));
+  const makingStarter = useMakingStarter();
 
   return (
     <div
@@ -51,10 +52,12 @@ export function CardsPage() {
           <Button variant="outline" onClick={chooseImport}>
             Import image…
           </Button>
-          <Button variant="outline" onClick={() => startCard("blank", open)}>
+          <Button variant="outline" onClick={() => startCard("blank", open, navigate)}>
             New blank card
           </Button>
-          <Button onClick={() => startCard("starter", open)}>New starter card</Button>
+          <Button onClick={() => startCard("starter", open, navigate)} disabled={makingStarter} aria-busy={makingStarter}>
+            {makingStarter ? "Making starter card…" : "New starter card"}
+          </Button>
         </div>
       </div>
 

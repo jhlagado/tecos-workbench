@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -28,13 +28,46 @@ export async function attempt<T>(what: string, command: () => Promise<T>) {
   }
 }
 
-export async function startCard(kind: "starter" | "blank", open: (card: Card) => void) {
-  const card = await attempt(kind === "starter" ? "New starter card" : "New blank card", () =>
-    kind === "starter" ? newStarterCard() : newBlankCard(),
+// A starter card takes some seconds to build. While it does, the buttons
+// that make one say so and a toast says it is under way.
+let making = false;
+const makingListeners = new Set<() => void>();
+const setMaking = (value: boolean) => {
+  making = value;
+  for (const listener of makingListeners) listener();
+};
+export const useMakingStarter = () =>
+  useSyncExternalStore(
+    (listener) => (makingListeners.add(listener), () => makingListeners.delete(listener)),
+    () => making,
   );
+
+/**
+ * New starter card: made, then put in the emulator and shown running there.
+ * New blank card: made and opened, as it has nothing to boot.
+ */
+export async function startCard(kind: "starter" | "blank", open: (card: Card) => void, navigate: (to: string) => void) {
+  if (kind === "blank") {
+    const card = await attempt("New blank card", newBlankCard);
+    if (card) {
+      toast.success(`${card.name} added`);
+      open(card);
+    }
+    return;
+  }
+  if (making) return;
+  setMaking(true);
+  const progress = toast.loading("Making a new starter card…");
+  let card: Card | null;
+  try {
+    card = await attempt("New starter card", newStarterCard);
+  } finally {
+    toast.dismiss(progress);
+    setMaking(false);
+  }
   if (card) {
-    toast.success(`${card.name} added`);
-    open(card);
+    toast.success(`${card.name} added, and running in the emulator`);
+    runCard(card, navigate);
   }
 }
 

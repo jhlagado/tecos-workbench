@@ -178,10 +178,17 @@ try {
     await page.getByText("No files on SYSTEM.").waitFor();
   });
 
-  await check("New starter card on the Cards page adds a second, under a name of its own", async () => {
+  await check("New starter card on the Cards page says at once it is under way, then adds a second, under a name of its own, running in the emulator", async () => {
     await role("link", "Cards").first().click();
     await role("button", "New starter card").click();
-    await heading("Starter card 2").waitFor({ timeout: 20000 });
+    await page.getByText("Making a new starter card…").first().waitFor({ timeout: 1000 });
+    await page.waitForFunction(() => document.querySelector("[data-testid=emulator-card]")?.textContent === "Emulator: Starter card 2, running", null, { timeout: 30000 });
+    await heading("Emulator").waitFor();
+    // The checks after this one work on the first starter card, in the emulator as before.
+    await role("button", "Change card").click();
+    await role("menuitem", "Starter card").click();
+    await page.waitForFunction(() => document.querySelector("[data-testid=emulator-card]")?.textContent === "Emulator: Starter card, running", null, { timeout: 30000 });
+    await onScreen(/A:SYSTEM>\s*$/, 60000);
     await role("link", "Cards").first().click();
     await heading("Cards").waitFor();
     expect((await names()).length, 3, "three cards");
