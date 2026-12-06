@@ -119,7 +119,7 @@ try {
     }
   };
 
-  // A first visit starts on the GLCD. These checks read Tecos's text from the
+  // A first visit starts on the LCD. These checks read Tecos's text from the
   // VDP, so this page starts on it; the display checks below choose for themselves.
   await page.addInitScript(() => {
     if (!localStorage.getItem("tecos-workbench.display")) localStorage.setItem("tecos-workbench.display", "vdp");
@@ -504,27 +504,23 @@ try {
     await page.waitForFunction(() => document.querySelector("[data-testid=emulator-card]").textContent.endsWith("running"));
   });
 
-  await check("a first visit starts on the GLCD, in the main spot, with the VDP under the front panel", async () => {
+  await check("a first visit starts on the LCD, in the main spot, with the GLCD and the VDP beside it", async () => {
     const fresh = await browser.newPage({ viewport: { width: 1280, height: 800 } });
     try {
       await fresh.goto(`${base}#/emulator`);
-      expect(await fresh.getByLabel("Starts on").inputValue(), "glcd", "Starts on");
-      await fresh.waitForFunction(() => {
-        const canvas = document.querySelector("[data-testid=glcd]");
-        const data = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
-        let dark = 0;
-        for (let i = 0; i < data.length; i += 4) if (data[i] < 40) dark += 1;
-        return dark > 1000;
-      }, null, { timeout: 60000 });
-      const spots = await fresh.evaluate(() => ["main-spot", "side-spot"].map((id) => document.querySelector(`[data-testid=${id}]`).firstElementChild.className));
-      expect(spots.join("|"), "glcd-frame|screen", "the GLCD in the main spot, the VDP in the side spot");
+      expect(await fresh.getByLabel("Starts on").inputValue(), "lcd", "Starts on");
+      await fresh.waitForFunction(() => /A:SYSTEM>\s*$/.test(document.querySelector("[data-testid=lcd]").textContent), null, { timeout: 60000 });
+      await fresh.waitForFunction(() => document.querySelector("[data-console]").dataset.console === "lcd", null, { timeout: 30000 });
+      const spots = await fresh.evaluate(() => ["main-spot", "side-spot"].map((id) => document.querySelector(`[data-testid=${id}]`).firstElementChild?.className));
+      expect(spots.join("|"), "lcd|glcd-frame", "the LCD in the main spot, the GLCD and the VDP in the side spot");
+      expect(await fresh.getByTestId("glcd").isVisible(), true, "the GLCD is shown too");
       expect(await fresh.getByTestId("vdp").isVisible(), true, "the VDP is shown too");
     } finally {
       await fresh.close();
     }
   });
 
-  await check("CON GLCD and CON VDP move the console, and its display takes the main spot; the GLCD's dots change as an LCD's do", async () => {
+  await check("CON GLCD, CON LCD and CON VDP move the console, and its display takes the main spot; the GLCD's dots change as an LCD's do", async () => {
     // The GLCD's dots, read at their centres: how many are dark, and how many are part way, as an LCD's dots are while they change.
     const dots = () =>
       page.evaluate(() => {
@@ -576,13 +572,21 @@ try {
     await page.keyboard.press("Backspace");
     await page.keyboard.press("Backspace");
     await page.keyboard.press("Backspace");
+    await command("con lcd");
+    await consoleOn("lcd");
+    expect(await mainSpot(), "lcd", "the LCD in the main spot");
+    await page.waitForFunction(() => /A:SYSTEM>\s*$/.test(document.querySelector("[data-testid=lcd]").textContent), null, { timeout: 30000 });
+    await page.getByTestId("lcd").click();
     await command("con vdp");
     await consoleOn("vdp");
     expect(await mainSpot(), "screen", "the VDP back in the main spot");
     await onScreen(/A:SYSTEM>\s*$/, 60000);
   });
 
-  await check("Starts on GLCD restarts on the GLCD, and Starts on VDP on the VDP", async () => {
+  await check("Starts on LCD restarts on the LCD, Starts on GLCD on the GLCD, and Starts on VDP on the VDP", async () => {
+    await page.getByLabel("Starts on").selectOption("lcd");
+    await page.waitForFunction(() => document.querySelector("[data-testid=main-spot]").firstElementChild.className === "lcd", null, { timeout: 30000 });
+    await page.waitForFunction(() => /A:SYSTEM>\s*$/.test(document.querySelector("[data-testid=lcd]").textContent), null, { timeout: 60000 });
     await page.getByLabel("Starts on").selectOption("glcd");
     await page.waitForFunction(() => document.querySelector("[data-testid=speed]").textContent.endsWith("MHz"), null, { timeout: 30000 });
     await page.waitForFunction(() => document.querySelector("[data-testid=main-spot]").firstElementChild.className === "glcd-frame", null, { timeout: 30000 });

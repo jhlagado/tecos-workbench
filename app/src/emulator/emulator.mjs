@@ -43,15 +43,15 @@ function localStorageSet(key, value) {
 }
 
 const savedWidth = localStorageGet(`${PREFIX}.width`);
-// The display Tecos starts on: the GLCD, whose console is the ROM's, unless
-// the VDP was chosen. The board has both. A choice saved as "tms", the VDP's
-// earlier name here, is the VDP.
+// The display Tecos starts on: the LCD, whose console is the ROM's, unless
+// the GLCD or the VDP was chosen. The board has all three. A choice saved as
+// "tms", the VDP's earlier name here, is the VDP.
 const storedDisplay = localStorageGet(`${PREFIX}.display`);
 const savedDisplay = storedDisplay === "tms" ? "vdp" : storedDisplay;
 const state = {
   width: ["32", "40", "80"].includes(savedWidth) ? savedWidth : "40",
-  display: ["vdp", "glcd"].includes(savedDisplay) ? savedDisplay : "glcd",
-  console: null, // The display Tecos's console is on, from CONMOD: "vdp" or "glcd".
+  display: ["lcd", "glcd", "vdp"].includes(savedDisplay) ? savedDisplay : "lcd",
+  console: null, // The display Tecos's console is on: "lcd", "glcd" or "vdp".
   machine: null,
   observer: null,
   upgradeStarter: null, // The starter card an old card's upgrade copies from.
@@ -229,7 +229,7 @@ async function powerOnNow(options) {
   state.machine = null;
   state.machineGeneration++;
   // Tecos names the VDP board "tms".
-  const prepared = prepareCard(staged, options.display === "vdp" ? "tms" : "glcd", options.width, starter);
+  const prepared = prepareCard(staged, options.display === "vdp" ? "tms" : options.display, options.width, starter);
   if (prepared.changed) {
     // Preparation is usable in memory even when browser storage fails.
     await persistence.exclusive(() => {
@@ -243,9 +243,10 @@ async function powerOnNow(options) {
     ...loaded,
     ...memoryProfile,
     sdImage: image,
-    // Both displays, as on a board with a VDP card: the ROM's console is the
-    // GLCD's, and VDP.SVC's the VDP's. STARTUP.CMD says which Tecos starts on,
-    // and CON VDP and CON GLCD move it.
+    // Both displays beside the LCD, as on a board with a VDP card: the ROM's
+    // console is the LCD's, GLCD.SVC's the GLCD's and VDP.SVC's the VDP's.
+    // STARTUP.CMD says which Tecos starts on, and CON LCD, CON GLCD and CON VDP
+    // move it.
     tms: true,
     glcd: true,
     matrix: true,
@@ -367,15 +368,15 @@ export function reset() {
 }
 
 /**
- * The display Tecos's console is on, from CONMOD: CRT: (1) is the VDP's, UC1:
- * (3) the GLCD's. Null for the serial terminal or the batch reader, which
- * leave the displays where they were, and while it can't be read: while
- * Tecos is busy, as it is starting up, or with EXPAND 1 in the window.
+ * The display Tecos's console is on, as Tecos's Machine reads it from CONDEV:
+ * "lcd", "glcd" or "vdp". Null for the serial terminal, which leaves the
+ * displays where they were, and while it can't be read: while Tecos is busy,
+ * as it is starting up, or with EXPAND 1 in the window.
  */
 function consoleDisplay(m) {
-  const at = m.symbols.get("CONMOD");
-  if (at === undefined || !m.waitingForInput() || m.sysCtrl & 0x04) return null;
-  return { 1: "vdp", 3: "glcd" }[m.read(at)] ?? null;
+  if (!m.waitingForInput() || m.sysCtrl & 0x04) return null;
+  const shown = m.consoleDisplay();
+  return ["lcd", "glcd", "vdp"].includes(shown) ? shown : null;
 }
 
 /**

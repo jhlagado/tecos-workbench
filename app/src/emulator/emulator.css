@@ -76,6 +76,15 @@
   image-rendering: pixelated;
   border-radius: 2px;
 }
+/* The LCD as the console, in the main spot: the same 20 by 4 panel, as wide as the spot. */
+.tec1g [data-testid="main-spot"] .lcd {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 3% 4%;
+  border: 14px solid #101214;
+  border-radius: 8px;
+}
 .tec1g [hidden] {
   display: none !important;
 }

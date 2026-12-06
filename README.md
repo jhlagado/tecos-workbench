@@ -13,8 +13,8 @@ It has three pages:
 - **Card**: one card's volumes and files. Upload adds files to the volume
   shown, Download takes them off, and Delete removes them. The Copy as control
   says whether a file goes as CP/M text or as it is.
-- **Emulator**: the TEC-1G running a card from the library, with both its
-  displays, the GLCD and the VDP, and its LCD, front panel and serial
+- **Emulator**: the TEC-1G running a card from the library, with its LCD,
+  both its displays, the GLCD and the VDP, and its front panel and serial
   terminal. It keeps running while another page is shown.
 
 The Workbench is at [workbench.tec-os.org](https://workbench.tec-os.org/). The
@@ -42,13 +42,16 @@ keeps for itself. On the matrix, Ctrl with a letter is that letter's key held
 with Ctrl, as on the board, so `^C` breaks and TED's `^C` copies. To rebuild
 the game, run `TAS SNAKE9 SNAKE9.BIN` from the Tecos prompt.
 
-The emulated board has both displays, the GLCD and the VDP. The one Tecos's
-console is on takes the main spot, and the other sits under the front panel.
-`CON VDP` and `CON GLCD` at the prompt move the console, and the displays swap
-places with it. The **Starts on** selector chooses the display Tecos starts on.
-A first visit starts on the GLCD, whose console is in the ROM, so the card's
-`STARTUP.CMD` needs no display line; starting on the VDP adds a `CON VDP`
-line with the width from **Columns**. The GLCD has a pale blue-grey look of
+The emulated board has the 20 by 4 LCD and both displays, the GLCD and the
+VDP. The one Tecos's console is on takes the main spot, and the others sit
+beside it. `CON LCD`, `CON GLCD` and `CON VDP` at the prompt move the console,
+and the displays change places with it; `CON GLCD` and `CON VDP` load their
+display service from A: when it isn't loaded. The **Starts on** selector
+chooses the display Tecos starts on. A first visit starts on the LCD, whose
+console is in the ROM, so the card's `STARTUP.CMD` needs no display line;
+starting on the GLCD adds a `CON GLCD` line, and starting on the VDP a
+`CON VDP` line with the width from **Columns**. TBUG shares the LCD with the
+console and gives it back when it quits. The GLCD has a pale blue-grey look of
 the emulator's own (the board's is yellow-green), and its dots change slowly,
 as an LCD's do, so text fades in and leaves a brief ghost as it scrolls.
 

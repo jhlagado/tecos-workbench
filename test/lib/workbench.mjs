@@ -15,7 +15,7 @@ export const prompt = (page, name = "SYSTEM", timeout = 60_000) =>
 
 /**
  * Start the Emulator page on the VDP, whose text globalThis.tecos.screen()
- * reads, unless a display was chosen: a first visit starts on the GLCD.
+ * reads, unless a display was chosen: a first visit starts on the LCD.
  */
 export const startOnVdp = (page) =>
   page.addInitScript((key) => {

@@ -36,7 +36,12 @@ function makeDisplays() {
   Object.assign(glcd, { className: "glcd", width: 1024, height: 512 });
   glcd.dataset.testid = "glcd";
   glcd.setAttribute("aria-label", "128 by 64 GLCD");
-  return { vdp, glcd, glcdFrame };
+  const lcd = document.createElement("canvas");
+  Object.assign(lcd, { className: "lcd", width: 240, height: 72 });
+  lcd.dataset.testid = "lcd";
+  lcd.setAttribute("role", "img");
+  lcd.setAttribute("aria-label", "20 by 4 LCD");
+  return { vdp, glcd, glcdFrame, lcd };
 }
 
 // The TEC-1G running Tecos: its screens, front panel and serial console, and
@@ -48,8 +53,8 @@ export function EmulatorPage() {
   const [displays] = useState(makeDisplays);
   const mainSpot = useRef<HTMLDivElement>(null);
   const sideSpot = useRef<HTMLDivElement>(null);
+  const panelSpot = useRef<HTMLDivElement>(null);
   const el = {
-    lcd: useRef<HTMLCanvasElement>(null),
     digits: useRef<HTMLDivElement>(null),
     leds: useRef<HTMLDivElement>(null),
     latch: useRef<HTMLDivElement>(null),
@@ -63,16 +68,19 @@ export function EmulatorPage() {
 
   // The display Tecos's console is on takes the main spot; the other goes under the front panel.
   useLayoutEffect(() => {
-    const onGlcd = now.console === "glcd";
-    mainSpot.current!.replaceChildren(onGlcd ? displays.glcdFrame : displays.vdp);
-    sideSpot.current!.replaceChildren(onGlcd ? displays.vdp : displays.glcdFrame);
+    const { lcd, glcdFrame, vdp } = displays;
+    const [main, panel, side] =
+      now.console === "lcd" ? [[lcd], [], [glcdFrame, vdp]] : now.console === "glcd" ? [[glcdFrame], [lcd], [vdp]] : [[vdp], [lcd], [glcdFrame]];
+    mainSpot.current!.replaceChildren(...main);
+    panelSpot.current!.replaceChildren(...panel);
+    sideSpot.current!.replaceChildren(...side);
   }, [now.console]);
 
   useEffect(() => {
     emulator.attach({
       machine: machine.current!,
       vdp: displays.vdp,
-      lcd: el.lcd.current!,
+      lcd: displays.lcd,
       glcd: displays.glcd,
       digits: el.digits.current!,
       leds: el.leds.current!,
@@ -144,11 +152,12 @@ export function EmulatorPage() {
             className={select}
             value={now.display}
             disabled={!power}
-            title="The display Tecos starts on, which the page writes in STARTUP.CMD. Changing it restarts the machine. CON VDP and CON GLCD move the console at the prompt"
-            onChange={(e) => emulator.setDisplay(e.currentTarget.value as "vdp" | "glcd")}
+            title="The display Tecos starts on, which the page writes in STARTUP.CMD. Changing it restarts the machine. CON LCD, CON GLCD and CON VDP move the console at the prompt"
+            onChange={(e) => emulator.setDisplay(e.currentTarget.value as "lcd" | "glcd" | "vdp")}
           >
-            <option value="vdp">VDP</option>
+            <option value="lcd">LCD</option>
             <option value="glcd">GLCD</option>
+            <option value="vdp">VDP</option>
           </select>
         </label>
         <Button
@@ -232,8 +241,8 @@ export function EmulatorPage() {
           </div>
           <p className="text-muted-foreground text-sm">
             Click a screen or the front panel, then type: the keys go to the TEC-1G's matrix keyboard. On a phone, tap a
-            display to bring up the keyboard. <code>CON VDP</code> and <code>CON GLCD</code> move the console between the
-            displays, and the one it is on takes the main spot. The serial terminal is the console after{" "}
+            display to bring up the keyboard. <code>CON LCD</code>, <code>CON GLCD</code> and <code>CON VDP</code> move the
+            console between the displays, and the one it is on takes the main spot. The serial terminal is the console after{" "}
             <code>CON TTY</code>; <code>CON CRT</code> or <code>CON UC1</code> comes back.
           </p>
         </section>
@@ -241,12 +250,13 @@ export function EmulatorPage() {
         <div className="flex flex-col gap-4">
           <section className="board flex flex-col gap-3 rounded-lg p-3" aria-label="TEC-1G front panel">
             <div ref={el.digits} className="digits" />
-            <canvas ref={el.lcd} data-testid="lcd" className="lcd" width={240} height={72} role="img" aria-label="20 by 4 LCD" />
+            {/* The LCD's place on the panel, empty while it holds the console in the main spot. */}
+            <div ref={panelSpot} data-testid="panel-spot" />
             <div ref={el.leds} className="leds self-start" aria-label="8 by 8 RGB LEDs" />
             <div ref={el.latch} className="latch" />
           </section>
-          {/* The side spot: the other display. */}
-          <div ref={sideSpot} data-testid="side-spot" />
+          {/* The side spot: the displays the console isn't on. */}
+          <div ref={sideSpot} data-testid="side-spot" className="flex flex-col gap-4" />
 
           <section aria-label="Serial console">
             <h2 className="mb-1 text-sm font-medium">

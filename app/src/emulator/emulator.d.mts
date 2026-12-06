@@ -14,9 +14,9 @@ export type Snapshot = {
   speedWindow: number;
   width: "32" | "40" | "80";
   /** The display Tecos starts on, which STARTUP.CMD names. */
-  display: "vdp" | "glcd";
+  display: "lcd" | "glcd" | "vdp";
   /** The display Tecos's console is on now, shown in the main spot. */
-  console: "vdp" | "glcd";
+  console: "lcd" | "glcd" | "vdp";
   guest: string;
   saving: string;
   problem: string | null;

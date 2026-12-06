@@ -1,6 +1,6 @@
 // The Workbench needs nothing but its own site: with every request to
 // anywhere else refused, a first visit to the Emulator page boots the starter
-// card to A:SYSTEM> on the GLCD, and the page names the commits it was built from. Run
+// card to A:SYSTEM> on the LCD, and the page names the commits it was built from. Run
 // npm run tecos before this test.
 
 import { test } from "node:test";
@@ -10,10 +10,10 @@ import { resolve } from "node:path";
 import { DIST, web } from "./lib/assets.mjs";
 import { fromTecos } from "./lib/root.mjs";
 import { serve } from "./lib/serve.mjs";
-import { untilGlcd } from "./lib/glcd.mjs";
+import { untilLcd } from "./lib/lcd.mjs";
 import { buildLabel } from "../app/tecos-assets.mjs";
 
-test("the Workbench boots to A> on the GLCD with no request but to its own site, and names both commits", { timeout: 120_000 }, async (t) => {
+test("the Workbench boots to A> on the LCD with no request but to its own site, and names both commits", { timeout: 120_000 }, async (t) => {
   web();
   const server = await serve();
   t.after(() => server.close());
@@ -28,7 +28,7 @@ test("the Workbench boots to A> on the GLCD with no request but to its own site,
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(`${origin}/#/emulator`);
-  await untilGlcd(page, (lines) => /^A:SYSTEM>[ ?]*$/.test(lines.at(-1) ?? ""), "the prompt");
+  await untilLcd(page, (lines) => /^A:SYSTEM>[ ?]*$/.test(lines.at(-1) ?? ""), "the prompt");
   const record = JSON.parse(readFileSync(resolve(DIST, "build.json"), "utf8"));
   assert.equal(await page.getByTestId("build").textContent(), buildLabel(record));
   assert.deepEqual(refused, [], "no request left the site");

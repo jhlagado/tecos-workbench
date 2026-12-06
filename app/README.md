@@ -47,10 +47,10 @@ while Tecos waits at its prompt: the change is saved, then the machine resets,
 as a reset clears Tecos's block cache. Change card powers off, puts the other
 card in and powers on, as on the board.
 
-The board has both displays. The Emulator page puts the one Tecos's console is
-on (`CONMOD`, read while Tecos waits for input) in the main spot and the other
-under the front panel, moving the two canvases between the spots rather than
-rebuilding them. The GLCD is drawn dot by dot, with the backlight between the
+The board has the LCD and both displays. The Emulator page puts the one
+Tecos's console is on (the machine's `consoleDisplay()`, read while Tecos waits
+for input) in the main spot and the others beside it, moving the canvases
+between the spots rather than rebuilding them. The GLCD is drawn dot by dot, with the backlight between the
 dots and a few dots of glass around them, at a whole number of screen pixels a
 dot; each dot's shade eases toward what the machine set, so it changes as
 slowly as an LCD.

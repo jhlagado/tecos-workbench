@@ -8,7 +8,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { card, web } from "./lib/page.mjs";
 import { fromTecos } from "./lib/root.mjs";
-import { untilGlcd } from "./lib/glcd.mjs";
+import { untilLcd } from "./lib/lcd.mjs";
 import { open, serve } from "./lib/serve.mjs";
 import { cardPage, chooseVolume, drives, emulatorPage, fileRow, prompt, serial, type, volumes, waitForDrives } from "./lib/workbench.mjs";
 
@@ -60,17 +60,24 @@ test("CD C:GAMES shows C: GAMES in the drives line and the volumes, and Power cy
   await context.close();
 });
 
-test("a reset with GAMES on A keeps GAMES and its own startup, on the GLCD, and CD A:SYSTEM brings SYSTEM back", { timeout: 180_000 }, async (t) => {
+test("a reset with GAMES on A keeps GAMES and its own startup, whose VDP.SVC takes the console, and CD A:SYSTEM brings SYSTEM back", { timeout: 180_000 }, async (t) => {
   const { context, page, errors, id } = await start(t);
-  // Tecos's own console is the GLCD's. A reset runs GAMES's own startup,
-  // SHELL.SVC and then VDP.SVC, with no CON VDP line: on a board with both
-  // displays VDP.SVC loads and the console stays on the GLCD, which the page
-  // then shows in the main spot. The startup is done when the bare prompt
-  // follows VDP.SVC's echo there: a key typed before it is lost to the warm
-  // boot that ends the service's load.
+  // The LCD is Tecos's own console. A reset runs GAMES's own startup, not
+  // the one the page prepared on SYSTEM: SHELL.SVC, VDP.SVC and GLCD.SVC.
+  // On a board with both displays VDP.SVC takes the console from the LCD,
+  // GLCD.SVC then gives way, and the page shows the VDP in the main spot.
+  // The startup is done when the bare prompt follows GLCD.SVC's echo there: a
+  // key typed before it is lost to the warm boot that ends the service's load.
   const startupDone = async (name) => {
-    await untilGlcd(page, (lines) => lines.at(-2) === `A:${name}>VDP.SVC` && new RegExp(`^A:${name}>[ ?]*$`).test(lines.at(-1)), `A:${name}> after VDP.SVC`);
-    await page.waitForFunction(() => document.querySelector("[data-console]").dataset.console === "glcd", null, { timeout: 30_000 });
+    await page.waitForFunction(
+      (n) => {
+        const lines = globalThis.tecos.screen().filter((l) => l.trim());
+        return lines.at(-2)?.trimEnd() === `A:${n}>GLCD.SVC` && new RegExp(`^A:${n}>[ ?]*$`).test(lines.at(-1).trimEnd());
+      },
+      name,
+      { timeout: 60_000 },
+    );
+    await page.waitForFunction(() => document.querySelector("[data-console]").dataset.console === "vdp", null, { timeout: 30_000 });
   };
   await prompt(page);
   await type(page, "cd a:games\n");
@@ -79,12 +86,12 @@ test("a reset with GAMES on A keeps GAMES and its own startup, on the GLCD, and 
 
   await page.getByRole("button", { name: "Reset", exact: true }).click();
   // The boot banner names A:'s volume, A: GAMES, which no command before the reset prints.
-  await untilGlcd(page, (lines) => lines.includes("A: GAMES"), "the banner's A: GAMES");
+  await untilLcd(page, (lines) => lines.includes("A: GAMES"), "the banner's A: GAMES");
   await startupDone("GAMES");
   assert.ok((await serial(page)).includes("[reset]"));
   assert.match(await drives(page), /A: GAMES/, "a reset keeps the changed drive");
   await type(page, "cd a:system\n");
-  await untilGlcd(page, (lines) => /^A:SYSTEM>[ ?]*$/.test(lines.at(-1) ?? ""), "A:SYSTEM>");
+  await prompt(page);
   await waitForDrives(page, /A: SYSTEM/);
   await cardPage(page, id);
   assert.equal((await volumes(page))[0], "A: SYSTEM");

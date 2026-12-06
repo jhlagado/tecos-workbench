@@ -87,6 +87,14 @@ async function fixture({ board = 'serial', fixtureProgram = null, observe = true
   const v = findVolume(parseContainer(image), 'A');
   if (fixtureProgram) new CpmVolume(volumePayload(image, v), v.g).write('OBSPROBE.COM', fixtureProgram.bytes);
   const prepared = prepareCard(image, 'tms', board === 'matrix' ? '40' : '80'); assert.equal(prepared.problem, null);
+  // The CRT board has the matrix and so the LCD, which would hold the console;
+  // it starts on serial, as its guest then installs a CRT driver of its own.
+  if (board === 'crt') {
+    const a = findVolume(parseContainer(image), 'A'), fs = new CpmVolume(volumePayload(image, a), a.g);
+    const startup = Buffer.from(fs.read('STARTUP.CMD')).toString('latin1').split('\x1a')[0];
+    assert.match(startup, /^CON VDP 80\r$/m);
+    fs.write('STARTUP.CMD', Buffer.from(`${startup.replace(/^CON VDP 80\r$/m, 'CON TTY\r')}\x1a`, 'latin1'));
+  }
   const bootVolume = findVolume(parseContainer(image), 'A');
   const actualShell = new CpmVolume(volumePayload(image, bootVolume), bootVolume.g).read('SHELL.SVC');
   assert.equal(sha(actualShell), shellProfile.paddedFileSha256);
