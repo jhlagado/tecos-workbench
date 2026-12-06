@@ -44,7 +44,7 @@ if (!existsSync(WORK)) {
 } else {
   git(WORK, "reset", "-q", "--hard", head);
 }
-git(WORK, "submodule", "update", "--init", "-q", "tec-os");
+git(WORK, "submodule", "update", "--init", "--force", "-q", "tec-os");
 const TECOS = resolve(WORK, "tec-os");
 
 // Tecos at REF, from the submodule's own remote.
@@ -70,6 +70,14 @@ const report = `${tecosRun.stdout ?? ""}${tecosRun.stderr ?? ""}`;
 if (tecosRun.status !== 0 && !report.includes("Tecos doesn't match pins.json")) {
   console.error(report);
   throw new Error("Tecos didn't build");
+}
+
+// A file the build writes that REF has out of date, a generated document,
+// isn't the Preview's to fix: it is named and put back.
+const stale = git(TECOS, "diff", "--name-only");
+if (stale) {
+  console.log(`preview: the build rewrote ${stale.split("\n").join(", ")}, out of date at ${ref}; putting it back`);
+  git(TECOS, "checkout", "-q", "--", ".");
 }
 
 // pins.json to what this Tecos made.
