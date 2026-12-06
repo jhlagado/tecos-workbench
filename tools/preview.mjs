@@ -14,7 +14,7 @@
 // is the Preview, into DIR (by default ../tecos-workbench-preview-dist).
 // Publish DIR as preview/ on gh-pages; the tests follow on their own time.
 
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { cpSync, existsSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -64,15 +64,12 @@ if (existsSync(inputs)) cpSync(inputs, resolve(TECOS, ".inputs"), { recursive: t
 step("building Tecos");
 run(TECOS, "npm", ["ci"]);
 run(TECOS, "npm", ["run", "inputs", "--", "--refresh"]);
-let report = "";
-try {
-  report = execFileSync(process.execPath, ["tools/tecos.mjs"], { cwd: WORK, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] });
-} catch (error) {
-  report = String(error.stdout ?? "");
-  if (!report.includes("Tecos doesn't match pins.json")) {
-    console.error(report);
-    throw new Error("Tecos didn't build");
-  }
+// It says so on either stream, so both are read.
+const tecosRun = spawnSync(process.execPath, ["tools/tecos.mjs"], { cwd: WORK, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+const report = `${tecosRun.stdout ?? ""}${tecosRun.stderr ?? ""}`;
+if (tecosRun.status !== 0 && !report.includes("Tecos doesn't match pins.json")) {
+  console.error(report);
+  throw new Error("Tecos didn't build");
 }
 
 // pins.json to what this Tecos made.
