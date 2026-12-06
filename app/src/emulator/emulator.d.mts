@@ -13,7 +13,10 @@ export type Snapshot = {
   /** How many one-second windows the speed has been measured over. */
   speedWindow: number;
   width: "32" | "40" | "80";
+  /** The display Tecos starts on, which STARTUP.CMD names. */
   display: "vdp" | "glcd";
+  /** The display Tecos's console is on now, shown in the main spot. */
+  console: "vdp" | "glcd";
   guest: string;
   saving: string;
   problem: string | null;

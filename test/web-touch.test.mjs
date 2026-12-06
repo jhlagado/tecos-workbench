@@ -13,6 +13,7 @@ import assert from "node:assert/strict";
 import { fromTecos } from "./lib/root.mjs";
 import { web } from "./lib/page.mjs";
 import { serve } from "./lib/serve.mjs";
+import { startOnVdp } from "./lib/workbench.mjs";
 
 /**
  * Simulate text-field keyboard edits.
@@ -47,6 +48,7 @@ test("on a phone, tapping the screen and typing dir on the phone's keyboard list
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  await startOnVdp(page); // The VDP's text is read here.
   await page.goto(`http://127.0.0.1:${server.address().port}/#/emulator`);
   await page.waitForFunction(() => document.querySelector("[data-testid=serial]")?.textContent.includes("[power on]"), null, { timeout: 30_000 });
 

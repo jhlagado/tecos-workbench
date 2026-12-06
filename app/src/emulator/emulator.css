@@ -63,7 +63,7 @@
   border-radius: 50%;
   background: #222;
 }
-/* The GLCD in the display position: the module's glass in a dark bezel. */
+/* The GLCD: the module's glass in a dark bezel. */
 .tec1g .glcd-frame {
   background: #101214;
   padding: 4%;

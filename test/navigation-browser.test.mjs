@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {fromTecos} from './lib/root.mjs';
 import {web} from './lib/page.mjs';
 import {serve} from './lib/serve.mjs';
+import {startOnVdp} from './lib/workbench.mjs';
 
 test('browser arrows preserve empty history and recall, edit and execute stored commands', {timeout:120_000}, async t=>{
  web();
@@ -15,6 +16,7 @@ test('browser arrows preserve empty history and recall, edit and execute stored 
  const page=await browser.newPage();
  const errors=[];
  page.on('pageerror',error=>errors.push(error.message));
+ await startOnVdp(page); // The VDP's text is read here.
  await page.goto(`http://127.0.0.1:${server.address().port}/#/emulator`);
  await page.waitForFunction(()=>globalThis.tecos?.screen().includes('A:SYSTEM>'),null,{timeout:60_000});
  await page.click('[data-testid=vdp]');

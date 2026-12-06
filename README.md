@@ -13,9 +13,9 @@ It has three pages:
 - **Card**: one card's volumes and files. Upload adds files to the volume
   shown, Download takes them off, and Delete removes them. The Copy as control
   says whether a file goes as CP/M text or as it is.
-- **Emulator**: the TEC-1G running a card from the library, with its display,
-  the VDP's screen or the GLCD in its place, and its LCD, front panel and
-  serial terminal. It keeps running while another page is shown.
+- **Emulator**: the TEC-1G running a card from the library, with both its
+  displays, the GLCD and the VDP, and its LCD, front panel and serial
+  terminal. It keeps running while another page is shown.
 
 The Workbench is at [workbench.tec-os.org](https://workbench.tec-os.org/). The
 Tecos Viewer, the page the Workbench started from, stays at
@@ -42,14 +42,19 @@ keeps for itself. On the matrix, Ctrl with a letter is that letter's key held
 with Ctrl, as on the board, so `^C` breaks and TED's `^C` copies. To rebuild
 the game, run `TAS SNAKE9 SNAKE9.BIN` from the Tecos prompt.
 
-The **Display** selector chooses the board's display: the VDP, or the GLCD,
-which takes the VDP's place on the page. The GLCD has a pale blue-grey look of
+The emulated board has both displays, the GLCD and the VDP. The one Tecos's
+console is on takes the main spot, and the other sits under the front panel.
+`CON VDP` and `CON GLCD` at the prompt move the console, and the displays swap
+places with it. The **Starts on** selector chooses the display Tecos starts on.
+A first visit starts on the GLCD, whose console is in the ROM, so the card's
+`STARTUP.CMD` needs no display line; starting on the VDP adds a `CON VDP`
+line with the width from **Columns**. The GLCD has a pale blue-grey look of
 the emulator's own (the board's is yellow-green), and its dots change slowly,
 as an LCD's do, so text fades in and leaves a brief ghost as it scrolls.
 
 New sessions use 40 columns. Saved 32, 40 or 80-column preferences are
 retained. The **Columns** selector provides all three choices. Changing
-Columns or Display restarts the machine and restores the card's default drives
+Columns or Starts on restarts the machine and restores the card's default drives
 and startup. Missing, invalid or unavailable saved preferences use 40 columns.
 
 The firmware pin is Tecos `e191bbd`, ABI 6.1 with the character LCD services and the RAM service entry at `BF40h`, MRUN.COM beside the standalone `MON3.SVC`, with every program on the card saying Tecos, whose banner says "Tecos 0.1 for TEC-1G", with TBUG from tbug `8062628` (`tbug NAME`, F1 for help, the Labels view, no key repeats, the first stop in Code), a bare service name read from A: as a COM is, BOUNCE titled BAZ BASIC, BAZC, the BASIC compiler under its new name, `TAS.COM` on every A: volume, the CCP's own pager, 96-byte line history, `CLS` and the prompt `A:SYSTEM>` naming the drive's volume, with or without the shell (ABI 5.6, `TN_PAGE` and `TN_PRMPT`), Shift-Tab as back-tab, with the packed ROM font (glyphs through service 17), services claiming RST 7 alone,
@@ -187,7 +192,7 @@ guest to inspect or flush it.
 
 If disk state cannot be rebuilt, `Disk reset failed` / `Enter retries` waits
 for Enter before normal commands resume. Reset, Power cycle, Change card, a
-change to the running card's files and a change of Columns or Display restart
+change to the running card's files and a change of Columns or Starts on restart
 the machine and discard writes still in its RAM cache and unclosed application
 work. Check and resolve disk errors before restarting.
 

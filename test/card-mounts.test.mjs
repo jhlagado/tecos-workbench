@@ -8,6 +8,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { card, web } from "./lib/page.mjs";
 import { fromTecos } from "./lib/root.mjs";
+import { untilGlcd } from "./lib/glcd.mjs";
 import { open, serve } from "./lib/serve.mjs";
 import { cardPage, chooseVolume, drives, emulatorPage, fileRow, prompt, serial, type, volumes, waitForDrives } from "./lib/workbench.mjs";
 
@@ -59,25 +60,18 @@ test("CD C:GAMES shows C: GAMES in the drives line and the volumes, and Power cy
   await context.close();
 });
 
-test("a reset with GAMES on A keeps GAMES and its own startup, and CD A:SYSTEM brings SYSTEM back", { timeout: 180_000 }, async (t) => {
+test("a reset with GAMES on A keeps GAMES and its own startup, on the GLCD, and CD A:SYSTEM brings SYSTEM back", { timeout: 180_000 }, async (t) => {
   const { context, page, errors, id } = await start(t);
-  // The VDP's console is VDP.SVC, so a reset's banner and startup lines go to
-  // the serial terminal until the last line, VDP.SVC, takes the console.
-  // After a reset, the startup is done when that line has been echoed there
-  // and the bare prompt is alone on the screen VDP.SVC cleared: until it is
-  // in, the screen is the one from before the reset. The CCP prints a bare
-  // prompt before each startup line's echo too, and a key typed then is lost
-  // to the warm boot that ends the service's load.
-  const startupDone = (name) =>
-    page.waitForFunction(
-      (n) => {
-        const text = document.querySelector("[data-testid=serial]").textContent;
-        const lines = globalThis.tecos.screen().filter((l) => l.trim() !== "");
-        return text.slice(text.lastIndexOf("[reset]")).includes(`A:${n}>VDP.SVC`) && lines.length === 1 && new RegExp(`^A:${n}>\\s*$`).test(lines[0]);
-      },
-      name,
-      { timeout: 60_000 },
-    );
+  // Tecos's own console is the GLCD's. A reset runs GAMES's own startup,
+  // SHELL.SVC and then VDP.SVC, with no CON VDP line: on a board with both
+  // displays VDP.SVC loads and the console stays on the GLCD, which the page
+  // then shows in the main spot. The startup is done when the bare prompt
+  // follows VDP.SVC's echo there: a key typed before it is lost to the warm
+  // boot that ends the service's load.
+  const startupDone = async (name) => {
+    await untilGlcd(page, (lines) => lines.at(-2) === `A:${name}>VDP.SVC` && new RegExp(`^A:${name}>[ ?]*$`).test(lines.at(-1)), `A:${name}> after VDP.SVC`);
+    await page.waitForFunction(() => document.querySelector("[data-console]").dataset.console === "glcd", null, { timeout: 30_000 });
+  };
   await prompt(page);
   await type(page, "cd a:games\n");
   await prompt(page, "GAMES");
@@ -85,19 +79,12 @@ test("a reset with GAMES on A keeps GAMES and its own startup, and CD A:SYSTEM b
 
   await page.getByRole("button", { name: "Reset", exact: true }).click();
   // The boot banner names A:'s volume, A: GAMES, which no command before the reset prints.
-  await page.waitForFunction(
-    () => {
-      const text = document.querySelector("[data-testid=serial]").textContent;
-      return /^A: GAMES\s*$/m.test(text.slice(text.lastIndexOf("[reset]")));
-    },
-    null,
-    { timeout: 60_000 },
-  );
+  await untilGlcd(page, (lines) => lines.includes("A: GAMES"), "the banner's A: GAMES");
   await startupDone("GAMES");
   assert.ok((await serial(page)).includes("[reset]"));
   assert.match(await drives(page), /A: GAMES/, "a reset keeps the changed drive");
   await type(page, "cd a:system\n");
-  await prompt(page);
+  await untilGlcd(page, (lines) => /^A:SYSTEM>[ ?]*$/.test(lines.at(-1) ?? ""), "A:SYSTEM>");
   await waitForDrives(page, /A: SYSTEM/);
   await cardPage(page, id);
   assert.equal((await volumes(page))[0], "A: SYSTEM");

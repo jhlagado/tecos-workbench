@@ -43,13 +43,15 @@ function localStorageSet(key, value) {
 }
 
 const savedWidth = localStorageGet(`${PREFIX}.width`);
-// The display board: the VDP or the GLCD. A choice saved as "tms", the
-// VDP's earlier name here, is the VDP.
+// The display Tecos starts on: the GLCD, whose console is the ROM's, unless
+// the VDP was chosen. The board has both. A choice saved as "tms", the VDP's
+// earlier name here, is the VDP.
 const storedDisplay = localStorageGet(`${PREFIX}.display`);
 const savedDisplay = storedDisplay === "tms" ? "vdp" : storedDisplay;
 const state = {
   width: ["32", "40", "80"].includes(savedWidth) ? savedWidth : "40",
-  display: ["vdp", "glcd"].includes(savedDisplay) ? savedDisplay : "vdp",
+  display: ["vdp", "glcd"].includes(savedDisplay) ? savedDisplay : "glcd",
+  console: null, // The display Tecos's console is on, from CONMOD: "vdp" or "glcd".
   machine: null,
   observer: null,
   upgradeStarter: null, // The starter card an old card's upgrade copies from.
@@ -128,6 +130,7 @@ function compute() {
     speedWindow: state.speedWindow,
     width: state.width,
     display: state.display,
+    console: state.console ?? state.display,
     guest: guestText(),
     saving: saveText(),
     problem: state.problem,
@@ -240,10 +243,11 @@ async function powerOnNow(options) {
     ...loaded,
     ...memoryProfile,
     sdImage: image,
-    // One display per board: the VDP board has no ST7920, so the ROM leaves
-    // the console to VDP.SVC, and the GLCD board's console is the ROM's own.
-    tms: options.display === "vdp",
-    glcd: options.display === "glcd",
+    // Both displays, as on a board with a VDP card: the ROM's console is the
+    // GLCD's, and VDP.SVC's the VDP's. STARTUP.CMD says which Tecos starts on,
+    // and CON VDP and CON GLCD move it.
+    tms: true,
+    glcd: true,
     matrix: true,
     onSdWrite: () => {
       if (state.machine === machine && state.card === image && persistence.epoch === epoch) persistence.dirty(image, epoch);
@@ -253,6 +257,7 @@ async function powerOnNow(options) {
   state.observer = new GuestCacheObserver(machine, loaded.cacheBinding, memoryProfile, image);
   state.width = options.width;
   state.display = options.display;
+  state.console = null;
   state.drives = null;
   state.serialSeen = 0;
   appendSerial("\n[power on]\n");
@@ -362,6 +367,18 @@ export function reset() {
 }
 
 /**
+ * The display Tecos's console is on, from CONMOD: CRT: (1) is the VDP's, UC1:
+ * (3) the GLCD's. Null for the serial terminal or the batch reader, which
+ * leave the displays where they were, and while it can't be read: while
+ * Tecos is busy, as it is starting up, or with EXPAND 1 in the window.
+ */
+function consoleDisplay(m) {
+  const at = m.symbols.get("CONMOD");
+  if (at === undefined || !m.waitingForInput() || m.sysCtrl & 0x04) return null;
+  return { 1: "vdp", 3: "glcd" }[m.read(at)] ?? null;
+}
+
+/**
  * Each drive's volume, A: to D:, as M has it: a descriptor index plus one, 0
  * for none. CD changes them, and a reset keeps them, so the card's own mounts
  * can be out of date. Null when they can't be read: before startup, or while
@@ -465,12 +482,14 @@ function advance(now) {
     cyclesWindow += m.cycles - start;
     if (state.machine === m && state.machineGeneration === generation) {
       render(m, now);
+      const shown = consoleDisplay(m);
+      if (shown) state.console = shown;
       const live = liveDrives(m);
       if (live && live.join() !== state.drives?.join()) state.drives = live;
     }
   }
   view?.lcd.tick(now);
-  if (view && state.display === "glcd") glcdTick(now);
+  if (view?.glcd) glcdTick(now);
   if (now - windowStart > 1000) {
     state.mhz = state.machine && state.running ? (cyclesWindow / ((now - windowStart) * 1000)).toFixed(2) : null;
     state.speedWindow++;
@@ -535,8 +554,8 @@ function render(m, now = performance.now()) {
   pullSerial(m);
   if (!view) return;
   const p = serializeTec1gUpdateFromRuntimeState(m.tec1g.state);
-  if (state.display === "vdp") drawVdp(p.tms9918, m.tec1g.state.display.tms9918);
-  else setGlcd(p.glcd, p.glcdState);
+  drawVdp(p.tms9918, m.tec1g.state.display.tms9918);
+  setGlcd(p.glcd, p.glcdState);
   drawDigits(p.digits);
   drawLeds(p);
   view.lcd.update(p, now);

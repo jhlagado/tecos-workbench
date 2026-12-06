@@ -13,6 +13,15 @@ const byTest = (page, id) => page.locator(`[data-testid=${id}]`);
 export const prompt = (page, name = "SYSTEM", timeout = 60_000) =>
   page.waitForFunction((n) => globalThis.tecos?.screen().some((l) => new RegExp(`^A:${n}>\\s*$`).test(l)), name, { timeout });
 
+/**
+ * Start the Emulator page on the VDP, whose text globalThis.tecos.screen()
+ * reads, unless a display was chosen: a first visit starts on the GLCD.
+ */
+export const startOnVdp = (page) =>
+  page.addInitScript((key) => {
+    if (!localStorage.getItem(key)) localStorage.setItem(key, "vdp");
+  }, `${LIBRARY}.display`);
+
 /** The screen's lines, as globalThis.tecos.screen() reads them. */
 export const screen = (page) => page.evaluate(() => globalThis.tecos.screen().map((l) => l.trimEnd()));
 
