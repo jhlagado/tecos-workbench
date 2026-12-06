@@ -1,23 +1,23 @@
 {
   "format": "tecos-workbench-build-v1",
   "workbench": {
-    "commit": "fa514f43f0e1e10eef178d1f4145c2c39001ba0f",
+    "commit": "13e1d3ea561e2e284740c8dfe78df05246c2b030",
     "clean": true
   },
   "tecos": {
-    "commit": "b665e0b8d07154c0d3cdad8ef1ec500e358fd009",
+    "commit": "657f976cbd83fb0a480e5a9adf9793d64a1a0628",
     "clean": true
   },
   "files": {
     "FONT-NOTICES.txt": "577c3e97edcf1d7e183f4b668ec93a3125c90a414a6203fb3194ba6a6c612b41",
     "apple-touch-icon.png": "f51a160628599eb74ce8ab2a9e52f0a6f55cf038dc676e4f17aaac73860a4558",
-    "assets/index-B100KqX_.js": "68faa9164618893bec9ad52abacbae3a23ee80cdcd2751909de6e4ca8eea8714",
-    "assets/index-CPp0tn_I.css": "46caf658f81566b83e5d86b7be34c8aa30ce11708e1ffbd6dcc9d13b57c84fab",
+    "assets/index-BBorXhnH.js": "921a34cf17e5b0e3947b2384cac0a0a8412bb5bd5e0508fbe70de1159257e2f3",
+    "assets/index-D0ktg1SB.css": "c3099839c06257657f072b4360ca564308f8295aa4157cb616dde7442f7c17d2",
     "favicon.ico": "e2d694095b941357b0fef993109f7d4b33aea42ef04f5cf8c2c6b78a02581e49",
     "favicon.svg": "5d25785e0003d79b41f327fe2d5189b8e476664902fa927b736edfa828aa51aa",
-    "index.html": "46324a1a6ed2b2e0bbc55031edfe34e302813bc5580d266bf5744df69edb4686",
-    "roms/tecos.rom": "d60af87d148aab2ff8227306cbc148d8e005654884855c0617d612e5042b7870",
-    "roms/tecos.symbols.json": "5cdb69390738e089c605b8099ad3147fa14d5afe35317ff32acc9ea47065fbfa",
+    "index.html": "07697089a009f26c30bb2dc8ceb7717d9c1f7954bd05ff1227255cda8ab37749",
+    "roms/tecos.rom": "ae8d7b29c39dcd87561f40979b26e32c66f0529bc7daef56d83e93c0d6d65b19",
+    "roms/tecos.symbols.json": "0134f3dbe0cd77adff1c1f12815e6ced214bee6d7053446c19e8e0888288c32b",
     "starter/files/BAZ.COM": "060378fee22b720ccd43ef9a59f21e7b80817507737373f09997bf7e9c2f21cb",
     "starter/files/BAZC.COM": "c5ef29e74d3f62f8b35ad1a28a0233704b880fbe0ba5eaedd53eacb323b89bba",
     "starter/files/BAZC.RTL": "7de32f7bad4d15c3f1a732d100a47c164dc7fdd4c2d9e190c953d92a42c3aa2b",
@@ -29,6 +29,7 @@
     "starter/files/DEMO.ASM": "b438b5a7d5fbc730fa63e96e56449d965258a6069384d0568981a334f5f19a34",
     "starter/files/DIGTONE.INC": "0117f23c95fb344ebd386a65bae8d6eb0bbed55aa9c05a207f0d48e9d43c9a05",
     "starter/files/FILEREC.INC": "5d11987e510998a04dfbb0fd950a0cce868ab3f58ea5570ef0836a602fc15900",
+    "starter/files/GLCD.SVC": "5272bc9dd5d1e4bad56c75a733220ac9c4433d2d867e990083600e959c6d613e",
     "starter/files/HELLO3.ASM": "08e5d993162d869a82017fdd9aba201088417f154cc5821e0363b41860026ac8",
     "starter/files/LIFE.ASM": "877468fa5d0643314fb11ffa0c6f48595aeba5527acde233349faa67ae25bbe1",
     "starter/files/LIFE.BAS": "586c7c586130dd2c5f5c2cb3682ceec2f86aa1f75375094f5d27bf9d13a53520",
@@ -41,13 +42,13 @@
     "starter/files/SHELL.SVC": "d127b243b6bff413e96a907907d670cbbbf9d20570f7db3eaed496057813e85d",
     "starter/files/SNAKE9.ASM": "9528ea653fc615f1975a31489b427fc17f9217e033ab8448a64f3d9d9801d887",
     "starter/files/SNAKE9.BIN": "c1fa08cc2e19f13a56b41a484a56d9c9d1876ffa2d9ec4a82cdb780b962c3c5d",
-    "starter/files/STARTUP.CMD": "83c91bbc9f81765b8338c915e286f5065b7005ebb96fd45b6ab25b1d3b3987e4",
+    "starter/files/STARTUP.CMD": "ce8ed38af0c5f98d00404db528f790a527f08275d390dc532c5e42ed25c109bf",
     "starter/files/TAS.COM": "570b76704691d59b86bbfc557a568457e3fcba91d03c04bf6b645cba8dc3be0d",
     "starter/files/TBUG.HLP": "c5357107b858c2d49c25eb8a938242eeb7a733267abc9fc40271b855a62314ed",
     "starter/files/TBUG.SVC": "c53b51d47f655192f111f33fd9cacb40f46c37f087e66da3bbb8f861eb4adf85",
     "starter/files/TED.COM": "18c247a308982fa0d9b2bf673fb18a43357cd65a54798995f03b7c7da63ec836",
     "starter/files/TIMES.BAS": "ae26e9662fb93f583d5bd8f844a298c1adc724d211929a38a57b54013bb5972b",
-    "starter/files/VDP.SVC": "486e2a6ad45988d80dc85eb7d5dbd687d99875b198d9e7d9601b827aca0aa1c2",
-    "starter/recipe.json": "6c9d507c8ab9dfca6e44f6242f61ffaf98d9567642d397799a6f6c070ad0fa0c"
+    "starter/files/VDP.SVC": "02cca0d751f2852cb61098da7504fa265b49c72d4796fb1f9ab16367cfcc1380",
+    "starter/recipe.json": "bc9dc848eac201330731e9ce6a9a2784a01d0845c733aa3dd83c480481f651e8"
   }
 }
