@@ -95,12 +95,17 @@ function guestText() {
 function saveText() {
   if (!state.card) return "";
   const status = persistence.status();
-  if (status.failure) {
-    return `Card not saved in this browser${status.failures >= 3 ? ": saving keeps failing" : ""}: ${status.failure}. ${status.saving ? "Retrying…" : "Changes remain in memory; Export image on the card's page keeps a copy once saved."}`;
-  }
-  if (status.saved) return "Saved in this browser";
+  if (status.failure) return "Not saved";
+  if (status.saved) return "Saved";
   if (status.saving) return "Saving…";
-  return "Changes pending";
+  return "Unsaved";
+}
+
+/** Why the card isn't saved, when saving failed: worth an alert. */
+function saveFailure() {
+  const status = state.card ? persistence.status() : null;
+  if (!status?.failure) return null;
+  return `The card isn't saved in this browser${status.failures >= 3 ? ", again" : ""}: ${status.failure}. ${status.saving ? "Retrying." : "It is still in memory: Export image keeps a copy."}`;
 }
 
 /**
@@ -137,6 +142,7 @@ function compute() {
     console: state.console ?? state.display,
     guest: guestText(),
     saving: saveText(),
+    saveFailure: saveFailure(),
     problem: state.problem,
   };
 }

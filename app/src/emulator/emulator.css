@@ -76,8 +76,8 @@
   image-rendering: pixelated;
   border-radius: 2px;
 }
-/* The LCD as the console, in the main spot: the same 20 by 4 panel, as wide as the spot. */
-.tec1g [data-testid="main-spot"] .lcd {
+/* The LCD among the displays: the 20 by 4 panel in its bezel, as wide as its spot. */
+.tec1g .displays .lcd {
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
@@ -147,4 +147,9 @@
 .tec1g .touchkeys button[aria-pressed="true"] {
   background: #b6462f;
   color: #fff;
+}
+
+/* Under the console's display, the others are smaller: a thinner bezel. */
+.tec1g [data-testid="side-spot"] .lcd {
+  border-width: 8px;
 }

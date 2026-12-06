@@ -19,6 +19,7 @@ export type Snapshot = {
   console: "lcd" | "glcd" | "vdp";
   guest: string;
   saving: string;
+  saveFailure: string | null;
   problem: string | null;
 };
 
