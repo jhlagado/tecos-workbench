@@ -287,6 +287,8 @@ is one press, and it lifts at its keyup. TBUG's keys:
 - Left and Right pan Code's selected line, and move Memory's cursor.
 - G goes to an address; F in Labels finds a label by the start of its name.
 - Esc goes back through up to four places. Q quits, after "Quit TBUG? Y/N".
+- W saves the program as it is in memory over its own COM file, after
+  "Save NAME.COM? Y/N". Leave a Text edit, F or G with Esc first.
 - Ctrl+Esc held breaks in at the next BDOS call, during F7 and F6 too. The [TBUG book](https://tec-os.org/tbug/) walks through a first
 session.
 
@@ -294,4 +296,6 @@ The TBUG browser tests, in `test/tbg/`, are part of `npm test`. The first
 assembles the book's STEP.ASM with TAS on the card, starts it with `tbug step`, steps,
 sets a breakpoint and checks the labels from STEP.TBG. The second drives Code,
 G, Esc, F5 to a line, step out and the help pages, and the third the one keyboard
-shared by the screen and the LCD.
+shared by the screen and the LCD. The fourth loads MON3.SVC, builds SAMPLE,
+changes its greeting in Text, saves it with W, and runs the changed SAMPLE
+from the prompt and after a power cycle.
