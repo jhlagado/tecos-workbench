@@ -248,6 +248,12 @@ Tecos's README describes, and Tecos checks the runner against its pins.
 - `npm run preview` serves that build; `npm run check` drives it in Chromium.
 - After moving the `tec-os` pin, `node tools/guest-profile.mjs --rebind` binds `src/guest-profile.json` to the new ROM. It prints
   each changed byte of the observed code; commit the result only when every change is an address operand.
+- `node tools/preview.mjs <tecos-ref>` builds the Workbench Preview from any Tecos commit, branch or tag, in about half a
+  minute and without the checks a pin takes; its tests follow. It works in a worktree beside this repository
+  (`../tecos-workbench-preview`), so this checkout's pin is untouched, and writes the page to
+  `../tecos-workbench-preview-dist`, which is published as `preview/` on `gh-pages`:
+  [workbench.tec-os.org/preview/](https://workbench.tec-os.org/preview/). The Preview keeps its cards and settings apart
+  from the Workbench's, so a first visit there makes a starter card from that Tecos, and it says it is the Preview.
 - `npm test` builds the application and runs every test against it;
   `npm run quick` runs the bundle and the serial board's boot, in seconds. Both
   need `npm run tecos` and the application's `npm install` first.
