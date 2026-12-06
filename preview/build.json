@@ -1,7 +1,7 @@
 {
   "format": "tecos-workbench-build-v1",
   "workbench": {
-    "commit": "7f4b35ee98957ff3169e38e8be3ac4ecc4ac8f9c",
+    "commit": "2f3651877fc5726dfe5f3126e18c1edc3c7b811a",
     "clean": true
   },
   "tecos": {
@@ -15,7 +15,7 @@
     "assets/index-CiDl3o6j.js": "aee69934c4d67236b56b40f35f6ebbd15be3399df20c56be1c2170f0df9708cd",
     "favicon.ico": "e2d694095b941357b0fef993109f7d4b33aea42ef04f5cf8c2c6b78a02581e49",
     "favicon.svg": "5d25785e0003d79b41f327fe2d5189b8e476664902fa927b736edfa828aa51aa",
-    "index.html": "f7dbf6dbaeeaadb150dfbd2d0c143bb3d79479a5a5180545f7031ca99298a7bc",
+    "index.html": "7043e92a7a131cf8b7790b178889c945735c929cca98fbd1c00fad7763ed5dd3",
     "roms/tecos.rom": "ae8d7b29c39dcd87561f40979b26e32c66f0529bc7daef56d83e93c0d6d65b19",
     "roms/tecos.symbols.json": "0134f3dbe0cd77adff1c1f12815e6ced214bee6d7053446c19e8e0888288c32b",
     "starter/files/BAZ.COM": "060378fee22b720ccd43ef9a59f21e7b80817507737373f09997bf7e9c2f21cb",
