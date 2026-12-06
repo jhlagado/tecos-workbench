@@ -22,9 +22,9 @@ import "@/emulator/emulator.css";
 const select = "border-input bg-background h-8 rounded-md border px-2 text-sm";
 
 /**
- * The three displays, made once and moved between the main spot and the side
- * spot as Tecos's console moves: a canvas keeps its context and drawing when
- * it moves, so none is rebuilt.
+ * The three displays, made once: the LCD stays on the front panel, and the
+ * GLCD and the VDP move between the main spot and the side spot. A canvas
+ * keeps its context and drawing when it moves, so none is rebuilt.
  */
 function makeDisplays() {
   const vdp = document.createElement("canvas");
@@ -45,20 +45,15 @@ function makeDisplays() {
   return { vdp, glcd, glcdFrame, lcd };
 }
 
-type Display = "lcd" | "glcd" | "vdp";
+type Display = "glcd" | "vdp";
 const ORDER_KEY = `${LIBRARY}.displayOrder`;
 
-/** The displays, most recently used first, with SHOWN moved to the front and remembered. */
+/** The GLCD and the VDP, most recently used first, with SHOWN moved to the front and remembered. */
 function displayOrder(shown: Display | null): Display[] {
-  let order: Display[] = ["lcd", "glcd", "vdp"];
+  let order: Display[] = ["glcd", "vdp"];
   try {
     const saved = JSON.parse(localStorage.getItem(ORDER_KEY) ?? "null");
-    if (
-      Array.isArray(saved) &&
-      saved.length === 3 &&
-      order.every((d) => saved.includes(d))
-    )
-      order = saved;
+    if (Array.isArray(saved) && saved.length === 2 && order.every((d) => saved.includes(d))) order = saved;
   } catch {
     // No storage: the default order.
   }
@@ -82,6 +77,7 @@ export function EmulatorPage() {
   const [displays] = useState(makeDisplays);
   const mainSpot = useRef<HTMLDivElement>(null);
   const sideSpot = useRef<HTMLDivElement>(null);
+  const lcdSpot = useRef<HTMLDivElement>(null);
   const el = {
     digits: useRef<HTMLDivElement>(null),
     leds: useRef<HTMLDivElement>(null),
@@ -94,18 +90,18 @@ export function EmulatorPage() {
   const cards = useCards();
   const [keys, setKeys] = useState(true);
 
-  // The displays, most recently used first: the console's on top, at full
-  // width, the others under it. The serial console leaves the order as it was.
+  // The LCD stays at the top of the front panel. The GLCD and the VDP share
+  // the left column, most recently used on top: the console's, when it is on
+  // one of them. The LCD and serial consoles leave the order as it was.
   useLayoutEffect(() => {
-    const shown =
-      now.console === "vdp" || now.console === "glcd" || now.console === "lcd"
-        ? now.console
-        : null;
+    lcdSpot.current!.replaceChildren(displays.lcd);
+  }, []);
+  useLayoutEffect(() => {
+    const shown = now.console === "vdp" || now.console === "glcd" ? now.console : null;
     const order = displayOrder(shown);
-    const { lcd, glcdFrame, vdp } = displays;
-    const of = { lcd, glcd: glcdFrame, vdp };
+    const of = { glcd: displays.glcdFrame, vdp: displays.vdp };
     mainSpot.current!.replaceChildren(of[order[0]]);
-    sideSpot.current!.replaceChildren(...order.slice(1).map((d) => of[d]));
+    sideSpot.current!.replaceChildren(of[order[1]]);
   }, [now.console]);
 
   useEffect(() => {
@@ -146,12 +142,7 @@ export function EmulatorPage() {
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" size="sm" aria-label="Change card">
-              {now.card
-                ? now.card.name
-                : now.power === "starting"
-                  ? "Starting…"
-                  : "No card"}{" "}
-              <ChevronDown />
+              {now.card ? now.card.name : now.power === "starting" ? "Starting…" : "No card"} <ChevronDown />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent
@@ -172,10 +163,7 @@ export function EmulatorPage() {
               </DropdownMenuItem>
             ))}
             <DropdownMenuSeparator />
-            <DropdownMenuItem
-              disabled={!now.card}
-              onSelect={() => emulator.powerOff()}
-            >
+            <DropdownMenuItem disabled={!now.card} onSelect={() => emulator.powerOff()}>
               Power off and take the card out
             </DropdownMenuItem>
           </DropdownMenuContent>
@@ -215,9 +203,7 @@ export function EmulatorPage() {
             disabled={!power}
             title="Restarts the machine on this display"
             onChange={(e) => {
-              emulator.setDisplay(
-                e.currentTarget.value as "lcd" | "glcd" | "vdp",
-              );
+              emulator.setDisplay(e.currentTarget.value as "lcd" | "glcd" | "vdp");
               giveKeys();
             }}
           >
@@ -262,18 +248,8 @@ export function EmulatorPage() {
         >
           {now.running ? "Pause" : "Run"}
         </Button>
-        <span
-          className="text-muted-foreground text-sm tabular-nums"
-          data-testid="speed"
-          data-window={now.speedWindow}
-        >
-          {!power
-            ? ""
-            : now.running
-              ? now.mhz
-                ? `${now.mhz} MHz`
-                : ""
-              : "paused"}
+        <span className="text-muted-foreground text-sm tabular-nums" data-testid="speed" data-window={now.speedWindow}>
+          {!power ? "" : now.running ? (now.mhz ? `${now.mhz} MHz` : "") : "paused"}
         </span>
         <div className="ml-auto flex items-center gap-2">
           {now.card && (
@@ -295,12 +271,7 @@ export function EmulatorPage() {
           </span>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                size="sm"
-                aria-label="About the emulator"
-                data-testid="help"
-              >
+              <Button variant="ghost" size="sm" aria-label="About the emulator" data-testid="help">
                 <Info />
               </Button>
             </DropdownMenuTrigger>
@@ -315,16 +286,12 @@ export function EmulatorPage() {
               <ul className="flex flex-col gap-2">
                 <li>Click a display, then type. On a phone, tap it.</li>
                 <li>
-                  <code>CON LCD</code>, <code>CON GLCD</code> and{" "}
-                  <code>CON VDP</code> move the console; it goes to the top.{" "}
+                  <code>CON LCD</code>, <code>CON GLCD</code> and <code>CON VDP</code> move the console.{" "}
                   <code>CON TTY</code> moves it to serial.
                 </li>
+                <li>The card is saved in this browser. Export image keeps a copy.</li>
                 <li>
-                  The card is saved in this browser. Export image keeps a copy.
-                </li>
-                <li>
-                  Shell gone? <code>CD A:SYSTEM</code>, <code>USER 0</code>,{" "}
-                  <code>SHELL.SVC</code>, or Power cycle.
+                  Shell gone? <code>CD A:SYSTEM</code>, <code>USER 0</code>, <code>SHELL.SVC</code>, or Power cycle.
                 </li>
               </ul>
             </DropdownMenuContent>
@@ -339,9 +306,7 @@ export function EmulatorPage() {
       )}
       {!now.card && now.power === "off" && (
         <div className="flex items-center gap-2 px-4 pt-3 text-sm">
-          <span className="text-muted-foreground">
-            No card in the emulator.
-          </span>
+          <span className="text-muted-foreground">No card in the emulator.</span>
           <Button size="sm" onClick={() => emulator.insert()}>
             Put in the card used last
           </Button>
@@ -355,7 +320,7 @@ export function EmulatorPage() {
         data-console={now.console}
       >
         <section className="displays flex flex-col gap-3" aria-label="Displays">
-          {/* The main spot: the display Tecos's console is on. */}
+          {/* The main spot: the GLCD or the VDP, whichever was used last. */}
           <div ref={mainSpot} data-testid="main-spot" />
           <div
             ref={el.touchkeys}
@@ -364,12 +329,7 @@ export function EmulatorPage() {
             role="toolbar"
             aria-label="Keys a phone keyboard lacks"
           >
-            <button
-              type="button"
-              tabIndex={-1}
-              data-key="Control"
-              aria-pressed="false"
-            >
+            <button type="button" tabIndex={-1} data-key="Control" aria-pressed="false">
               Ctrl
             </button>
             <button type="button" tabIndex={-1} data-key="Escape">
@@ -378,58 +338,28 @@ export function EmulatorPage() {
             <button type="button" tabIndex={-1} data-key="Tab">
               Tab
             </button>
-            <button
-              type="button"
-              tabIndex={-1}
-              data-key="ArrowLeft"
-              aria-label="Left"
-            >
+            <button type="button" tabIndex={-1} data-key="ArrowLeft" aria-label="Left">
               ←
             </button>
-            <button
-              type="button"
-              tabIndex={-1}
-              data-key="ArrowUp"
-              aria-label="Up"
-            >
+            <button type="button" tabIndex={-1} data-key="ArrowUp" aria-label="Up">
               ↑
             </button>
-            <button
-              type="button"
-              tabIndex={-1}
-              data-key="ArrowDown"
-              aria-label="Down"
-            >
+            <button type="button" tabIndex={-1} data-key="ArrowDown" aria-label="Down">
               ↓
             </button>
-            <button
-              type="button"
-              tabIndex={-1}
-              data-key="ArrowRight"
-              aria-label="Right"
-            >
+            <button type="button" tabIndex={-1} data-key="ArrowRight" aria-label="Right">
               →
             </button>
           </div>
-          {/* The side spot: the other displays, most recently used first. */}
-          <div
-            ref={sideSpot}
-            data-testid="side-spot"
-            className="grid grid-cols-2 items-start gap-3"
-          />
+          {/* The side spot: the other of the two. */}
+          <div ref={sideSpot} data-testid="side-spot" className="grid grid-cols-2 items-start gap-3" />
         </section>
 
         <div className="flex flex-col gap-4">
-          <section
-            className="board flex flex-col gap-3 rounded-lg p-3"
-            aria-label="TEC-1G front panel"
-          >
+          <section className="board flex flex-col gap-3 rounded-lg p-3" aria-label="TEC-1G front panel">
+            <div ref={lcdSpot} data-testid="lcd-spot" />
             <div ref={el.digits} className="digits" />
-            <div
-              ref={el.leds}
-              className="leds self-start"
-              aria-label="8 by 8 RGB LEDs"
-            />
+            <div ref={el.leds} className="leds self-start" aria-label="8 by 8 RGB LEDs" />
             <div ref={el.latch} className="latch" />
           </section>
 
