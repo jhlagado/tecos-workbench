@@ -123,13 +123,18 @@ export function blankCard() {
   ]);
 }
 
-/** The starter card, built from Tecos's recipe and files, which the build places under starter/. */
-export async function starterCard() {
-  const get = async (path: string) => {
-    const response = await fetch(`starter/${path}`, { cache: "no-cache" });
-    if (!response.ok) throw new Error(`starter/${path}: ${response.status}`);
-    return response;
-  };
-  const recipe = await (await get("recipe.json")).json();
-  return buildRecipe(recipe, async (url) => new Uint8Array(await (await get(url)).arrayBuffer()));
+async function starterFetch(path: string) {
+  const response = await fetch(`starter/${path}`, { cache: "no-cache" });
+  if (!response.ok) throw new Error(`starter/${path}: ${response.status}`);
+  return response;
+}
+
+/** The starter card's recipe, which the build places under starter/: its files' names and SHA-256s, no bytes. */
+export async function starterRecipe(): Promise<unknown> {
+  return (await starterFetch("recipe.json")).json();
+}
+
+/** The starter card, built from Tecos's recipe (RECIPE, or the build's) and files under starter/. */
+export async function starterCard(recipe?: unknown) {
+  return buildRecipe(recipe ?? (await starterRecipe()), async (url) => new Uint8Array(await (await starterFetch(url)).arrayBuffer()));
 }

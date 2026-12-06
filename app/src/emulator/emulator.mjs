@@ -21,7 +21,7 @@ import { bindGuestProfile, GuestCacheObserver } from "@core/guest-cache.mjs";
 import { isText80, renderText80, renderVdp } from "@core/vdp.mjs";
 import { createLcdRenderer } from "@core/lcd.mjs";
 import { beginRun, cardToRun, endRun, provideRunningImage, readImage, saveRun } from "@/cards/store";
-import { starterCard } from "@/tecos/card";
+import { starterCard, starterRecipe } from "@/tecos/card";
 import { LIBRARY } from "@/edition";
 
 const CPU_HZ = 4_000_000;
@@ -58,6 +58,7 @@ const state = {
   machine: null,
   observer: null,
   upgradeStarter: null, // The starter card an old card's upgrade copies from.
+  upgradeRecipe: null, // Its recipe, which says whether a card needs it.
   card: null, // The running image.
   run: null, // { id, version, name }: the library card in the machine.
   volumes: [], // The running card's volumes: { index, label, drive }.
@@ -216,15 +217,26 @@ async function loadRom() {
 
 async function powerOnNow(options) {
   const staged = state.card.slice();
+  // A card from an earlier starter card gets this one's files where it has an
+  // earlier one's or none, and keeps those its user changed. The recipe says
+  // whether it needs them, with no files fetched; then the starter card is
+  // built, once a page.
+  let recipe = null;
+  try {
+    state.upgradeRecipe ??= await starterRecipe();
+    recipe = state.upgradeRecipe;
+  } catch (err) {
+    console.error("starter card's recipe", err);
+  }
   let starter = null;
   let unfetched = null;
-  if (needsStarter(staged)) {
+  if (needsStarter(staged, recipe)) {
     try {
-      state.upgradeStarter ??= await starterCard();
+      state.upgradeStarter ??= await starterCard(recipe ?? undefined);
       starter = state.upgradeStarter;
     } catch (err) {
       console.error("starter card for the upgrade", err);
-      unfetched = "This card is from before the shell, and the Workbench couldn't build the starter card to add the shell to it, so it boots without the shell. The next power-on tries again.";
+      unfetched = "This card is from an older starter card, and the Workbench couldn't build the current one to bring its files up to date, so it boots with its own. The next power-on tries again.";
     }
   }
   const loaded = await loadRom();
