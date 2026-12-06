@@ -1,7 +1,7 @@
 {
   "format": "tecos-workbench-build-v1",
   "workbench": {
-    "commit": "677ac28aaa53b868239cd9c1edb102ceda1bd30c",
+    "commit": "aa0f506a9886205193bb5bb441cd497e279474af",
     "clean": true
   },
   "tecos": {
@@ -10,9 +10,9 @@
   },
   "files": {
     "FONT-NOTICES.txt": "577c3e97edcf1d7e183f4b668ec93a3125c90a414a6203fb3194ba6a6c612b41",
-    "assets/index-2jRXv6Ho.js": "ce422455302abaee0ab26cef4328f832848cdbaadbcbd17ead361fbc0f483713",
-    "assets/index-BSs3nfPF.css": "ea2f8a8b571b85cac9eeb21d0457ee0ada61a47f1d566cd2997609c32aa91e9b",
-    "index.html": "762c19d367b9b2a4247ea7a5962470a4a4f9b2084004191192c004c005698534",
+    "assets/index-CPp0tn_I.css": "46caf658f81566b83e5d86b7be34c8aa30ce11708e1ffbd6dcc9d13b57c84fab",
+    "assets/index-daseaEvg.js": "33588f5a1a5fbd0ac00ead482ac07169ae84d5241964de58d14e813f8157e017",
+    "index.html": "f1ee592d6922ce9dfa53611532cd7e0c3af1940aaab6f2e2def1d58d0b15596d",
     "roms/tecos.rom": "1056d3918f56d014d40b85481b3058666a6826c1cceb1ce89c69e0e4f0d78422",
     "roms/tecos.symbols.json": "0b75a567edd07a90cc419e91665b6e2c6a83e954128f7ba7ac7549c5ebf0942b",
     "starter/files/BAZ.COM": "060378fee22b720ccd43ef9a59f21e7b80817507737373f09997bf7e9c2f21cb",
