@@ -20,7 +20,7 @@ test("TBUG's Code, stepping and help keys work on the standard card", { timeout:
   const browser = await fromTecos("playwright").chromium.launch();
   t.after(() => browser.close());
   const url = `http://127.0.0.1:${server.address().port}/`;
-  const { page, errors } = await open(browser, url, image, "tms", "40");
+  const { page, errors } = await open(browser, url, image, "vdp", "40");
   const text = () => page.locator("[data-testid=lcd]").textContent();
   const lcd = (s) => page.waitForFunction((x) => document.querySelector("[data-testid=lcd]").textContent.includes(x), s, { timeout: 15000 })
     .catch(async (e) => { throw new Error(`waiting for ${JSON.stringify(s)}; LCD: ${JSON.stringify(await text())}`, { cause: e }); });
@@ -38,7 +38,7 @@ test("TBUG's Code, stepping and help keys work on the standard card", { timeout:
     await page.waitForFunction((b) => document.querySelector("[data-testid=lcd]").textContent !== b, before, { timeout: 5000 });
   };
   await page.waitForFunction(() => globalThis.tecos?.screen().some((l) => /^A:?[A-Z]*>\s*$/.test(l)), null, { timeout: 15000 });
-  await page.click("[data-testid=tms]");
+  await page.click("[data-testid=vdp]");
   await page.keyboard.type("tbug over\n", { delay: 80 });
   await entry(); // The first stop.
   await page.locator("[data-testid=lcd]").click();
@@ -69,7 +69,7 @@ test("TBUG's Code, stepping and help keys work on the standard card", { timeout:
   await keyThen("q"); // Q asks first.
   await lcd("Quit TBUG? Y/N");
   await key("y");
-  await page.click("[data-testid=tms]");
+  await page.click("[data-testid=vdp]");
   await prompt();
   await page.keyboard.type("tbug rec\n", { delay: 80 });
   await entry();

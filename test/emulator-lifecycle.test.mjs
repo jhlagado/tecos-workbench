@@ -385,22 +385,27 @@ test("a width saved as 32, 40 or 80 is kept; anything else, or none, starts at 4
   for (const width of ["32", "40", "80"]) assert.equal((await startup({ width })).width, width);
 });
 
-test("a display saved as tms or glcd is kept, with its own width; anything else starts on the PICO9918", async () => {
-  for (const display of [null, "", "TMS", "GLCD", "tms ", " glcd", "garbage", "40"]) {
+test("a display saved as vdp or glcd is kept, with its own width; anything else starts on the VDP", async () => {
+  for (const display of [null, "", "VDP", "GLCD", "vdp ", " glcd", "garbage", "40"]) {
     const s = await startup(display === null ? {} : { display });
-    assert.equal(s.display, "tms", String(display));
+    assert.equal(s.display, "vdp", String(display));
     assert.equal(s.width, "40");
   }
-  for (const display of ["tms", "glcd"])
+  for (const display of ["vdp", "glcd"])
     for (const width of ["32", "40", "80"]) {
       const s = await startup({ display, width });
       assert.deepEqual([s.display, s.width], [display, width]);
     }
 });
 
-test("storage that can't be read starts on the PICO9918 at 40 columns", async () => {
+test("a display saved as tms, the VDP's earlier name, is the VDP", async () => {
+  const s = await startup({ display: "tms", width: "80" });
+  assert.deepEqual([s.display, s.width], ["vdp", "80"]);
+});
+
+test("storage that can't be read starts on the VDP at 40 columns", async () => {
   const s = await startup({ display: "glcd", width: "80" }, { readFails: true });
-  assert.deepEqual([s.display, s.width], ["tms", "40"]);
+  assert.deepEqual([s.display, s.width], ["vdp", "40"]);
 });
 
 test("each width chosen is kept for the next visit and prepares the card, even when storage can't keep it", async () => {

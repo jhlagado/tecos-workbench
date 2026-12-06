@@ -20,10 +20,13 @@ export function rom() {
   return { rom: new Uint8Array(readFileSync(resolve(DIST, "roms/tecos.rom"))), symbols: symbolsFromD8({ symbols: JSON.parse(readFileSync(resolve(DIST, "roms/tecos.symbols.json"), "utf8")) }) };
 }
 
-/** Board devices and page display. */
+/**
+ * Board devices and the display the card is prepared for, by Tecos's names:
+ * Tecos calls the VDP "tms".
+ */
 export const BOARDS = {
   serial: { tms: false, matrix: false, glcd: false, display: "tms" },
-  pico: { tms: true, matrix: true, glcd: false, display: "tms" },
+  vdp: { tms: true, matrix: true, glcd: false, display: "tms" },
   glcd: { tms: false, matrix: true, glcd: true, display: "glcd" },
   both: { tms: true, matrix: true, glcd: true, display: "tms" },
 };

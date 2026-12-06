@@ -1,4 +1,4 @@
-// Render PICO9918 video from memory
+// Render the VDP's video from memory
 // and registers. Text at 80/40 columns
 // uses six-pixel cells. Graphics I uses
 // 32 columns with eight-pixel cells.
@@ -108,7 +108,7 @@ export function renderText80(image, snapshot) {
  * A disabled display is filled with its
  * backdrop colour and returns true.
  */
-export function renderTms(image, snapshot, fallbackFramebuffer) {
+export function renderVdp(image, snapshot, fallbackFramebuffer) {
   const d = image.data;
   const r = snapshot.registers;
   const vram = snapshot.vram;

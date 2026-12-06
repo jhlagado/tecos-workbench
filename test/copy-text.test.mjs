@@ -25,7 +25,7 @@ async function start(t, route) {
   const browser = await chromium.launch();
   t.after(() => browser.close());
   const original = await card();
-  return { original, ...(await open(browser, `http://127.0.0.1:${server.address().port}/`, original, "tms", "40", { route })) };
+  return { original, ...(await open(browser, `http://127.0.0.1:${server.address().port}/`, original, "vdp", "40", { route })) };
 }
 
 test("an LF .z80 file uploaded to the running card with the default setting opens in TED with no EDIT error", { timeout: 180_000 }, async (t) => {

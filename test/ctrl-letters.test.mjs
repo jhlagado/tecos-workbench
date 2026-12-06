@@ -42,7 +42,7 @@ test("on the page's machine, Ctrl+A, C, D, F and G and z reach a program as 01 0
     "0606c51eff0e06cd0500b728f6cd1b011e200e02cd0500c110e8c9f50f0f0f0fcd2401f1e60fc69027ce40275f0e02c30500",
     "hex",
   ));
-  const m = power(image, "pico", 40);
+  const m = power(image, "vdp", 40);
   const run = (done, what) => m.runUntil(() => (pumpKeys(m), done()), LIMIT, what);
   run(() => m.ready(), "the first prompt");
   for (const k of "keys") queueInput(m, keyInput(key(k), true));

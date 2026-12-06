@@ -63,12 +63,21 @@
   border-radius: 50%;
   background: #222;
 }
+/* The GLCD in the display position: the module's glass in a dark bezel. */
+.tec1g .glcd-frame {
+  background: #101214;
+  padding: 4%;
+  border-radius: 6px;
+}
 .tec1g .glcd {
-  background: #c8d8f0;
-  border-radius: 4px;
-  width: 384px;
+  display: block;
+  margin: 0 auto;
   max-width: 100%;
   image-rendering: pixelated;
+  border-radius: 2px;
+}
+.tec1g [hidden] {
+  display: none !important;
 }
 .tec1g .latch {
   font: 12px ui-monospace, Menlo, Consolas, monospace;

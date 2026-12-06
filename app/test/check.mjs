@@ -427,7 +427,7 @@ try {
     const before = await screen();
     await page.keyboard.press("Escape");
     await page.getByRole("menu").waitFor({ state: "detached" });
-    await page.locator("canvas[aria-label='PICO9918 screen']").click();
+    await page.locator("canvas[aria-label='VDP screen']").click();
     expect(await page.getByTestId("keys").textContent(), "Keys: TEC-1G", "keys after a click");
     expect(await screen(), before, "the menu's keys didn't reach Tecos");
   });
@@ -497,6 +497,63 @@ try {
     expect(await page.getByTestId("speed").textContent(), "paused", "speed");
     await role("button", "Run").click();
     await page.waitForFunction(() => document.querySelector("[data-testid=emulator-card]").textContent.endsWith("running"));
+  });
+
+  await check("Display GLCD puts the GLCD in the display's place, with Tecos's prompt in its dots, and VDP brings the screen back", async () => {
+    // The GLCD's dots, read at their centres: how many are dark, and how many are part way, as an LCD's dots are while they change.
+    const dots = () =>
+      page.evaluate(() => {
+        const canvas = document.querySelector("[data-testid=glcd]");
+        const step = canvas.width / 134;
+        const data = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
+        let dark = 0;
+        let between = 0;
+        for (let y = 0; y < 64; y += 1)
+          for (let x = 0; x < 128; x += 1) {
+            const at = (Math.floor((y + 3.5) * step) * canvas.width + Math.floor((x + 3.5) * step)) * 4;
+            const red = data[at];
+            if (red < 40) dark += 1;
+            else if (red < 170) between += 1;
+          }
+        return { dark, between };
+      });
+    await page.getByLabel("Display").selectOption("glcd");
+    await page.getByTestId("glcd").waitFor();
+    expect(await page.getByTestId("vdp").isVisible(), false, "the VDP's screen is gone");
+    await page.waitForFunction(() => document.querySelector("[data-testid=speed]").textContent.endsWith("MHz"), null, { timeout: 30000 });
+    await page.waitForFunction(() => {
+      const canvas = document.querySelector("[data-testid=glcd]");
+      const data = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
+      let dark = 0;
+      for (let i = 0; i < data.length; i += 4) if (data[i] < 40) dark += 1;
+      return dark > 1000;
+    }, null, { timeout: 60000 });
+    const settled = await dots();
+    expect(settled.dark > 100, true, `Tecos's text in the dots (${settled.dark} dark)`);
+    await page.getByTestId("glcd").click();
+    await page.keyboard.type("dir", { delay: 30 });
+    await page.waitForFunction(
+      () => {
+        const canvas = document.querySelector("[data-testid=glcd]");
+        const step = canvas.width / 134;
+        const data = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
+        for (let y = 0; y < 64; y += 1)
+          for (let x = 0; x < 128; x += 1) {
+            const red = data[(Math.floor((y + 3.5) * step) * canvas.width + Math.floor((x + 3.5) * step)) * 4];
+            if (red >= 40 && red < 170) return true;
+          }
+        return false;
+      },
+      null,
+      { timeout: 5000, polling: "raf" },
+    );
+    await page.keyboard.press("Backspace");
+    await page.keyboard.press("Backspace");
+    await page.keyboard.press("Backspace");
+    await page.getByLabel("Display").selectOption("vdp");
+    await page.getByTestId("vdp").waitFor();
+    expect(await page.locator("[data-testid=glcd]").isVisible(), false, "the GLCD is gone");
+    await onScreen(/A:SYSTEM>\s*$/, 60000);
   });
 
   await check("Change card powers off, puts the other card in and powers on", async () => {

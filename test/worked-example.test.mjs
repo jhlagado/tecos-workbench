@@ -1,5 +1,5 @@
 // Build and run SAMPLE
-// at the prompt on PICO9918, width 80.
+// at the prompt on VDP, width 80.
 // Edit its greeting in TED, then build
 // with F9 and run with F5, Fn+9 and
 // Fn+5 on the matrix. Check the edited
@@ -92,7 +92,7 @@ test("the card's compact source has the qualified bytes and greeting coordinates
 
 test("the page's card builds and runs SAMPLE at the prompt, and again from TED with its hello line edited", { timeout: 300_000 }, async () => {
   const image = await card();
-  const m = power(image, "pico", 80);
+  const m = power(image, "vdp", 80);
   const screen = () => m.screen().map((l) => l.trimEnd());
   m.runUntilChecked(() => m.ready() && screen().some((l) => l === "A:SYSTEM>"), LIMIT, "the prompt");
 

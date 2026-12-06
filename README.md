@@ -13,11 +13,11 @@ It has three pages:
 - **Card**: one card's volumes and files. Upload adds files to the volume
   shown, Download takes them off, and Delete removes them. The Copy as control
   says whether a file goes as CP/M text or as it is.
-- **Emulator**: the TEC-1G running a card from the library, with its PICO9918
-  screen or GLCD, LCD, front panel and serial terminal. It keeps running while
-  another page is shown.
+- **Emulator**: the TEC-1G running a card from the library, with its display,
+  the VDP's screen or the GLCD in its place, and its LCD, front panel and
+  serial terminal. It keeps running while another page is shown.
 
-The Workbench will be published at `workbench.tec-os.org`. Until then, the
+The Workbench is at [workbench.tec-os.org](https://workbench.tec-os.org/). The
 Tecos Viewer, the page the Workbench started from, stays at
 [jhlagado.github.io/tecos-viewer](https://jhlagado.github.io/tecos-viewer/),
 with its standalone single page and its Preview. A card kept in the Viewer
@@ -41,6 +41,11 @@ is `ESC [ 1 ; 2` and the arrow's letter, and Shift with Tab is back-tab,
 keeps for itself. On the matrix, Ctrl with a letter is that letter's key held
 with Ctrl, as on the board, so `^C` breaks and TED's `^C` copies. To rebuild
 the game, run `TAS SNAKE9 SNAKE9.BIN` from the Tecos prompt.
+
+The **Display** selector chooses the board's display: the VDP, or the GLCD,
+which takes the VDP's place on the page. The GLCD has a pale blue-grey look of
+the emulator's own (the board's is yellow-green), and its dots change slowly,
+as an LCD's do, so text fades in and leaves a brief ghost as it scrolls.
 
 New sessions use 40 columns. Saved 32, 40 or 80-column preferences are
 retained. The **Columns** selector provides all three choices. Changing
@@ -87,7 +92,7 @@ shell reads from its own file, on the drive it was loaded from, when one of them
 After `CD A:ASM`, `TAS DEMO` then `DEMO` build and run the
 hardware demo, and `TED DEMO.ASM` reads it; `TAS SAMPLE` and `SAMPLE` build
 and run a first program. After `CD A:BASIC`, `BAZC TIMES` and `TIMES` build one in BASIC, and `BAZC
-BOUNCE` and `BOUNCE` a sprite game on the PICO9918: tap W, A, S and D or the
+BOUNCE` and `BOUNCE` a sprite game on the VDP: tap W, A, S and D or the
 arrow keys to steer, Q to quit. BAZC shows a spinner while it compiles. In
 `TED TIMES.BAS`, F5 runs it under BAZ and comes back to TED; F9 builds it.
 GAMES has `CAVERNS` and `BOUNCE` ready to run. Build the source-only MON-3
@@ -98,7 +103,7 @@ runner. The service and its client interface live in
 
 ## BASIC Caverns
 
-Select PICO9918 at **80 columns**, type `BAZC CAVERNS` to compile the supplied
+Select the VDP at **80 columns**, type `BAZC CAVERNS` to compile the supplied
 source, then `CAVERNS` to play. The 35,968-byte executable is created on your
 card; it is not preinstalled. `TYPE CAVERNS.TXT` gives instructions and
 `TED CAVERNS.BAS` opens the author-refined BASIC source. The matching BAZC

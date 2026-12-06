@@ -27,7 +27,7 @@ export function EmulatorPage() {
   useTitle("Emulator");
   const machine = useRef<HTMLDivElement>(null);
   const el = {
-    tms: useRef<HTMLCanvasElement>(null),
+    vdp: useRef<HTMLCanvasElement>(null),
     lcd: useRef<HTMLCanvasElement>(null),
     glcd: useRef<HTMLCanvasElement>(null),
     digits: useRef<HTMLDivElement>(null),
@@ -44,7 +44,7 @@ export function EmulatorPage() {
   useEffect(() => {
     emulator.attach({
       machine: machine.current!,
-      tms: el.tms.current!,
+      vdp: el.vdp.current!,
       lcd: el.lcd.current!,
       glcd: el.glcd.current!,
       digits: el.digits.current!,
@@ -117,10 +117,11 @@ export function EmulatorPage() {
             className={select}
             value={now.display}
             disabled={!power}
-            onChange={(e) => emulator.setDisplay(e.currentTarget.value as "tms" | "glcd")}
+            title="The board's display: the VDP or the GLCD. Changing it restarts the machine"
+            onChange={(e) => emulator.setDisplay(e.currentTarget.value as "vdp" | "glcd")}
           >
-            <option value="tms">PICO9918 card</option>
-            <option value="glcd">GLCD only</option>
+            <option value="vdp">VDP</option>
+            <option value="glcd">GLCD</option>
           </select>
         </label>
         <Button
@@ -177,7 +178,11 @@ export function EmulatorPage() {
 
       <div ref={machine} tabIndex={-1} className="grid gap-4 p-4 outline-none lg:grid-cols-[3fr_2fr]">
         <section className="flex flex-col gap-2">
-          <canvas ref={el.tms} data-testid="tms" className="screen" width={1024} height={768} aria-label="PICO9918 screen" />
+          {/* One display position: the VDP's screen, or the GLCD in its place. */}
+          <canvas ref={el.vdp} data-testid="vdp" className="screen" hidden={now.display !== "vdp"} width={1024} height={768} aria-label="VDP screen" />
+          <div className="glcd-frame" hidden={now.display !== "glcd"}>
+            <canvas ref={el.glcd} data-testid="glcd" className="glcd" width={1024} height={512} aria-label="128 by 64 GLCD" />
+          </div>
           <div ref={el.touchkeys} data-testid="touchkeys" className="touchkeys" role="toolbar" aria-label="Keys a phone keyboard lacks">
             <button type="button" tabIndex={-1} data-key="Control" aria-pressed="false">
               Ctrl
@@ -212,10 +217,7 @@ export function EmulatorPage() {
           <section className="board flex flex-col gap-3 rounded-lg p-3" aria-label="TEC-1G front panel">
             <div ref={el.digits} className="digits" />
             <canvas ref={el.lcd} data-testid="lcd" className="lcd" width={240} height={72} role="img" aria-label="20 by 4 LCD" />
-            <div className="flex flex-wrap items-start gap-3">
-              <div ref={el.leds} className="leds" aria-label="8 by 8 RGB LEDs" />
-              <canvas ref={el.glcd} data-testid="glcd" className="glcd" width={256} height={128} aria-label="128 by 64 GLCD" />
-            </div>
+            <div ref={el.leds} className="leds self-start" aria-label="8 by 8 RGB LEDs" />
             <div ref={el.latch} className="latch" />
           </section>
 

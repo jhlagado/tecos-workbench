@@ -13,7 +13,7 @@ export type Snapshot = {
   /** How many one-second windows the speed has been measured over. */
   speedWindow: number;
   width: "32" | "40" | "80";
-  display: "tms" | "glcd";
+  display: "vdp" | "glcd";
   guest: string;
   saving: string;
   problem: string | null;
@@ -21,7 +21,7 @@ export type Snapshot = {
 
 export type Elements = {
   machine: HTMLElement;
-  tms: HTMLCanvasElement;
+  vdp: HTMLCanvasElement;
   lcd: HTMLCanvasElement;
   glcd: HTMLCanvasElement;
   digits: HTMLElement;

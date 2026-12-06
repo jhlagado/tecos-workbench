@@ -6,14 +6,14 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { card, power, Machine } from "./lib/page.mjs";
-import { renderTms, renderText80, isText80 } from "../src/tms.mjs";
+import { renderVdp, renderText80, isText80 } from "../src/vdp.mjs";
 
 const LIMIT = 300_000_000;
 const widths = [32, 40, 80];
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 
 async function boot(width) {
-  const m = power(await card(), "pico", width);
+  const m = power(await card(), "vdp", width);
   m.runUntilChecked(() => m.ready() && m.screen(width).some((l) => l.trim() === "A:SYSTEM>"), LIMIT, `cold boot at ${width}`);
   return m;
 }
@@ -66,7 +66,7 @@ function checkConsole(m, width, t) {
   const pixels = width === 80 ? 512 : 256;
   const image = { data: new Uint8ClampedArray(pixels * 192 * 4) };
   if (width === 80) renderText80(image, snapshot);
-  else assert.equal(renderTms(image, snapshot), true);
+  else assert.equal(renderVdp(image, snapshot), true);
   const cell = width === 32 ? 8 : 6;
   const border = width === 80 ? 16 : width === 40 ? 8 : 0;
   for (let row = 0; row < 8; row++) for (let x = 0; x < cell; x++) for (let reverse = 0; reverse < 2; reverse++) {

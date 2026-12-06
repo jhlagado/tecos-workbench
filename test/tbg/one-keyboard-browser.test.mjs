@@ -26,12 +26,12 @@ async function stopped(t) {
   t.after(() => server.close());
   const browser = await fromTecos("playwright").chromium.launch();
   t.after(() => browser.close());
-  const { page, errors } = await open(browser, `http://127.0.0.1:${server.address().port}/`, image, "tms", "40");
+  const { page, errors } = await open(browser, `http://127.0.0.1:${server.address().port}/`, image, "vdp", "40");
   const lcd = () => page.locator("[data-testid=lcd]").textContent();
   const screen = () => page.evaluate(() => globalThis.tecos.screen().filter((l) => l.trim()));
   const prompt = () => page.waitForFunction(() => /^A(:[A-Z0-9]+)?>\s*$/.test(globalThis.tecos?.screen().filter((l) => l.trim()).at(-1) ?? ""), null, { timeout: 15000 });
   await page.waitForFunction(() => globalThis.tecos?.screen().some((l) => /^A:?[A-Z]*>\s*$/.test(l)), null, { timeout: 15000 });
-  await page.click("[data-testid=tms]");
+  await page.click("[data-testid=vdp]");
   await page.keyboard.type("tbug nops\n", { delay: 80 });
   await page.waitForFunction(() => document.querySelector("[data-testid=lcd]").textContent.includes("TBUG Tab Fn+1 Help"), null, { timeout: 15000 });
   await page.waitForTimeout(1500); // The hint goes.
@@ -40,7 +40,7 @@ async function stopped(t) {
 
 test("one arrow typed with the screen focused moves TBUG's Code selection once", { timeout: 120_000 }, async (t) => {
   const { page, errors, lcd } = await stopped(t);
-  await page.click("[data-testid=tms]"); // The screen, not the LCD.
+  await page.click("[data-testid=vdp]"); // The screen, not the LCD.
   await page.keyboard.press("c", { delay: 100 }); // Code.
   await page.waitForFunction(() => document.querySelector("[data-testid=lcd]").textContent.includes("0100>NOP"), null, { timeout: 15000 });
   await page.waitForTimeout(1200); // The title goes.

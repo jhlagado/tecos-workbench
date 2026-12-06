@@ -36,7 +36,7 @@ const STUBS = {
     export class GuestCacheObserver { constructor(...a) { return globalThis.__harness.observer(...a); } }`,
   "@core/keys.mjs": `export const keyInput = () => false; export const keyText = () => ""; export const pumpKeys = () => {};
     export const queueInput = () => {}; export const resetKeys = () => {};`,
-  "@core/tms.mjs": `export const isText80 = () => false; export const renderText80 = () => {}; export const renderTms = () => {};`,
+  "@core/vdp.mjs": `export const isText80 = () => false; export const renderText80 = () => {}; export const renderVdp = () => {};`,
   "@core/lcd.mjs": `export const createLcdRenderer = () => ({ tick() {}, update() {} });`,
   "@jhlagado/debug80-runtime/platforms/tec1g/matrix-keymap": `export const getMatrixCombosForAscii = () => [];`,
   "@jhlagado/debug80-runtime/platforms/tec1g/update-controller": `export const serializeTec1gUpdateFromRuntimeState = () => ({});`,

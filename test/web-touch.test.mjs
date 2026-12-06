@@ -1,5 +1,5 @@
 // Route touch-keyboard edits to
-// the PICO9918 screen in Chromium at a
+// the VDP screen in Chromium at a
 // phone-sized viewport, on a first
 // visit's Emulator page. Tap the canvas,
 // then enter dir through beforeinput
@@ -50,7 +50,7 @@ test("on a phone, tapping the screen and typing dir on the phone's keyboard list
   await page.goto(`http://127.0.0.1:${server.address().port}/#/emulator`);
   await page.waitForFunction(() => document.querySelector("[data-testid=serial]")?.textContent.includes("[power on]"), null, { timeout: 30_000 });
 
-  await page.tap("[data-testid=tms]");
+  await page.tap("[data-testid=vdp]");
   const focused = await page.evaluate(() => {
     const el = document.activeElement;
     return { tag: el?.tagName, id: el?.getAttribute("aria-label"), autocorrect: el?.getAttribute("autocorrect"), autocapitalize: el?.getAttribute("autocapitalize"), spellcheck: el?.spellcheck };

@@ -20,7 +20,7 @@ test('the bundled card TAS turns progress during Snake9 COM refusal and BIN asse
   assert.equal(sha(bundled), expected);
   assert.equal(sha(drive().read('TAS.COM').subarray(0, bundled.length)), expected);
   const original = drive().read('SNAKE9.BIN');
-  const m = power(image, 'pico', 40);
+  const m = power(image, 'vdp', 40);
   m.runUntilChecked(() => m.ready() && /A:MON3>$/.test(m.text()), limit, 'boot');
   const invoke = command => {
     const out = m.command(command, { maxCycles: limit });
@@ -47,7 +47,7 @@ test('the bundled TAS accepts bare END without stopping assembly and refuses an 
   const drive = () => new CpmVolume(volumePayload(image, v), v.g, { readOnly: false });
   drive().write('ENDOK.ASM', Buffer.from('ORG 100H\n DB 1\n END\n DB 2\n'), { text: true });
   drive().write('ENDBAD.ASM', Buffer.from('ORG 100H\n RET\n END 100H\n'), { text: true });
-  const m = power(image, 'pico', 40);
+  const m = power(image, 'vdp', 40);
   m.runUntilChecked(() => m.ready() && /A:MON3>$/.test(m.text()), limit, 'boot');
   assert.match(m.command('TAS'), /usage: TAS INPUT\.ASM \[OUTPUT\.TYP\]/);
   assert.match(m.command('TAS ENDOK'), /ENDOK.COM written/);

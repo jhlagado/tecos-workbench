@@ -47,6 +47,12 @@ while Tecos waits at its prompt: the change is saved, then the machine resets,
 as a reset clears Tecos's block cache. Change card powers off, puts the other
 card in and powers on, as on the board.
 
+A board has one display, the VDP or the GLCD, and the Emulator page shows it
+in the same place. The GLCD is drawn dot by dot, with the backlight between the
+dots and a few dots of glass around them, at a whole number of screen pixels a
+dot; each dot's shade eases toward what the machine set, so it changes as
+slowly as an LCD.
+
 Keys go to the TEC-1G's matrix while the machine has focus (the screens, the
 front panel, or nothing); anywhere else they are the page's, so menus and
 dialogs keep theirs. A chip on the Emulator page says which. The serial

@@ -43,7 +43,7 @@ test("the Emulator page keeps changes it couldn't save, says so, and saves them 
         return tx;
       };
     });
-  const { context, page, errors, id } = await open(browser, url, await card(), "tms", "40", { setup });
+  const { context, page, errors, id } = await open(browser, url, await card(), "vdp", "40", { setup });
   await prompt(page);
   await page.waitForFunction(() => document.querySelector("[data-testid=saving]")?.textContent === "Saved in this browser");
   const tries = await page.evaluate(() => ((window.failSaves = true), window.saveTries));
@@ -82,7 +82,7 @@ test("a library card that won't read, or isn't a Tecos card, isn't started: the 
               };
             })
         : undefined;
-    const { context, page, errors } = await open(browser, url, image, "tms", "40", { setup });
+    const { context, page, errors } = await open(browser, url, image, "vdp", "40", { setup });
     const alert = page.getByRole("alert");
     await alert.waitFor({ timeout: 30_000 });
     assert.match(await alert.textContent(), kind === "read" ? /^The card couldn't be started: read failed/ : /^The card couldn't be started: /, kind);

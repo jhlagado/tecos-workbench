@@ -1,5 +1,5 @@
 // Boot the page card on serial,
-// PICO9918, GLCD and dual-display boards.
+// VDP, GLCD and dual-display boards.
 // Test VDP widths 80, 40 and 32.
 // A serial board at 40 must omit width
 // errors from startup.
@@ -33,15 +33,15 @@ async function boot(board, width = 80) {
 const CASES = [
   ["serial", 80],
   ["serial", 40],
-  ["pico", 80],
-  ["pico", 40],
-  ["pico", 32],
+  ["vdp", 80],
+  ["vdp", 40],
+  ["vdp", 32],
   ["glcd", 80],
   ["both", 80],
 ];
 
 for (const [board, width] of CASES) {
-  const name = { serial: "the serial board", pico: "the PICO9918 board", glcd: "the GLCD board", both: "the board with both displays" }[board];
+  const name = { serial: "the serial board", vdp: "the VDP board", glcd: "the GLCD board", both: "the board with both displays" }[board];
   test(`the page's card reaches A> on ${name} at ${width}`, { timeout: 120_000 }, async () => {
     const m = await boot(board, width);
     if (BOARDS[board].tms) assert.equal(m.read(m.sym("VWID")), width, "the console's width");

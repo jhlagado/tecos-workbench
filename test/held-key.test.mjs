@@ -2,7 +2,7 @@
 // matrix, so the page lets a matrix key
 // go after a short hold, and the keys
 // behind it are not stuck. In the page's
-// machine, PICO9918 at 40 columns: HELLO3
+// machine, VDP at 40 columns: HELLO3
 // under MON3.SVC sees the page's Esc
 // and returns to MON3>, and EXIT, queued
 // behind the Esc on the serial line,
@@ -128,7 +128,7 @@ function keyAddress(m) {
 
 /** A machine at MON3> with HELLO3 running under CON TTY. */
 async function hello3() {
-  const m = power(await legacyMon3(await card(recipeOn("MON3"))), "pico", 40);
+  const m = power(await legacyMon3(await card(recipeOn("MON3"))), "vdp", 40);
   m.runUntilChecked(() => m.ready(), LIMIT, "the prompt");
   m.command("CON TTY");
   assert.ok(!m.videoConsole(), "CON: is TTY:");
@@ -160,7 +160,7 @@ test("under CON TTY the page lets a matrix key go, and EXIT behind it reaches A>
 
 /** A machine at A> under CON TTY. */
 async function ttyPrompt() {
-  const m = power(await card(recipeOn("MON3")), "pico", 40);
+  const m = power(await card(recipeOn("MON3")), "vdp", 40);
   m.runUntilChecked(() => m.ready(), LIMIT, "the prompt");
   m.command("CON TTY");
   return m;
@@ -206,7 +206,7 @@ test("at A> under CON TTY the second of two queued matrix keys goes down a hold 
 });
 
 test("on CRT: the page's matrix keys reach Tecos as before", { timeout: 300_000 }, async () => {
-  const m = power(await card(recipeOn("MON3")), "pico", 40);
+  const m = power(await card(recipeOn("MON3")), "vdp", 40);
   m.runUntilChecked(() => m.ready() && m.screen().some((l) => l.trimEnd() === "A:MON3>"), LIMIT, "the prompt");
   assert.ok(m.videoConsole(), "CON: is CRT:");
   const down = watchKeys(m);
@@ -239,7 +239,7 @@ test("under CON TTY HELLO3 counts both of two queued keys, and 1 then Esc ends i
 });
 
 test("on CRT: while a program has EXPAND 1 in Tecos's window, bytes there that read as CON TTY, or as the key read, don't let a key go", { timeout: 300_000 }, async () => {
-  const m = power(await card(recipeOn("MON3")), "pico", 40);
+  const m = power(await card(recipeOn("MON3")), "vdp", 40);
   m.runUntilChecked(() => m.ready() && m.screen().some((l) => l.trimEnd() === "A:MON3>"), LIMIT, "the prompt");
   m.enqueueInput("x", "matrix");
   pumpKeys(m);
@@ -264,7 +264,7 @@ test("on CRT: while a program has EXPAND 1 in Tecos's window, bytes there that r
 });
 
 test("on CRT: keys typed ahead while TAS builds DEMO wait for Tecos's scan", { timeout: 600_000 }, async () => {
-  const m = power(await card(recipeOn("ASM")), "pico", 40);
+  const m = power(await card(recipeOn("ASM")), "vdp", 40);
   m.runUntilChecked(() => m.ready() && m.screen().some((l) => l.trimEnd() === "A:ASM>"), LIMIT, "the prompt");
   const text = "TAS DEMO\rDIR\r";
   m.enqueueInput(text, "matrix");
@@ -275,7 +275,7 @@ test("on CRT: keys typed ahead while TAS builds DEMO wait for Tecos's scan", { t
 // UC1: from the banner; the VDP board's
 // is serial until the shell runs
 // STARTUP.CMD's CON VDP line.
-const STARTING = [["GLCD", "glcd", "UC1:"], ["VDP", "pico", "CRT:"]];
+const STARTING = [["GLCD", "glcd", "UC1:"], ["VDP", "vdp", "CRT:"]];
 
 for (const [name, board, console] of STARTING) test(`on the ${name} board, keys typed while it starts wait for Tecos's scan`, { timeout: 300_000 }, async () => {
   const m = power(await card(recipeOn("MON3")), board, 40);
@@ -285,7 +285,7 @@ for (const [name, board, console] of STARTING) test(`on the ${name} board, keys 
 });
 
 test("on CRT: HELLO3 takes the page's 1 then Esc, and EXIT reaches A>", { timeout: 300_000 }, async () => {
-  const m = power(await legacyMon3(await card(recipeOn("MON3"))), "pico", 40);
+  const m = power(await legacyMon3(await card(recipeOn("MON3"))), "vdp", 40);
   m.runUntilChecked(() => m.ready() && m.screen().some((l) => l.trimEnd() === "A:MON3>"), LIMIT, "the prompt");
   assert.ok(m.videoConsole(), "CON: is CRT:");
   assert.match(m.command("TAS HELLO3 HELLO3.BIN", { maxCycles: 3_000_000_000 }), /HELLO3\.BIN written/);
@@ -307,7 +307,7 @@ test("on CRT: HELLO3 takes the page's 1 then Esc, and EXIT reaches A>", { timeou
 });
 
 test("under CON TTY from STARTUP.CMD, at MON3> before anything is typed, a screen key is let go and EXIT on serial reaches A>", { timeout: 300_000 }, async () => {
-  const m = power(await startupCard("SHELL.SVC", "VDP.SVC", "CON TTY", "MON3.SVC"), "pico", 40);
+  const m = power(await startupCard("SHELL.SVC", "VDP.SVC", "CON TTY", "MON3.SVC"), "vdp", 40);
   runPage(m, () => /(?<!:)MON3>$/.test(m.text()), "MON3> from STARTUP.CMD");
   assert.ok(!m.videoConsole(), "CON: is TTY:");
   const down = watchKeys(m);
@@ -320,7 +320,7 @@ test("under CON TTY from STARTUP.CMD, at MON3> before anything is typed, a scree
 });
 
 test("with STARTUP.CMD ending in CON TTY, a screen key at the first prompt is let go and DIR behind it runs", { timeout: 300_000 }, async () => {
-  const m = power(await startupCard("SHELL.SVC", "VDP.SVC", "CON TTY"), "pico", 40);
+  const m = power(await startupCard("SHELL.SVC", "VDP.SVC", "CON TTY"), "vdp", 40);
   runPage(m, () => m.ready(), "the first prompt");
   assert.ok(!m.videoConsole(), "CON: is TTY:");
   const down = watchKeys(m);
@@ -349,7 +349,7 @@ for (const [name, board] of STARTING) test(`on the ${name} board, keys typed whi
 test("under CON TTY from STARTUP.CMD, while DEMO polls for a key, a screen key is let go after the startup bound and a serial space behind it stops DEMO", { timeout: 300_000 }, async () => {
   const image = await startupCard("SHELL.SVC", "CON TTY", "DEMO");
   driveA(image).write("DEMO.COM", new Uint8Array(readFileSync(resolve(ROOT, "tec-os/dist/DEMO.COM"))));
-  const m = power(image, "pico", 40);
+  const m = power(image, "vdp", 40);
   runPage(m, () => /Press any key to stop\./.test(m.text()), "DEMO from STARTUP.CMD");
   assert.ok(!m.videoConsole(), "CON: is TTY:");
   const down = watchKeys(m);

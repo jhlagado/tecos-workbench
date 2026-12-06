@@ -30,7 +30,7 @@ function lineState(m){
   row:m.read(m.sym('VROW')),col:m.read(m.sym('VCOL'))};
 }
 
-for(const shell of [false,true])for(const board of ['serial','pico','glcd']){
+for(const shell of [false,true])for(const board of ['serial','vdp','glcd']){
  test(`${shell?'shell':'bare CCP'} handles up/down arrows from the page on ${board}`,async()=>{
   const image=await card();
   const a=findVolume(parseContainer(image),'A');
@@ -44,7 +44,7 @@ for(const shell of [false,true])for(const board of ['serial','pico','glcd']){
   const m=power(image,board,40);
   run(m,()=>m.ready(),'the first prompt');
   assert.equal(Boolean(word(m,m.sym('SHOWN'))),shell,'the actual shell hook');
-  assert.equal(m.read(m.sym('CONMOD')),{serial:0,pico:1,glcd:3}[board],'the actual console');
+  assert.equal(m.read(m.sym('CONMOD')),{serial:0,vdp:1,glcd:3}[board],'the actual console');
   for(const key of 'TYPE ')queue(m,key);
   run(m,()=>held(m),'the partial command');
   assert.equal(Buffer.from(lineState(m).bytes).toString('latin1'),'TYPE ');

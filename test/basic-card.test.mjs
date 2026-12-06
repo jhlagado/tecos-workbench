@@ -6,7 +6,7 @@
 // and ASM holds DEMO.ASM, Tecos's
 // programs/DEMO.ASM as CP/M text, and
 // no DEMO.COM.
-// In the page's machine, PICO9918 at
+// In the page's machine, VDP at
 // 40 columns, BAZC TIMES builds
 // TIMES.COM, its spinner turning while
 // it compiles, and TIMES runs it back
@@ -95,7 +95,7 @@ test("the page's card holds BAZC.COM, BAZC.RTL, TIMES.BAS, BOUNCE.BAS and DEMO.A
 
 test("in the page's machine, BAZC TIMES builds TIMES and TIMES runs to the prompt", { timeout: 600_000 }, async () => {
   const image = await card(recipeOn("BASIC"));
-  const m = power(image, "pico", 40);
+  const m = power(image, "vdp", 40);
   m.runUntilChecked(() => m.ready() && m.screen().some((l) => l.trimEnd() === "A:BASIC>"), LIMIT, "the prompt");
   let mark = m.output.length;
   keys(m, "bazc times\r", "BAZC's build", () => /COM written\r\n/.test(m.text(mark)) && m.ready());
@@ -115,7 +115,7 @@ test("in the page's machine, BAZC TIMES builds TIMES and TIMES runs to the promp
 
 test("in the page's machine, BAZC BOUNCE builds BOUNCE, which takes Graphics I with sprites, moves the ship on taps and on the page's arrow keys and gives the prompt back on Q", { timeout: 900_000 }, async () => {
   const image = await card(recipeOn("BASIC"));
-  const m = power(image, "pico", 40);
+  const m = power(image, "vdp", 40);
   const vdp = () => m.tec1g.state.display.tms9918.stateSnapshot();
   const registers = () => Array.from(vdp().registers.slice(0, 8));
   const sprites = () => Array.from(vdp().vram.slice(0x1b00, 0x1b18));
@@ -161,14 +161,14 @@ test("in the page's machine, BAZC BOUNCE builds BOUNCE, which takes Graphics I w
   m.runUntilChecked(() => m.ready() && /A:BASIC>$/.test(m.text(mark)), LIMIT, "the prompt after Q");
   assert.match(m.text(mark), /THANKS FOR PLAYING\. SCORE -?\d+ \r\n/);
   assert.deepEqual(registers(), console40, "the console's VDP mode back");
-  assert.ok(m.videoConsole(), "the PICO9918 is the console again");
+  assert.ok(m.videoConsole(), "the VDP is the console again");
   assert.ok(m.screen().some((l) => /^THANKS FOR PLAYING\. SCORE/.test(l)), "the THANKS line on the console's screen");
   assert.deepEqual(m.violations, []);
 });
 
 test("in the page's machine, TAS DEMO builds DEMO.COM and DEMO runs it until a key", { timeout: 300_000 }, async () => {
   const image = await card(recipeOn("ASM"));
-  const m = power(image, "pico", 40);
+  const m = power(image, "vdp", 40);
   m.runUntilChecked(() => m.ready() && m.screen().some((l) => l.trimEnd() === "A:ASM>"), LIMIT, "the prompt");
   let mark = m.output.length;
   keys(m, "tas demo\r", "TAS's build", () => m.ready() && /A:ASM>$/.test(m.text(mark)));
@@ -183,17 +183,17 @@ test("in the page's machine, TAS DEMO builds DEMO.COM and DEMO runs it until a k
   keys(m, "demo\r", "the demo's loop", () => /Press any key to stop\./.test(m.text(mark)));
   const end = m.cycles + 100_000_000;
   m.runUntil(() => m.cycles >= end, 101_000_000, "the demo running");
-  assert.deepEqual(Array.from(m.tec1g.state.display.tms9918.stateSnapshot().registers.slice(0, 8)), [0, 0xc2, 6, 0x80, 0, 0x36, 7, 1], "Graphics I on the PICO9918");
+  assert.deepEqual(Array.from(m.tec1g.state.display.tms9918.stateSnapshot().registers.slice(0, 8)), [0, 0xc2, 6, 0x80, 0, 0x36, 7, 1], "Graphics I on the VDP");
   assert.equal(String.fromCharCode(...m.tec1g.state.lcdCtrl.lcd.slice(0, 20)), "Tecos hardware demo ", "the LCD's first row, all 20 characters");
   m.enqueueInput(" ", "matrix");
   m.runUntilChecked(() => (m.pumpInput(), m.ready() && /Demo stopped\.\r\n[^]*A:ASM>$/.test(m.text(mark))), LIMIT, "the prompt after a key");
-  assert.ok(m.videoConsole(), "the PICO9918 is the console again");
+  assert.ok(m.videoConsole(), "the VDP is the console again");
   assert.deepEqual(m.violations, []);
 });
 
 test("in the page's machine, DEL erases a file, as ERA does", { timeout: 300_000 }, async () => {
   const image = await card();
-  const m = power(image, "pico", 40);
+  const m = power(image, "vdp", 40);
   m.runUntilChecked(() => m.ready() && m.screen().some((l) => l.trimEnd() === "A:SYSTEM>"), LIMIT, "the prompt");
   assert.ok(names(image).includes("TIMES.BAS") && names(image).includes("SAMPLE.ASM"));
   let mark = m.output.length;
@@ -211,7 +211,7 @@ test("in the page's machine, a card whose SHELL.SVC was taken off boots to the R
   const a = driveA(image);
   a.erase("SHELL.SVC");
   a.write("STARTUP.CMD", Buffer.from("VDP.SVC\r\n\x1a", "latin1"));
-  const m = power(image, "pico", 40);
+  const m = power(image, "vdp", 40);
   m.runUntilChecked(() => m.ready() && m.screen().some((l) => l.trimEnd() === "A:SYSTEM>"), LIMIT, "the prompt");
   assert.equal(Buffer.from(driveA(image).read("STARTUP.CMD", { text: true })).toString("latin1"), "CON VDP 40\n", "the page's startup file, with no SHELL.SVC line");
   let mark = m.output.length;
@@ -234,7 +234,7 @@ test("in the page's machine, a native program closes sixteen pages onto A: befor
   const byte = a => (a * 7) & 0xff;
   for (let i=0;i<4096;i++) writer[0x100+i]=byte(0x200+i);
   driveA(image).write("WRITE16.COM",writer);
-  const m = power(image,"pico",40);
+  const m = power(image,"vdp",40);
   m.runUntilChecked(()=>m.ready()&&m.screen().some(l=>l.trimEnd()==="A:SYSTEM>"),LIMIT,"the prompt");
   m.command("WRITE16 X.COM");
   const saved=driveA(image).read("X.COM");
@@ -269,7 +269,7 @@ async function recordAtKeyWait(drive) {
   driveA(image).write("W.COM", com);
   const on = volumeOf(image, drive);
   if (drive !== "A") on.write("TIMES.BAS", driveA(image).read("TIMES.BAS"));
-  const m = power(image, "pico", 40);
+  const m = power(image, "vdp", 40);
   m.runUntilChecked(() => m.ready() && m.screen().some((l) => l.trimEnd() === "A:SYSTEM>"), LIMIT, "the prompt");
   const prompt = new RegExp(`${drive}:[A-Z]+>$`);
   if (drive !== "A") m.command(`${drive}:`, { prompt });
@@ -298,7 +298,7 @@ test("Viewer Caverns disk includes BASIC source only, compiles identically and r
   assert.ok(!names(image).includes("CAVASM.COM"), "assembly comparison stays development-only");
   assert.ok(!names(image).includes("CAVERNS.COM"), "user compiles the source");
   const expected = JSON.parse(readFileSync(new URL("../tec-os/test/caverns-basic.json", import.meta.url))).comSha256;
-  const m = power(image, "pico", 80);
+  const m = power(image, "vdp", 80);
   m.runUntilChecked(() => m.ready(), LIMIT, "Viewer shell");
   keys(m, "bazc caverns\r", "Viewer native Caverns rebuild", () => m.ready());
   assert.match(m.text(), /COM written/);

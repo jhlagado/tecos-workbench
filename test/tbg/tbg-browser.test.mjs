@@ -28,7 +28,7 @@ test("TBUG launches, steps and resumes in the Workbench", { timeout: 90_000 }, a
   const browser = await fromTecos("playwright").chromium.launch();
   t.after(() => browser.close());
   const url = `http://127.0.0.1:${server.address().port}/`;
-  const { page, errors } = await open(browser, url, image, "tms", "40");
+  const { page, errors } = await open(browser, url, image, "vdp", "40");
   const lcd = (text) => page.waitForFunction((s) => document.querySelector("[data-testid=lcd]").textContent.includes(s), text, { timeout: 12000 }).catch(async (e) => { throw new Error(`LCD for ${text}: ${JSON.stringify(await page.locator("[data-testid=lcd]").textContent())}`, { cause: e }); });
   const prompt = (command = "") => page.waitForFunction((expected) => {
     const lines = globalThis.tecos?.screen().filter((line) => line.trim()) ?? [];
@@ -38,19 +38,19 @@ test("TBUG launches, steps and resumes in the Workbench", { timeout: 90_000 }, a
   /** Wait for a first stop at 0100h: Registers or Code, whichever TBUG shows first. */
   const entry = () => page.waitForFunction(() => /PC[ >]0100|0100>/.test(document.querySelector("[data-testid=lcd]").textContent), null, { timeout: 15000 });
   await page.waitForFunction(() => globalThis.tecos?.screen().some((line) => /^A:?[A-Z]*>\s*$/.test(line)), null, { timeout: 12000 });
-  await page.click("[data-testid=tms]");
+  await page.click("[data-testid=vdp]");
   await page.keyboard.type("tas step\n", { delay: 80 });
   await page.waitForFunction(() => {
     const lines = globalThis.tecos.screen().filter((line) => line.trim());
     return /^A(:[A-Z0-9]+)?>\s*$/.test(lines.at(-1)) && lines.some((line) => /STEP.COM written/.test(line));
   }, null, { timeout: 12000 });
-  await page.click("[data-testid=tms]");
+  await page.click("[data-testid=vdp]");
   await page.keyboard.type("tbug step\n", { delay: 80 });
   await entry().catch(async (error) => {
     throw new Error(`Entry stop missing. LCD: ${await page.locator("[data-testid=lcd]").textContent()}\n${await page.evaluate(() => globalThis.tecos.screen())}`, { cause: error });
   });
   await page.locator("[data-testid=lcd]").click();
-  const video = () => page.locator("[data-testid=tms]").evaluate((canvas) => canvas.toDataURL());
+  const video = () => page.locator("[data-testid=vdp]").evaluate((canvas) => canvas.toDataURL());
   const videoAtEntry = await video();
   const key = async (name) => {
     await page.keyboard.press(name, { delay: 100 });
@@ -124,21 +124,21 @@ test("TBUG launches, steps and resumes in the Workbench", { timeout: 90_000 }, a
   // F6 steps out: POP and RET leave STEP.
   await key("F6"); // F6, Fn+6: step out.
   await lcd("Program ended");
-  assert.equal(await video(), videoAtEntry, "debugging kept the rendered 9918 display intact");
+  assert.equal(await video(), videoAtEntry, "debugging kept the rendered VDP display intact");
   await keyThen("q"); // Q asks first.
   await lcd("Quit TBUG? Y/N");
   await key("y");
   await prompt();
   await page.locator("[data-testid=lcd]").click();
-  await page.locator("[data-testid=tms]").click();
+  await page.locator("[data-testid=vdp]").click();
   assert.equal(await page.evaluate(() => document.activeElement?.tagName), "DIV", "neither display takes keyboard focus: the machine does");
   {
-    await page.click("[data-testid=tms]");
+    await page.click("[data-testid=vdp]");
     await page.keyboard.type("tbug line\n", { delay: 80 });
     await entry(); // The first stop, in whichever view TBUG opens.
     await page.locator("[data-testid=lcd]").click();
     await key("F5"); // A line read under TBUG is the program's own.
-    await page.click("[data-testid=tms]");
+    await page.click("[data-testid=vdp]");
     await page.keyboard.type("ABC\n", { delay: 100 });
     await page.waitForFunction(() => globalThis.tecos.screen().some((line) => /^RESULT=ABC\s*$/.test(line)), null, { timeout: 12000 });
     await lcd("Program ended");

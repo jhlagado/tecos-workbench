@@ -195,7 +195,7 @@ async function fixture(t, small, name) {
   const block = v.start + allocation * fs.blockBytes / 512;
   const { chromium } = fromTecos('playwright'), browser = await chromium.launch(); t.after(() => browser.close());
   const server = await serve({ seedImage: image }); t.after(() => server.close());
-  const { context, page, errors } = await open(browser, `http://127.0.0.1:${server.address().port}/`, image, 'tms', '40', {
+  const { context, page, errors } = await open(browser, `http://127.0.0.1:${server.address().port}/`, image, 'vdp', '40', {
     reuseSetupPage: true,
     serverSeed: true,
     setup: context => context.addInitScript(observeTransactions),
@@ -214,7 +214,7 @@ async function baseline(f, hold) {
   assert.notEqual(sha(predicted), sha(before));
   await evidence.phase('baseline', { image: sha(before), predicted: sha(predicted) });
   await page.evaluate(hold => { window.saveProbe.armed = true; window.saveProbe.hold = hold; window.saveProbe.recordRates = !hold; }, hold);
-  await page.click('[data-testid=tms]'); await page.keyboard.type('revprobe\n');
+  await page.click('[data-testid=vdp]'); await page.keyboard.type('revprobe\n');
   await page.waitForFunction(expected => document.querySelector('[data-testid=guest]').textContent === expected, pendingText, { timeout: 30_000 });
   await evidence.phase('new pending'); return { before, predicted };
 }

@@ -18,7 +18,7 @@ import { parseContainer } from "@tecos/tools/lib/container.mjs";
 import { keyInput, keyText, pumpKeys, queueInput, resetKeys } from "@core/keys.mjs";
 import { Persistence } from "@core/persistence.mjs";
 import { bindGuestProfile, GuestCacheObserver } from "@core/guest-cache.mjs";
-import { isText80, renderText80, renderTms } from "@core/tms.mjs";
+import { isText80, renderText80, renderVdp } from "@core/vdp.mjs";
 import { createLcdRenderer } from "@core/lcd.mjs";
 import { beginRun, cardToRun, endRun, provideRunningImage, readImage, saveRun } from "@/cards/store";
 import { starterCard } from "@/tecos/card";
@@ -43,10 +43,13 @@ function localStorageSet(key, value) {
 }
 
 const savedWidth = localStorageGet(`${PREFIX}.width`);
-const savedDisplay = localStorageGet(`${PREFIX}.display`);
+// The display board: the VDP or the GLCD. A choice saved as "tms", the
+// VDP's earlier name here, is the VDP.
+const storedDisplay = localStorageGet(`${PREFIX}.display`);
+const savedDisplay = storedDisplay === "tms" ? "vdp" : storedDisplay;
 const state = {
   width: ["32", "40", "80"].includes(savedWidth) ? savedWidth : "40",
-  display: ["tms", "glcd"].includes(savedDisplay) ? savedDisplay : "tms",
+  display: ["vdp", "glcd"].includes(savedDisplay) ? savedDisplay : "vdp",
   machine: null,
   observer: null,
   upgradeStarter: null, // The starter card an old card's upgrade copies from.
@@ -222,7 +225,8 @@ async function powerOnNow(options) {
   // Fence old frame continuations before preparation or publication.
   state.machine = null;
   state.machineGeneration++;
-  const prepared = prepareCard(staged, options.display, options.width, starter);
+  // Tecos names the VDP board "tms".
+  const prepared = prepareCard(staged, options.display === "vdp" ? "tms" : "glcd", options.width, starter);
   if (prepared.changed) {
     // Preparation is usable in memory even when browser storage fails.
     await persistence.exclusive(() => {
@@ -238,7 +242,7 @@ async function powerOnNow(options) {
     sdImage: image,
     // One display per board: the VDP board has no ST7920, so the ROM leaves
     // the console to VDP.SVC, and the GLCD board's console is the ROM's own.
-    tms: options.display === "tms",
+    tms: options.display === "vdp",
     glcd: options.display === "glcd",
     matrix: true,
     onSdWrite: () => {
@@ -466,6 +470,7 @@ function advance(now) {
     }
   }
   view?.lcd.tick(now);
+  if (view && state.display === "glcd") glcdTick(now);
   if (now - windowStart > 1000) {
     state.mhz = state.machine && state.running ? (cyclesWindow / ((now - windowStart) * 1000)).toFixed(2) : null;
     state.speedWindow++;
@@ -530,39 +535,39 @@ function render(m, now = performance.now()) {
   pullSerial(m);
   if (!view) return;
   const p = serializeTec1gUpdateFromRuntimeState(m.tec1g.state);
-  drawTms(p.tms9918, m.tec1g.state.display.tms9918);
+  if (state.display === "vdp") drawVdp(p.tms9918, m.tec1g.state.display.tms9918);
+  else setGlcd(p.glcd, p.glcdState);
   drawDigits(p.digits);
   drawLeds(p);
   view.lcd.update(p, now);
-  drawGlcd(p.glcd, p.glcdState);
   const latch = `latch ${hex2(m.sysCtrl)}  window ${m.physicalBank < 0 ? "classic" : `bank ${m.physicalBank}`}  caps ${p.capsLock ? "on" : "off"}`;
   if (view.el.latch.textContent !== latch) view.el.latch.textContent = latch;
 }
 
 const hex2 = (v) => v.toString(16).toUpperCase().padStart(2, "0") + "h";
 
-function drawTms(tms, device) {
-  const { tmsCtx, el } = view;
-  if (!tms?.active) {
-    tmsCtx.fillStyle = "#000";
-    tmsCtx.fillRect(0, 0, el.tms.width, el.tms.height);
+function drawVdp(vdp, device) {
+  const { vdpCtx, el } = view;
+  if (!vdp?.active) {
+    vdpCtx.fillStyle = "#000";
+    vdpCtx.fillRect(0, 0, el.vdp.width, el.vdp.height);
     return;
   }
   const snapshot = device.stateSnapshot();
   const r = snapshot.registers;
-  tmsCtx.imageSmoothingEnabled = false;
+  vdpCtx.imageSmoothingEnabled = false;
   if (isText80(r)) {
     const [bitmap, ctx, image] = view.wide;
     renderText80(image, snapshot);
     ctx.putImageData(image, 0, 0);
-    tmsCtx.drawImage(bitmap, 0, 0, el.tms.width, el.tms.height);
+    vdpCtx.drawImage(bitmap, 0, 0, el.vdp.width, el.vdp.height);
     return;
   }
-  const [bitmap, ctx, image] = view.tmsBitmap;
+  const [bitmap, ctx, image] = view.vdpBitmap;
   const ownMode = (r[1] & 0x10) !== 0 || ((r[1] & 0x18) === 0 && (r[0] & 0x02) === 0);
-  renderTms(image, snapshot, ownMode ? null : tms.framebuffer);
+  renderVdp(image, snapshot, ownMode ? null : vdp.framebuffer);
   ctx.putImageData(image, 0, 0);
-  tmsCtx.drawImage(bitmap, 0, 0, el.tms.width, el.tms.height);
+  vdpCtx.drawImage(bitmap, 0, 0, el.vdp.width, el.vdp.height);
 }
 
 function drawDigits(digits) {
@@ -595,22 +600,106 @@ function drawLeds(p) {
   }
 }
 
-function drawGlcd(bytes, glcdState) {
-  const [bitmap, ctx, image] = view.glcdBitmap;
-  const d = image.data;
+// The GLCD's look: a pale blue-grey backlight, which shows between the dots,
+// and a lit and an unlit dot. The board's is yellow-green; this one is the
+// emulator's own.
+const GLCD_LOOK = { back: "#bccce8", lit: [30, 38, 86], unlit: [178, 194, 226] };
+
+// An LCD answers slowly: a dot darkens over some tens of milliseconds and
+// fades more slowly still, so a change shows briefly as a ghost. Each dot's
+// shade eases toward what the machine set, with these time constants. Not a
+// model of the panel, only its feel.
+const GLCD_RISE_MS = 30;
+const GLCD_FALL_MS = 70;
+
+/** Take the dots the machine has set as the GLCD's targets; glcdTick shows them. */
+function setGlcd(bytes, glcdState) {
+  const g = view.glcd;
   const on = glcdState?.displayOn && glcdState?.graphicsOn && bytes;
-  for (let row = 0, o = 0; row < 64; row += 1) {
-    for (let col = 0; col < 128; col += 1, o += 4) {
-      const lit = on && (bytes[row * 16 + (col >> 3)] & (0x80 >> (col & 7))) !== 0;
-      d[o] = lit ? 32 : 200;
-      d[o + 1] = lit ? 40 : 216;
-      d[o + 2] = lit ? 90 : 240;
-      d[o + 3] = 255;
+  for (let row = 0, i = 0; row < 64; row += 1) {
+    for (let col = 0; col < 128; col += 1, i += 1) {
+      const lit = on && (bytes[row * 16 + (col >> 3)] & (0x80 >> (col & 7))) !== 0 ? 1 : 0;
+      if (g.target[i] !== lit) {
+        g.target[i] = lit;
+        g.settled = false;
+      }
     }
   }
+}
+
+/**
+ * Move each dot's shade toward its target for the time since the last tick,
+ * and draw the GLCD's 128 by 64 dots, each a square with the backlight between
+ * them. Nothing is drawn once every dot has settled.
+ */
+function glcdTick(now) {
+  const g = view.glcd;
+  const step = fitGlcd(view.el.glcd);
+  if (g.settled && g.step === step) return;
+  const dt = g.at === null ? Infinity : Math.max(0, now - g.at);
+  g.at = now;
+  g.step = step;
+  const rise = 1 - Math.exp(-dt / GLCD_RISE_MS);
+  const fall = 1 - Math.exp(-dt / GLCD_FALL_MS);
+  const [bitmap, ctx, image] = view.glcdBitmap;
+  const { lit, unlit } = GLCD_LOOK;
+  const d = image.data;
+  let settled = true;
+  for (let i = 0, o = 0; i < 8192; i += 1, o += 4) {
+    const target = g.target[i];
+    let level = g.level[i];
+    if (level !== target) {
+      level += (target - level) * (target > level ? rise : fall);
+      if (Math.abs(target - level) < 0.02) level = target;
+      else settled = false;
+      g.level[i] = level;
+    }
+    d[o] = unlit[0] + (lit[0] - unlit[0]) * level;
+    d[o + 1] = unlit[1] + (lit[1] - unlit[1]) * level;
+    d[o + 2] = unlit[2] + (lit[2] - unlit[2]) * level;
+    d[o + 3] = 255;
+  }
+  g.settled = settled;
   ctx.putImageData(image, 0, 0);
-  view.glcdCtx.imageSmoothingEnabled = false;
-  view.glcdCtx.drawImage(bitmap, 0, 0, view.el.glcd.width, view.el.glcd.height);
+  const { glcdCtx: out, el } = view;
+  const edge = GLCD_EDGE * step;
+  const width = 128 * step;
+  const height = 64 * step;
+  out.imageSmoothingEnabled = false;
+  out.fillStyle = GLCD_LOOK.back;
+  out.fillRect(0, 0, el.glcd.width, el.glcd.height);
+  out.drawImage(bitmap, edge, edge, width, height);
+  // The backlight between the dots: about a seventh of each dot's pitch.
+  const gap = step >= 4 ? Math.max(1, Math.round(step / 7)) : 0;
+  if (!gap) return;
+  for (let x = edge + step - gap; x < edge + width; x += step) out.fillRect(x, edge, gap, height);
+  for (let y = edge + step - gap; y < edge + height; y += step) out.fillRect(edge, y, width, gap);
+}
+
+/** The glass around the dots, in dots, as on the module. */
+const GLCD_EDGE = 3;
+
+/**
+ * Give the GLCD's canvas a whole number of device pixels for each dot, as many
+ * as its frame has room for, so every dot and gap is the same size. Returns the
+ * dot pitch in canvas pixels.
+ */
+function fitGlcd(canvas) {
+  const frame = canvas.parentElement;
+  const ratio = devicePixelRatio || 1;
+  const key = `${frame.clientWidth}@${ratio}`;
+  if (view.glcdFit?.key === key) return view.glcdFit.step;
+  const style = getComputedStyle(frame);
+  const room = frame.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+  const dots = 128 + 2 * GLCD_EDGE;
+  const step = Math.max(1, Math.floor((room * ratio) / dots));
+  view.glcdFit = { key, step };
+  if (canvas.width !== step * dots) {
+    canvas.width = step * dots;
+    canvas.height = step * (64 + 2 * GLCD_EDGE);
+    canvas.style.width = `${(step * dots) / ratio}px`;
+  }
+  return step;
 }
 
 // ---- Serial terminal
@@ -778,16 +867,17 @@ function listen(target, type, listener) {
 
 /**
  * Draw into the Emulator page's elements and take keys from it, until detach.
- * EL: { machine, tms, lcd, glcd, digits, leds, latch, serial, phonekeys, touchkeys }.
+ * EL: { machine, vdp, lcd, glcd, digits, leds, latch, serial, phonekeys, touchkeys }.
  */
 export function attach(el) {
   detach();
   view = {
     el,
     off: [],
-    tmsCtx: el.tms.getContext("2d"),
+    vdpCtx: el.vdp.getContext("2d"),
     glcdCtx: el.glcd.getContext("2d"),
-    tmsBitmap: offscreen(256, 192),
+    glcd: { target: new Uint8Array(8192), level: new Float32Array(8192), at: null, settled: false, step: 0 },
+    vdpBitmap: offscreen(256, 192),
     wide: offscreen(512, 192),
     glcdBitmap: offscreen(128, 64),
     lcd: createLcdRenderer(el.lcd),
@@ -798,7 +888,7 @@ export function attach(el) {
   listen(document, "keyup", onKeyUp);
   listen(window, "blur", onBlur);
   listen(el.serial, "keydown", onKey(() => "serial"));
-  for (const [target, route] of [[el.tms, "matrix"], [el.glcd, "matrix"], [el.leds, "matrix"], [el.lcd, "matrix"], [el.serial, "serial"]]) {
+  for (const [target, route] of [[el.vdp, "matrix"], [el.glcd, "matrix"], [el.leds, "matrix"], [el.lcd, "matrix"], [el.serial, "serial"]]) {
     listen(target, "pointerdown", (e) => {
       phone.pointer = e.pointerType;
     });
@@ -847,5 +937,5 @@ export function detach() {
   view = null;
 }
 
-// The PICO9918's text rows, for the checks.
+// The VDP's text rows, for the checks.
 globalThis.tecos = { screen: () => state.machine?.screen() ?? [] };

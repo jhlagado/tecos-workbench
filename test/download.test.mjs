@@ -39,7 +39,7 @@ test("Download of a file whose entry names a block past DSM says why, and the pa
   t.after(() => server.close());
   const browser = await chromium.launch();
   t.after(() => browser.close());
-  const { context, page, errors, id } = await open(browser, `http://127.0.0.1:${server.address().port}/`, image, "tms", "80", { route: "#/cards" });
+  const { context, page, errors, id } = await open(browser, `http://127.0.0.1:${server.address().port}/`, image, "vdp", "80", { route: "#/cards" });
   const downloads = [];
   page.on("download", (d) => downloads.push(d.suggestedFilename()));
   await cardPage(page, id);

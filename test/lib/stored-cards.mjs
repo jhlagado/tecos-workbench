@@ -82,7 +82,7 @@ const OLD_MON3 = JSON.parse(readFileSync(resolve(ROOT, "tec-os/test/fixtures/mon
  * with the starter's files of today on
  * A: but no SHELL.SVC, the old
  * MON3.SVC, the startup line the page
- * wrote for the PICO9918 at 40 columns,
+ * wrote for the VDP at 40 columns,
  * and the user's own files on A: and
  * B:.
  */
@@ -139,7 +139,7 @@ export async function legacyCardUpgrade(t) {
   assert.equal(prepareCard(want, "tms", "40").problem, null);
   assert.equal(startup(want), "SHELL.SVC\nCON VDP 40\nUSER 0\n", "Node's reading: the PICO.SVC line gone, SHELL.SVC then CON VDP 40 first");
 
-  const upgraded = await open(browser, url, old, "tms", "40");
+  const upgraded = await open(browser, url, old, "vdp", "40");
   // The shell runs the startup file's
   // lines in turn, each after its own
   // prompt, so wait for the prompt
@@ -167,7 +167,7 @@ export async function legacyCardUpgrade(t) {
   // display a .DRV card can't drive.
   const words = cardProblem(drv, "tms");
   assert.match(words ?? "", /older Tecos: this ROM doesn't load GLCD\.DRV/, "Node's reading");
-  const refused = await open(browser, url, drv, "tms", "80");
+  const refused = await open(browser, url, drv, "vdp", "80");
   await refused.page.waitForFunction((w) => document.querySelector("[data-testid=serial]")?.textContent.includes(`[${w}]`), words, { timeout: 60_000 });
   assert.deepEqual(refused.errors, []);
   await refused.context.close();
@@ -201,14 +201,14 @@ export async function preShellUpgrade(t) {
   assert.equal(startup(want), "SHELL.SVC\nCON VDP 40\n");
   assert.deepEqual(userFiles(want), userFiles(old), "every other file on A: and B: as it was");
 
-  const opened = await open(browser, url, old, "tms", "40");
+  const opened = await open(browser, url, old, "vdp", "40");
   const { page } = opened;
   await page.waitForFunction((w) => document.querySelector("[data-testid=serial]")?.textContent.includes(`[${w}]`), prepared.note, { timeout: 60_000 });
   await page.waitForFunction(() => globalThis.tecos?.screen().some((l) => /^A:SYSTEM>\s*$/.test(l)), null, { timeout: 60_000 });
   const stored = async () => (await storedSha(page)) === sha(want);
   for (let i = 0; i < 20 && !(await stored()); i += 1) await page.waitForTimeout(500);
   assert.ok(await stored(), "the stored card is Node's upgraded card, byte for byte");
-  await page.click("[data-testid=tms]");
+  await page.click("[data-testid=vdp]");
   await page.keyboard.type("services\n");
   await page.waitForFunction(() => globalThis.tecos.screen().some((l) => /^SHELL\b/.test(l)), null, { timeout: 60_000 }).catch(() => {});
   const rows = await page.evaluate(() => globalThis.tecos.screen());
@@ -256,7 +256,7 @@ export async function fullDirectoryRecovery(t) {
   assert.equal(drive(want, "A").find("SHELL.SVC"), undefined, "no SHELL.SVC written");
   let fetched = 0;
   const setup = (context) => context.route(`${url}starter/recipe.json`, (route) => ((fetched += 1), route.continue()));
-  const opened = await open(browser, url, old, "tms", "40", { setup });
+  const opened = await open(browser, url, old, "vdp", "40", { setup });
   await noteThenPrompt(opened.page, note);
   const stored = async () => (await storedSha(opened.page)) === sha(want);
   for (let i = 0; i < 20 && !(await stored()); i += 1) await opened.page.waitForTimeout(500);
@@ -276,9 +276,9 @@ export async function missingStarterRecovery(t) {
   const { browser, url } = await browse(t);
   const old = await preShellCard();
   const setup = (context) => context.route(`${url}starter/recipe.json`, (route) => route.abort());
-  const opened = await open(browser, url, old, "tms", "40", { setup });
+  const opened = await open(browser, url, old, "vdp", "40", { setup });
   await noteThenPrompt(opened.page, "This card is from before the shell, and the Workbench couldn't build the starter card to add the shell to it, so it boots without the shell. The next power-on tries again.");
-  await opened.page.click("[data-testid=tms]");
+  await opened.page.click("[data-testid=vdp]");
   await opened.page.keyboard.type("services\n");
   await opened.page.waitForFunction(() => globalThis.tecos.screen().some((l) => /SERVICES\?/.test(l)), null, { timeout: 60_000 });
   assert.deepEqual(opened.errors, []);

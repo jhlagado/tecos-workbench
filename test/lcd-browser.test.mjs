@@ -19,10 +19,10 @@ async function fixture(t, image) {
   web(); const server = await serve(), url = `http://127.0.0.1:${server.address().port}/`;
   const browser = await chromium.launch({ headless: true });
   t.after(async () => { await browser.close(); await new Promise(ok => server.close(ok)); });
-  const opened = await open(browser, url, await legacyMon3(image), 'tms', 40);
+  const opened = await open(browser, url, await legacyMon3(image), 'vdp', 40);
   t.after(() => opened.context.close());
   await opened.page.waitForFunction(() => globalThis.tecos?.screen().some(l => /^A:\w+>$/.test(l.trim())));
-  await opened.page.click('[data-testid=tms]'); await opened.page.keyboard.type('mon3\n');
+  await opened.page.click('[data-testid=vdp]'); await opened.page.keyboard.type('mon3\n');
   await opened.page.waitForFunction(() => globalThis.tecos?.screen().some(l => l.trim() === 'MON3>'));
   return opened;
 }

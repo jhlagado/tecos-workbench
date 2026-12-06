@@ -98,10 +98,13 @@ itself never sees two keys go down back to back. Until startup is over, and on
 CRT: and UC1:, keys wait for Tecos's scan. Touch input passes through the
 hidden text field and the extra keys the Emulator page defines.
 
-[src/tms.mjs](../src/tms.mjs) renders 80-column text, 40-column text and
+[src/vdp.mjs](../src/vdp.mjs) renders 80-column text, 40-column text and
 Graphics I from video registers and video memory. Other modes use the runtime's
 framebuffer. `emulator.mjs` also draws the front-panel digits, lights and displays.
-PICO9918 is the main video display. GLCD is the graphics liquid crystal display.
+The VDP, the video display processor (on the board, a PICO9918 card), is the
+main video display. The GLCD, the graphics liquid crystal display, is the
+other: a board has one or the other, and the Emulator page shows whichever it
+has in the same place.
 The firmware's console and device routines remain in `tec-os/src/` and
 `tec-os/drivers/`.
 

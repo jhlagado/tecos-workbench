@@ -20,7 +20,7 @@ async function start(t) {
   t.after(() => server.close());
   const browser = await chromium.launch();
   t.after(() => browser.close());
-  return open(browser, `http://127.0.0.1:${server.address().port}/`, await card(), "tms", "40");
+  return open(browser, `http://127.0.0.1:${server.address().port}/`, await card(), "vdp", "40");
 }
 
 test("CD C:GAMES shows C: GAMES in the drives line and the volumes, and Power cycle gives the card's own drives again", { timeout: 180_000 }, async (t) => {

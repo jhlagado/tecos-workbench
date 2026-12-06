@@ -54,7 +54,7 @@ test('a paused guest has pending data while its already stored card remains save
   const block = v.start + allocation * fs.blockBytes / 512;
   const { chromium } = fromTecos('playwright'), browser = await chromium.launch(); t.after(() => browser.close());
   const server = await serve(); t.after(() => server.close());
-  const { context, page, errors } = await open(browser, `http://127.0.0.1:${server.address().port}/`, image, 'tms', '40');
+  const { context, page, errors } = await open(browser, `http://127.0.0.1:${server.address().port}/`, image, 'vdp', '40');
   t.after(() => context.close());
   const facts = [], retainedImages = [], artifacts = process.env.TEST_EVIDENCE_DIR;
   let success = false, captureError = null;
@@ -70,7 +70,7 @@ test('a paused guest has pending data while its already stored card remains save
     retainImage('before.img', before);
     facts.push({ phase: 'baseline', guest: await page.getByTestId('guest').textContent(), browser: await page.getByTestId('saving').textContent(), image: sha(before) });
     assert.deepEqual(before.subarray(block * 512, (block + 1) * 512), new Uint8Array(512));
-    await page.click('[data-testid=tms]'); await page.keyboard.type('obsprobe\n');
+    await page.click('[data-testid=vdp]'); await page.keyboard.type('obsprobe\n');
     const expectedPending = 'Guest cache: last check: 1 pending blocks';
     await page.waitForFunction(expected => document.querySelector('[data-testid=guest]').textContent === expected, expectedPending, { timeout: 30_000 });
     facts.push({ phase: 'new pending', guest: await page.getByTestId('guest').textContent() });

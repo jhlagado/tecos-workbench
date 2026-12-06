@@ -25,7 +25,7 @@ export async function go(page, route) {
 
 export const emulatorPage = async (page) => {
   await go(page, "#/emulator");
-  await byTest(page, "tms").waitFor();
+  await byTest(page, "vdp").waitFor();
 };
 
 export async function cardPage(page, id) {
@@ -43,7 +43,7 @@ export const serial = (page) => byTest(page, "serial").textContent();
 
 /** Give the machine the keys, by clicking its screen, and type TEXT on it. */
 export async function type(page, text, delay = 20) {
-  await byTest(page, "tms").click();
+  await byTest(page, "vdp").click();
   await page.keyboard.type(text, { delay });
 }
 
