@@ -58,8 +58,8 @@
           "name": "SHELL.SVC",
           "url": "files/SHELL.SVC",
           "drive": "SYSTEM",
-          "bytes": 3679,
-          "sha256": "015a73ebe666df6a05b444db8fec1411400596ac8b018c0e1fd0167662e3cd9a"
+          "bytes": 3576,
+          "sha256": "cf519d76c667f8c30975d62d66958f2b6276e74a6667b2ecfa27071d7d16e37f"
         }
       ]
     },
@@ -282,8 +282,8 @@
           "name": "SHELL.SVC",
           "url": "files/SHELL.SVC",
           "drive": "ASM",
-          "bytes": 3679,
-          "sha256": "015a73ebe666df6a05b444db8fec1411400596ac8b018c0e1fd0167662e3cd9a"
+          "bytes": 3576,
+          "sha256": "cf519d76c667f8c30975d62d66958f2b6276e74a6667b2ecfa27071d7d16e37f"
         }
       ]
     },
@@ -478,8 +478,8 @@
           "name": "SHELL.SVC",
           "url": "files/SHELL.SVC",
           "drive": "BASIC",
-          "bytes": 3679,
-          "sha256": "015a73ebe666df6a05b444db8fec1411400596ac8b018c0e1fd0167662e3cd9a"
+          "bytes": 3576,
+          "sha256": "cf519d76c667f8c30975d62d66958f2b6276e74a6667b2ecfa27071d7d16e37f"
         }
       ]
     },
@@ -716,8 +716,8 @@
           "name": "SHELL.SVC",
           "url": "files/SHELL.SVC",
           "drive": "MON3",
-          "bytes": 3679,
-          "sha256": "015a73ebe666df6a05b444db8fec1411400596ac8b018c0e1fd0167662e3cd9a"
+          "bytes": 3576,
+          "sha256": "cf519d76c667f8c30975d62d66958f2b6276e74a6667b2ecfa27071d7d16e37f"
         }
       ]
     },
@@ -912,8 +912,8 @@
           "name": "SHELL.SVC",
           "url": "files/SHELL.SVC",
           "drive": "GAMES",
-          "bytes": 3679,
-          "sha256": "015a73ebe666df6a05b444db8fec1411400596ac8b018c0e1fd0167662e3cd9a"
+          "bytes": 3576,
+          "sha256": "cf519d76c667f8c30975d62d66958f2b6276e74a6667b2ecfa27071d7d16e37f"
         }
       ]
     },
