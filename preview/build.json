@@ -1,21 +1,21 @@
 {
   "format": "tecos-workbench-build-v1",
   "workbench": {
-    "commit": "b7a8670fbd196481fc351710a2b0fbfd01f31619",
+    "commit": "ace2cf49ff8fd92530abd7c6f0c9bae288b42a7a",
     "clean": true
   },
   "tecos": {
-    "commit": "7d4a8457af656c8799ab0aadb7b8609a0ab7dfd2",
+    "commit": "7a3ad22954b96df3b61339a5ff6d9860dc608721",
     "clean": true
   },
   "files": {
     "FONT-NOTICES.txt": "577c3e97edcf1d7e183f4b668ec93a3125c90a414a6203fb3194ba6a6c612b41",
     "apple-touch-icon.png": "f51a160628599eb74ce8ab2a9e52f0a6f55cf038dc676e4f17aaac73860a4558",
-    "assets/index-CRNsN1N3.js": "b252a7c66746db03a7ff9aadcaacb21be65d1edb9ebab348f823398671fe4e7a",
+    "assets/index-BVvqlS7g.js": "df4d700e6b53288c73fa81fdb567c13dba19442ea8fdfc923823e12ebb5deb2e",
     "assets/index-D39HXqnU.css": "5149bc54cc617b4eb0eb908d7612de74446296af75d902d7822182c1416d816e",
     "favicon.ico": "e2d694095b941357b0fef993109f7d4b33aea42ef04f5cf8c2c6b78a02581e49",
     "favicon.svg": "5d25785e0003d79b41f327fe2d5189b8e476664902fa927b736edfa828aa51aa",
-    "index.html": "ba3a9ec885cd30c28794c4b9e255ea1dbe3498d9de9d58e54c8d84ff85276d00",
+    "index.html": "f7ec1bcbf109d1fa01d3ff8e1000e94d6e6ecb60bbcdf7d6497f4e211e6a8791",
     "roms/tecos.rom": "82b20db6f8e63be9de881d4f91ade6f3a5647778bb2b10d8ff5be557670673ec",
     "roms/tecos.symbols.json": "081dd1af51bfa6b89ccc4fff3ad693db6cded922e4f5de95261464081201963c",
     "starter/files/BAZ.COM": "060378fee22b720ccd43ef9a59f21e7b80817507737373f09997bf7e9c2f21cb",
@@ -39,7 +39,7 @@
     "starter/files/MRUN.COM": "ac74f36b81f9a96d1e5840bb0042403394e812f335ba256250342243fb54a1ea",
     "starter/files/RTC.INC": "5f14b656af6e0f69819e0488a3e1cebc577aa65a721944deefa9dd6e300d9ed7",
     "starter/files/SAMPLE.ASM": "40391bf8e5bf68e74474a32c826bef05c48ca0cfe2ed3765841daee39ba8ca61",
-    "starter/files/SHELL.SVC": "b8d1527c227f0bafdefb385a2424074836c359767db0408f728631818d242df5",
+    "starter/files/SHELL.SVC": "b2eb70f8ef9fcc169870f930b0a9fe007e6219d1b712c63a513beabe89f93dae",
     "starter/files/SNAKE9.ASM": "9528ea653fc615f1975a31489b427fc17f9217e033ab8448a64f3d9d9801d887",
     "starter/files/SNAKE9.BIN": "c1fa08cc2e19f13a56b41a484a56d9c9d1876ffa2d9ec4a82cdb780b962c3c5d",
     "starter/files/STARTUP.CMD": "ce8ed38af0c5f98d00404db528f790a527f08275d390dc532c5e42ed25c109bf",
@@ -49,6 +49,6 @@
     "starter/files/TED.COM": "18c247a308982fa0d9b2bf673fb18a43357cd65a54798995f03b7c7da63ec836",
     "starter/files/TIMES.BAS": "ae26e9662fb93f583d5bd8f844a298c1adc724d211929a38a57b54013bb5972b",
     "starter/files/VDP.SVC": "02cca0d751f2852cb61098da7504fa265b49c72d4796fb1f9ab16367cfcc1380",
-    "starter/recipe.json": "415e313e9ae7d926ec035587b3e63c3744d229aef878916021600484f35e262b"
+    "starter/recipe.json": "269fff8b3abb317ecf7e00cf7a2e977dbbfb90204dd0b971b3c8817e7e579213"
   }
 }
