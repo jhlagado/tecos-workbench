@@ -44,9 +44,6 @@ export function CardsPage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold">Cards</h1>
-          <p className="text-muted-foreground text-sm">
-            Every SD card image the Workbench keeps. Open one to see its volumes and files.
-          </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={chooseImport}>
@@ -68,9 +65,9 @@ export function CardsPage() {
           {problem}
         </p>
       )}
-      {status === "ready" && cards.length === 0 && !problem && (
+      {status === "ready" && cards.length === 0 && !problem && !makingStarter && (
         <p className="text-muted-foreground text-sm">
-          No cards. New starter card makes one with Tecos and its programs on it.
+          No cards yet. New starter card makes one with Tecos and its programs.
         </p>
       )}
 
@@ -103,11 +100,7 @@ export function CardsPage() {
       )}
 
       <p className="text-muted-foreground hidden text-center text-xs md:block">
-        Drop a .img file anywhere on this page to add it to the library.
-      </p>
-      <p className="text-muted-foreground text-center text-xs" data-testid="viewer-cards">
-        A card kept in the Viewer stays there: browsers keep each site's storage apart. Export it from the Viewer and
-        import it here.
+        Drop a .img file here to add it.
       </p>
       {dropping && (
         <div className="border-primary bg-background/80 pointer-events-none absolute inset-2 flex items-center justify-center rounded-lg border-2 border-dashed text-sm font-medium">

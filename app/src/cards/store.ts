@@ -83,8 +83,25 @@ async function addCard(name: string, origin: Origin, image: Uint8Array) {
   return card;
 }
 
+// A starter card takes some seconds to build: the first visit's, and one asked
+// for. While one is built, every page says so (Shell's banner).
+let making = 0;
+const makingListeners = new Set<() => void>();
+const setMaking = (step: number) => {
+  making += step;
+  makingListeners.forEach((listener) => listener());
+};
+export const isMakingStarter = () => making > 0;
+export const useMakingStarter = () =>
+  useSyncExternalStore((listener) => (makingListeners.add(listener), () => makingListeners.delete(listener)), isMakingStarter);
+
 export async function newStarterCard() {
-  return addCard("Starter card", "starter", await starterCard());
+  setMaking(1);
+  try {
+    return await addCard("Starter card", "starter", await starterCard());
+  } finally {
+    setMaking(-1);
+  }
 }
 
 export const newBlankCard = () => addCard("Blank card", "blank", blankCard());

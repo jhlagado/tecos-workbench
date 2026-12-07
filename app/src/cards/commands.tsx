@@ -1,4 +1,4 @@
-import { useSyncExternalStore, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -13,7 +13,9 @@ import {
 } from "@/components/ui/dialog";
 import * as emulator from "@/emulator/emulator.mjs";
 import { routes } from "@/shell/routes";
-import { deleteCards, importFiles, message, newBlankCard, newStarterCard, type Card } from "./store";
+import { deleteCards, importFiles, isMakingStarter, message, newBlankCard, newStarterCard, type Card } from "./store";
+
+export { useMakingStarter } from "./store";
 
 // The library's commands as the menu bar, the Cards page and the drop zone
 // give them: each reports what it did, or why it couldn't, in a toast.
@@ -28,20 +30,6 @@ export async function attempt<T>(what: string, command: () => Promise<T>) {
   }
 }
 
-// A starter card takes some seconds to build. While it does, the buttons
-// that make one say so and a toast says it is under way.
-let making = false;
-const makingListeners = new Set<() => void>();
-const setMaking = (value: boolean) => {
-  making = value;
-  for (const listener of makingListeners) listener();
-};
-export const useMakingStarter = () =>
-  useSyncExternalStore(
-    (listener) => (makingListeners.add(listener), () => makingListeners.delete(listener)),
-    () => making,
-  );
-
 /**
  * New starter card: made, then put in the emulator and shown running there.
  * New blank card: made and opened, as it has nothing to boot.
@@ -55,16 +43,9 @@ export async function startCard(kind: "starter" | "blank", open: (card: Card) =>
     }
     return;
   }
-  if (making) return;
-  setMaking(true);
-  const progress = toast.loading("Making a new starter card…");
-  let card: Card | null;
-  try {
-    card = await attempt("New starter card", newStarterCard);
-  } finally {
-    toast.dismiss(progress);
-    setMaking(false);
-  }
+  if (isMakingStarter()) return;
+  // The banner says it is under way, on every page.
+  const card = await attempt("New starter card", newStarterCard);
   if (card) {
     toast.success(`${card.name} added, and running in the emulator`);
     runCard(card, navigate);

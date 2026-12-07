@@ -47,6 +47,7 @@ function makeDisplays() {
 
 type Display = "glcd" | "vdp";
 const ORDER_KEY = `${LIBRARY}.displayOrder`;
+const HINT_KEY = `${LIBRARY}.hinted`;
 
 /** The GLCD and the VDP, most recently used first, with SHOWN moved to the front and remembered. */
 function displayOrder(shown: Display | null): Display[] {
@@ -89,6 +90,22 @@ export function EmulatorPage() {
   const now = useEmulator();
   const cards = useCards();
   const [keys, setKeys] = useState(true);
+  // A first visit's one hint, gone at the first key the TEC-1G gets.
+  const [hint, setHint] = useState(() => {
+    try {
+      return !localStorage.getItem(HINT_KEY);
+    } catch {
+      return false;
+    }
+  });
+  const dropHint = () => {
+    setHint(false);
+    try {
+      localStorage.setItem(HINT_KEY, "1");
+    } catch {
+      // The hint comes back next visit.
+    }
+  };
 
   // The LCD stays at the top of the front panel. The GLCD and the VDP share
   // the left column, most recently used on top: the console's, when it is on
@@ -318,6 +335,7 @@ export function EmulatorPage() {
         tabIndex={-1}
         className="grid gap-4 p-4 outline-none lg:grid-cols-[3fr_2fr]"
         data-console={now.console}
+        onKeyDownCapture={hint ? dropHint : undefined}
       >
         <section className="displays flex flex-col gap-3" aria-label="Displays">
           {/* The main spot: the GLCD or the VDP, whichever was used last. */}
@@ -357,6 +375,11 @@ export function EmulatorPage() {
 
         <div className="flex flex-col gap-4">
           <section className="board flex flex-col gap-3 rounded-lg p-3" aria-label="TEC-1G front panel">
+            {hint && power && now.console === "lcd" && (
+              <p data-testid="hint" className="rounded bg-white/90 px-2 py-1 text-sm text-black">
+                Click the LCD, then type <code>DIR</code> and press Enter.
+              </p>
+            )}
             <div ref={lcdSpot} data-testid="lcd-spot" />
             <div ref={el.digits} className="digits" />
             <div ref={el.leds} className="leds self-start" aria-label="8 by 8 RGB LEDs" />

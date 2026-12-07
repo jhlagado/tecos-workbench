@@ -96,6 +96,22 @@ export function Shell({ children }: { children: ReactNode }) {
         )}
       </Menubar>
 
+      {makingStarter && (
+        <div
+          role="status"
+          data-testid="making-starter"
+          className="flex items-center gap-3 border-b bg-emerald-50 px-4 py-2 text-sm text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100"
+        >
+          <span className="size-3 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden />
+          <span>Making your starter card. It starts in the Emulator when it is ready.</span>
+          {location !== routes.emulator && (
+            <Link href={routes.emulator} className="font-medium underline">
+              Go to the Emulator
+            </Link>
+          )}
+        </div>
+      )}
+
       <div className="flex min-h-0 flex-1">
         <nav aria-label="Pages" className="hidden w-52 shrink-0 flex-col gap-1 border-r p-2 md:flex">
           {items.map((item) => (
