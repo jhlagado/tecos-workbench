@@ -24,8 +24,9 @@ function queue(m,key){
  m.enqueueInput(input.text,input.via);
 }
 function lineState(m){
- const count=m.read(m.sym('LINCNT')),buffer=word(m,m.sym('PARAM'));
- return {count,pointer:word(m,m.sym('LINPTR')),
+ // BDOS 10's buffer at PARAM: the capacity, the count, then the text; LINPOS is the cursor.
+ const buffer=word(m,m.sym('PARAM')),count=m.read(buffer+1);
+ return {count,cursor:m.read(m.sym('LINPOS')),
   bytes:Array.from({length:count},(_,i)=>m.read(buffer+2+i)),
   row:m.read(m.sym('VROW')),col:m.read(m.sym('VCOL'))};
 }
@@ -35,7 +36,6 @@ for(const shell of [false,true])for(const board of ['serial','vdp','glcd']){
   const image=await card();
   const a=findVolume(parseContainer(image),'A');
   const files=new CpmVolume(volumePayload(image,a),a.g);
-  files.write('ONE.TXT',Buffer.from('ARROW-CANARY\r\n'),{text:true});
   if(!shell){
    // Display preparation inserts the shell whenever its file is present.
    files.erase('SHELL.SVC');
@@ -45,21 +45,23 @@ for(const shell of [false,true])for(const board of ['serial','vdp','glcd']){
   run(m,()=>m.ready(),'the first prompt');
   assert.equal(Boolean(word(m,m.sym('SHOWN'))),shell,'the actual shell hook');
   assert.equal(m.read(m.sym('CONMOD')),{serial:0,vdp:1,glcd:3}[board],'the actual console');
-  for(const key of 'TYPE ')queue(m,key);
+  for(const key of 'ECHO ')queue(m,key);
   run(m,()=>held(m),'the partial command');
-  assert.equal(Buffer.from(lineState(m).bytes).toString('latin1'),'TYPE ');
+  assert.equal(Buffer.from(lineState(m).bytes).toString('latin1'),'ECHO ');
   for(const key of ['ArrowUp','ArrowDown']){
    const before=lineState(m),mark=m.output.length;
    queue(m,key);
    run(m,()=>held(m),`ignored ${key}`);
    assert.deepEqual(lineState(m),before);
-   assert.equal(m.text(mark),'','no arrow is echoed');
+   // With no older line the ROM may redraw the same line; no arrow's bytes are echoed.
+   assert.match(m.text(mark),/^(?:[\b ]*ECHO )?$/,'no arrow is echoed');
   }
   const mark=m.output.length;
-  for(const key of 'ONE.TXT')queue(m,key);
+  for(const key of 'ARROW-CANARY')queue(m,key);
   queue(m,'Enter');
   run(m,()=>m.ready()&&m.text(mark).includes('ARROW-CANARY')&&/A(:\S*)?>$/.test(m.text(mark)),'the completed command');
-  if(shell){
+  // The ROM's editor keeps the history for the bare CCP and the shell alike.
+  {
    for(const text of ['ECHO FIRST','ECHO SECOND']){
     const from=m.output.length;
     for(const key of text)queue(m,key);

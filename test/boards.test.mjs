@@ -3,7 +3,7 @@
 // Test VDP widths 80, 40 and 32.
 // A serial board at 40 must omit width
 // errors from startup.
-// With no card, require CARD? and no A>.
+// With no card, require the reason on serial and no A>.
 // Emulator checks. Run npm run tecos
 // before these tests.
 
@@ -50,11 +50,9 @@ for (const [board, width] of CASES) {
   });
 }
 
-test("with no card the serial board gives CARD? and no prompt", { timeout: 120_000 }, () => {
+test("with no card the serial board says no volume is mounted, offers R retry> and gives no prompt", { timeout: 120_000 }, () => {
   const m = new Machine({ ...rom(), sdImage: undefined, glcd: false, clock: TEST_CLOCK });
   m.expect(/R retry> $/, { from: 0, maxCycles: BOOT });
-  const lcd = m.tec1g.state.lcdCtrl.lcd;
-  const lines = [0, 1, 2, 3].map((r) => String.fromCharCode(...lcd.slice(r * 20, r * 20 + 20)));
-  assert.ok(lines.some((l) => l.includes("CARD?")), `CARD? on the LCD:\n${lines.join("\n")}`);
+  assert.match(m.text(0), /No volume mounted, error \w+/, "the reason on serial");
   assert.doesNotMatch(m.text(0), /A(:\w*)?>/, "no prompt");
 });

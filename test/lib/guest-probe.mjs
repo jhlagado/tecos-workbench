@@ -49,7 +49,8 @@ function ordinaryInput(f) {
   if (!table && sp === s.CSTKTOP - 2 && buffer === s.CMDBUF) kind = 'bare command input';
   else if (table) {
     const o = shellProfile.offsets, base = table - o.TABLE;
-    if (sp === base + o.STKTOP - 2 && back === base + o.TYPED + 16 && buffer === base + o.LBUF &&
+    // The shell's stack is at a fixed address below its overlay, not in its image.
+    if (sp === shellProfile.stackTop - 2 && back === base + o.TYPED + 16 && buffer === base + o.LBUF &&
         word(base + 1) === s.BENTRY && word(base + 4) === o.REMOVE &&
         String.fromCharCode(...memory.subarray(base + 17, base + 25)) === 'SHELL   ') kind = 'shell command input';
   }
@@ -81,6 +82,7 @@ async function fixture({ board = 'serial', fixtureProgram = null, observe = true
   assert.equal(sha(readFileSync(new URL('../fixtures/guest-shell.symbols.json', import.meta.url))), shellProfile.symbolMapSha256);
   assert.equal(sha(readFileSync(new URL('../../tec-os/dist/files/SHELL.SVC', import.meta.url))), shellProfile.fileSha256);
   for (const [name, offset] of Object.entries(shellProfile.offsets)) assert.equal(shellSymbols[name], offset);
+  assert.equal(shellSymbols.STKTOP + 0x100, shellProfile.stackTop);
   Machine.font = fontBytes(`${ROOT}/tec-os`);
   let image = new Uint8Array(readFileSync(new URL('../../tec-os/dist/starter.img', import.meta.url)));
   if (cardTransform) image = cardTransform(image);

@@ -342,8 +342,10 @@ for (const [name, board] of STARTING) test(`on the ${name} board, keys typed whi
   const m = power(image, board, 40);
   m.enqueueInput("DIR\r", "matrix");
   assert.deepEqual(fates(m, 200_000_000), ["read", "read", "read", "read"], "every key read by Tecos");
-  m.runUntil(() => /\[more\]|A:MON3>$/.test(m.text()), LIMIT, "DIR's listing");
-  assert.match(m.text(), /A:MON3>DIR\r\r\n\r\nF0000\.TXT {8}128\r\nSHELL\.SVC {7}3456\r\n/, "DIR typed whole");
+  // The listing's start: the pager may stop it after any row on a screen.
+  m.runUntil(() => /SHELL\.SVC +\d+\r\n/.test(m.text()), LIMIT, "DIR's listing");
+  const shell = Math.ceil(readFileSync(resolve(ROOT, "tec-os/dist/files/SHELL.SVC")).length / 128) * 128;
+  assert.match(m.text(), new RegExp(`A:MON3>DIR\\r\\r\\n\\r\\nF0000\\.TXT {8}128\\r\\nSHELL\\.SVC +${shell}\\r\\n`), "DIR typed whole");
 });
 
 test("under CON TTY from STARTUP.CMD, while DEMO polls for a key, a screen key is let go after the startup bound and a serial space behind it stops DEMO", { timeout: 300_000 }, async () => {
