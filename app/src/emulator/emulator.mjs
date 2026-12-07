@@ -408,7 +408,7 @@ export function reset() {
  * and where the next start goes.
  */
 const STEADY = 300;
-function followConsole(shown, now) {
+function followConsole(shown, now, m) {
   if (!shown) return;
   if (shown !== state.consoleSeen?.display) {
     state.consoleSeen = { display: shown, since: now };
@@ -416,6 +416,7 @@ function followConsole(shown, now) {
   }
   if (now - state.consoleSeen.since < STEADY) return;
   if (shown !== state.console) state.console = shown;
+  if (shown === "vdp") followWidth(m);
   if (shown !== state.display) {
     state.display = shown;
     localStorageSet(`${PREFIX}.display`, shown);
@@ -426,6 +427,22 @@ function consoleDisplay(m) {
   if (!m.waitingForInput() || m.sysCtrl & 0x04) return null;
   const shown = m.consoleDisplay();
   return ["lcd", "glcd", "vdp"].includes(shown) ? shown : null;
+}
+
+/**
+ * The VDP console's columns, as CON VDP 80, 40 or 32 set them (VWID): the
+ * next power-on writes the same in STARTUP.CMD.
+ */
+function followWidth(m) {
+  let columns;
+  try {
+    columns = String(m.read(m.sym("VWID")));
+  } catch {
+    return;
+  }
+  if (!["32", "40", "80"].includes(columns) || columns === state.width) return;
+  state.width = columns;
+  localStorageSet(`${PREFIX}.width`, columns);
 }
 
 /**
@@ -532,7 +549,7 @@ function advance(now) {
     cyclesWindow += m.cycles - start;
     if (state.machine === m && state.machineGeneration === generation) {
       render(m, now);
-      followConsole(consoleDisplay(m), now);
+      followConsole(consoleDisplay(m), now, m);
       const live = liveDrives(m);
       if (live && live.join() !== state.drives?.join()) state.drives = live;
     }

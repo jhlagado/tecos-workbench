@@ -19,7 +19,6 @@ import { routes } from "@/shell/routes";
 import { LIBRARY } from "@/edition";
 import "@/emulator/emulator.css";
 
-const select = "border-input bg-background h-8 rounded-md border px-2 text-sm";
 
 /**
  * The three displays, made once: the LCD stays on the front panel, and the
@@ -48,10 +47,23 @@ function makeDisplays() {
 type Display = "glcd" | "vdp";
 type Pane = "lcd" | "glcd" | "vdp" | "panel" | "serial";
 
+/** Which panes are open, as the last visit left them. */
+function readPanes(): Record<Pane, boolean> {
+  const panes: Record<Pane, boolean> = { lcd: true, glcd: false, vdp: false, panel: false, serial: false };
+  try {
+    const saved = JSON.parse(localStorage.getItem(PANES_KEY) ?? "null");
+    if (saved && typeof saved === "object")
+      for (const id of Object.keys(panes) as Pane[]) if (typeof saved[id] === "boolean") panes[id] = saved[id];
+  } catch {
+    // No storage: the first visit's panes.
+  }
+  return panes;
+}
+
 /**
- * A pane of the Emulator page. On a phone it folds under a header that says
- * whether the console is on it; on a wide screen it is always open, with no
- * header.
+ * A pane of the Emulator page, folding under a header that says whether the
+ * console is on it. The GLCD's and the VDP's fold on any screen; the others
+ * on a phone only, and on a wide screen are always open, with no header.
  */
 function PaneBox(props: {
   id: Pane;
@@ -59,6 +71,7 @@ function PaneBox(props: {
   open: boolean;
   onToggle: () => void;
   console: boolean;
+  everywhere?: boolean;
   className?: string;
   children: ReactNode;
 }) {
@@ -67,7 +80,7 @@ function PaneBox(props: {
       <button
         type="button"
         tabIndex={-1}
-        className="flex w-full items-center justify-between rounded-md border px-3 py-2 text-sm font-medium lg:hidden"
+        className={`flex w-full items-center justify-between rounded-md border px-3 py-2 text-sm font-medium ${props.everywhere ? "" : "lg:hidden"}`}
         aria-expanded={props.open}
         onClick={props.onToggle}
       >
@@ -79,12 +92,19 @@ function PaneBox(props: {
         </span>
         <ChevronDown className={`size-4 transition-transform ${props.open ? "rotate-180" : ""}`} />
       </button>
-      <div className={props.open ? "max-lg:mt-2" : "max-lg:hidden"}>{props.children}</div>
+      <div
+        className={
+          props.open ? (props.everywhere ? "mt-2" : "max-lg:mt-2") : props.everywhere ? "hidden" : "max-lg:hidden"
+        }
+      >
+        {props.children}
+      </div>
     </section>
   );
 }
 const ORDER_KEY = `${LIBRARY}.displayOrder`;
 const HINT_KEY = `${LIBRARY}.hinted`;
+const PANES_KEY = `${LIBRARY}.panes`;
 
 /** The GLCD and the VDP, most recently used first, with SHOWN moved to the front and remembered. */
 function displayOrder(shown: Display | null): Display[] {
@@ -153,15 +173,16 @@ export function EmulatorPage() {
     vdpSpot.current!.replaceChildren(displays.vdp);
   }, []);
   const [order, setOrder] = useState(() => displayOrder(null));
-  // On a phone the panes fold: the LCD and the console's pane start open, and
-  // a pane opens when the console moves to it.
-  const [open, setOpen] = useState<Record<Pane, boolean>>({
-    lcd: true,
-    glcd: false,
-    vdp: false,
-    panel: false,
-    serial: false,
-  });
+  // The panes fold: the LCD and the console's pane start open, a pane opens
+  // when the console moves to it, and each stays as it was left.
+  const [open, setOpen] = useState(readPanes);
+  useEffect(() => {
+    try {
+      localStorage.setItem(PANES_KEY, JSON.stringify(open));
+    } catch {
+      // The panes are as left until the page goes.
+    }
+  }, [open]);
   useEffect(() => {
     const shown = now.console === "vdp" || now.console === "glcd" ? now.console : null;
     setOrder(displayOrder(shown));
@@ -257,22 +278,6 @@ export function EmulatorPage() {
           </Link>
         )}
         <span className="mx-1 h-5 border-l max-sm:hidden" />
-        <label className="flex items-center gap-1 text-sm">
-          Columns
-          <select
-            className={select}
-            value={now.width}
-            disabled={!power}
-            onChange={(e) => {
-              emulator.setWidth(e.currentTarget.value as "32" | "40" | "80");
-              giveKeys();
-            }}
-          >
-            <option value="80">80</option>
-            <option value="40">40</option>
-            <option value="32">32</option>
-          </select>
-        </label>
         <Button
           variant="outline"
           size="sm"
@@ -309,7 +314,11 @@ export function EmulatorPage() {
         >
           {now.running ? "Pause" : "Run"}
         </Button>
-        <span className="text-muted-foreground text-sm tabular-nums max-sm:hidden" data-testid="speed" data-window={now.speedWindow}>
+        <span
+          className="text-muted-foreground text-sm tabular-nums max-sm:hidden"
+          data-testid="speed"
+          data-window={now.speedWindow}
+        >
           {!power ? "" : now.running ? (now.mhz ? `${now.mhz} MHz` : "") : "paused"}
         </span>
         <div className="ml-auto flex items-center gap-2">
@@ -416,7 +425,8 @@ export function EmulatorPage() {
             <PaneBox
               key={d}
               {...(d === "glcd" ? pane("glcd", "GLCD") : pane("vdp", "VDP"))}
-              className={i === 0 ? "order-2" : "order-3 lg:w-1/2"}
+              className={i === 0 ? "order-2" : "order-3"}
+              everywhere
             >
               <div ref={d === "glcd" ? glcdSpot : vdpSpot} data-testid={`${d}-spot`} />
             </PaneBox>
