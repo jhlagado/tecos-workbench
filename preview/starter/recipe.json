@@ -58,8 +58,8 @@
           "name": "SHELL.SVC",
           "url": "files/SHELL.SVC",
           "drive": "SYSTEM",
-          "bytes": 3957,
-          "sha256": "b2eb70f8ef9fcc169870f930b0a9fe007e6219d1b712c63a513beabe89f93dae"
+          "bytes": 3445,
+          "sha256": "d127b243b6bff413e96a907907d670cbbbf9d20570f7db3eaed496057813e85d"
         }
       ]
     },
@@ -114,8 +114,8 @@
           "name": "TBUG.SVC",
           "url": "files/TBUG.SVC",
           "drive": "SYSTEM",
-          "bytes": 10948,
-          "sha256": "c53b51d47f655192f111f33fd9cacb40f46c37f087e66da3bbb8f861eb4adf85"
+          "bytes": 10328,
+          "sha256": "182aa836807aff7d82fff3c063eab497a1b9f6f3a65057632e70570dd1a27285"
         }
       ]
     },
@@ -282,8 +282,8 @@
           "name": "SHELL.SVC",
           "url": "files/SHELL.SVC",
           "drive": "ASM",
-          "bytes": 3957,
-          "sha256": "b2eb70f8ef9fcc169870f930b0a9fe007e6219d1b712c63a513beabe89f93dae"
+          "bytes": 3445,
+          "sha256": "d127b243b6bff413e96a907907d670cbbbf9d20570f7db3eaed496057813e85d"
         }
       ]
     },
@@ -338,8 +338,8 @@
           "name": "TBUG.SVC",
           "url": "files/TBUG.SVC",
           "drive": "ASM",
-          "bytes": 10948,
-          "sha256": "c53b51d47f655192f111f33fd9cacb40f46c37f087e66da3bbb8f861eb4adf85"
+          "bytes": 10328,
+          "sha256": "182aa836807aff7d82fff3c063eab497a1b9f6f3a65057632e70570dd1a27285"
         }
       ]
     },
@@ -478,8 +478,8 @@
           "name": "SHELL.SVC",
           "url": "files/SHELL.SVC",
           "drive": "BASIC",
-          "bytes": 3957,
-          "sha256": "b2eb70f8ef9fcc169870f930b0a9fe007e6219d1b712c63a513beabe89f93dae"
+          "bytes": 3445,
+          "sha256": "d127b243b6bff413e96a907907d670cbbbf9d20570f7db3eaed496057813e85d"
         }
       ]
     },
@@ -534,8 +534,8 @@
           "name": "TBUG.SVC",
           "url": "files/TBUG.SVC",
           "drive": "BASIC",
-          "bytes": 10948,
-          "sha256": "c53b51d47f655192f111f33fd9cacb40f46c37f087e66da3bbb8f861eb4adf85"
+          "bytes": 10328,
+          "sha256": "182aa836807aff7d82fff3c063eab497a1b9f6f3a65057632e70570dd1a27285"
         }
       ]
     },
@@ -716,8 +716,8 @@
           "name": "SHELL.SVC",
           "url": "files/SHELL.SVC",
           "drive": "MON3",
-          "bytes": 3957,
-          "sha256": "b2eb70f8ef9fcc169870f930b0a9fe007e6219d1b712c63a513beabe89f93dae"
+          "bytes": 3445,
+          "sha256": "d127b243b6bff413e96a907907d670cbbbf9d20570f7db3eaed496057813e85d"
         }
       ]
     },
@@ -772,8 +772,8 @@
           "name": "TBUG.SVC",
           "url": "files/TBUG.SVC",
           "drive": "MON3",
-          "bytes": 10948,
-          "sha256": "c53b51d47f655192f111f33fd9cacb40f46c37f087e66da3bbb8f861eb4adf85"
+          "bytes": 10328,
+          "sha256": "182aa836807aff7d82fff3c063eab497a1b9f6f3a65057632e70570dd1a27285"
         }
       ]
     },
@@ -912,8 +912,8 @@
           "name": "SHELL.SVC",
           "url": "files/SHELL.SVC",
           "drive": "GAMES",
-          "bytes": 3957,
-          "sha256": "b2eb70f8ef9fcc169870f930b0a9fe007e6219d1b712c63a513beabe89f93dae"
+          "bytes": 3445,
+          "sha256": "d127b243b6bff413e96a907907d670cbbbf9d20570f7db3eaed496057813e85d"
         }
       ]
     },
@@ -968,8 +968,8 @@
           "name": "TBUG.SVC",
           "url": "files/TBUG.SVC",
           "drive": "GAMES",
-          "bytes": 10948,
-          "sha256": "c53b51d47f655192f111f33fd9cacb40f46c37f087e66da3bbb8f861eb4adf85"
+          "bytes": 10328,
+          "sha256": "182aa836807aff7d82fff3c063eab497a1b9f6f3a65057632e70570dd1a27285"
         }
       ]
     },
