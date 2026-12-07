@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "wouter";
 import { ChevronDown, Info } from "lucide-react";
 
@@ -46,6 +46,43 @@ function makeDisplays() {
 }
 
 type Display = "glcd" | "vdp";
+type Pane = "lcd" | "glcd" | "vdp" | "panel" | "serial";
+
+/**
+ * A pane of the Emulator page. On a phone it folds under a header that says
+ * whether the console is on it; on a wide screen it is always open, with no
+ * header.
+ */
+function PaneBox(props: {
+  id: Pane;
+  label: string;
+  open: boolean;
+  onToggle: () => void;
+  console: boolean;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className={props.className} data-pane={props.id} aria-label={props.label}>
+      <button
+        type="button"
+        tabIndex={-1}
+        className="flex w-full items-center justify-between rounded-md border px-3 py-2 text-sm font-medium lg:hidden"
+        aria-expanded={props.open}
+        onClick={props.onToggle}
+      >
+        <span className="flex items-center gap-2">
+          {props.label}
+          {props.console && (
+            <span className="rounded-full bg-emerald-600 px-2 text-xs font-normal text-white">console</span>
+          )}
+        </span>
+        <ChevronDown className={`size-4 transition-transform ${props.open ? "rotate-180" : ""}`} />
+      </button>
+      <div className={props.open ? "max-lg:mt-2" : "max-lg:hidden"}>{props.children}</div>
+    </section>
+  );
+}
 const ORDER_KEY = `${LIBRARY}.displayOrder`;
 const HINT_KEY = `${LIBRARY}.hinted`;
 
@@ -76,9 +113,9 @@ export function EmulatorPage() {
   useTitle("Emulator");
   const machine = useRef<HTMLDivElement>(null);
   const [displays] = useState(makeDisplays);
-  const mainSpot = useRef<HTMLDivElement>(null);
-  const sideSpot = useRef<HTMLDivElement>(null);
   const lcdSpot = useRef<HTMLDivElement>(null);
+  const glcdSpot = useRef<HTMLDivElement>(null);
+  const vdpSpot = useRef<HTMLDivElement>(null);
   const el = {
     digits: useRef<HTMLDivElement>(null),
     leds: useRef<HTMLDivElement>(null),
@@ -107,19 +144,43 @@ export function EmulatorPage() {
     }
   };
 
-  // The LCD stays at the top of the front panel. The GLCD and the VDP share
-  // the left column, most recently used on top: the console's, when it is on
-  // one of them. The LCD and serial consoles leave the order as it was.
+  // Each display in its own pane, placed once. The LCD heads the right
+  // column. The GLCD and the VDP share the left, most recently used on top:
+  // the console's, when it is on one of them.
   useLayoutEffect(() => {
     lcdSpot.current!.replaceChildren(displays.lcd);
+    glcdSpot.current!.replaceChildren(displays.glcdFrame);
+    vdpSpot.current!.replaceChildren(displays.vdp);
   }, []);
-  useLayoutEffect(() => {
+  const [order, setOrder] = useState(() => displayOrder(null));
+  // On a phone the panes fold: the LCD and the console's pane start open, and
+  // a pane opens when the console moves to it.
+  const [open, setOpen] = useState<Record<Pane, boolean>>({
+    lcd: true,
+    glcd: false,
+    vdp: false,
+    panel: false,
+    serial: false,
+  });
+  useEffect(() => {
     const shown = now.console === "vdp" || now.console === "glcd" ? now.console : null;
-    const order = displayOrder(shown);
-    const of = { glcd: displays.glcdFrame, vdp: displays.vdp };
-    mainSpot.current!.replaceChildren(of[order[0]]);
-    sideSpot.current!.replaceChildren(of[order[1]]);
+    setOrder(displayOrder(shown));
+    const pane =
+      now.console === "vdp" || now.console === "glcd" || now.console === "lcd"
+        ? now.console
+        : now.console === "serial"
+          ? "serial"
+          : null;
+    if (pane) setOpen((o) => (o[pane] ? o : { ...o, [pane]: true }));
   }, [now.console]);
+  const toggle = (pane: Pane) => setOpen((o) => ({ ...o, [pane]: !o[pane] }));
+  const pane = (id: Pane, label: string) => ({
+    id,
+    label,
+    open: open[id],
+    onToggle: () => toggle(id),
+    console: now.console === id,
+  });
 
   useEffect(() => {
     emulator.attach({
@@ -155,7 +216,7 @@ export function EmulatorPage() {
   return (
     <div className="tec1g flex min-h-full flex-col">
       <h1 className="sr-only">Emulator</h1>
-      <div className="flex flex-wrap items-center gap-2 border-b px-4 py-2">
+      <div className="flex items-center gap-2 overflow-x-auto border-b px-4 py-2 *:shrink-0 lg:flex-wrap">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" size="sm" aria-label="Change card">
@@ -188,14 +249,14 @@ export function EmulatorPage() {
         {now.card && (
           <Link
             href={routes.card(now.card.id)}
-            className="text-muted-foreground text-sm hover:underline"
+            className="text-muted-foreground text-sm hover:underline max-sm:hidden"
             data-testid="drives"
             title={now.drives.map((d) => `${d.drive}: ${d.label}`).join("  ")}
           >
             Files
           </Link>
         )}
-        <span className="mx-1 h-5 border-l" />
+        <span className="mx-1 h-5 border-l max-sm:hidden" />
         <label className="flex items-center gap-1 text-sm">
           Columns
           <select
@@ -210,23 +271,6 @@ export function EmulatorPage() {
             <option value="80">80</option>
             <option value="40">40</option>
             <option value="32">32</option>
-          </select>
-        </label>
-        <label className="flex items-center gap-1 text-sm">
-          Starts on
-          <select
-            className={select}
-            value={now.display}
-            disabled={!power}
-            title="Restarts the machine on this display"
-            onChange={(e) => {
-              emulator.setDisplay(e.currentTarget.value as "lcd" | "glcd" | "vdp");
-              giveKeys();
-            }}
-          >
-            <option value="lcd">LCD</option>
-            <option value="glcd">GLCD</option>
-            <option value="vdp">VDP</option>
           </select>
         </label>
         <Button
@@ -265,7 +309,7 @@ export function EmulatorPage() {
         >
           {now.running ? "Pause" : "Run"}
         </Button>
-        <span className="text-muted-foreground text-sm tabular-nums" data-testid="speed" data-window={now.speedWindow}>
+        <span className="text-muted-foreground text-sm tabular-nums max-sm:hidden" data-testid="speed" data-window={now.speedWindow}>
           {!power ? "" : now.running ? (now.mhz ? `${now.mhz} MHz` : "") : "paused"}
         </span>
         <div className="ml-auto flex items-center gap-2">
@@ -280,7 +324,7 @@ export function EmulatorPage() {
             </span>
           )}
           <span
-            className={`rounded-full border px-2 py-0.5 text-xs ${keys ? "border-emerald-600 text-emerald-700 dark:text-emerald-400" : "text-muted-foreground"}`}
+            className={`rounded-full border px-2 py-0.5 text-xs max-sm:hidden ${keys ? "border-emerald-600 text-emerald-700 dark:text-emerald-400" : "text-muted-foreground"}`}
             data-testid="keys"
             title="Click a display to type on the TEC-1G"
           >
@@ -333,17 +377,16 @@ export function EmulatorPage() {
       <div
         ref={machine}
         tabIndex={-1}
-        className="grid gap-4 p-4 outline-none lg:grid-cols-[3fr_2fr]"
+        className="flex flex-col gap-3 p-4 outline-none lg:grid lg:grid-cols-[3fr_2fr] lg:items-start lg:gap-4"
         data-console={now.console}
         onKeyDownCapture={hint ? dropHint : undefined}
       >
-        <section className="displays flex flex-col gap-3" aria-label="Displays">
-          {/* The main spot: the GLCD or the VDP, whichever was used last. */}
-          <div ref={mainSpot} data-testid="main-spot" />
+        {/* The left column: the GLCD and the VDP. On a phone the columns open into one, the LCD first. */}
+        <div className="contents lg:flex lg:flex-col lg:gap-3">
           <div
             ref={el.touchkeys}
             data-testid="touchkeys"
-            className="touchkeys"
+            className="touchkeys order-0"
             role="toolbar"
             aria-label="Keys a phone keyboard lacks"
           >
@@ -369,25 +412,37 @@ export function EmulatorPage() {
               →
             </button>
           </div>
-          {/* The side spot: the other of the two. */}
-          <div ref={sideSpot} data-testid="side-spot" className="grid grid-cols-2 items-start gap-3" />
-        </section>
+          {order.map((d, i) => (
+            <PaneBox
+              key={d}
+              {...(d === "glcd" ? pane("glcd", "GLCD") : pane("vdp", "VDP"))}
+              className={i === 0 ? "order-2" : "order-3 lg:w-1/2"}
+            >
+              <div ref={d === "glcd" ? glcdSpot : vdpSpot} data-testid={`${d}-spot`} />
+            </PaneBox>
+          ))}
+        </div>
 
-        <div className="flex flex-col gap-4">
-          <section className="board flex flex-col gap-3 rounded-lg p-3" aria-label="TEC-1G front panel">
-            {hint && power && now.console === "lcd" && (
-              <p data-testid="hint" className="rounded bg-white/90 px-2 py-1 text-sm text-black">
-                Click the LCD, then type <code>DIR</code> and press Enter.
-              </p>
-            )}
-            <div ref={lcdSpot} data-testid="lcd-spot" />
-            <div ref={el.digits} className="digits" />
-            <div ref={el.leds} className="leds self-start" aria-label="8 by 8 RGB LEDs" />
-            <div ref={el.latch} className="latch" />
-          </section>
-
-          <section aria-label="Serial console">
-            <h2 className="mb-1 text-sm font-medium">Serial</h2>
+        <div className="contents lg:flex lg:flex-col lg:gap-4">
+          <PaneBox {...pane("lcd", "LCD")} className="order-1">
+            <div className="board flex flex-col gap-3 rounded-lg p-3">
+              {hint && power && now.console === "lcd" && (
+                <p data-testid="hint" className="rounded bg-white/90 px-2 py-1 text-sm text-black">
+                  Click the LCD, then type <code>DIR</code> and press Enter.
+                </p>
+              )}
+              <div ref={lcdSpot} data-testid="lcd-spot" />
+            </div>
+          </PaneBox>
+          <PaneBox {...pane("panel", "Front panel")} className="order-4">
+            <section className="board flex flex-col gap-3 rounded-lg p-3" aria-label="TEC-1G front panel">
+              <div ref={el.digits} className="digits" />
+              <div ref={el.leds} className="leds self-start" aria-label="8 by 8 RGB LEDs" />
+              <div ref={el.latch} className="latch" />
+            </section>
+          </PaneBox>
+          <PaneBox {...pane("serial", "Serial")} className="order-5">
+            <h2 className="mb-1 hidden text-sm font-medium lg:block">Serial</h2>
             <pre
               ref={el.serial}
               data-testid="serial"
@@ -395,7 +450,7 @@ export function EmulatorPage() {
               tabIndex={0}
               aria-label="Serial terminal: click to type"
             />
-          </section>
+          </PaneBox>
         </div>
       </div>
       <textarea
