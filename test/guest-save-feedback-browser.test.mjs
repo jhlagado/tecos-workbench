@@ -64,39 +64,41 @@ test('a paused guest has pending data while its already stored card remains save
   };
   try {
     await page.waitForFunction(() => globalThis.tecos?.screen().some(line => /^A:SYSTEM>\s*$/.test(line)), null, { timeout: 60_000 });
-    await page.waitForFunction(() => document.querySelector('[data-testid=saving]').textContent === 'Saved in this browser');
-    await page.waitForFunction(() => /^Guest cache: (?:last check: )?0 pending blocks$/.test(document.querySelector('[data-testid=guest]').textContent));
+    await page.waitForFunction(() => document.querySelector('[data-testid=saving]').textContent === 'Saved');
+    await page.waitForFunction(() => /^Guest cache: (?:last check: )?0 pending blocks$/.test(globalThis.tecos.guest()));
     const before = await downloadImage(page);
     retainImage('before.img', before);
-    facts.push({ phase: 'baseline', guest: await page.getByTestId('guest').textContent(), browser: await page.getByTestId('saving').textContent(), image: sha(before) });
+    facts.push({ phase: 'baseline', guest: await page.evaluate(() => globalThis.tecos.guest()), browser: await page.getByTestId('saving').textContent(), image: sha(before) });
     assert.deepEqual(before.subarray(block * 512, (block + 1) * 512), new Uint8Array(512));
     await page.click('[data-testid=vdp]'); await page.keyboard.type('obsprobe\n');
     const expectedPending = 'Guest cache: last check: 1 pending blocks';
-    await page.waitForFunction(expected => document.querySelector('[data-testid=guest]').textContent === expected, expectedPending, { timeout: 30_000 });
-    facts.push({ phase: 'new pending', guest: await page.getByTestId('guest').textContent() });
+    await page.waitForFunction(expected => globalThis.tecos.guest() === expected, expectedPending, { timeout: 30_000 });
+    facts.push({ phase: 'new pending', guest: await page.evaluate(() => globalThis.tecos.guest()) });
     await page.getByTestId('pause').click(); assert.equal(await page.getByTestId('pause').textContent(), 'Run');
-    await page.waitForFunction(() => document.querySelector('[data-testid=saving]').textContent === 'Saved in this browser');
-    facts.push({ phase: 'paused', guest: await page.getByTestId('guest').textContent(), browser: await page.getByTestId('saving').textContent(), pause: await page.getByTestId('pause').textContent() });
-    assert.equal(await page.getByTestId('guest').textContent(), expectedPending);
+    await page.waitForFunction(() => document.querySelector('[data-testid=saving]').textContent === 'Saved');
+    facts.push({ phase: 'paused', guest: await page.evaluate(() => globalThis.tecos.guest()), browser: await page.getByTestId('saving').textContent(), pause: await page.getByTestId('pause').textContent() });
+    assert.equal(await page.evaluate(() => globalThis.tecos.guest()), expectedPending);
     await page.waitForTimeout(2200); // Remain paused longer than the configured autosave interval.
     const saved = await storedSummary(page, block), downloaded = await downloadImage(page);
     retainImage('after.img', downloaded);
-    facts.push({ phase: 'after interval and download', guest: await page.getByTestId('guest').textContent(), browser: await page.getByTestId('saving').textContent(), saved, downloaded: sha(downloaded) });
+    facts.push({ phase: 'after interval and download', guest: await page.evaluate(() => globalThis.tecos.guest()), browser: await page.getByTestId('saving').textContent(), saved, downloaded: sha(downloaded) });
     assert.equal(saved.sha256, sha(downloaded)); assert.equal(saved.bytes, downloaded.length);
     assert.deepEqual(downloaded, before, 'no OS call or browser action committed the pending RAM record');
     assert.deepEqual(saved.block, [...new Uint8Array(512)]);
     assert.deepEqual(downloaded.subarray(block * 512, (block + 1) * 512), new Uint8Array(512));
-    assert.equal(await page.getByTestId('guest').textContent(), expectedPending);
-    assert.equal(await page.getByTestId('saving').textContent(), 'Saved in this browser');
-    const recovery = page.getByTestId('recover-shell'); await recovery.locator('summary').click();
-    assert.equal(await recovery.locator('pre').isVisible(), true);
-    assert.match(await recovery.locator('pre').textContent(), /CD A:SYSTEM/);
-    facts.push({ phase: 'visible recovery', commands: await recovery.locator('pre').textContent() });
+    assert.equal(await page.evaluate(() => globalThis.tecos.guest()), expectedPending);
+    assert.equal(await page.getByTestId('saving').textContent(), 'Saved');
+    await page.getByTestId('help').click();
+    const recovery = page.getByRole('menu').getByText('Shell gone?');
+    assert.equal(await recovery.isVisible(), true);
+    assert.match(await recovery.textContent(), /CD A:SYSTEM/);
+    facts.push({ phase: 'visible recovery', commands: await recovery.textContent() });
+    await page.keyboard.press('Escape');
     assert.deepEqual(errors, []);
     success = true;
   } finally {
     try {
-      facts.push({ phase: 'final page', guest: await page.getByTestId('guest').textContent(),
+      facts.push({ phase: 'final page', guest: await page.evaluate(() => globalThis.tecos.guest()),
         browser: await page.getByTestId('saving').textContent(), pause: await page.getByTestId('pause').textContent(),
         screen: await page.evaluate(() => globalThis.tecos?.screen() ?? []) });
       if (artifacts) await page.screenshot({ path: join(artifacts, 'page.png'), fullPage: true });

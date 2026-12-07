@@ -4,7 +4,7 @@
 // to the Workbench: a card's changes saved before another goes in, an old
 // machine fenced off from the new card, a change to the running card made
 // whole or not at all and only at Tecos's prompt, the width and display kept
-// between visits, and saving that says when it keeps failing.
+// between visits, and saving that says when it fails again.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -447,7 +447,7 @@ test("each width chosen is kept for the next visit and prepares the card, even w
 
 // ---- Saving
 
-test("the card is saved one save at a time, and after three failures the page says saving keeps failing", async () => {
+test("the card is saved one save at a time, and after three failures the page says it again", async () => {
   const held = gate();
   let calls = 0;
   let fail = false;
@@ -472,12 +472,13 @@ test("the card is saved one save at a time, and after three failures the page sa
   for (let i = 1; i <= 3; i += 1) {
     h.persistence.dirty();
     await h.autosave();
-    assert.match(h.emulator.snapshot().saving, i < 3 ? /^Card not saved in this browser: quota exceeded/ : /^Card not saved in this browser: saving keeps failing: quota exceeded/);
+    assert.equal(h.emulator.snapshot().saving, "Not saved");
+    assert.match(h.emulator.snapshot().saveFailure, i < 3 ? /^The card isn't saved in this browser: quota exceeded\./ : /^The card isn't saved in this browser, again: quota exceeded\./);
   }
   fail = false;
   h.persistence.dirty();
   await h.autosave();
-  assert.equal(h.emulator.snapshot().saving, "Saved in this browser", "saved once storage works");
+  assert.equal(h.emulator.snapshot().saving, "Saved", "saved once storage works");
 });
 
 test("a change made during an autosave is saved after it, so the library ends with the change", async () => {

@@ -27,7 +27,8 @@ const STUBS = {
     export const provideRunningImage = (...a) => h().store.provideRunningImage(...a);
     export const readImage = (...a) => h().store.readImage(...a);
     export const saveRun = (...a) => h().store.saveRun(...a);`,
-  "@/tecos/card": `export const starterCard = (...a) => globalThis.__harness.starterCard(...a);`,
+  "@/tecos/card": `export const starterCard = (...a) => globalThis.__harness.starterCard(...a);
+    export const starterRecipe = (...a) => globalThis.__harness.starterRecipe(...a);`,
   "@tecos/host/machine.mjs": `export class Machine { constructor(options) { return globalThis.__harness.createMachine(options); } }
     export const symbolsFromD8 = (d8) => new Map(d8.symbols.map((s) => [s.name, s.address]));`,
   "@tecos/host/card.mjs": `export const needsStarter = (...a) => globalThis.__harness.needsStarter(...a);
@@ -143,8 +144,8 @@ export function stubLibrary(cards, { save = async () => {}, read = async (id) =>
 
 /**
  * A fresh copy of the emulator module. OVERRIDES replace the stand-ins:
- * store, createMachine, prepareCard, needsStarter, starterCard, observer,
- * localStorage. Gives the module's exports, its internals, and the timers it
+ * store, createMachine, prepareCard, needsStarter, starterRecipe, starterCard,
+ * observer, localStorage. Gives the module's exports, its internals, and the timers it
  * set: intervals, by function, and animation frames, which don't run on their own.
  */
 export async function emulatorHarness(overrides = {}) {
@@ -157,6 +158,7 @@ export async function emulatorHarness(overrides = {}) {
     createMachine: stubMachine,
     prepareCard: () => ({ changed: false, problem: null, note: null }),
     needsStarter: () => false,
+    starterRecipe: async () => null,
     starterCard: async () => {
       throw new Error("no starter card in this test");
     },

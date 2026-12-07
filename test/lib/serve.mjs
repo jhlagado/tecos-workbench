@@ -49,6 +49,9 @@ export function serve(options = {}) {
   return new Promise((ok) => server.listen(0, "127.0.0.1", () => ok(server)));
 }
 
+/** Every pane on the Emulator page open, so tests can see and click each display. */
+export const ALL_OPEN = { lcd: true, glcd: true, vdp: true, panel: true, serial: true };
+
 /**
  * Put IMAGE in the library as the card used last, choose DISPLAY and WIDTH
  * for the emulator, and open the Workbench at ROUTE (the Emulator page unless
@@ -66,9 +69,10 @@ export async function open(browser, url, image, display, width, { setup, reuseSe
   const planter = await context.newPage();
   await planter.goto(`${url}__test_setup__`); // Set the origin without running the application.
   await planter.evaluate(
-    async ([display, width, name, card]) => {
+    async ([display, width, name, card, panes]) => {
       localStorage.setItem(`${name}.display`, display);
       localStorage.setItem(`${name}.width`, width);
+      localStorage.setItem(`${name}.panes`, JSON.stringify(panes));
       const bytes = await fetch("planted.img").then((r) => r.arrayBuffer());
       await new Promise((ok, no) => {
         const r = indexedDB.open(name, 1);
@@ -89,7 +93,7 @@ export async function open(browser, url, image, display, width, { setup, reuseSe
         };
       });
     },
-    [display, width, LIBRARY, PLANTED],
+    [display, width, LIBRARY, PLANTED, ALL_OPEN],
   );
   if (reuseSetupPage) {
     if (!serverSeed) await context.unroute(plantedUrl, plant);

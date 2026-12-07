@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { LIBRARY } from "./serve.mjs";
+import { ALL_OPEN, LIBRARY } from "./serve.mjs";
 
 const byTest = (page, id) => page.locator(`[data-testid=${id}]`);
 
@@ -15,12 +15,14 @@ export const prompt = (page, name = "SYSTEM", timeout = 60_000) =>
 
 /**
  * Start the Emulator page on the VDP, whose text globalThis.tecos.screen()
- * reads, unless a display was chosen: a first visit starts on the LCD.
+ * reads, unless a display was chosen: a first visit starts on the LCD. Every
+ * pane starts open unless the page has saved its own.
  */
 export const startOnVdp = (page) =>
-  page.addInitScript((key) => {
-    if (!localStorage.getItem(key)) localStorage.setItem(key, "vdp");
-  }, `${LIBRARY}.display`);
+  page.addInitScript(([name, panes]) => {
+    if (!localStorage.getItem(`${name}.display`)) localStorage.setItem(`${name}.display`, "vdp");
+    if (!localStorage.getItem(`${name}.panes`)) localStorage.setItem(`${name}.panes`, JSON.stringify(panes));
+  }, [LIBRARY, ALL_OPEN]);
 
 /** The screen's lines, as globalThis.tecos.screen() reads them. */
 export const screen = (page) => page.evaluate(() => globalThis.tecos.screen().map((l) => l.trimEnd()));
@@ -42,10 +44,10 @@ export async function cardPage(page, id) {
   await page.getByRole("region", { name: "Volumes" }).waitFor();
 }
 
-/** The Emulator page's drives line: "A: SYSTEM   B: WORK". */
-export const drives = (page) => byTest(page, "drives").textContent();
+/** The Emulator page's drives, as the Files link's title gives them: "A: SYSTEM  B: WORK". */
+export const drives = (page) => byTest(page, "drives").getAttribute("title");
 export const waitForDrives = (page, pattern, timeout = 60_000) =>
-  page.waitForFunction((source) => new RegExp(source).test(document.querySelector("[data-testid=drives]")?.textContent ?? ""), pattern.source, { timeout });
+  page.waitForFunction((source) => new RegExp(source).test(document.querySelector("[data-testid=drives]")?.title ?? ""), pattern.source, { timeout });
 
 /** The serial terminal's text. */
 export const serial = (page) => byTest(page, "serial").textContent();

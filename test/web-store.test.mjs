@@ -1,6 +1,6 @@
 // The library in Chromium when browser storage fails. While a card runs and
 // its saves fail, the Emulator page keeps the card's changes, says it isn't
-// saved and, after three failures, that saving keeps failing; once storage
+// saved and, after three failures, that it failed again; once storage
 // works the changes are saved. A card in the library that won't read, or isn't
 // a Tecos card, isn't started: the page says why and the card is left as it
 // was, with no new version. The library's own layer is tested in Node in
@@ -45,15 +45,16 @@ test("the Emulator page keeps changes it couldn't save, says so, and saves them 
     });
   const { context, page, errors, id } = await open(browser, url, await card(), "vdp", "40", { setup });
   await prompt(page);
-  await page.waitForFunction(() => document.querySelector("[data-testid=saving]")?.textContent === "Saved in this browser");
+  await page.waitForFunction(() => document.querySelector("[data-testid=saving]")?.textContent === "Saved");
   const tries = await page.evaluate(() => ((window.failSaves = true), window.saveTries));
   await type(page, "del times.bas\n");
-  await page.waitForFunction(() => /^Card not saved in this browser/.test(document.querySelector("[data-testid=saving]").textContent), null, { timeout: 30_000 });
+  await page.waitForFunction(() => document.querySelector("[data-testid=saving]").textContent === "Not saved", null, { timeout: 30_000 });
+  await page.waitForFunction(() => /^The card isn't saved in this browser/.test(document.querySelector("[role=alert]")?.textContent ?? ""), null, { timeout: 30_000 });
   await page.waitForFunction((n) => window.saveTries >= n + 3, tries, { timeout: 30_000 });
-  await page.waitForFunction(() => /saving keeps failing/.test(document.querySelector("[data-testid=saving]").textContent), null, { timeout: 30_000 });
-  assert.match(await saving(page), /^Card not saved in this browser: saving keeps failing: .*Changes remain in memory/);
+  await page.waitForFunction(() => /^The card isn't saved in this browser, again: /.test(document.querySelector("[role=alert]")?.textContent ?? ""), null, { timeout: 30_000 });
+  assert.equal(await saving(page), "Not saved");
   await page.evaluate(() => (window.failSaves = false));
-  await page.waitForFunction(() => document.querySelector("[data-testid=saving]").textContent === "Saved in this browser", null, { timeout: 30_000 });
+  await page.waitForFunction(() => document.querySelector("[data-testid=saving]").textContent === "Saved", null, { timeout: 30_000 });
   const image = await storedImage(page, id);
   const v = findVolume(parseContainer(image), "A");
   assert.equal(new CpmVolume(volumePayload(image, v), v.g).find("TIMES.BAS"), undefined, "DEL's change saved once storage worked");

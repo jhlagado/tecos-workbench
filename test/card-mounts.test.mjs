@@ -27,14 +27,14 @@ async function start(t) {
 test("CD C:GAMES shows C: GAMES in the drives line and the volumes, and Power cycle gives the card's own drives again", { timeout: 180_000 }, async (t) => {
   const { context, page, errors, id } = await start(t);
   await prompt(page);
-  assert.equal(await drives(page), "A: SYSTEM   B: WORK", "the card's own drives");
+  assert.equal(await drives(page), "A: SYSTEM  B: WORK", "the card's own drives");
   await cardPage(page, id);
   assert.deepEqual(await volumes(page), OWN);
 
   await emulatorPage(page);
   await type(page, "cd c:games\n");
   await waitForDrives(page, /C: GAMES/);
-  assert.equal(await drives(page), "A: SYSTEM   B: WORK   C: GAMES", "GAMES on C:");
+  assert.equal(await drives(page), "A: SYSTEM  B: WORK  C: GAMES", "GAMES on C:");
   await cardPage(page, id);
   assert.deepEqual(await volumes(page), ["A: SYSTEM", "B: WORK", "ASM", "BASIC", "MON3", "C: GAMES"]);
   await chooseVolume(page, "GAMES");
@@ -47,7 +47,7 @@ test("CD C:GAMES shows C: GAMES in the drives line and the volumes, and Power cy
   await page.getByTestId("pause").click();
   assert.equal(await page.getByTestId("pause").textContent(), "Run");
   await page.getByRole("button", { name: "Power cycle", exact: true }).click();
-  await page.waitForFunction(() => document.querySelector("[data-testid=drives]")?.textContent === "A: SYSTEM   B: WORK", null, { timeout: 60_000 });
+  await page.waitForFunction(() => document.querySelector("[data-testid=drives]")?.title === "A: SYSTEM  B: WORK", null, { timeout: 60_000 });
   await cardPage(page, id);
   assert.deepEqual(await volumes(page), OWN, "the card's own drives while paused");
   await chooseVolume(page, "GAMES");
@@ -55,7 +55,7 @@ test("CD C:GAMES shows C: GAMES in the drives line and the volumes, and Power cy
   await emulatorPage(page);
   await page.getByTestId("pause").click();
   await prompt(page);
-  assert.equal(await drives(page), "A: SYSTEM   B: WORK", "the card's own drives after Power cycle");
+  assert.equal(await drives(page), "A: SYSTEM  B: WORK", "the card's own drives after Power cycle");
   assert.deepEqual(errors, []);
   await context.close();
 });

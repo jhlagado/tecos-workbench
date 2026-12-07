@@ -1026,4 +1026,5 @@ export function detach() {
 globalThis.tecos = {
   screen: () => state.machine?.screen() ?? [],
   glcd: () => Array.from(state.machine?.tec1g.state.display.glcdCtrl?.glcd ?? []),
+  guest: guestText,
 };

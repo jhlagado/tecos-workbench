@@ -154,7 +154,7 @@ export async function legacyCardUpgrade(t) {
   // Later startup output remains visible.
   assert.ok(rows.some((l) => /^A:SYSTEM>USER 0\s*$/.test(l)), `the startup file's other line ran:\n${rows.join("\n")}`);
   assert.ok(!rows.some((l) => /PICO\.SVC/.test(l)), `and not PICO.SVC's:\n${rows.join("\n")}`);
-  await upgraded.page.waitForFunction(() => document.querySelector("[data-testid=saving]")?.textContent === "Saved in this browser", null, { timeout: 30_000 });
+  await upgraded.page.waitForFunction(() => document.querySelector("[data-testid=saving]")?.textContent === "Saved", null, { timeout: 30_000 });
   const stored = async () => (await storedSha(upgraded.page)) === sha(want);
   for (let i = 0; i < 20 && !(await stored()); i += 1) await upgraded.page.waitForTimeout(500);
   assert.ok(await stored(), "the stored card is Node's prepared card, byte for byte");
@@ -164,10 +164,14 @@ export async function legacyCardUpgrade(t) {
   const drv = await driverCard();
   // The GLCD's console is the ROM's and
   // needs no file, so the VDP is the
-  // display a .DRV card can't drive.
+  // display a .DRV card can't drive. The
+  // starter card would give it VDP.SVC,
+  // so it is refused only when the
+  // starter card can't be fetched.
   const words = cardProblem(drv, "tms");
   assert.match(words ?? "", /older Tecos: this ROM doesn't load GLCD\.DRV/, "Node's reading");
-  const refused = await open(browser, url, drv, "vdp", "80");
+  const noStarter = (context) => context.route(`${url}starter/recipe.json`, (route) => route.abort());
+  const refused = await open(browser, url, drv, "vdp", "80", { setup: noStarter });
   await refused.page.waitForFunction((w) => document.querySelector("[data-testid=serial]")?.textContent.includes(`[${w}]`), words, { timeout: 60_000 });
   assert.deepEqual(refused.errors, []);
   await refused.context.close();
@@ -277,7 +281,7 @@ export async function missingStarterRecovery(t) {
   const old = await preShellCard();
   const setup = (context) => context.route(`${url}starter/recipe.json`, (route) => route.abort());
   const opened = await open(browser, url, old, "vdp", "40", { setup });
-  await noteThenPrompt(opened.page, "This card is from before the shell, and the Workbench couldn't build the starter card to add the shell to it, so it boots without the shell. The next power-on tries again.");
+  await noteThenPrompt(opened.page, "This card is from an older starter card, and the Workbench couldn't build the current one to bring its files up to date, so it boots with its own. The next power-on tries again.");
   await opened.page.click("[data-testid=vdp]");
   await opened.page.keyboard.type("services\n");
   await opened.page.waitForFunction(() => globalThis.tecos.screen().some((l) => /SERVICES\?/.test(l)), null, { timeout: 60_000 });
