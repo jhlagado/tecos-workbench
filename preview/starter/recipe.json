@@ -114,8 +114,8 @@
           "name": "TBUG.SVC",
           "url": "files/TBUG.SVC",
           "drive": "SYSTEM",
-          "bytes": 10328,
-          "sha256": "182aa836807aff7d82fff3c063eab497a1b9f6f3a65057632e70570dd1a27285"
+          "bytes": 10321,
+          "sha256": "f5093fb692b87e56901bca1c7413d22f0f47456a66a0fb36e05771bd6e691663"
         }
       ]
     },
@@ -338,8 +338,8 @@
           "name": "TBUG.SVC",
           "url": "files/TBUG.SVC",
           "drive": "ASM",
-          "bytes": 10328,
-          "sha256": "182aa836807aff7d82fff3c063eab497a1b9f6f3a65057632e70570dd1a27285"
+          "bytes": 10321,
+          "sha256": "f5093fb692b87e56901bca1c7413d22f0f47456a66a0fb36e05771bd6e691663"
         }
       ]
     },
@@ -534,8 +534,8 @@
           "name": "TBUG.SVC",
           "url": "files/TBUG.SVC",
           "drive": "BASIC",
-          "bytes": 10328,
-          "sha256": "182aa836807aff7d82fff3c063eab497a1b9f6f3a65057632e70570dd1a27285"
+          "bytes": 10321,
+          "sha256": "f5093fb692b87e56901bca1c7413d22f0f47456a66a0fb36e05771bd6e691663"
         }
       ]
     },
@@ -772,8 +772,8 @@
           "name": "TBUG.SVC",
           "url": "files/TBUG.SVC",
           "drive": "MON3",
-          "bytes": 10328,
-          "sha256": "182aa836807aff7d82fff3c063eab497a1b9f6f3a65057632e70570dd1a27285"
+          "bytes": 10321,
+          "sha256": "f5093fb692b87e56901bca1c7413d22f0f47456a66a0fb36e05771bd6e691663"
         }
       ]
     },
@@ -968,8 +968,8 @@
           "name": "TBUG.SVC",
           "url": "files/TBUG.SVC",
           "drive": "GAMES",
-          "bytes": 10328,
-          "sha256": "182aa836807aff7d82fff3c063eab497a1b9f6f3a65057632e70570dd1a27285"
+          "bytes": 10321,
+          "sha256": "f5093fb692b87e56901bca1c7413d22f0f47456a66a0fb36e05771bd6e691663"
         }
       ]
     },
