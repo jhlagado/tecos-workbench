@@ -1,9 +1,9 @@
 {
   "schema": "tecos-file-recipe-v1",
   "id": "starter",
-  "revision": "41",
+  "revision": "42",
   "name": "Tecos starter",
-  "instruction": "A: holds SYSTEM, the volume for the first chapters. CD ? lists the volumes; CD NAME puts one on the drive you are on and CD A:NAME on A: (CD A:ASM, CD A:BASIC, CD A:MON3 or CD A:GAMES), and CD A:SYSTEM brings this one back. Every A: volume has the shell, TED, VDP.SVC, GLCD.SVC and the TBUG debugger. The 20 x 4 LCD is the console until STARTUP.CMD loads a display: VDP.SVC where there is a VDP, else GLCD.SVC where there is a GLCD; CON LCD, CON GLCD and CON VDP change it. B: (WORK) is your work disk: type B:, copy an example and its includes there (COPY A:SAMPLE.ASM B:, then COPY A:DIGTONE.INC B:) and build and run it there; programs come from A:. C: and D: are spare drives: CD C:NAME or CD D:NAME puts a volume on one. At A:SYSTEM>, TAS SAMPLE then SAMPLE builds and runs a first program, BAZC TIMES then TIMES one in BASIC, and TED SAMPLE.ASM or TED TIMES.BAS reads one. On GAMES, CAVERNS plays the adventure (TYPE CAVERNS.TXT for instructions), BOUNCE plays a game on the VDP (tap W/A/S/D or the arrow keys, Q to quit; where VDP.SVC is not loaded, type VDP.SVC first). On BASIC, BAZC CAVERNS and BAZC BOUNCE rebuild them. On ASM, TAS DEMO then DEMO shows the hardware (TED DEMO.ASM to read it). On MON3, TAS M3DEMO DEMO.BIN builds the demo for 5000h. TAS HELLO3 HELLO3.BIN builds the LCD example and TAS SNAKE9 SNAKE9.BIN rebuilds Snake9. MON3.SVC then TBUG DEMO.BIN 5000 debugs the demo, and MRUN runs a MON-3 BIN or HEX file under MON3.SVC. Pending block writes get priority at OS calls and key waits. Acknowledged data stays in RAM for retry if its card write fails. Follow the program’s normal Save workflow and resolve write errors; browser saving is separate. Power off (Power cycle on the page) gives the card's own drives again.",
+  "instruction": "A: holds SYSTEM, the volume for the first chapters. CD ? lists the volumes; CD NAME puts one on the drive you are on and CD A:NAME on A: (CD A:ASM, CD A:BASIC, CD A:MON3 or CD A:GAMES), and CD A:SYSTEM brings this one back. Every A: volume has the shell, TED, VDP.SVC, GLCD.SVC, the TBUG debugger and the TEA editor-assembler with its exporter, TEAX.SVC. The 20 x 4 LCD is the console until STARTUP.CMD loads a display: VDP.SVC where there is a VDP, else GLCD.SVC where there is a GLCD; CON LCD, CON GLCD and CON VDP change it. B: (WORK) is your work disk: type B:, copy an example and its includes there (COPY A:SAMPLE.ASM B:, then COPY A:DIGTONE.INC B:) and build and run it there; programs come from A:. C: and D: are spare drives: CD C:NAME or CD D:NAME puts a volume on one. At A:SYSTEM>, TAS SAMPLE then SAMPLE builds and runs a first program, BAZC TIMES then TIMES one in BASIC, and TED SAMPLE.ASM or TED TIMES.BAS reads one. On GAMES, CAVERNS plays the adventure (TYPE CAVERNS.TXT for instructions), BOUNCE plays a game on the VDP (tap W/A/S/D or the arrow keys, Q to quit; where VDP.SVC is not loaded, type VDP.SVC first). On BASIC, BAZC CAVERNS and BAZC BOUNCE rebuild them. On ASM, TAS DEMO then DEMO shows the hardware (TED DEMO.ASM to read it). On MON3, TAS M3DEMO DEMO.BIN builds the demo for 5000h. TAS HELLO3 HELLO3.BIN builds the LCD example and TAS SNAKE9 SNAKE9.BIN rebuilds Snake9. MON3.SVC then TBUG DEMO.BIN 5000 debugs the demo, and MRUN runs a MON-3 BIN or HEX file under MON3.SVC. Pending block writes get priority at OS calls and key waits. Acknowledged data stays in RAM for retry if its card write fails. Follow the program’s normal Save workflow and resolve write errors; browser saving is separate. Power off (Power cycle on the page) gives the card's own drives again.",
   "profile": "tecos",
   "drives": 4,
   "volumes": [
@@ -114,8 +114,8 @@
           "name": "TBUG.SVC",
           "url": "files/TBUG.SVC",
           "drive": "SYSTEM",
-          "bytes": 10321,
-          "sha256": "f5093fb692b87e56901bca1c7413d22f0f47456a66a0fb36e05771bd6e691663"
+          "bytes": 11116,
+          "sha256": "73067db12efb78183d99a6ed89a7da0562f4975883612d0e1ec0c59053bc7862"
         }
       ]
     },
@@ -128,8 +128,36 @@
           "name": "TBUG.HLP",
           "url": "files/TBUG.HLP",
           "drive": "SYSTEM",
-          "bytes": 4224,
-          "sha256": "c5357107b858c2d49c25eb8a938242eeb7a733267abc9fc40271b855a62314ed"
+          "bytes": 4480,
+          "sha256": "8f00b747d497786458560512e5a2419cbd8a4ee3a98e8a26bc24735a97cd25d2"
+        }
+      ]
+    },
+    {
+      "id": "system-tea-svc",
+      "name": "TEA.SVC",
+      "description": "TEA, the editor-assembler on the LCD: TEA.SVC NAME opens NAME.TEA, or makes it; F9 writes NAME.COM, F5 runs it",
+      "files": [
+        {
+          "name": "TEA.SVC",
+          "url": "files/TEA.SVC",
+          "drive": "SYSTEM",
+          "bytes": 12594,
+          "sha256": "b29d31eb9bad50a57f273c70fd9f8e42624fe1e2d588f89343e2b0379cea9df8"
+        }
+      ]
+    },
+    {
+      "id": "system-teax-svc",
+      "name": "TEAX.SVC",
+      "description": "TEA's exporter: TEAX.SVC NAME writes NAME.ASM for TAS and NAME.TBG for TBUG from the project NAME.TEA; TEAX.SVC NAME.COM makes the project from a TAS build",
+      "files": [
+        {
+          "name": "TEAX.SVC",
+          "url": "files/TEAX.SVC",
+          "drive": "SYSTEM",
+          "bytes": 13056,
+          "sha256": "5bc23ec8dd550baf055d1456e9ea0c3dde3c9bcddf55a7d1c7eb7a74057be4b9"
         }
       ]
     },
@@ -142,8 +170,8 @@
           "name": "TAS.COM",
           "url": "files/TAS.COM",
           "drive": "SYSTEM",
-          "bytes": 11173,
-          "sha256": "570b76704691d59b86bbfc557a568457e3fcba91d03c04bf6b645cba8dc3be0d"
+          "bytes": 13911,
+          "sha256": "d9343acb15d7b90e63702386b25e5c301e3f0a210f741b4dc2948a118e575097"
         }
       ]
     },
@@ -338,8 +366,8 @@
           "name": "TBUG.SVC",
           "url": "files/TBUG.SVC",
           "drive": "ASM",
-          "bytes": 10321,
-          "sha256": "f5093fb692b87e56901bca1c7413d22f0f47456a66a0fb36e05771bd6e691663"
+          "bytes": 11116,
+          "sha256": "73067db12efb78183d99a6ed89a7da0562f4975883612d0e1ec0c59053bc7862"
         }
       ]
     },
@@ -352,8 +380,36 @@
           "name": "TBUG.HLP",
           "url": "files/TBUG.HLP",
           "drive": "ASM",
-          "bytes": 4224,
-          "sha256": "c5357107b858c2d49c25eb8a938242eeb7a733267abc9fc40271b855a62314ed"
+          "bytes": 4480,
+          "sha256": "8f00b747d497786458560512e5a2419cbd8a4ee3a98e8a26bc24735a97cd25d2"
+        }
+      ]
+    },
+    {
+      "id": "asm-tea-svc",
+      "name": "TEA.SVC",
+      "description": "TEA, the editor-assembler on the LCD: TEA.SVC NAME opens NAME.TEA, or makes it; F9 writes NAME.COM, F5 runs it",
+      "files": [
+        {
+          "name": "TEA.SVC",
+          "url": "files/TEA.SVC",
+          "drive": "ASM",
+          "bytes": 12594,
+          "sha256": "b29d31eb9bad50a57f273c70fd9f8e42624fe1e2d588f89343e2b0379cea9df8"
+        }
+      ]
+    },
+    {
+      "id": "asm-teax-svc",
+      "name": "TEAX.SVC",
+      "description": "TEA's exporter: TEAX.SVC NAME writes NAME.ASM for TAS and NAME.TBG for TBUG from the project NAME.TEA; TEAX.SVC NAME.COM makes the project from a TAS build",
+      "files": [
+        {
+          "name": "TEAX.SVC",
+          "url": "files/TEAX.SVC",
+          "drive": "ASM",
+          "bytes": 13056,
+          "sha256": "5bc23ec8dd550baf055d1456e9ea0c3dde3c9bcddf55a7d1c7eb7a74057be4b9"
         }
       ]
     },
@@ -366,8 +422,8 @@
           "name": "TAS.COM",
           "url": "files/TAS.COM",
           "drive": "ASM",
-          "bytes": 11173,
-          "sha256": "570b76704691d59b86bbfc557a568457e3fcba91d03c04bf6b645cba8dc3be0d"
+          "bytes": 13911,
+          "sha256": "d9343acb15d7b90e63702386b25e5c301e3f0a210f741b4dc2948a118e575097"
         }
       ]
     },
@@ -534,8 +590,8 @@
           "name": "TBUG.SVC",
           "url": "files/TBUG.SVC",
           "drive": "BASIC",
-          "bytes": 10321,
-          "sha256": "f5093fb692b87e56901bca1c7413d22f0f47456a66a0fb36e05771bd6e691663"
+          "bytes": 11116,
+          "sha256": "73067db12efb78183d99a6ed89a7da0562f4975883612d0e1ec0c59053bc7862"
         }
       ]
     },
@@ -548,8 +604,36 @@
           "name": "TBUG.HLP",
           "url": "files/TBUG.HLP",
           "drive": "BASIC",
-          "bytes": 4224,
-          "sha256": "c5357107b858c2d49c25eb8a938242eeb7a733267abc9fc40271b855a62314ed"
+          "bytes": 4480,
+          "sha256": "8f00b747d497786458560512e5a2419cbd8a4ee3a98e8a26bc24735a97cd25d2"
+        }
+      ]
+    },
+    {
+      "id": "basic-tea-svc",
+      "name": "TEA.SVC",
+      "description": "TEA, the editor-assembler on the LCD: TEA.SVC NAME opens NAME.TEA, or makes it; F9 writes NAME.COM, F5 runs it",
+      "files": [
+        {
+          "name": "TEA.SVC",
+          "url": "files/TEA.SVC",
+          "drive": "BASIC",
+          "bytes": 12594,
+          "sha256": "b29d31eb9bad50a57f273c70fd9f8e42624fe1e2d588f89343e2b0379cea9df8"
+        }
+      ]
+    },
+    {
+      "id": "basic-teax-svc",
+      "name": "TEAX.SVC",
+      "description": "TEA's exporter: TEAX.SVC NAME writes NAME.ASM for TAS and NAME.TBG for TBUG from the project NAME.TEA; TEAX.SVC NAME.COM makes the project from a TAS build",
+      "files": [
+        {
+          "name": "TEAX.SVC",
+          "url": "files/TEAX.SVC",
+          "drive": "BASIC",
+          "bytes": 13056,
+          "sha256": "5bc23ec8dd550baf055d1456e9ea0c3dde3c9bcddf55a7d1c7eb7a74057be4b9"
         }
       ]
     },
@@ -562,8 +646,8 @@
           "name": "TAS.COM",
           "url": "files/TAS.COM",
           "drive": "BASIC",
-          "bytes": 11173,
-          "sha256": "570b76704691d59b86bbfc557a568457e3fcba91d03c04bf6b645cba8dc3be0d"
+          "bytes": 13911,
+          "sha256": "d9343acb15d7b90e63702386b25e5c301e3f0a210f741b4dc2948a118e575097"
         }
       ]
     },
@@ -772,8 +856,8 @@
           "name": "TBUG.SVC",
           "url": "files/TBUG.SVC",
           "drive": "MON3",
-          "bytes": 10321,
-          "sha256": "f5093fb692b87e56901bca1c7413d22f0f47456a66a0fb36e05771bd6e691663"
+          "bytes": 11116,
+          "sha256": "73067db12efb78183d99a6ed89a7da0562f4975883612d0e1ec0c59053bc7862"
         }
       ]
     },
@@ -786,8 +870,36 @@
           "name": "TBUG.HLP",
           "url": "files/TBUG.HLP",
           "drive": "MON3",
-          "bytes": 4224,
-          "sha256": "c5357107b858c2d49c25eb8a938242eeb7a733267abc9fc40271b855a62314ed"
+          "bytes": 4480,
+          "sha256": "8f00b747d497786458560512e5a2419cbd8a4ee3a98e8a26bc24735a97cd25d2"
+        }
+      ]
+    },
+    {
+      "id": "mon3-tea-svc",
+      "name": "TEA.SVC",
+      "description": "TEA, the editor-assembler on the LCD: TEA.SVC NAME opens NAME.TEA, or makes it; F9 writes NAME.COM, F5 runs it",
+      "files": [
+        {
+          "name": "TEA.SVC",
+          "url": "files/TEA.SVC",
+          "drive": "MON3",
+          "bytes": 12594,
+          "sha256": "b29d31eb9bad50a57f273c70fd9f8e42624fe1e2d588f89343e2b0379cea9df8"
+        }
+      ]
+    },
+    {
+      "id": "mon3-teax-svc",
+      "name": "TEAX.SVC",
+      "description": "TEA's exporter: TEAX.SVC NAME writes NAME.ASM for TAS and NAME.TBG for TBUG from the project NAME.TEA; TEAX.SVC NAME.COM makes the project from a TAS build",
+      "files": [
+        {
+          "name": "TEAX.SVC",
+          "url": "files/TEAX.SVC",
+          "drive": "MON3",
+          "bytes": 13056,
+          "sha256": "5bc23ec8dd550baf055d1456e9ea0c3dde3c9bcddf55a7d1c7eb7a74057be4b9"
         }
       ]
     },
@@ -800,8 +912,8 @@
           "name": "TAS.COM",
           "url": "files/TAS.COM",
           "drive": "MON3",
-          "bytes": 11173,
-          "sha256": "570b76704691d59b86bbfc557a568457e3fcba91d03c04bf6b645cba8dc3be0d"
+          "bytes": 13911,
+          "sha256": "d9343acb15d7b90e63702386b25e5c301e3f0a210f741b4dc2948a118e575097"
         }
       ]
     },
@@ -968,8 +1080,8 @@
           "name": "TBUG.SVC",
           "url": "files/TBUG.SVC",
           "drive": "GAMES",
-          "bytes": 10321,
-          "sha256": "f5093fb692b87e56901bca1c7413d22f0f47456a66a0fb36e05771bd6e691663"
+          "bytes": 11116,
+          "sha256": "73067db12efb78183d99a6ed89a7da0562f4975883612d0e1ec0c59053bc7862"
         }
       ]
     },
@@ -982,8 +1094,36 @@
           "name": "TBUG.HLP",
           "url": "files/TBUG.HLP",
           "drive": "GAMES",
-          "bytes": 4224,
-          "sha256": "c5357107b858c2d49c25eb8a938242eeb7a733267abc9fc40271b855a62314ed"
+          "bytes": 4480,
+          "sha256": "8f00b747d497786458560512e5a2419cbd8a4ee3a98e8a26bc24735a97cd25d2"
+        }
+      ]
+    },
+    {
+      "id": "games-tea-svc",
+      "name": "TEA.SVC",
+      "description": "TEA, the editor-assembler on the LCD: TEA.SVC NAME opens NAME.TEA, or makes it; F9 writes NAME.COM, F5 runs it",
+      "files": [
+        {
+          "name": "TEA.SVC",
+          "url": "files/TEA.SVC",
+          "drive": "GAMES",
+          "bytes": 12594,
+          "sha256": "b29d31eb9bad50a57f273c70fd9f8e42624fe1e2d588f89343e2b0379cea9df8"
+        }
+      ]
+    },
+    {
+      "id": "games-teax-svc",
+      "name": "TEAX.SVC",
+      "description": "TEA's exporter: TEAX.SVC NAME writes NAME.ASM for TAS and NAME.TBG for TBUG from the project NAME.TEA; TEAX.SVC NAME.COM makes the project from a TAS build",
+      "files": [
+        {
+          "name": "TEAX.SVC",
+          "url": "files/TEAX.SVC",
+          "drive": "GAMES",
+          "bytes": 13056,
+          "sha256": "5bc23ec8dd550baf055d1456e9ea0c3dde3c9bcddf55a7d1c7eb7a74057be4b9"
         }
       ]
     },
@@ -996,8 +1136,8 @@
           "name": "TAS.COM",
           "url": "files/TAS.COM",
           "drive": "GAMES",
-          "bytes": 11173,
-          "sha256": "570b76704691d59b86bbfc557a568457e3fcba91d03c04bf6b645cba8dc3be0d"
+          "bytes": 13911,
+          "sha256": "d9343acb15d7b90e63702386b25e5c301e3f0a210f741b4dc2948a118e575097"
         }
       ]
     },
