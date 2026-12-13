@@ -119,6 +119,10 @@ const CTRL_LETTER = 35;
  */
 const FN_CHARS = { "}": 0x3e, "]": 0x11, "`": 0x0e, "~": 0x3f };
 
+// Runtime positions 21h–23h echo their index as ASCII.
+// Use the physical Shift combinations for !, " and #.
+const SHIFT_CHARS = { "!": 0x14, '"': 0x0e, "#": 0x16 };
+
 /** Back-tab, and key 9, the matrix's Tab, which Tecos makes back-tab with Shift. */
 const BACKTAB = "\x1b[Z", TAB_KEY = 9;
 
@@ -169,6 +173,7 @@ export function keyInput(e, matrix) {
   const held = (key, mod) => ({ text, via: "matrix", key, mod });
   if (matrix && text > "\0" && text < "\x1b" && e.key.length === 1) return held(CTRL_LETTER + text.charCodeAt(0), CTRL);
   if (matrix && PAGE_KEYS[e.key]) return held(MATRIX_KEY[e.key], FN);
+  if (matrix && Object.hasOwn(SHIFT_CHARS, text)) return held(SHIFT_CHARS[text], SHIFT);
   if (matrix && Object.hasOwn(FN_CHARS, text)) return held(FN_CHARS[text], FN);
   if (matrix && text === BACKTAB) return held(TAB_KEY, SHIFT);
   if (matrix && MATRIX_ARROWS[e.key] && e.shiftKey) return held(MATRIX_KEY[e.key], SHIFT);
