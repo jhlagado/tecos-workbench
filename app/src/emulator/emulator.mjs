@@ -22,7 +22,7 @@ import { isText80, renderText80, renderVdp } from "@core/vdp.mjs";
 import { createLcdRenderer } from "@core/lcd.mjs";
 import { beginRun, cardToRun, endRun, provideRunningImage, readImage, saveRun } from "@/cards/store";
 import { starterCard, starterRecipe } from "@/tecos/card";
-import { LIBRARY } from "@/edition";
+import { LIBRARY, LIVE } from "@/edition";
 
 const CPU_HZ = 4_000_000;
 const PREFIX = LIBRARY;
@@ -51,7 +51,7 @@ const storedDisplay = localStorageGet(`${PREFIX}.display`);
 const savedDisplay = storedDisplay === "tms" ? "vdp" : storedDisplay;
 const state = {
   width: ["32", "40", "80"].includes(savedWidth) ? savedWidth : "40",
-  display: ["lcd", "glcd", "vdp"].includes(savedDisplay) ? savedDisplay : "lcd",
+  display: ["lcd", "glcd", "vdp"].includes(savedDisplay) ? savedDisplay : LIVE ? "vdp" : "lcd",
   console: null, // The display Tecos's console is on: "lcd", "glcd" or "vdp".
   consoleSeen: null, // The display read last, and since when: { display, since }.
   prepareProblem: null, // Why the card in now couldn't be prepared, as shown.

@@ -16,7 +16,7 @@ import * as emulator from "@/emulator/emulator.mjs";
 import { useEmulator } from "@/emulator/useEmulator";
 import { useTitle } from "@/shell/Shell";
 import { routes } from "@/shell/routes";
-import { LIBRARY } from "@/edition";
+import { LIBRARY, LIVE } from "@/edition";
 import "@/emulator/emulator.css";
 
 
@@ -342,7 +342,7 @@ export function EmulatorPage() {
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="sm" aria-label="About the emulator" data-testid="help">
-                <Info />
+                <Info />{LIVE && "LIVE keys"}
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent
@@ -354,6 +354,15 @@ export function EmulatorPage() {
               }}
             >
               <ul className="flex flex-col gap-2">
+                {LIVE && (
+                  <>
+                    <li>Open <code>LIVE HELLO.ENV</code> or start a new project with <code>LIVE GREET.ENV</code>.</li>
+                    <li><strong>Debug &gt;</strong> · Tab changes view. Space sets a breakpoint. F8 steps from the PC. P follows the PC. F5 runs to the selection or continues.</li>
+                    <li><strong>Edit ]</strong> · F2 opens the selected line. Enter edits it. Tab completes a word. Esc cancels a draft. F4 shows addresses.</li>
+                    <li>Ctrl+S saves. F2 saves and returns to Debug. A structural change asks to end the run. Q in Debug quits LIVE.</li>
+                    <li>Use the LIVE command. Keep standalone tools on a separate card. Export a copy before leaving this test.</li>
+                  </>
+                )}
                 <li>Click a display, then type. On a phone, tap it.</li>
                 <li>
                   <code>CON LCD</code>, <code>CON GLCD</code> and <code>CON VDP</code> move the console.{" "}
@@ -436,9 +445,14 @@ export function EmulatorPage() {
         <div className="contents lg:flex lg:flex-col lg:gap-4">
           <PaneBox {...pane("lcd", "LCD")} className="order-1">
             <div className="board flex flex-col gap-3 rounded-lg p-3">
-              {hint && power && now.console === "lcd" && (
+              {!LIVE && hint && power && now.console === "lcd" && (
                 <p data-testid="hint" className="rounded bg-white/90 px-2 py-1 text-sm text-black">
                   Click the LCD, then type <code>DIR</code> and press Enter.
+                </p>
+              )}
+              {LIVE && hint && power && (
+                <p data-testid="hint" className="rounded bg-white/90 px-2 py-1 text-sm text-black">
+                  Click a display, type <code>LIVE HELLO.ENV</code> and press Enter. F2 switches between Debug and Edit.
                 </p>
               )}
               <div ref={lcdSpot} data-testid="lcd-spot" />

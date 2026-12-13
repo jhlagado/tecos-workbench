@@ -16,7 +16,7 @@ import { attempt, chooseImport, ImportChooser, startCard, useMakingStarter } fro
 import { exportCard, size, useCard, useStorage } from "@/cards/store";
 import { useEmulator } from "@/emulator/useEmulator";
 import { routes, viewerAddress } from "./routes";
-import { NAME, PREVIEW } from "@/edition";
+import { NAME, PREVIEW, LIVE } from "@/edition";
 
 // The frame around every page: the menu bar for commands, navigation (a
 // sidebar, or a bottom bar on a phone) and the status bar naming the card in
@@ -89,6 +89,14 @@ export function Shell({ children }: { children: ReactNode }) {
             <MenubarItem onSelect={() => window.open("FONT-NOTICES.txt", "_blank", "noopener")}>Font notices</MenubarItem>
           </MenubarContent>
         </MenubarMenu>
+        {LIVE && (
+          <span className="ml-auto mr-2 flex items-center gap-3 text-xs">
+            <code className="max-sm:hidden">LIVE HELLO.ENV</code>
+            <span className="rounded-full border border-amber-500 px-2 py-0.5 font-medium text-amber-800 dark:text-amber-300">
+              LIVE user test
+            </span>
+          </span>
+        )}
         {PREVIEW && (
           <span className="ml-auto mr-2 rounded-full border border-amber-500 px-2 py-0.5 text-xs text-amber-700 dark:text-amber-400" title="This is the Preview: the newest Tecos, before its checks; its cards are kept apart from the Workbench's">
             Preview
