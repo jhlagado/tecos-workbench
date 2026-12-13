@@ -358,8 +358,8 @@ export function EmulatorPage() {
                   <>
                     <li>Open <code>LIVE HELLO.ENV</code> or start a new project with <code>LIVE GREET.ENV</code>.</li>
                     <li><strong>Debug &gt;</strong> · Tab changes view. Space sets a breakpoint. F8 steps from the PC. P follows the PC. F5 runs to the selection or continues.</li>
-                    <li><strong>Edit ]</strong> · F2 opens the selected line. Enter edits it. Tab completes a word. Esc cancels a draft. F4 shows addresses.</li>
-                    <li>Ctrl+S saves. F2 saves and returns to Debug. A structural change asks to end the run. Q in Debug quits LIVE.</li>
+                    <li><strong>Edit &gt;</strong> · F2 opens the selected line. Enter edits it. Tab completes a word. Esc cancels a draft. F4 shows addresses.</li>
+                    <li>Ctrl+S saves. F2 saves and returns to Debug at the selection. F6 returns to the stopped instruction when a run is suspended. A structural change asks to end the run. Q in Debug quits LIVE.</li>
                     <li>Use the LIVE command. Keep standalone tools on a separate card. Export a copy before leaving this test.</li>
                   </>
                 )}
