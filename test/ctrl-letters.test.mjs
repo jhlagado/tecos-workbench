@@ -54,3 +54,13 @@ test("on the page's machine, Ctrl+A, C, D, F and G and z reach a program as 01 0
   assert.match(m.text(mark), /01 03 04 06 07 7A $/);
   assert.deepEqual(m.violations, []);
 });
+
+test("punctuation uses physical shifted keys on the matrix and literal text on serial", () => {
+  for (const [text, code] of [["!", 20], ['"', 14], ["#", 22]]) {
+    const event = key(text, { shiftKey: true });
+    assert.deepEqual(keyInput(event, true), { text, via: "matrix", key: code, mod: 0 });
+    assert.deepEqual(keyInput(event, false), { text, via: "serial" });
+    assert.ok(getMatrixCombosForAscii(text.charCodeAt(0)).some(
+      c => c.row * 8 + c.col === code && c.modifier === "shift" && !c.capsLock));
+  }
+});
