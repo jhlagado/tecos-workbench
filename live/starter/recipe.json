@@ -254,8 +254,8 @@
           "name": "TBUG.SVC",
           "url": "files/TBUG.SVC",
           "drive": "SYSTEM",
-          "bytes": 12468,
-          "sha256": "f18638d69e1c05b72379e452da11e8340601610df0c090405e946cd9073edf12"
+          "bytes": 12472,
+          "sha256": "27739cae9d428202aa991d4868e2a55b21357f4417306883eeac6abea6ce3d8a"
         }
       ]
     },
@@ -269,7 +269,7 @@
           "url": "files/TBUG.HLP",
           "drive": "SYSTEM",
           "bytes": 1792,
-          "sha256": "aa9b3beb0b7c9ba84f4b980bd8a46ba680400aa523d28447bdc38f1b32152de4"
+          "sha256": "94651b5c989313e813270511f6f5d496b959d0e13cf1c7cef9fcfdafed2120ac"
         }
       ]
     },
@@ -562,8 +562,8 @@
           "name": "TBUG.SVC",
           "url": "files/TBUG.SVC",
           "drive": "ASM",
-          "bytes": 12468,
-          "sha256": "f18638d69e1c05b72379e452da11e8340601610df0c090405e946cd9073edf12"
+          "bytes": 12472,
+          "sha256": "27739cae9d428202aa991d4868e2a55b21357f4417306883eeac6abea6ce3d8a"
         }
       ]
     },
@@ -577,7 +577,7 @@
           "url": "files/TBUG.HLP",
           "drive": "ASM",
           "bytes": 1792,
-          "sha256": "aa9b3beb0b7c9ba84f4b980bd8a46ba680400aa523d28447bdc38f1b32152de4"
+          "sha256": "94651b5c989313e813270511f6f5d496b959d0e13cf1c7cef9fcfdafed2120ac"
         }
       ]
     },
@@ -912,8 +912,8 @@
           "name": "TBUG.SVC",
           "url": "files/TBUG.SVC",
           "drive": "BASIC",
-          "bytes": 12468,
-          "sha256": "f18638d69e1c05b72379e452da11e8340601610df0c090405e946cd9073edf12"
+          "bytes": 12472,
+          "sha256": "27739cae9d428202aa991d4868e2a55b21357f4417306883eeac6abea6ce3d8a"
         }
       ]
     },
@@ -927,7 +927,7 @@
           "url": "files/TBUG.HLP",
           "drive": "BASIC",
           "bytes": 1792,
-          "sha256": "aa9b3beb0b7c9ba84f4b980bd8a46ba680400aa523d28447bdc38f1b32152de4"
+          "sha256": "94651b5c989313e813270511f6f5d496b959d0e13cf1c7cef9fcfdafed2120ac"
         }
       ]
     },
@@ -1220,8 +1220,8 @@
           "name": "TBUG.SVC",
           "url": "files/TBUG.SVC",
           "drive": "MON3",
-          "bytes": 12468,
-          "sha256": "f18638d69e1c05b72379e452da11e8340601610df0c090405e946cd9073edf12"
+          "bytes": 12472,
+          "sha256": "27739cae9d428202aa991d4868e2a55b21357f4417306883eeac6abea6ce3d8a"
         }
       ]
     },
@@ -1235,7 +1235,7 @@
           "url": "files/TBUG.HLP",
           "drive": "MON3",
           "bytes": 1792,
-          "sha256": "aa9b3beb0b7c9ba84f4b980bd8a46ba680400aa523d28447bdc38f1b32152de4"
+          "sha256": "94651b5c989313e813270511f6f5d496b959d0e13cf1c7cef9fcfdafed2120ac"
         }
       ]
     },
@@ -1542,8 +1542,8 @@
           "name": "TBUG.SVC",
           "url": "files/TBUG.SVC",
           "drive": "GAMES",
-          "bytes": 12468,
-          "sha256": "f18638d69e1c05b72379e452da11e8340601610df0c090405e946cd9073edf12"
+          "bytes": 12472,
+          "sha256": "27739cae9d428202aa991d4868e2a55b21357f4417306883eeac6abea6ce3d8a"
         }
       ]
     },
@@ -1557,7 +1557,7 @@
           "url": "files/TBUG.HLP",
           "drive": "GAMES",
           "bytes": 1792,
-          "sha256": "aa9b3beb0b7c9ba84f4b980bd8a46ba680400aa523d28447bdc38f1b32152de4"
+          "sha256": "94651b5c989313e813270511f6f5d496b959d0e13cf1c7cef9fcfdafed2120ac"
         }
       ]
     },
