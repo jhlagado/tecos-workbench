@@ -241,7 +241,7 @@
           "url": "files/TEA.SVC",
           "drive": "SYSTEM",
           "bytes": 12987,
-          "sha256": "68dc57acdaf9b5289bfc6032b5bd63cfcaf33e6bf1c9b9ab41cca88a5094d4ca"
+          "sha256": "c1978f22525f9d7bfa6f756c89fb094833bb213eca4d03b257675945cc5309aa"
         }
       ]
     },
@@ -549,7 +549,7 @@
           "url": "files/TEA.SVC",
           "drive": "ASM",
           "bytes": 12987,
-          "sha256": "68dc57acdaf9b5289bfc6032b5bd63cfcaf33e6bf1c9b9ab41cca88a5094d4ca"
+          "sha256": "c1978f22525f9d7bfa6f756c89fb094833bb213eca4d03b257675945cc5309aa"
         }
       ]
     },
@@ -899,7 +899,7 @@
           "url": "files/TEA.SVC",
           "drive": "BASIC",
           "bytes": 12987,
-          "sha256": "68dc57acdaf9b5289bfc6032b5bd63cfcaf33e6bf1c9b9ab41cca88a5094d4ca"
+          "sha256": "c1978f22525f9d7bfa6f756c89fb094833bb213eca4d03b257675945cc5309aa"
         }
       ]
     },
@@ -1207,7 +1207,7 @@
           "url": "files/TEA.SVC",
           "drive": "MON3",
           "bytes": 12987,
-          "sha256": "68dc57acdaf9b5289bfc6032b5bd63cfcaf33e6bf1c9b9ab41cca88a5094d4ca"
+          "sha256": "c1978f22525f9d7bfa6f756c89fb094833bb213eca4d03b257675945cc5309aa"
         }
       ]
     },
@@ -1529,7 +1529,7 @@
           "url": "files/TEA.SVC",
           "drive": "GAMES",
           "bytes": 12987,
-          "sha256": "68dc57acdaf9b5289bfc6032b5bd63cfcaf33e6bf1c9b9ab41cca88a5094d4ca"
+          "sha256": "c1978f22525f9d7bfa6f756c89fb094833bb213eca4d03b257675945cc5309aa"
         }
       ]
     },
