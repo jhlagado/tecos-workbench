@@ -240,8 +240,8 @@
           "name": "TEA.SVC",
           "url": "files/TEA.SVC",
           "drive": "SYSTEM",
-          "bytes": 12987,
-          "sha256": "c1978f22525f9d7bfa6f756c89fb094833bb213eca4d03b257675945cc5309aa"
+          "bytes": 13012,
+          "sha256": "db018bbf6d6d7ece6b0ecac51e26dddd055328b899c34cfcba176c9195d4c25c"
         }
       ]
     },
@@ -254,8 +254,8 @@
           "name": "TBUG.SVC",
           "url": "files/TBUG.SVC",
           "drive": "SYSTEM",
-          "bytes": 12472,
-          "sha256": "27739cae9d428202aa991d4868e2a55b21357f4417306883eeac6abea6ce3d8a"
+          "bytes": 12471,
+          "sha256": "325b5876f82dd018fe47251158b31db96f4884225a9cd742b0b1de4dd1871f9e"
         }
       ]
     },
@@ -548,8 +548,8 @@
           "name": "TEA.SVC",
           "url": "files/TEA.SVC",
           "drive": "ASM",
-          "bytes": 12987,
-          "sha256": "c1978f22525f9d7bfa6f756c89fb094833bb213eca4d03b257675945cc5309aa"
+          "bytes": 13012,
+          "sha256": "db018bbf6d6d7ece6b0ecac51e26dddd055328b899c34cfcba176c9195d4c25c"
         }
       ]
     },
@@ -562,8 +562,8 @@
           "name": "TBUG.SVC",
           "url": "files/TBUG.SVC",
           "drive": "ASM",
-          "bytes": 12472,
-          "sha256": "27739cae9d428202aa991d4868e2a55b21357f4417306883eeac6abea6ce3d8a"
+          "bytes": 12471,
+          "sha256": "325b5876f82dd018fe47251158b31db96f4884225a9cd742b0b1de4dd1871f9e"
         }
       ]
     },
@@ -898,8 +898,8 @@
           "name": "TEA.SVC",
           "url": "files/TEA.SVC",
           "drive": "BASIC",
-          "bytes": 12987,
-          "sha256": "c1978f22525f9d7bfa6f756c89fb094833bb213eca4d03b257675945cc5309aa"
+          "bytes": 13012,
+          "sha256": "db018bbf6d6d7ece6b0ecac51e26dddd055328b899c34cfcba176c9195d4c25c"
         }
       ]
     },
@@ -912,8 +912,8 @@
           "name": "TBUG.SVC",
           "url": "files/TBUG.SVC",
           "drive": "BASIC",
-          "bytes": 12472,
-          "sha256": "27739cae9d428202aa991d4868e2a55b21357f4417306883eeac6abea6ce3d8a"
+          "bytes": 12471,
+          "sha256": "325b5876f82dd018fe47251158b31db96f4884225a9cd742b0b1de4dd1871f9e"
         }
       ]
     },
@@ -1206,8 +1206,8 @@
           "name": "TEA.SVC",
           "url": "files/TEA.SVC",
           "drive": "MON3",
-          "bytes": 12987,
-          "sha256": "c1978f22525f9d7bfa6f756c89fb094833bb213eca4d03b257675945cc5309aa"
+          "bytes": 13012,
+          "sha256": "db018bbf6d6d7ece6b0ecac51e26dddd055328b899c34cfcba176c9195d4c25c"
         }
       ]
     },
@@ -1220,8 +1220,8 @@
           "name": "TBUG.SVC",
           "url": "files/TBUG.SVC",
           "drive": "MON3",
-          "bytes": 12472,
-          "sha256": "27739cae9d428202aa991d4868e2a55b21357f4417306883eeac6abea6ce3d8a"
+          "bytes": 12471,
+          "sha256": "325b5876f82dd018fe47251158b31db96f4884225a9cd742b0b1de4dd1871f9e"
         }
       ]
     },
@@ -1528,8 +1528,8 @@
           "name": "TEA.SVC",
           "url": "files/TEA.SVC",
           "drive": "GAMES",
-          "bytes": 12987,
-          "sha256": "c1978f22525f9d7bfa6f756c89fb094833bb213eca4d03b257675945cc5309aa"
+          "bytes": 13012,
+          "sha256": "db018bbf6d6d7ece6b0ecac51e26dddd055328b899c34cfcba176c9195d4c25c"
         }
       ]
     },
@@ -1542,8 +1542,8 @@
           "name": "TBUG.SVC",
           "url": "files/TBUG.SVC",
           "drive": "GAMES",
-          "bytes": 12472,
-          "sha256": "27739cae9d428202aa991d4868e2a55b21357f4417306883eeac6abea6ce3d8a"
+          "bytes": 12471,
+          "sha256": "325b5876f82dd018fe47251158b31db96f4884225a9cd742b0b1de4dd1871f9e"
         }
       ]
     },
