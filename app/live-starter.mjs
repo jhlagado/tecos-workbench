@@ -23,7 +23,6 @@ export function starter(files) {
   recipe.revision = live.slice(0, 7) + (preview ? "-preview" : "");
   recipe.name = preview ? "Tecos with LIVE release candidate" : "Tecos with LIVE";
   recipe.instruction = "Type LIVE HELLO.ENV to explore the example or LIVE GREET.ENV to start a project. F2 switches between Debug and Edit. TYPE LIVE.TXT lists the keys. CD A:ASM, CD A:BASIC, CD A:MON3 and CD A:GAMES select other volumes. CD A:SYSTEM returns home. B: is your work disk.";
-  if (preview) recipe.instruction += " SHELL stays on disk until you type SHELL.SVC. Type UNLOAD to return to the ROM prompt.";
   const assets = new Map();
   const descriptions = { "TAS.COM": "TAS NAME assembles NAME.ASM into NAME.COM", "TEA.SVC": "LIVE Editor", "TBUG.SVC": "LIVE Debugger", "TBUG.HLP": "LIVE Debugger help" };
   for (const component of recipe.components) {
@@ -50,9 +49,34 @@ export function starter(files) {
           description: "LIVE project conversion for TAS", files: [file] });
       }
     }
+    trimPreview(recipe);
+    const used = new Set(recipe.components.flatMap(c => c.files.map(f => f.url)));
+    for (const url of assets.keys()) if (!used.has(url)) assets.delete(url);
   }
   for (const [url, data] of assets) files.set("starter/" + url, () => data);
   files.set("starter/recipe.json", () => Buffer.from(JSON.stringify(recipe, null, 2) + "\n"));
+}
+
+function trimPreview(recipe) {
+  recipe.instruction = "On SYSTEM type LIVE HELLO.ENV for the example. LIVE GREET.ENV starts a project. F1 shows help. F2 switches between Debug and Edit. SHELL.SVC loads the shell on demand. UNLOAD returns to the ROM prompt. CD A:ASM selects TED, TAS and TEAX. CD A:BASIC, CD A:MON3 and CD A:GAMES select other volumes. CD A:SYSTEM returns home. B: is your work disk.";
+  const common = new Set(["LIVE.SVC", "TEA.SVC", "TBUG.SVC", "TBUG.HLP", "GREET.ENV",
+    "SHELL.SVC", "STARTUP.CMD", "VDP.SVC", "GLCD.SVC"]);
+  const volumes = {
+    SYSTEM: ["HELLO.ENV", "HELLO.TEA", "HELLO.LIN", "HELLO.REF", "HELLO.SYM"],
+    ASM: ["TED.COM", "TAS.COM", "TEAX.SVC", "SAMPLE.ASM", "DEMO.ASM", "LIFE.ASM",
+      "DIGTONE.INC", "RTC.INC", "FILEREC.INC"],
+    BASIC: ["TED.COM", "BAZ.COM", "BAZC.COM", "BAZC.RTL", "TIMES.BAS", "BOUNCE.BAS",
+      "LIFE.BAS", "CAVERNS.BAS", "CAVERNS.TXT"],
+    MON3: ["TED.COM", "TAS.COM", "MON3.SVC", "MRUN.COM", "SNAKE9.ASM", "SNAKE9.BIN",
+      "HELLO3.ASM", "M3DEMO.ASM"],
+    GAMES: ["CAVERNS.COM", "CAVERNS.TXT", "BOUNCE.COM", "LIFE.COM", "MON3.SVC",
+      "MRUN.COM", "SNAKE9.BIN"],
+  };
+  const life = recipe.components.find(c => c.name === "LIFE.ASM");
+  life.id = "asm-life-asm";
+  life.files[0].drive = "ASM";
+  recipe.components = recipe.components.filter(c =>
+    common.has(c.name) || volumes[c.files[0].drive].includes(c.name));
 }
 
 // The pinned host normally starts SHELL whenever it finds it on disk.

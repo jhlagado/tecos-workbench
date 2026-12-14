@@ -31,3 +31,12 @@ flag unset. Save each app/dist separately before building the next.
 The main and LIVE editions produce the same starter image. Each
 edition has its own storage. Check build.json, all five system volumes
 and empty WORK before publishing. Keep CNAME and .nojekyll at the root.
+
+## Preview volumes
+
+Each boot volume has LIVE, its blank GREET route, F1 help, both display
+drivers and optional SHELL. SYSTEM adds the HELLO example. Select ASM
+for TED, TAS, TEAX and the assembly examples, BASIC for the interpreter,
+compiler and runtime, MON3 for the monitor examples and GAMES for the
+playable programs. WORK starts empty. Fresh starters use this layout.
+Existing cards keep their files.
