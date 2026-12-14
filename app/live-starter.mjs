@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 const preview = process.env.VITE_WORKBENCH_PREVIEW === "1";
-export const live = preview ? "f7b95779ed2a38d40d1ebe3f890d318a8a30d9f5" : "f2874062c51fdbd361bdf2fc345b95fcad94fed8";
+export const live = preview ? "d891ac85482bc86a0fe2f82faf3289476250d3b6" : "f2874062c51fdbd361bdf2fc345b95fcad94fed8";
 
 function checked(path, expected) {
   const bytes = readFileSync(path);
@@ -17,7 +17,7 @@ export function starter(files) {
   const dir = preview ? process.env.LIVE_CANDIDATE : process.env.LIVE_STANDARD;
   if (!dir) throw Error(preview ? "Set LIVE_CANDIDATE to the LIVE build/candidate directory" : "Set LIVE_STANDARD to the LIVE build/standard directory");
   const recipe = JSON.parse(checked(resolve(dir, "starter.recipe.json"),
-    preview ? "e76143a93ed0fc1b2ee314c9fccccd5f51f12def1a0789836ddc7a4b0f3c7c58" :
+    preview ? "f374d754188521bea6034e2d704a17216425eed360ee0f91c40560c32a025507" :
     "7c8801362727997a3afa3857f17cdd2489cabb2c4d4dbe62b3c99f16d04aeb10"));
   recipe.id = "tecos-live";
   recipe.revision = live.slice(0, 7) + (preview ? "-preview" : "");
@@ -34,19 +34,18 @@ export function starter(files) {
   if (preview) {
     const path = process.env.PREVIEW_FILES;
     if (!path) throw Error("Set PREVIEW_FILES to the previous Preview starter/files directory");
-    for (const [name, sha256] of [
-      ["TAS.COM", "d9343acb15d7b90e63702386b25e5c301e3f0a210f741b4dc2948a118e575097"],
-      ["TEAX.SVC", "5bc23ec8dd550baf055d1456e9ea0c3dde3c9bcddf55a7d1c7eb7a74057be4b9"],
-    ]) {
-      const data = checked(resolve(path, name), sha256);
-      const url = "files/" + name;
-      assets.set(url, data);
-      for (const tas of recipe.components.filter(c => c.name === "TAS.COM")) {
-        const drive = tas.files[0].drive;
-        const file = { name, url, drive, bytes: data.length, sha256 };
-        if (name === "TAS.COM") tas.files = [file];
-        else recipe.components.push({ id: drive.toLowerCase() + "-teax-svc", name,
-          description: "LIVE project conversion for TAS", files: [file] });
+    const sha256 = "d9343acb15d7b90e63702386b25e5c301e3f0a210f741b4dc2948a118e575097";
+    const data = checked(resolve(path, "TAS.COM"), sha256);
+    assets.set("files/TAS.COM", data);
+    for (const component of recipe.components) {
+      const file = component.files[0];
+      if (component.name === "TAS.COM") Object.assign(file, { bytes: data.length, sha256 });
+      if (component.name.startsWith("EXAMPLE.") && file.drive === "SYSTEM") {
+        const name = component.name.replace("EXAMPLE.", "HELLO.");
+        component.id = "system-" + name.toLowerCase().replace(".", "-");
+        component.name = file.name = name;
+        assets.set("files/" + name, assets.get(file.url));
+        file.url = "files/" + name;
       }
     }
     trimPreview(recipe);
@@ -58,13 +57,12 @@ export function starter(files) {
 }
 
 function trimPreview(recipe) {
-  recipe.instruction = "On SYSTEM type LIVE HELLO.ENV for the example. LIVE GREET.ENV starts a project. F1 shows help. F2 switches between Debug and Edit. SHELL.SVC loads the shell on demand. UNLOAD returns to the ROM prompt. CD A:ASM selects TED, TAS and TEAX. CD A:BASIC, CD A:MON3 and CD A:GAMES select other volumes. CD A:SYSTEM returns home. B: is your work disk.";
-  recipe.systemFiles = ["TEA.SVC", "TBUG.SVC", "TBUG.HLP", "BAZC.RTL"];
-  const common = new Set(["LIVE.SVC", "TEA.SVC", "TBUG.SVC", "TBUG.HLP", "GREET.ENV",
+  recipe.instruction = "LIVE HELLO opens the example on SYSTEM. LIVE GREET starts a project. E edits. Esc cancels a draft. Esc from the listing returns to Debug. W or F9 saves the COM and TBG. U reloads. Q quits. CD A:ASM selects TED, TAS and LIVEASM. CD A:BASIC, CD A:MON3 and CD A:GAMES select other volumes. CD A:SYSTEM returns home. SHELL.SVC loads file commands on demand. B: is your work disk.";
+  const common = new Set(["LIVE.SVC", "LIVEDSK.SVC", "LIVEED.SVC", "LIVEDBG.SVC", "LIVEDBG.HLP",
     "SHELL.SVC", "STARTUP.CMD", "VDP.SVC", "GLCD.SVC"]);
   const volumes = {
-    SYSTEM: ["HELLO.ENV", "HELLO.TEA", "HELLO.LIN", "HELLO.REF", "HELLO.SYM"],
-    ASM: ["TED.COM", "TAS.COM", "TEAX.SVC", "SAMPLE.ASM", "DEMO.ASM", "LIFE.ASM",
+    SYSTEM: ["HELLO.COM", "HELLO.TBG"],
+    ASM: ["TED.COM", "TAS.COM", "LIVEASM.COM", "SAMPLE.ASM", "DEMO.ASM", "LIFE.ASM",
       "DIGTONE.INC", "RTC.INC", "FILEREC.INC"],
     BASIC: ["TED.COM", "BAZ.COM", "BAZC.COM", "BAZC.RTL", "TIMES.BAS", "BOUNCE.BAS",
       "LIFE.BAS", "CAVERNS.BAS", "CAVERNS.TXT"],
@@ -86,10 +84,10 @@ export function previewHost(source) {
   const original = 'const first = shell ? ["SHELL.SVC", ...display1] : display1;';
   if (source.split(original).length !== 2) throw Error("Review the Tecos startup policy before building Preview");
   return source.replace(original, String.raw`const independent = files.some(f => f.name === "LIVE.SVC") &&
-    isFile(a.read("LIVE.SVC"), {
-      bytes: 825,
+    [{ bytes: 836, sha256: "704850b35329b75351b15ff2a54e400d051d1f4abbeeefb25c63caaeefa77417" },
+    { bytes: 825,
       sha256: "0a1ee9dd988499e9f6bdaa42199e34d9ebbbf643d82cd5b3fd4d381c7b92a18b",
-    });
+    }].some(version => isFile(a.read("LIVE.SVC"), version));
   const requested = old.split(/\r?\n/).some(line =>
     pieces(line).some(({ text }) => /^:?SHELL\.SVC$/i.test(text.trim())));
   const first = shell && (!independent || requested) ? ["SHELL.SVC", ...display1] : display1;`);

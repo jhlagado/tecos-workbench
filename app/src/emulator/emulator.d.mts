@@ -7,6 +7,7 @@ export type Snapshot = {
   liveDrives: boolean;
   /** Whether the card can be changed now: Tecos is waiting at its prompt (WB-6). */
   editable: boolean;
+  reader: boolean;
   power: "off" | "starting" | "on";
   running: boolean;
   mhz: string | null;

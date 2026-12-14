@@ -1,6 +1,5 @@
 import { createContainer, parseContainer, volumePayload, type VolumeInfo } from "@tecos/tools/lib/container.mjs";
 import { cpmName, CpmVolume } from "@tecos/tools/lib/cpmfs.mjs";
-import { PREVIEW } from "@/edition";
 import { buildRecipe } from "@tecos/tools/lib/recipe.mjs";
 import { chooseText, fromCard, type TextMode } from "@core/text.mjs";
 
@@ -138,17 +137,5 @@ export async function starterRecipe(): Promise<unknown> {
 /** The starter card, built from Tecos's recipe (RECIPE, or the build's) and files under starter/. */
 export async function starterCard(recipe?: unknown) {
   const source = recipe ?? (await starterRecipe());
-  const image = await buildRecipe(source, async (url) => new Uint8Array(await (await starterFetch(url)).arrayBuffer()));
-  // Mark support files only on newly built Preview media. The card
-  // manager still lists them with SYS and the loader opens them by name.
-  if (PREVIEW && source && typeof source === "object" && "systemFiles" in source && Array.isArray(source.systemFiles)) {
-    const support = new Set(source.systemFiles);
-    for (const v of parseContainer(image).volumes) {
-      const disk = new CpmVolume(volumePayload(image, v), v.g);
-      for (const f of disk.list({ user: 0 })) {
-        if (support.has(f.name)) disk.write(f.name, disk.read(f.name), { system: true });
-      }
-    }
-  }
-  return image;
+  return buildRecipe(source, async (url) => new Uint8Array(await (await starterFetch(url)).arrayBuffer()));
 }

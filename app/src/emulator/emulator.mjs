@@ -21,7 +21,7 @@ import { bindGuestProfile, GuestCacheObserver } from "@core/guest-cache.mjs";
 import { isText80, renderText80, renderVdp } from "@core/vdp.mjs";
 import { createLcdRenderer } from "@core/lcd.mjs";
 import { beginRun, cardToRun, endRun, provideRunningImage, readImage, saveRun } from "@/cards/store";
-import { LIBRARY } from "@/edition";
+import { LIBRARY, PREVIEW } from "@/edition";
 
 const CPU_HZ = 4_000_000;
 const PREFIX = LIBRARY;
@@ -123,6 +123,12 @@ function driveList() {
 /** Whether a file can be copied to the card now: Tecos is at its prompt with nothing pending (WB-6). */
 const editable = () => Boolean(state.machine && !state.lifecyclePending && liveDrives(state.machine));
 
+// BDOS 3 waits on the hardware reader, independently of CON.
+// The host console queue waits for a different ROM input loop.
+function readingSerial(m) {
+  return Boolean(PREVIEW && m && m.pc >= m.symbols.get("BRDWT") && m.pc < m.symbols.get("BRDRX"));
+}
+
 function compute() {
   const drives = driveList();
   return {
@@ -130,6 +136,7 @@ function compute() {
     drives: drives.list,
     liveDrives: drives.live,
     editable: editable(),
+    reader: readingSerial(state.machine),
     power: state.machine ? "on" : state.lifecyclePending ? "starting" : "off",
     running: state.running,
     mhz: state.mhz,
@@ -815,6 +822,14 @@ function onKey(route) {
     const input = keyInput(e, route() === "matrix");
     if (input === null || !state.machine) return;
     e.preventDefault();
+    if (readingSerial(state.machine) && e.key === "Enter") {
+      if (!e.repeat) state.machine.tec1g.queueSerial([13]);
+      return;
+    }
+    if (input.via === "serial" && readingSerial(state.machine)) {
+      state.machine.tec1g.queueSerial([...input.text].map(c => c.charCodeAt(0)));
+      return;
+    }
     queueInput(state.machine, input);
   };
 }
@@ -850,6 +865,11 @@ export function machineHasKeys(target = document.activeElement) {
 
 function onKeyDown(e) {
   if (!state.machine || !machineHasKeys(e.target)) return;
+  if (readingSerial(state.machine) && e.key === "Enter") {
+    e.preventDefault();
+    if (!e.repeat) state.machine.tec1g.queueSerial([13]);
+    return;
+  }
   const k = matrixKey(e);
   if (!k) return;
   e.preventDefault();

@@ -355,10 +355,14 @@ export function EmulatorPage() {
               }}
             >
               <ul className="flex flex-col gap-2">
-                <li>Open <code>LIVE HELLO.ENV</code> or start a new project with <code>LIVE GREET.ENV</code>.</li>
-                <li><strong>Debug &gt;</strong> · Tab changes view. Space sets a breakpoint. F8 steps from the PC. P follows the PC. F5 runs to the selection or continues.</li>
+                {PREVIEW ? (
+                  <li>Type <code>LIVE HELLO</code> for the example or <code>LIVE GREET</code> to create GREET.
+                    In Code or Source press E to edit. Esc cancels a draft. Esc from the listing returns to Debug. W or F9 saves both files. U reloads. Q offers to save changes before quitting. Copy HELLO.COM and HELLO.TBG together.
+                    On ASM use <code>LIVEASM NAME</code> to write an assembly listing from the pair.</li>
+                ) : <li>Open <code>LIVE HELLO.ENV</code> or start a new project with <code>LIVE GREET.ENV</code>.</li>}
+                <li><strong>Debug &gt;</strong> · Tab changes view. Space sets a breakpoint. F7 steps over calls. F8 steps into them. F10 restarts. P follows the PC. F5 runs to the selection or continues.</li>
                 <li><strong>Edit &gt;</strong> · F2 opens the selected line. Enter edits it. Tab completes a word. Esc cancels a draft. F4 shows addresses.</li>
-                <li>Ctrl+S saves. F2 saves and returns to Debug at the selection. F6 returns to the stopped instruction when a run is suspended. A structural change asks to end the run. Q in Debug quits LIVE.</li>
+                <li>{PREVIEW ? "V shows source. L lists labels when defined. A opens Memory." : "Ctrl+S saves."} F2 returns to Debug at the selection. F6 returns to the stopped instruction when a run is suspended. A structural change asks to end the run. Q in Debug quits LIVE.</li>
                 <li>For older cards, export a backup and create a new starter to try LIVE.</li>
                 <li>Click a display, then type. On a phone, tap it.</li>
                 <li>
@@ -448,9 +452,14 @@ export function EmulatorPage() {
         <div className="contents lg:flex lg:flex-col lg:gap-4">
           <PaneBox {...pane("lcd", "LCD")} className="order-1">
             <div className="board flex flex-col gap-3 rounded-lg p-3">
+              {now.reader && (
+                <p role="status" className="rounded bg-white/90 px-2 py-1 text-sm text-black">
+                  Waiting for serial input. Type in Serial or press Enter on the display to send a carriage return.
+                </p>
+              )}
               {hint && power && (
                 <p data-testid="hint" className="rounded bg-white/90 px-2 py-1 text-sm text-black">
-                  On a new starter click a display, type <code>LIVE HELLO.ENV</code> and press Enter. F2 switches between Debug and Edit.
+                  On a new starter click a display, type <code>{PREVIEW ? "LIVE HELLO" : "LIVE HELLO.ENV"}</code> and press Enter. {PREVIEW ? "E edits. Esc returns from the listing. W saves both files." : "F2 switches between Debug and Edit."}
                 </p>
               )}
               <div ref={lcdSpot} data-testid="lcd-spot" />
