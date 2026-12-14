@@ -1,9 +1,9 @@
 {
   "schema": "tecos-file-recipe-v1",
-  "id": "live-rehearsal",
-  "revision": "development",
-  "name": "Tecos with LIVE (development)",
-  "instruction": "Use the matching development ROM. TYPE LIVE.TXT for the guide. LIVE HELLO.ENV opens the example. LIVE GREET.ENV starts a project. Use the separate original card for standalone TBUG, TAS symbols and MON3 debugging.",
+  "id": "tecos-live",
+  "revision": "f287406",
+  "name": "Tecos with LIVE",
+  "instruction": "Type LIVE HELLO.ENV to explore the example or LIVE GREET.ENV to start a project. F2 switches between Debug and Edit. TYPE LIVE.TXT lists the keys. CD A:ASM, CD A:BASIC, CD A:MON3 and CD A:GAMES select other volumes. CD A:SYSTEM returns home. B: is your work disk.",
   "profile": "tecos",
   "drives": 4,
   "volumes": [
@@ -94,7 +94,7 @@
     {
       "id": "system-tas-com",
       "name": "TAS.COM",
-      "description": "TAS, the assembler: TAS NAME, NAME.ASM to NAME.COM and NAME.DBG",
+      "description": "TAS NAME assembles NAME.ASM into NAME.COM",
       "files": [
         {
           "name": "TAS.COM",
@@ -234,35 +234,35 @@
     {
       "id": "system-tea-svc",
       "name": "TEA.SVC",
-      "description": "LIVE module",
+      "description": "LIVE Editor",
       "files": [
         {
           "name": "TEA.SVC",
           "url": "files/TEA.SVC",
           "drive": "SYSTEM",
-          "bytes": 13012,
-          "sha256": "db018bbf6d6d7ece6b0ecac51e26dddd055328b899c34cfcba176c9195d4c25c"
+          "bytes": 12999,
+          "sha256": "3d9655c9d708cacb2fd0d262edc4fcc690e930384ab80a5c7d4f33bae0775c70"
         }
       ]
     },
     {
       "id": "system-tbug-svc",
       "name": "TBUG.SVC",
-      "description": "LIVE module",
+      "description": "LIVE Debugger",
       "files": [
         {
           "name": "TBUG.SVC",
           "url": "files/TBUG.SVC",
           "drive": "SYSTEM",
-          "bytes": 12471,
-          "sha256": "325b5876f82dd018fe47251158b31db96f4884225a9cd742b0b1de4dd1871f9e"
+          "bytes": 12411,
+          "sha256": "181403f03f20ff91fd3d9b5bd7fc6cdc1c492d86c4ebff33b89cd1fee76c4716"
         }
       ]
     },
     {
       "id": "system-tbug-hlp",
       "name": "TBUG.HLP",
-      "description": "LIVE module",
+      "description": "LIVE Debugger help",
       "files": [
         {
           "name": "TBUG.HLP",
@@ -430,7 +430,7 @@
     {
       "id": "asm-tas-com",
       "name": "TAS.COM",
-      "description": "TAS, the assembler: TAS NAME, NAME.ASM to NAME.COM and NAME.DBG",
+      "description": "TAS NAME assembles NAME.ASM into NAME.COM",
       "files": [
         {
           "name": "TAS.COM",
@@ -542,35 +542,35 @@
     {
       "id": "asm-tea-svc",
       "name": "TEA.SVC",
-      "description": "LIVE module",
+      "description": "LIVE Editor",
       "files": [
         {
           "name": "TEA.SVC",
           "url": "files/TEA.SVC",
           "drive": "ASM",
-          "bytes": 13012,
-          "sha256": "db018bbf6d6d7ece6b0ecac51e26dddd055328b899c34cfcba176c9195d4c25c"
+          "bytes": 12999,
+          "sha256": "3d9655c9d708cacb2fd0d262edc4fcc690e930384ab80a5c7d4f33bae0775c70"
         }
       ]
     },
     {
       "id": "asm-tbug-svc",
       "name": "TBUG.SVC",
-      "description": "LIVE module",
+      "description": "LIVE Debugger",
       "files": [
         {
           "name": "TBUG.SVC",
           "url": "files/TBUG.SVC",
           "drive": "ASM",
-          "bytes": 12471,
-          "sha256": "325b5876f82dd018fe47251158b31db96f4884225a9cd742b0b1de4dd1871f9e"
+          "bytes": 12411,
+          "sha256": "181403f03f20ff91fd3d9b5bd7fc6cdc1c492d86c4ebff33b89cd1fee76c4716"
         }
       ]
     },
     {
       "id": "asm-tbug-hlp",
       "name": "TBUG.HLP",
-      "description": "LIVE module",
+      "description": "LIVE Debugger help",
       "files": [
         {
           "name": "TBUG.HLP",
@@ -738,7 +738,7 @@
     {
       "id": "basic-tas-com",
       "name": "TAS.COM",
-      "description": "TAS, the assembler: TAS NAME, NAME.ASM to NAME.COM and NAME.DBG",
+      "description": "TAS NAME assembles NAME.ASM into NAME.COM",
       "files": [
         {
           "name": "TAS.COM",
@@ -892,35 +892,35 @@
     {
       "id": "basic-tea-svc",
       "name": "TEA.SVC",
-      "description": "LIVE module",
+      "description": "LIVE Editor",
       "files": [
         {
           "name": "TEA.SVC",
           "url": "files/TEA.SVC",
           "drive": "BASIC",
-          "bytes": 13012,
-          "sha256": "db018bbf6d6d7ece6b0ecac51e26dddd055328b899c34cfcba176c9195d4c25c"
+          "bytes": 12999,
+          "sha256": "3d9655c9d708cacb2fd0d262edc4fcc690e930384ab80a5c7d4f33bae0775c70"
         }
       ]
     },
     {
       "id": "basic-tbug-svc",
       "name": "TBUG.SVC",
-      "description": "LIVE module",
+      "description": "LIVE Debugger",
       "files": [
         {
           "name": "TBUG.SVC",
           "url": "files/TBUG.SVC",
           "drive": "BASIC",
-          "bytes": 12471,
-          "sha256": "325b5876f82dd018fe47251158b31db96f4884225a9cd742b0b1de4dd1871f9e"
+          "bytes": 12411,
+          "sha256": "181403f03f20ff91fd3d9b5bd7fc6cdc1c492d86c4ebff33b89cd1fee76c4716"
         }
       ]
     },
     {
       "id": "basic-tbug-hlp",
       "name": "TBUG.HLP",
-      "description": "LIVE module",
+      "description": "LIVE Debugger help",
       "files": [
         {
           "name": "TBUG.HLP",
@@ -1088,7 +1088,7 @@
     {
       "id": "mon3-tas-com",
       "name": "TAS.COM",
-      "description": "TAS, the assembler: TAS NAME, NAME.ASM to NAME.COM and NAME.DBG",
+      "description": "TAS NAME assembles NAME.ASM into NAME.COM",
       "files": [
         {
           "name": "TAS.COM",
@@ -1200,35 +1200,35 @@
     {
       "id": "mon3-tea-svc",
       "name": "TEA.SVC",
-      "description": "LIVE module",
+      "description": "LIVE Editor",
       "files": [
         {
           "name": "TEA.SVC",
           "url": "files/TEA.SVC",
           "drive": "MON3",
-          "bytes": 13012,
-          "sha256": "db018bbf6d6d7ece6b0ecac51e26dddd055328b899c34cfcba176c9195d4c25c"
+          "bytes": 12999,
+          "sha256": "3d9655c9d708cacb2fd0d262edc4fcc690e930384ab80a5c7d4f33bae0775c70"
         }
       ]
     },
     {
       "id": "mon3-tbug-svc",
       "name": "TBUG.SVC",
-      "description": "LIVE module",
+      "description": "LIVE Debugger",
       "files": [
         {
           "name": "TBUG.SVC",
           "url": "files/TBUG.SVC",
           "drive": "MON3",
-          "bytes": 12471,
-          "sha256": "325b5876f82dd018fe47251158b31db96f4884225a9cd742b0b1de4dd1871f9e"
+          "bytes": 12411,
+          "sha256": "181403f03f20ff91fd3d9b5bd7fc6cdc1c492d86c4ebff33b89cd1fee76c4716"
         }
       ]
     },
     {
       "id": "mon3-tbug-hlp",
       "name": "TBUG.HLP",
-      "description": "LIVE module",
+      "description": "LIVE Debugger help",
       "files": [
         {
           "name": "TBUG.HLP",
@@ -1396,7 +1396,7 @@
     {
       "id": "games-tas-com",
       "name": "TAS.COM",
-      "description": "TAS, the assembler: TAS NAME, NAME.ASM to NAME.COM and NAME.DBG",
+      "description": "TAS NAME assembles NAME.ASM into NAME.COM",
       "files": [
         {
           "name": "TAS.COM",
@@ -1522,35 +1522,35 @@
     {
       "id": "games-tea-svc",
       "name": "TEA.SVC",
-      "description": "LIVE module",
+      "description": "LIVE Editor",
       "files": [
         {
           "name": "TEA.SVC",
           "url": "files/TEA.SVC",
           "drive": "GAMES",
-          "bytes": 13012,
-          "sha256": "db018bbf6d6d7ece6b0ecac51e26dddd055328b899c34cfcba176c9195d4c25c"
+          "bytes": 12999,
+          "sha256": "3d9655c9d708cacb2fd0d262edc4fcc690e930384ab80a5c7d4f33bae0775c70"
         }
       ]
     },
     {
       "id": "games-tbug-svc",
       "name": "TBUG.SVC",
-      "description": "LIVE module",
+      "description": "LIVE Debugger",
       "files": [
         {
           "name": "TBUG.SVC",
           "url": "files/TBUG.SVC",
           "drive": "GAMES",
-          "bytes": 12471,
-          "sha256": "325b5876f82dd018fe47251158b31db96f4884225a9cd742b0b1de4dd1871f9e"
+          "bytes": 12411,
+          "sha256": "181403f03f20ff91fd3d9b5bd7fc6cdc1c492d86c4ebff33b89cd1fee76c4716"
         }
       ]
     },
     {
       "id": "games-tbug-hlp",
       "name": "TBUG.HLP",
-      "description": "LIVE module",
+      "description": "LIVE Debugger help",
       "files": [
         {
           "name": "TBUG.HLP",
