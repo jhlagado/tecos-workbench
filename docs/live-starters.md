@@ -40,3 +40,8 @@ for TED, TAS, TEAX and the assembly examples, BASIC for the interpreter,
 compiler and runtime, MON3 for the monitor examples and GAMES for the
 playable programs. WORK starts empty. Fresh starters use this layout.
 Existing cards keep their files.
+
+On fresh Preview cards Workbench marks TEA.SVC, TBUG.SVC, TBUG.HLP
+and BAZC.RTL as CP/M system files. The ROM directory omits them.
+The card manager shows SYS beside each one. Preserve them when
+copying the tools. The project files stay visible.

@@ -59,6 +59,7 @@ export function starter(files) {
 
 function trimPreview(recipe) {
   recipe.instruction = "On SYSTEM type LIVE HELLO.ENV for the example. LIVE GREET.ENV starts a project. F1 shows help. F2 switches between Debug and Edit. SHELL.SVC loads the shell on demand. UNLOAD returns to the ROM prompt. CD A:ASM selects TED, TAS and TEAX. CD A:BASIC, CD A:MON3 and CD A:GAMES select other volumes. CD A:SYSTEM returns home. B: is your work disk.";
+  recipe.systemFiles = ["TEA.SVC", "TBUG.SVC", "TBUG.HLP", "BAZC.RTL"];
   const common = new Set(["LIVE.SVC", "TEA.SVC", "TBUG.SVC", "TBUG.HLP", "GREET.ENV",
     "SHELL.SVC", "STARTUP.CMD", "VDP.SVC", "GLCD.SVC"]);
   const volumes = {

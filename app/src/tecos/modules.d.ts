@@ -44,7 +44,7 @@ declare module "@tecos/tools/lib/cpmfs.mjs" {
     list(options?: { user?: number }): CpmFile[];
     read(name: string, options?: { user?: number }): Uint8Array;
     erase(name: string, user?: number, options?: { force?: boolean }): number;
-    write(name: string, bytes: Uint8Array, options?: { user?: number; text?: boolean }): unknown;
+    write(name: string, bytes: Uint8Array, options?: { user?: number; text?: boolean; system?: boolean }): unknown;
     freeBytes(): number;
     verify(): string[];
   }

@@ -11,6 +11,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { PREVIEW } from "@/edition";
 import { useCards } from "@/cards/store";
 import * as emulator from "@/emulator/emulator.mjs";
 import { useEmulator } from "@/emulator/useEmulator";
@@ -366,7 +367,13 @@ export function EmulatorPage() {
                 </li>
                 <li>The card is saved in this browser. Export image keeps a copy.</li>
                 <li>
-                  Shell gone? <code>CD A:SYSTEM</code>, <code>USER 0</code>, <code>SHELL.SVC</code>, or Power cycle.
+                  {PREVIEW ? (
+                    <>Type <code>SHELL.SVC</code> for file commands and <code>UNLOAD</code> to leave the shell.
+                      Use <code>CD A:ASM</code> for assembly tools, <code>CD A:BASIC</code> for BASIC
+                      and <code>CD A:SYSTEM</code> for the LIVE example.</>
+                  ) : (
+                    <>Shell gone? <code>CD A:SYSTEM</code>, <code>USER 0</code>, <code>SHELL.SVC</code>, or Power cycle.</>
+                  )}
                 </li>
               </ul>
             </DropdownMenuContent>
