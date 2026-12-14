@@ -23,7 +23,7 @@ export function starter(files) {
   recipe.name = "Tecos with LIVE";
   recipe.instruction = "Type LIVE HELLO.ENV to explore the example or LIVE GREET.ENV to start a project. F2 switches between Debug and Edit. TYPE LIVE.TXT lists the keys. CD A:ASM, CD A:BASIC, CD A:MON3 and CD A:GAMES select other volumes. CD A:SYSTEM returns home. B: is your work disk.";
   const assets = new Map();
-  const descriptions = { "TEA.SVC": "LIVE Editor", "TBUG.SVC": "LIVE Debugger", "TBUG.HLP": "LIVE Debugger help" };
+  const descriptions = { "TAS.COM": "TAS NAME assembles NAME.ASM into NAME.COM", "TEA.SVC": "LIVE Editor", "TBUG.SVC": "LIVE Debugger", "TBUG.HLP": "LIVE Debugger help" };
   for (const component of recipe.components) {
     if (Object.hasOwn(descriptions, component.name)) component.description = descriptions[component.name];
     for (const file of component.files) {

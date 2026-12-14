@@ -13,7 +13,7 @@
 import { getMatrixCombosForAscii } from "@jhlagado/debug80-runtime/platforms/tec1g/matrix-keymap";
 import { serializeTec1gUpdateFromRuntimeState } from "@jhlagado/debug80-runtime/platforms/tec1g/update-controller";
 import { Machine, symbolsFromD8 } from "@tecos/host/machine.mjs";
-import { needsStarter, prepareCard } from "@tecos/host/card.mjs";
+import { prepareCard } from "@tecos/host/card.mjs";
 import { parseContainer } from "@tecos/tools/lib/container.mjs";
 import { keyInput, keyText, pumpKeys, queueInput, resetKeys } from "@core/keys.mjs";
 import { Persistence } from "@core/persistence.mjs";
@@ -21,7 +21,6 @@ import { bindGuestProfile, GuestCacheObserver } from "@core/guest-cache.mjs";
 import { isText80, renderText80, renderVdp } from "@core/vdp.mjs";
 import { createLcdRenderer } from "@core/lcd.mjs";
 import { beginRun, cardToRun, endRun, provideRunningImage, readImage, saveRun } from "@/cards/store";
-import { starterCard, starterRecipe } from "@/tecos/card";
 import { LIBRARY } from "@/edition";
 
 const CPU_HZ = 4_000_000;
@@ -57,8 +56,6 @@ const state = {
   prepareProblem: null, // Why the card in now couldn't be prepared, as shown.
   machine: null,
   observer: null,
-  upgradeStarter: null, // The starter card an old card's upgrade copies from.
-  upgradeRecipe: null, // Its recipe, which says whether a card needs it.
   card: null, // The running image.
   run: null, // { id, version, name }: the library card in the machine.
   volumes: [], // The running card's volumes: { index, label, drive }.
@@ -181,7 +178,7 @@ const persistence = new Persistence({
 });
 let turn = Promise.resolve();
 
-// Enqueue the entire request before it can read a card or fetch a starter.
+// Enqueue the entire request before it can read a card.
 // Execution suppression is separate from the user's Pause/Run choice.
 function lifecycle(fn) {
   state.observer?.invalidate();
@@ -223,34 +220,14 @@ async function loadRom() {
 
 async function powerOnNow(options) {
   const staged = state.card.slice();
-  // A card from an earlier starter card gets this one's files where it has an
-  // earlier one's or none, and keeps those its user changed. The recipe says
-  // whether it needs them, with no files fetched; then the starter card is
-  // built, once a page.
-  let recipe = null;
-  try {
-    state.upgradeRecipe ??= await starterRecipe();
-    recipe = state.upgradeRecipe;
-  } catch (err) {
-    console.error("starter card's recipe", err);
-  }
-  let starter = null;
-  let unfetched = null;
-  if (needsStarter(staged, recipe)) {
-    try {
-      state.upgradeStarter ??= await starterCard(recipe ?? undefined);
-      starter = state.upgradeStarter;
-    } catch (err) {
-      console.error("starter card for the upgrade", err);
-      unfetched = "This card is from an older starter card, and the Workbench couldn't build the current one to bring its files up to date, so it boots with its own. The next power-on tries again.";
-    }
-  }
+  // LIVE needs a matched shell, modules and project files. Install them
+  // together when making a starter. Power on only prepares the display.
   const loaded = await loadRom();
   // Fence old frame continuations before preparation or publication.
   state.machine = null;
   state.machineGeneration++;
   // Tecos names the VDP board "tms".
-  const prepared = prepareCard(staged, options.display === "vdp" ? "tms" : options.display, options.width, starter);
+  const prepared = prepareCard(staged, options.display === "vdp" ? "tms" : options.display, options.width);
   if (prepared.changed) {
     // Preparation is usable in memory even when browser storage fails.
     await persistence.exclusive(() => {
@@ -285,7 +262,7 @@ async function powerOnNow(options) {
   state.drives = null;
   state.serialSeen = 0;
   appendSerial("\n[power on]\n");
-  const note = prepared.note ?? (prepared.problem ? null : unfetched);
+  const note = prepared.note;
   for (const words of [prepared.problem, note]) if (words) appendSerial(`[${words}]\n`);
   // Why the card didn't start where it was asked shows on the page, not only on the serial terminal.
   if (state.problem && state.problem === state.prepareProblem) state.problem = null;
