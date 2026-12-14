@@ -88,6 +88,18 @@ function runPage(m, done, what, maxCycles = LIMIT) {
   m.runUntil(() => (pumpKeys(m), done()), maxCycles, what);
 }
 
+// A full LIVE directory can pause before the shell prints the prompt.
+// Only answer a real page break, using the console that owns the input.
+function listing(m, done) {
+  const pause = m.sym("LCPAUS");
+  runPage(m, () => {
+    if (m.cpu.cpu.pc === pause && m.cpu.cpu.a === 0x0d) {
+      m.enqueueInput(" ", m.videoConsole() ? "matrix" : "serial");
+    }
+    return done();
+  }, "DIR listing");
+}
+
 /** Count the matrix keys M holds down. */
 function watchKeys(m) {
   const down = new Set();
@@ -172,7 +184,7 @@ test("at A> under CON TTY a matrix key is let go and DIR behind it runs; without
   let mark = m.output.length;
   m.enqueueInput("x", "matrix");
   m.enqueueInput("DIR\r", "serial");
-  m.runUntil(() => (pumpKeys(m), !m.pending.length && m.ready() && /A:MON3>$/.test(m.text(mark))), LIMIT, "DIR and the prompt");
+  listing(m, () => !m.pending.length && m.ready() && /A:MON3>$/.test(m.text(mark)));
   assert.match(m.text(mark), /\r\nHELLO3\.ASM {6}2176\r\n/, "DIR lists the card");
   assert.equal(down.size, 0, "no matrix key held");
 
@@ -212,7 +224,7 @@ test("on CRT: the page's matrix keys reach Tecos as before", { timeout: 300_000 
   const down = watchKeys(m);
   const mark = m.output.length;
   m.enqueueInput("dir\r", "matrix");
-  m.runUntil(() => (pumpKeys(m), !m.pending.length && m.ready() && /A:MON3>$/.test(m.text(mark))), LIMIT, "DIR and the prompt");
+  listing(m, () => !m.pending.length && m.ready() && /A:MON3>$/.test(m.text(mark)));
   assert.match(m.text(mark), /\r\nHELLO3\.ASM {6}2176\r\n/, "DIR lists the card");
   assert.equal(down.size, 0, "no matrix key held");
 });
@@ -327,7 +339,7 @@ test("with STARTUP.CMD ending in CON TTY, a screen key at the first prompt is le
   const mark = m.output.length;
   m.enqueueInput("x", "matrix");
   m.enqueueInput("DIR\r", "serial");
-  runPage(m, () => !m.pending.length && m.ready() && /A:MON3>$/.test(m.text(mark)), "DIR and the prompt");
+  listing(m, () => !m.pending.length && m.ready() && /A:MON3>$/.test(m.text(mark)));
   assert.match(m.text(mark), /\r\nHELLO3\.ASM {6}2176\r\n/, "DIR lists the card");
   assert.equal(down.size, 0, "no matrix key held");
 });
@@ -342,10 +354,10 @@ for (const [name, board] of STARTING) test(`on the ${name} board, keys typed whi
   const m = power(image, board, 40);
   m.enqueueInput("DIR\r", "matrix");
   assert.deepEqual(fates(m, 200_000_000), ["read", "read", "read", "read"], "every key read by Tecos");
-  // The listing's start: the pager may stop it after any row on a screen.
-  m.runUntil(() => /SHELL\.SVC +\d+\r\n/.test(m.text()), LIMIT, "DIR's listing");
-  const shell = Math.ceil(readFileSync(resolve(ROOT, "tec-os/dist/files/SHELL.SVC")).length / 128) * 128;
-  assert.match(m.text(), new RegExp(`A:MON3>DIR\\r\\r\\n\\r\\nF0000\\.TXT {8}128\\r\\nSHELL\\.SVC +${shell}\\r\\n`), "DIR typed whole");
+  listing(m, () => /SHELL\.SVC +\d+\r\n/.test(m.text()));
+  const shell = Math.ceil(a.read("SHELL.SVC").length / 128) * 128;
+  assert.match(m.text(), /A:MON3>DIR\r\r\n\r\nF0000\.TXT {8}128\r\nVDP\.SVC +896\r\n/, "DIR typed whole");
+  assert.match(m.text(), new RegExp(`SHELL\\.SVC +${shell}\\r\\n`));
 });
 
 test("under CON TTY from STARTUP.CMD, while DEMO polls for a key, a screen key is let go after the startup bound and a serial space behind it stops DEMO", { timeout: 300_000 }, async () => {
