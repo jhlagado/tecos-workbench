@@ -1,3 +1,4 @@
+import { live, starter } from "./live-starter.mjs";
 // What the application takes from Tecos's build in the tec-os submodule
 // (npm run tecos at the top of the repository): the starter card's recipe and
 // files under starter/, where the Cards page builds the card from them, and
@@ -46,12 +47,11 @@ const notices = () => validateNotice(new Uint8Array(readFileSync(resolve(dist, "
 /** Each file served beside the page, by its path there, as a function giving its bytes. */
 function assets() {
   const files = new Map([
-    ["starter/recipe.json", () => readFileSync(resolve(dist, "starter.recipe.json"))],
     ["roms/tecos.rom", () => readFileSync(resolve(dist, "tecos.rom"))],
     ["roms/tecos.symbols.json", symbols],
     ["FONT-NOTICES.txt", () => notices().external],
   ]);
-  for (const name of readdirSync(resolve(dist, "files"))) files.set(`starter/files/${name}`, () => readFileSync(resolve(dist, "files", name)));
+  starter(files);
   return files;
 }
 
@@ -150,6 +150,7 @@ export function tecosAssets() {
         format: "tecos-workbench-build-v1",
         workbench: { commit: after.workbench.commit, clean: clean("workbench") },
         tecos: { commit: after.tecos.commit, clean: clean("tecos") },
+        live,
         files: outputHashes(outDir),
       };
       writeFileSync(resolve(outDir, "build.json"), JSON.stringify(record, null, 2) + "\n");

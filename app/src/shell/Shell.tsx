@@ -93,7 +93,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <span className="ml-auto mr-2 flex items-center gap-3 text-xs">
             <code className="max-sm:hidden">LIVE HELLO.ENV</code>
             <span className="rounded-full border border-amber-500 px-2 py-0.5 font-medium text-amber-800 dark:text-amber-300">
-              LIVE user test
+              LIVE
             </span>
           </span>
         )}
