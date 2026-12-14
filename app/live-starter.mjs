@@ -2,7 +2,8 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-export const live = "f2874062c51fdbd361bdf2fc345b95fcad94fed8";
+const preview = process.env.VITE_WORKBENCH_PREVIEW === "1";
+export const live = preview ? "f7b95779ed2a38d40d1ebe3f890d318a8a30d9f5" : "f2874062c51fdbd361bdf2fc345b95fcad94fed8";
 
 function checked(path, expected) {
   const bytes = readFileSync(path);
@@ -13,15 +14,16 @@ function checked(path, expected) {
 // Keep the machine and the starter separate. The LIVE recipe covers the
 // shell, both overlays, help, sample projects and the other card files.
 export function starter(files) {
-  const dir = process.env.LIVE_STANDARD;
-  if (!dir) throw Error("Set LIVE_STANDARD to the LIVE build/standard directory");
+  const dir = preview ? process.env.LIVE_CANDIDATE : process.env.LIVE_STANDARD;
+  if (!dir) throw Error(preview ? "Set LIVE_CANDIDATE to the LIVE build/candidate directory" : "Set LIVE_STANDARD to the LIVE build/standard directory");
   const recipe = JSON.parse(checked(resolve(dir, "starter.recipe.json"),
+    preview ? "e76143a93ed0fc1b2ee314c9fccccd5f51f12def1a0789836ddc7a4b0f3c7c58" :
     "7c8801362727997a3afa3857f17cdd2489cabb2c4d4dbe62b3c99f16d04aeb10"));
-  const preview = process.env.VITE_WORKBENCH_PREVIEW === "1";
   recipe.id = "tecos-live";
   recipe.revision = live.slice(0, 7) + (preview ? "-preview" : "");
-  recipe.name = "Tecos with LIVE";
+  recipe.name = preview ? "Tecos with LIVE release candidate" : "Tecos with LIVE";
   recipe.instruction = "Type LIVE HELLO.ENV to explore the example or LIVE GREET.ENV to start a project. F2 switches between Debug and Edit. TYPE LIVE.TXT lists the keys. CD A:ASM, CD A:BASIC, CD A:MON3 and CD A:GAMES select other volumes. CD A:SYSTEM returns home. B: is your work disk.";
+  if (preview) recipe.instruction += " SHELL stays on disk until you type SHELL.SVC. Type UNLOAD to return to the ROM prompt.";
   const assets = new Map();
   const descriptions = { "TAS.COM": "TAS NAME assembles NAME.ASM into NAME.COM", "TEA.SVC": "LIVE Editor", "TBUG.SVC": "LIVE Debugger", "TBUG.HLP": "LIVE Debugger help" };
   for (const component of recipe.components) {
@@ -51,4 +53,19 @@ export function starter(files) {
   }
   for (const [url, data] of assets) files.set("starter/" + url, () => data);
   files.set("starter/recipe.json", () => Buffer.from(JSON.stringify(recipe, null, 2) + "\n"));
+}
+
+// The pinned host normally starts SHELL whenever it finds it on disk.
+// Only the independent LIVE supervisor can honour a shell-free startup.
+export function previewHost(source) {
+  const original = 'const first = shell ? ["SHELL.SVC", ...display1] : display1;';
+  if (source.split(original).length !== 2) throw Error("Review the Tecos startup policy before building Preview");
+  return source.replace(original, String.raw`const independent = files.some(f => f.name === "LIVE.SVC") &&
+    isFile(a.read("LIVE.SVC"), {
+      bytes: 825,
+      sha256: "0a1ee9dd988499e9f6bdaa42199e34d9ebbbf643d82cd5b3fd4d381c7b92a18b",
+    });
+  const requested = old.split(/\r?\n/).some(line =>
+    pieces(line).some(({ text }) => /^:?SHELL\.SVC$/i.test(text.trim())));
+  const first = shell && (!independent || requested) ? ["SHELL.SVC", ...display1] : display1;`);
 }

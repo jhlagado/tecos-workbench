@@ -17,8 +17,15 @@ verifies the complete replacement recipe and each referenced file.
 
 Run `npm run build` for the main site. For the separate LIVE library
 set VITE_WORKBENCH_LIVE=1. For Preview set VITE_WORKBENCH_PREVIEW=1
-instead and point PREVIEW_FILES to preview/starter/files from Pages
-5c256d9. Preview retains its TAS and TEAX. Leave the other edition
+instead. Set LIVE_CANDIDATE to build/candidate from LIVE f7b9577
+(absolute path) and PREVIEW_FILES to preview/starter/files from
+Pages 37a0c5f. Preview retains its TAS and TEAX.
+
+On a fresh Preview card the ROM prompt runs without SHELL. Type
+`SHELL.SVC` to load it and `UNLOAD` to return to the prompt.
+Preview recognises the independent supervisor by its file hash
+and preserves an explicit SHELL.SVC startup command when changing
+displays. Earlier cards keep the previous startup policy. Leave the other edition
 flag unset. Save each app/dist separately before building the next.
 
 The main and LIVE editions produce the same starter image. Each
