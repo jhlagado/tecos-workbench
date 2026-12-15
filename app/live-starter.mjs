@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 const preview = process.env.VITE_WORKBENCH_PREVIEW === "1";
-export const live = preview ? "2d8ae46f56441c888d9a6df99ff88028ece065db" : "f2874062c51fdbd361bdf2fc345b95fcad94fed8";
+export const live = preview ? "ba2e3ba7a42bd109382729cd7383be60509fd657" : "f2874062c51fdbd361bdf2fc345b95fcad94fed8";
 
 function checked(path, expected) {
   const bytes = readFileSync(path);
