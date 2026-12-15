@@ -357,12 +357,21 @@ export function EmulatorPage() {
               <ul className="flex flex-col gap-2">
                 {PREVIEW ? (
                   <li>Type <code>LIVE HELLO</code> for the example or <code>LIVE GREET</code> to create GREET.
-                    In Code or Source press E to edit. Esc cancels a draft. Esc from the listing returns to Debug. W or F9 saves both files. U reloads. Q offers to save changes before quitting. Copy HELLO.COM and HELLO.TBG together.
-                    On ASM use <code>LIVEASM NAME</code> to write an assembly listing from the pair.</li>
+                    In Code press E to edit. Enter accepts a line. Esc cancels a draft or returns from the listing. In Debug press S to save. Wait for Saved COM+TBG. L reloads from disk. Q offers to save unsaved changes. Copy HELLO.COM and HELLO.TBG together.
+                    On ASM use <code>LIVEX NAME</code> to write an assembly listing from the pair.</li>
                 ) : <li>Open <code>LIVE HELLO.ENV</code> or start a new project with <code>LIVE GREET.ENV</code>.</li>}
                 <li><strong>Debug &gt;</strong> · Tab changes view. Space sets a breakpoint. F7 steps over calls. F8 steps into them. F10 restarts. P follows the PC. F5 runs to the selection or continues.</li>
-                <li><strong>Edit &gt;</strong> · F2 opens the selected line. Enter edits it. Tab completes a word. Esc cancels a draft. F4 shows addresses.</li>
-                <li>{PREVIEW ? "V shows source. L lists labels when defined. A opens Memory." : "Ctrl+S saves."} F2 returns to Debug at the selection. F6 returns to the stopped instruction when a run is suspended. A structural change asks to end the run. Q in Debug quits LIVE.</li>
+                {PREVIEW ? (
+                  <>
+                    <li><strong>Edit</strong> · Tab and Shift+Tab cycle completions. Ctrl+L toggles addresses. Ctrl+F opens Find.</li>
+                    <li><strong>Debug</strong> · C opens Code, N Names, M Memory and T Text. F opens Find. Use Up and Down to choose a match, Enter to go there or Esc to cancel. F1 opens help.</li>
+                  </>
+                ) : (
+                  <>
+                    <li><strong>Edit &gt;</strong> · F2 opens the selected line. Enter edits it. Tab completes a word. Esc cancels a draft. F4 shows addresses.</li>
+                    <li>Ctrl+S saves. F2 returns to Debug at the selection. F6 returns to the stopped instruction when a run is suspended. A structural change asks to end the run. Q in Debug quits LIVE.</li>
+                  </>
+                )}
                 <li>For older cards, export a backup and create a new starter to try LIVE.</li>
                 <li>Click a display, then type. On a phone, tap it.</li>
                 <li>
@@ -459,7 +468,7 @@ export function EmulatorPage() {
               )}
               {hint && power && (
                 <p data-testid="hint" className="rounded bg-white/90 px-2 py-1 text-sm text-black">
-                  On a new starter click a display, type <code>{PREVIEW ? "LIVE HELLO" : "LIVE HELLO.ENV"}</code> and press Enter. {PREVIEW ? "E edits. Esc returns from the listing. W saves both files." : "F2 switches between Debug and Edit."}
+                  On a new starter click a display, type <code>{PREVIEW ? "LIVE HELLO" : "LIVE HELLO.ENV"}</code> and press Enter. {PREVIEW ? "E edits. Esc returns from the listing. S saves both files in Debug." : "F2 switches between Debug and Edit."}
                 </p>
               )}
               <div ref={lcdSpot} data-testid="lcd-spot" />
