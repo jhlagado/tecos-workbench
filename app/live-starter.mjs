@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 const preview = process.env.VITE_WORKBENCH_PREVIEW === "1";
-export const live = preview ? "b45cdfe0d12de3d83a55532528138bf7d35f8260" : "f2874062c51fdbd361bdf2fc345b95fcad94fed8";
+export const live = preview ? "2d8ae46f56441c888d9a6df99ff88028ece065db" : "f2874062c51fdbd361bdf2fc345b95fcad94fed8";
 
 function checked(path, expected) {
   const bytes = readFileSync(path);
@@ -17,7 +17,7 @@ export function starter(files) {
   const dir = preview ? process.env.LIVE_CANDIDATE : process.env.LIVE_STANDARD;
   if (!dir) throw Error(preview ? "Set LIVE_CANDIDATE to the LIVE build/candidate directory" : "Set LIVE_STANDARD to the LIVE build/standard directory");
   const recipe = JSON.parse(checked(resolve(dir, "starter.recipe.json"),
-    preview ? "80692db68130b98652612475144eee192a56dc6d542b51383ca6ccacdd218cab" :
+    preview ? "204524f91f8dbaee20eaddc1fbf8a975beefa1fb8fcb5d1a2c6b7636d44b887d" :
     "7c8801362727997a3afa3857f17cdd2489cabb2c4d4dbe62b3c99f16d04aeb10"));
   recipe.id = "tecos-live";
   recipe.revision = live.slice(0, 7) + (preview ? "-preview" : "");
