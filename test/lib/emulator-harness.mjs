@@ -95,6 +95,7 @@ export function stubMachine(options = {}) {
     cycles: 0,
     drives: [1, 0, 0, 0],
     waitingForInput: () => true,
+    consoleDisplay: () => null,
     read(at) {
       return at === 10 ? 0x80 : at >= 100 && at < 104 ? this.drives[at - 100] : 0;
     },
@@ -151,7 +152,30 @@ export function stubLibrary(cards, { save = async () => {}, read = async (id) =>
 export async function emulatorHarness(overrides = {}) {
   const code = await bundle();
   const intervals = [];
-  const frames = [];
+  const frames = new Map();
+  let id = 0, now = 0;
+  const window = new EventTarget();
+  const document = Object.assign(new EventTarget(), {
+    hidden: false, focused: true, activeElement: null, body: null, documentElement: null,
+    hasFocus() { return this.focused; },
+  });
+  const clock = {
+    focus(value) {
+      document.focused = value;
+      window.dispatchEvent(new Event(value ? "focus" : "blur"));
+    },
+    hide(value) {
+      document.hidden = value;
+      document.dispatchEvent(new Event("visibilitychange"));
+    },
+    page(show) {
+      window.dispatchEvent(new Event(show ? "pageshow" : "pagehide"));
+    },
+    step(time) {
+      now = time;
+      for (const [key, fn] of [...frames]) if (frames.delete(key)) fn(time);
+    },
+  };
   const stored = new Map();
   const harness = {
     store: stubLibrary({}),
@@ -172,15 +196,17 @@ export async function emulatorHarness(overrides = {}) {
   const context = {
     __harness: harness,
     console,
-    performance: { now: () => 0 },
+    performance: { now: () => harness.now?.() ?? now },
     setInterval: (fn) => intervals.push(fn),
     setTimeout,
     clearTimeout,
-    requestAnimationFrame: (fn) => frames.push(fn),
-    Worker: class {},
-    Blob,
-    URL: { createObjectURL: () => "blob:ticker", revokeObjectURL() {} },
-    document: { hidden: false, activeElement: null, body: null, documentElement: null },
+    requestAnimationFrame(fn) {
+      frames.set(++id, fn);
+      return id;
+    },
+    cancelAnimationFrame: (key) => frames.delete(key),
+    window,
+    document,
     fetch: async (url) => ({
       ok: true,
       arrayBuffer: async () => new ArrayBuffer(0),
@@ -198,5 +224,5 @@ export async function emulatorHarness(overrides = {}) {
   runInNewContext(`${code}\nthis.__emulator = __emulator;`, context);
   const emulator = context.__emulator;
   const autosave = () => intervals[0]();
-  return { emulator, internals: emulator.__internals, harness, intervals, frames, stored, autosave };
+  return { emulator, internals: emulator.__internals, harness, intervals, frames, clock, stored, autosave };
 }

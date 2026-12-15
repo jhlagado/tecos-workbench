@@ -15,7 +15,10 @@ It has three pages:
   says whether a file goes as CP/M text or as it is.
 - **Emulator**: the TEC-1G running a card from the library, with its LCD,
   both its displays, the GLCD and the VDP, and its front panel and serial
-  terminal. It keeps running while another page is shown.
+  terminal. The machine keeps running as you move between Workbench pages.
+  Switching browser tabs or focusing another window suspends it. When you
+  return, it resumes from the same point. A machine you paused stays paused.
+  Keep Workbench in focus while you wait for a long job to finish.
 
 The Workbench is at [workbench.tec-os.org](https://workbench.tec-os.org/). The
 Tecos Viewer, the page the Workbench started from, stays at

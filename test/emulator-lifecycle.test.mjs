@@ -500,3 +500,92 @@ test("a change made during an autosave is saved after it, so the library ends wi
   assert.ok(!fs(h.store.saves[0].image).find("COPIED.TXT"), "the autosave's own bytes first");
   assert.ok(fs(h.store.saves.at(-1).image).find("COPIED.TXT"), "then the change");
 });
+
+test("blur and hidden tabs stop the clock without changing Run or delaying card saves", async () => {
+  const { emulator, state, clock, frames, intervals, persistence, autosave, store } = await running();
+  const m = state.machine;
+  assert.equal(intervals.length, 1, "only the save timer");
+  clock.step(10);
+  assert.equal(m.cycles, 40000);
+  m.pending = [{ held: true }];
+  clock.focus(false);
+  assert.equal(frames.size, 0);
+  assert.equal(m.pending[0].held, false);
+  assert.equal(emulator.snapshot().suspended, true);
+  assert.equal(emulator.snapshot().running, true);
+  persistence.dirty();
+  await autosave();
+  assert.equal(store.saves.length, 1);
+  clock.hide(true);
+  clock.focus(true);
+  clock.step(60000);
+  assert.equal(m.cycles, 40000);
+  clock.hide(false);
+  clock.focus(true);
+  assert.equal(frames.size, 1);
+  clock.step(60010);
+  assert.equal(m.cycles, 80000, "no background catch-up");
+  assert.equal(emulator.snapshot().suspended, false);
+  clock.hide(true);
+  clock.step(70000);
+  clock.focus(false);
+  clock.hide(false);
+  assert.equal(frames.size, 0, "visible but unfocused");
+  clock.focus(true);
+  clock.step(70010);
+  assert.equal(m.cycles, 120000);
+  assert.equal(state.machine, m);
+  await emulator.powerOff();
+  clock.focus(false);
+  clock.focus(true);
+  assert.equal(frames.size, 0);
+});
+
+test("starting out of focus and returning to a manually paused machine", async () => {
+  const { emulator, internals, clock, frames } = await emulatorHarness({ store: stubLibrary({ a: card() }) });
+  clock.focus(false);
+  await emulator.insert("a");
+  const m = internals.state.machine;
+  assert.equal(frames.size, 0);
+  emulator.setRunning(false);
+  clock.focus(true);
+  clock.step(100);
+  assert.equal(m.cycles, 0);
+  assert.equal(emulator.snapshot().running, false);
+  emulator.setRunning(true);
+  clock.step(110);
+  assert.equal(m.cycles, 40000);
+});
+
+test("returning to a page during a card change starts one clock after the save", async () => {
+  const held = gate();
+  const h = await running({ save: () => held.promise });
+  h.persistence.dirty();
+  const changing = h.emulator.insert("b");
+  await tick();
+  h.clock.page(false);
+  h.clock.page(true);
+  assert.equal(h.frames.size, 0);
+  h.clock.focus(false);
+  held.release();
+  await changing;
+  assert.equal(h.state.run.id, "b");
+  assert.equal(h.frames.size, 0);
+  h.clock.focus(true);
+  assert.equal(h.frames.size, 1);
+  h.clock.page(false);
+  assert.equal(h.frames.size, 0);
+  h.clock.page(true);
+  assert.equal(h.frames.size, 1);
+});
+
+test("a slow guest yields to the browser before a full frame of CPU work", async () => {
+  let elapsed = 0;
+  const { state, clock } = await running({ now: () => elapsed });
+  state.machine.step = function () {
+    this.cycles += 4;
+    elapsed += 0.005;
+  };
+  clock.step(16);
+  assert.ok(elapsed >= 6 && elapsed <= 10, "elapsed ms " + elapsed);
+});

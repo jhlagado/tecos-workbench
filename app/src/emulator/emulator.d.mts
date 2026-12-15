@@ -10,6 +10,7 @@ export type Snapshot = {
   reader: boolean;
   power: "off" | "starting" | "on";
   running: boolean;
+  suspended: boolean;
   mhz: string | null;
   /** How many one-second windows the speed has been measured over. */
   speedWindow: number;

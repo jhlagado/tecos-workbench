@@ -63,6 +63,7 @@ const state = {
   lifecyclePending: 0,
   machineGeneration: 0,
   running: true,
+  suspended: document.hidden || !document.hasFocus(),
   serialSeen: 0,
   serialText: "",
   escape: 0,
@@ -139,6 +140,7 @@ function compute() {
     reader: readingSerial(state.machine),
     power: state.machine ? "on" : state.lifecyclePending ? "starting" : "off",
     running: state.running,
+    suspended: Boolean(state.machine && state.suspended),
     mhz: state.mhz,
     speedWindow: state.speedWindow,
     width: state.width,
@@ -190,6 +192,7 @@ let turn = Promise.resolve();
 function lifecycle(fn) {
   state.observer?.invalidate();
   state.lifecyclePending++;
+  resetClock();
   persistence.beginLifecycle();
   publish();
   const run = turn.then(fn);
@@ -197,6 +200,7 @@ function lifecycle(fn) {
   return run.finally(() => {
     state.lifecyclePending--;
     persistence.endLifecycle();
+    resetClock();
     publish();
   });
 }
@@ -325,7 +329,6 @@ export function insert(id = null) {
       endRun(card);
       throw error;
     }
-    startLoop();
   }).catch((error) => problem(`The card couldn't be started: ${error.message}`));
 }
 
@@ -477,6 +480,7 @@ export function editCard(change) {
 
 export function setRunning(running) {
   state.running = running;
+  resetClock();
   publish();
 }
 
@@ -491,33 +495,61 @@ let last = performance.now();
 let cyclesWindow = 0;
 let windowStart = last;
 
-// A visible page runs the machine from animation frames. A hidden page gets
-// none, so a worker's timer runs it there instead and the machine keeps time.
-let looping = false;
-let ticker = null;
+// The clock belongs to the Workbench window. Changing routes only detaches
+// a display. Leaving the window stops both CPU work and display refresh.
+let pendingFrame = null;
+
+function scheduleFrame() {
+  if (pendingFrame === null && state.machine && !state.suspended && !state.lifecyclePending)
+    pendingFrame = requestAnimationFrame(frame);
+}
 
 function frame(now) {
+  pendingFrame = null;
+  if (state.suspended) return;
   advance(now);
-  requestAnimationFrame(frame);
+  scheduleFrame();
 }
 
-function startLoop() {
-  if (looping) return;
-  looping = true;
-  ticker = new Worker(URL.createObjectURL(new Blob(["setInterval(() => postMessage(0), 20);"], { type: "text/javascript" })));
-  ticker.onmessage = () => {
-    if (document.hidden) advance(performance.now());
-  };
-  requestAnimationFrame(frame);
+// Discard time spent away or changing cards. Run/Pause remains the
+// operator's choice. While paused and visible the LCD still blinks.
+function resetClock() {
+  if (pendingFrame !== null) cancelAnimationFrame(pendingFrame);
+  pendingFrame = null;
+  last = windowStart = performance.now();
+  cyclesWindow = 0;
+  state.mhz = null;
+  state.consoleSeen = null;
+  scheduleFrame();
 }
+
+function setSuspended(value) {
+  if (value === state.suspended) return;
+  state.suspended = value;
+  if (value) onBlur();
+  resetClock();
+  publish();
+}
+
+function checkFocus() {
+  setSuspended(document.hidden || !document.hasFocus());
+}
+
+window.addEventListener("blur", () => setSuspended(true));
+window.addEventListener("focus", checkFocus);
+window.addEventListener("pagehide", () => setSuspended(true));
+window.addEventListener("pageshow", checkFocus);
+document.addEventListener("visibilitychange", checkFocus);
 
 function advance(now) {
   const m = state.machine;
-  const dt = Math.min(100, now - last);
+  const dt = Math.max(0, Math.min(100, now - last));
   last = now;
   if (m && state.running && !state.lifecyclePending) {
     const target = m.cycles + (dt * CPU_HZ) / 1000;
-    const deadline = performance.now() + 30;
+    // Leave room for paint and input on a 60 Hz display. A slow host
+    // runs fewer cycles this frame rather than building a backlog.
+    const deadline = performance.now() + 8;
     const start = m.cycles;
     let n = 0;
     const generation = state.machineGeneration;
@@ -528,7 +560,7 @@ function advance(now) {
       if (state.machine === m && state.machineGeneration === generation && observed?.machine === m && observed.image === state.card) observed.afterStep(pre);
       else observed?.invalidate();
       pumpKeys(m);
-      if ((++n & 1023) === 0 && performance.now() > deadline) break;
+      if ((++n & 255) === 0 && performance.now() >= deadline) break;
     }
     cyclesWindow += m.cycles - start;
     if (state.machine === m && state.machineGeneration === generation) {
@@ -968,7 +1000,6 @@ export function attach(el) {
   };
   listen(document, "keydown", onKeyDown);
   listen(document, "keyup", onKeyUp);
-  listen(window, "blur", onBlur);
   listen(el.serial, "keydown", onKey(() => "serial"));
   for (const [target, route] of [[el.vdp, "matrix"], [el.glcd, "matrix"], [el.leds, "matrix"], [el.lcd, "matrix"], [el.serial, "serial"]]) {
     listen(target, "pointerdown", (e) => {

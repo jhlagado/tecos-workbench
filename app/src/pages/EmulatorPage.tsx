@@ -320,7 +320,7 @@ export function EmulatorPage() {
           data-testid="speed"
           data-window={now.speedWindow}
         >
-          {!power ? "" : now.running ? (now.mhz ? `${now.mhz} MHz` : "") : "paused"}
+          {!power ? "" : !now.running ? "paused" : now.suspended ? "suspended" : now.mhz ? `${now.mhz} MHz` : ""}
         </span>
         <div className="ml-auto flex items-center gap-2">
           {now.card && (

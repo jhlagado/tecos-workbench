@@ -139,7 +139,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <span data-testid="emulator-card">
           Emulator:{" "}
           {machine.card
-            ? `${machine.card.name}, ${machine.power === "starting" ? "starting" : machine.running ? "running" : "paused"}`
+            ? `${machine.card.name}, ${machine.power === "starting" ? "starting" : !machine.running ? "paused" : machine.suspended ? "suspended" : "running"}`
             : machine.power === "starting"
               ? "starting"
               : "no card"}
