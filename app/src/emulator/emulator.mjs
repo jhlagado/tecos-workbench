@@ -21,7 +21,7 @@ import { bindGuestProfile, GuestCacheObserver } from "@core/guest-cache.mjs";
 import { isText80, renderText80, renderVdp } from "@core/vdp.mjs";
 import { createLcdRenderer } from "@core/lcd.mjs";
 import { beginRun, cardToRun, endRun, provideRunningImage, readImage, saveRun } from "@/cards/store";
-import { LIBRARY, PREVIEW } from "@/edition";
+import { LIBRARY } from "@/edition";
 
 const CPU_HZ = 4_000_000;
 const PREFIX = LIBRARY;
@@ -126,7 +126,7 @@ const editable = () => Boolean(state.machine && !state.lifecyclePending && liveD
 // BDOS 3 waits on the hardware reader, independently of CON.
 // The host console queue waits for a different ROM input loop.
 function readingSerial(m) {
-  return Boolean(PREVIEW && m && m.pc >= m.symbols.get("BRDWT") && m.pc < m.symbols.get("BRDRX"));
+  return Boolean(m && m.pc >= m.symbols.get("BRDWT") && m.pc < m.symbols.get("BRDRX"));
 }
 
 function compute() {

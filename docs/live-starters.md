@@ -1,47 +1,36 @@
 # Workbench with LIVE
 
-Choose a new starter card to get LIVE. Existing cards keep their files
-when powered on. As before, the display selection can update STARTUP.CMD.
-Export an old card before copying projects. Keep related project files
-together. The example uses HELLO and the blank route uses GREET.
+Choose **New starter card** to get LIVE on Workbench, Preview or the
+separate LIVE page. Each edition keeps its own library. Existing cards
+keep their files. Export a backup before moving projects. Changing
+displays can update STARTUP.CMD.
 
-Start with the matching Tecos 91be96d distribution and the LIVE
-0a16916 standard rehearsal in its dist directory for the underlying
-machine check. Keep the ROM, symbols, notices and profile together.
-The build checks that distribution with `node tools/tecos.mjs --check`.
+Type `LIVE HELLO` on SYSTEM or `LIVE GREET` to create a project.
+Press E to edit, Enter to accept a line and Esc to return from the
+listing. In Debug press S and wait for Saved COM+TBG. Copy both files
+together. F1 gives help for the current task.
 
-Build LIVE f287406 with Tecos 91be96d and TAS f3c4001 using
-`node tools/live.mjs --test --standard`. Set LIVE_STANDARD to the
-absolute path of its build/standard directory. The Workbench build
-verifies the complete replacement recipe and each referenced file.
+The five boot volumes include LIVE, both display drivers and SHELL.
+Type `SHELL.SVC` for file commands and `UNLOAD` to leave the shell.
+New cards boot without SHELL. Changing displays preserves an explicit
+SHELL.SVC startup command. Older cards keep their startup policy.
 
-Run `npm run build` for the main site. For the separate LIVE library
-set VITE_WORKBENCH_LIVE=1. For Preview set VITE_WORKBENCH_PREVIEW=1
-instead. Set LIVE_CANDIDATE to build/candidate from LIVE f7b9577
-(absolute path) and PREVIEW_FILES to preview/starter/files from
-Pages 37a0c5f. Preview retains its TAS and TEAX.
+SYSTEM carries HELLO. ASM has TED, TAS, LIVEX and assembly examples.
+From SYSTEM type `CD C:ASM` then `C:LIVEX HELLO` to export HELLO.ASM.
+BASIC has the interpreter, compiler and runtime. MON3 has the monitor
+examples. GAMES has playable programs. WORK starts empty.
 
-On a fresh Preview card the ROM prompt runs without SHELL. Type
-`SHELL.SVC` to load it and `UNLOAD` to return to the prompt.
-Preview recognises the independent supervisor by its file hash
-and preserves an explicit SHELL.SVC startup command when changing
-displays. Earlier cards keep the previous startup policy. Leave the other edition
-flag unset. Save each app/dist separately before building the next.
+## Building the three editions
 
-The main and LIVE editions produce the same starter image. Each
-edition has its own storage. Check build.json, all five system volumes
-and empty WORK before publishing. Keep CNAME and .nojekyll at the root.
+Check the pinned Tecos 91be96d distribution with
+`node tools/tecos.mjs --check`. Keep the ROM, symbols, notices and
+profile together. Build LIVE ba2e3ba with the same Tecos and TAS
+using `node tools/live.mjs --candidate` in tecos-live. Set
+LIVE_CANDIDATE to the absolute path of its build/candidate directory.
+Workbench verifies the recipe and the files it uses.
 
-## Preview volumes
-
-Each boot volume has LIVE, its blank GREET route, F1 help, both display
-drivers and optional SHELL. SYSTEM adds the HELLO example. Select ASM
-for TED, TAS, TEAX and the assembly examples, BASIC for the interpreter,
-compiler and runtime, MON3 for the monitor examples and GAMES for the
-playable programs. WORK starts empty. Fresh starters use this layout.
-Existing cards keep their files.
-
-On fresh Preview cards Workbench marks TEA.SVC, TBUG.SVC, TBUG.HLP
-and BAZC.RTL as CP/M system files. The ROM directory omits them.
-The card manager shows SYS beside each one. Preserve them when
-copying the tools. The project files stay visible.
+Run `npm run build` with neither edition flag for the main site.
+Set only VITE_WORKBENCH_LIVE=1 for the separate LIVE library or only
+VITE_WORKBENCH_PREVIEW=1 for Preview. Save app/dist separately after
+each build. Check build.json, all five boot volumes and empty WORK.
+Keep CNAME and .nojekyll at the root.

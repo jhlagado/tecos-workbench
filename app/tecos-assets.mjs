@@ -1,4 +1,4 @@
-import { live, starter, previewHost } from "./live-starter.mjs";
+import { live, starter, liveHost } from "./live-starter.mjs";
 // What the application takes from Tecos's build in the tec-os submodule
 // (npm run tecos at the top of the repository): the starter card's recipe and
 // files under starter/, where the Cards page builds the card from them, and
@@ -124,8 +124,8 @@ export function tecosAssets() {
       return this.resolve(source, resolve(tecos, "package.json"), { ...options, skipSelf: true, custom: { "tecos-assets": true } });
     },
     load(id) {
-      if (id === resolve(tecos, "host/card.mjs") && process.env.VITE_WORKBENCH_PREVIEW === "1")
-        return previewHost(readFileSync(id, "utf8"));
+      if (id === resolve(tecos, "host/card.mjs"))
+        return liveHost(readFileSync(id, "utf8"));
       return null;
     },
     configureServer(server) {

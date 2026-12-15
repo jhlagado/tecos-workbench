@@ -11,7 +11,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { PREVIEW } from "@/edition";
 import { useCards } from "@/cards/store";
 import * as emulator from "@/emulator/emulator.mjs";
 import { useEmulator } from "@/emulator/useEmulator";
@@ -355,23 +354,12 @@ export function EmulatorPage() {
               }}
             >
               <ul className="flex flex-col gap-2">
-                {PREVIEW ? (
-                  <li>Type <code>LIVE HELLO</code> for the example or <code>LIVE GREET</code> to create GREET.
-                    In Code press E to edit. Enter accepts a line. Esc cancels a draft or returns from the listing. In Debug press S to save. Wait for Saved COM+TBG. L reloads from disk. Q offers to save unsaved changes. Copy HELLO.COM and HELLO.TBG together.
-                    From SYSTEM, enter <code>CD C:ASM</code> then <code>C:LIVEX HELLO</code> to write HELLO.ASM.</li>
-                ) : <li>Open <code>LIVE HELLO.ENV</code> or start a new project with <code>LIVE GREET.ENV</code>.</li>}
+                <li>Type <code>LIVE HELLO</code> for the example or <code>LIVE GREET</code> to create GREET.
+                  In Code press E to edit. Enter accepts a line. Esc cancels a draft or returns from the listing. In Debug press S to save. Wait for Saved COM+TBG. L reloads from disk. Q offers to save unsaved changes. Copy HELLO.COM and HELLO.TBG together.
+                  From SYSTEM, enter <code>CD C:ASM</code> then <code>C:LIVEX HELLO</code> to write HELLO.ASM.</li>
                 <li><strong>Debug &gt;</strong> · Tab changes view. Space sets a breakpoint. F7 steps over calls. F8 steps into them. F10 restarts. P follows the PC. F5 runs to the selection or continues.</li>
-                {PREVIEW ? (
-                  <>
-                    <li><strong>Edit</strong> · Tab and Shift+Tab cycle completions. Ctrl+L toggles addresses. Ctrl+F opens Find.</li>
-                    <li><strong>Debug</strong> · C opens Code, N Names, M Memory and T Text. F opens Find. Use Up and Down to choose a match, Enter to go there or Esc to cancel. F1 opens help.</li>
-                  </>
-                ) : (
-                  <>
-                    <li><strong>Edit &gt;</strong> · F2 opens the selected line. Enter edits it. Tab completes a word. Esc cancels a draft. F4 shows addresses.</li>
-                    <li>Ctrl+S saves. F2 returns to Debug at the selection. F6 returns to the stopped instruction when a run is suspended. A structural change asks to end the run. Q in Debug quits LIVE.</li>
-                  </>
-                )}
+                <li><strong>Edit</strong> · Tab and Shift+Tab cycle completions. Ctrl+L toggles addresses. Ctrl+F opens Find.</li>
+                <li><strong>Debug</strong> · C opens Code, N Names, M Memory and T Text. F opens Find. Use Up and Down to choose a match, Enter to go there or Esc to cancel. F1 opens help.</li>
                 <li>For older cards, export a backup and create a new starter to try LIVE.</li>
                 <li>Click a display, then type. On a phone, tap it.</li>
                 <li>
@@ -380,13 +368,9 @@ export function EmulatorPage() {
                 </li>
                 <li>The card is saved in this browser. Export image keeps a copy.</li>
                 <li>
-                  {PREVIEW ? (
-                    <>Type <code>SHELL.SVC</code> for file commands and <code>UNLOAD</code> to leave the shell.
-                      Use <code>CD A:ASM</code> for assembly tools, <code>CD A:BASIC</code> for BASIC
-                      and <code>CD A:SYSTEM</code> for the LIVE example.</>
-                  ) : (
-                    <>Shell gone? <code>CD A:SYSTEM</code>, <code>USER 0</code>, <code>SHELL.SVC</code>, or Power cycle.</>
-                  )}
+                  Type <code>SHELL.SVC</code> for file commands and <code>UNLOAD</code> to leave the shell.
+                  Use <code>CD A:ASM</code> for assembly tools, <code>CD A:BASIC</code> for BASIC
+                  and <code>CD A:SYSTEM</code> for the LIVE example.
                 </li>
               </ul>
             </DropdownMenuContent>
@@ -468,7 +452,7 @@ export function EmulatorPage() {
               )}
               {hint && power && (
                 <p data-testid="hint" className="rounded bg-white/90 px-2 py-1 text-sm text-black">
-                  On a new starter click a display, type <code>{PREVIEW ? "LIVE HELLO" : "LIVE HELLO.ENV"}</code> and press Enter. {PREVIEW ? "E edits. Esc returns from the listing. S saves both files in Debug." : "F2 switches between Debug and Edit."}
+                  On a new starter click a display, type <code>LIVE HELLO</code> and press Enter. E edits. Esc returns from the listing. S saves both files in Debug.
                 </p>
               )}
               <div ref={lcdSpot} data-testid="lcd-spot" />
