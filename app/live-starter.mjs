@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 const preview = process.env.VITE_WORKBENCH_PREVIEW === "1";
-export const live = preview ? "76e36f546a857762dbd64424ed7dff9081d413f4" : "f2874062c51fdbd361bdf2fc345b95fcad94fed8";
+export const live = preview ? "b45cdfe0d12de3d83a55532528138bf7d35f8260" : "f2874062c51fdbd361bdf2fc345b95fcad94fed8";
 
 function checked(path, expected) {
   const bytes = readFileSync(path);
@@ -17,7 +17,7 @@ export function starter(files) {
   const dir = preview ? process.env.LIVE_CANDIDATE : process.env.LIVE_STANDARD;
   if (!dir) throw Error(preview ? "Set LIVE_CANDIDATE to the LIVE build/candidate directory" : "Set LIVE_STANDARD to the LIVE build/standard directory");
   const recipe = JSON.parse(checked(resolve(dir, "starter.recipe.json"),
-    preview ? "110db684f66a80ebc288dddf135f3ff4cf0526eb413b450fec645e5c19a73d20" :
+    preview ? "80692db68130b98652612475144eee192a56dc6d542b51383ca6ccacdd218cab" :
     "7c8801362727997a3afa3857f17cdd2489cabb2c4d4dbe62b3c99f16d04aeb10"));
   recipe.id = "tecos-live";
   recipe.revision = live.slice(0, 7) + (preview ? "-preview" : "");
@@ -57,7 +57,7 @@ export function starter(files) {
 }
 
 function trimPreview(recipe) {
-  recipe.instruction = "LIVE HELLO opens the example on SYSTEM. LIVE GREET starts a project. E edits. Esc cancels a draft. Esc from the listing returns to Debug. In Debug, S saves the COM and TBG. L reloads from disk. Q quits. CD A:ASM selects TED, TAS and LIVEX. CD A:BASIC, CD A:MON3 and CD A:GAMES select other volumes. CD A:SYSTEM returns home. SHELL.SVC loads file commands on demand. B: is your work disk.";
+  recipe.instruction = "LIVE HELLO opens the example on SYSTEM. LIVE GREET starts a project. E edits. Esc cancels a draft. Esc from the listing returns to Debug. In Debug, S saves the COM and TBG. L reloads from disk. Q quits. Use CD C:ASM then C:LIVEX HELLO to export HELLO.ASM on SYSTEM. CD A:BASIC, CD A:MON3 and CD A:GAMES select other volumes. CD A:SYSTEM returns home. SHELL.SVC loads file commands on demand. B: is your work disk.";
   const common = new Set(["LIVE.SVC", "LIVEDSK.SVC", "LIVEED.SVC", "LIVEDBG.SVC", "LIVEDBG.HLP",
     "SHELL.SVC", "STARTUP.CMD", "VDP.SVC", "GLCD.SVC"]);
   const volumes = {

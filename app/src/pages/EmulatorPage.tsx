@@ -358,7 +358,7 @@ export function EmulatorPage() {
                 {PREVIEW ? (
                   <li>Type <code>LIVE HELLO</code> for the example or <code>LIVE GREET</code> to create GREET.
                     In Code press E to edit. Enter accepts a line. Esc cancels a draft or returns from the listing. In Debug press S to save. Wait for Saved COM+TBG. L reloads from disk. Q offers to save unsaved changes. Copy HELLO.COM and HELLO.TBG together.
-                    On ASM use <code>LIVEX NAME</code> to write an assembly listing from the pair.</li>
+                    From SYSTEM, enter <code>CD C:ASM</code> then <code>C:LIVEX HELLO</code> to write HELLO.ASM.</li>
                 ) : <li>Open <code>LIVE HELLO.ENV</code> or start a new project with <code>LIVE GREET.ENV</code>.</li>}
                 <li><strong>Debug &gt;</strong> · Tab changes view. Space sets a breakpoint. F7 steps over calls. F8 steps into them. F10 restarts. P follows the PC. F5 runs to the selection or continues.</li>
                 {PREVIEW ? (
