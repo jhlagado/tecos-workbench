@@ -1,9 +1,9 @@
 {
   "schema": "tecos-file-recipe-v1",
   "id": "tecos-live",
-  "revision": "d891ac8-preview",
-  "name": "Tecos with LIVE release candidate",
-  "instruction": "LIVE HELLO opens the example on SYSTEM. LIVE GREET starts a project. E edits. Esc cancels a draft. Esc from the listing returns to Debug. W or F9 saves the COM and TBG. U reloads. Q quits. CD A:ASM selects TED, TAS and LIVEASM. CD A:BASIC, CD A:MON3 and CD A:GAMES select other volumes. CD A:SYSTEM returns home. SHELL.SVC loads file commands on demand. B: is your work disk.",
+  "revision": "ba2e3ba-preview",
+  "name": "Tecos with LIVE",
+  "instruction": "LIVE HELLO opens the example on SYSTEM. LIVE GREET starts a project. E edits. Esc cancels a draft. Esc from the listing returns to Debug. In Debug, S saves the COM and TBG. L reloads from disk. Q quits. Use CD C:ASM then C:LIVEX HELLO to export HELLO.ASM on SYSTEM. CD A:BASIC, CD A:MON3 and CD A:GAMES select other volumes. CD A:SYSTEM returns home. SHELL.SVC loads file commands on demand. B: is your work disk.",
   "profile": "tecos",
   "drives": 4,
   "volumes": [
@@ -44,8 +44,8 @@
           "name": "LIVE.SVC",
           "url": "files/LIVE.SVC",
           "drive": "SYSTEM",
-          "bytes": 836,
-          "sha256": "704850b35329b75351b15ff2a54e400d051d1f4abbeeefb25c63caaeefa77417"
+          "bytes": 829,
+          "sha256": "ccff6ae099345266bb65ce45b78d9673bf37615cb731cdb44513bfce0e6eac00"
         }
       ]
     },
@@ -58,8 +58,8 @@
           "name": "LIVEED.SVC",
           "url": "files/LIVEED.SVC",
           "drive": "SYSTEM",
-          "bytes": 13022,
-          "sha256": "89853e83273da4df2b741bade0061538e8696c969435f5ccc280fd365ff88a31"
+          "bytes": 13044,
+          "sha256": "fb62ff0e65091b02fe2c82d60cbb04163b96a6b91e2aa051dee0d193279b795f"
         }
       ]
     },
@@ -72,8 +72,8 @@
           "name": "LIVEDSK.SVC",
           "url": "files/LIVEDSK.SVC",
           "drive": "SYSTEM",
-          "bytes": 10968,
-          "sha256": "bc41cc9deb07f0d10fd5d1b5f040b0082f5999428ae149e5985be5a437023a4c"
+          "bytes": 11375,
+          "sha256": "5d1f9a1433938c6548608adbb616e454b801a58dc84ed1979cadaec9861e02d0"
         }
       ]
     },
@@ -86,8 +86,8 @@
           "name": "LIVEDBG.SVC",
           "url": "files/LIVEDBG.SVC",
           "drive": "SYSTEM",
-          "bytes": 12590,
-          "sha256": "2db773c85b3cdc8a4a6074449a8db02034b3ef640a7b8f080a0d2fa11a679859"
+          "bytes": 12612,
+          "sha256": "07e7a580a4de5b4f4592d99010c41a07be19e9620bcc041e78e81e2177659f22"
         }
       ]
     },
@@ -100,8 +100,8 @@
           "name": "LIVEDBG.HLP",
           "url": "files/LIVEDBG.HLP",
           "drive": "SYSTEM",
-          "bytes": 1792,
-          "sha256": "b0aa06de1fe8ecffa8c3b4c2531633c7facb8e55e04ba67e7dfe2b20cc3b4774"
+          "bytes": 6528,
+          "sha256": "caee4eca67ba34876c0de7fa9d82525b2e8c9adfd92fc8643c518b30e4cd8efe"
         }
       ]
     },
@@ -129,7 +129,7 @@
           "url": "files/HELLO.TBG",
           "drive": "SYSTEM",
           "bytes": 384,
-          "sha256": "659c344f1cc8d890dd05fc7541b71f0ace8034c469c87cfeaa0cd35252bc4dfb"
+          "sha256": "bab77437f6f5dc24831fc8ff3d40a90cf9630e1696503c0a3991df7d95e20afa"
         }
       ]
     },
@@ -198,8 +198,8 @@
           "name": "LIVE.SVC",
           "url": "files/LIVE.SVC",
           "drive": "ASM",
-          "bytes": 836,
-          "sha256": "704850b35329b75351b15ff2a54e400d051d1f4abbeeefb25c63caaeefa77417"
+          "bytes": 829,
+          "sha256": "ccff6ae099345266bb65ce45b78d9673bf37615cb731cdb44513bfce0e6eac00"
         }
       ]
     },
@@ -212,8 +212,8 @@
           "name": "LIVEED.SVC",
           "url": "files/LIVEED.SVC",
           "drive": "ASM",
-          "bytes": 13022,
-          "sha256": "89853e83273da4df2b741bade0061538e8696c969435f5ccc280fd365ff88a31"
+          "bytes": 13044,
+          "sha256": "fb62ff0e65091b02fe2c82d60cbb04163b96a6b91e2aa051dee0d193279b795f"
         }
       ]
     },
@@ -226,8 +226,8 @@
           "name": "LIVEDSK.SVC",
           "url": "files/LIVEDSK.SVC",
           "drive": "ASM",
-          "bytes": 10968,
-          "sha256": "bc41cc9deb07f0d10fd5d1b5f040b0082f5999428ae149e5985be5a437023a4c"
+          "bytes": 11375,
+          "sha256": "5d1f9a1433938c6548608adbb616e454b801a58dc84ed1979cadaec9861e02d0"
         }
       ]
     },
@@ -240,8 +240,8 @@
           "name": "LIVEDBG.SVC",
           "url": "files/LIVEDBG.SVC",
           "drive": "ASM",
-          "bytes": 12590,
-          "sha256": "2db773c85b3cdc8a4a6074449a8db02034b3ef640a7b8f080a0d2fa11a679859"
+          "bytes": 12612,
+          "sha256": "07e7a580a4de5b4f4592d99010c41a07be19e9620bcc041e78e81e2177659f22"
         }
       ]
     },
@@ -254,8 +254,8 @@
           "name": "LIVEDBG.HLP",
           "url": "files/LIVEDBG.HLP",
           "drive": "ASM",
-          "bytes": 1792,
-          "sha256": "b0aa06de1fe8ecffa8c3b4c2531633c7facb8e55e04ba67e7dfe2b20cc3b4774"
+          "bytes": 6528,
+          "sha256": "caee4eca67ba34876c0de7fa9d82525b2e8c9adfd92fc8643c518b30e4cd8efe"
         }
       ]
     },
@@ -318,14 +318,14 @@
     {
       "id": "asm-sample-asm",
       "name": "SAMPLE.ASM",
-      "description": "a first program to build: TAS SAMPLE, then SAMPLE",
+      "description": "Enter TAS SAMPLE and then LIVE SAMPLE to debug the example.",
       "files": [
         {
           "name": "SAMPLE.ASM",
           "url": "files/SAMPLE.ASM",
           "drive": "ASM",
-          "bytes": 4437,
-          "sha256": "40391bf8e5bf68e74474a32c826bef05c48ca0cfe2ed3765841daee39ba8ca61"
+          "bytes": 4456,
+          "sha256": "32568d80d1ac97ef18ea8bbbdc0c88f01b2d397996b0aeeef2b3900f2c0c21e9"
         }
       ]
     },
@@ -414,16 +414,16 @@
       ]
     },
     {
-      "id": "asm-liveasm-com",
-      "name": "LIVEASM.COM",
-      "description": "LIVEASM NAME writes NAME.ASM from the COM and TBG pair.",
+      "id": "asm-livex-com",
+      "name": "LIVEX.COM",
+      "description": "LIVE Export. LIVEX NAME writes NAME.ASM from the COM and TBG pair.",
       "files": [
         {
-          "name": "LIVEASM.COM",
-          "url": "files/LIVEASM.COM",
+          "name": "LIVEX.COM",
+          "url": "files/LIVEX.COM",
           "drive": "ASM",
-          "bytes": 15257,
-          "sha256": "dac81feaffa750a73af532c973ae714991cde3f0e1d9549cea76a9db85f430cb"
+          "bytes": 13849,
+          "sha256": "0b09bbf470318ab1998385a6fd388e39fe19c4fd3ee93d739121bf4ea635832a"
         }
       ]
     },
@@ -436,8 +436,8 @@
           "name": "LIVE.SVC",
           "url": "files/LIVE.SVC",
           "drive": "BASIC",
-          "bytes": 836,
-          "sha256": "704850b35329b75351b15ff2a54e400d051d1f4abbeeefb25c63caaeefa77417"
+          "bytes": 829,
+          "sha256": "ccff6ae099345266bb65ce45b78d9673bf37615cb731cdb44513bfce0e6eac00"
         }
       ]
     },
@@ -450,8 +450,8 @@
           "name": "LIVEED.SVC",
           "url": "files/LIVEED.SVC",
           "drive": "BASIC",
-          "bytes": 13022,
-          "sha256": "89853e83273da4df2b741bade0061538e8696c969435f5ccc280fd365ff88a31"
+          "bytes": 13044,
+          "sha256": "fb62ff0e65091b02fe2c82d60cbb04163b96a6b91e2aa051dee0d193279b795f"
         }
       ]
     },
@@ -464,8 +464,8 @@
           "name": "LIVEDSK.SVC",
           "url": "files/LIVEDSK.SVC",
           "drive": "BASIC",
-          "bytes": 10968,
-          "sha256": "bc41cc9deb07f0d10fd5d1b5f040b0082f5999428ae149e5985be5a437023a4c"
+          "bytes": 11375,
+          "sha256": "5d1f9a1433938c6548608adbb616e454b801a58dc84ed1979cadaec9861e02d0"
         }
       ]
     },
@@ -478,8 +478,8 @@
           "name": "LIVEDBG.SVC",
           "url": "files/LIVEDBG.SVC",
           "drive": "BASIC",
-          "bytes": 12590,
-          "sha256": "2db773c85b3cdc8a4a6074449a8db02034b3ef640a7b8f080a0d2fa11a679859"
+          "bytes": 12612,
+          "sha256": "07e7a580a4de5b4f4592d99010c41a07be19e9620bcc041e78e81e2177659f22"
         }
       ]
     },
@@ -492,8 +492,8 @@
           "name": "LIVEDBG.HLP",
           "url": "files/LIVEDBG.HLP",
           "drive": "BASIC",
-          "bytes": 1792,
-          "sha256": "b0aa06de1fe8ecffa8c3b4c2531633c7facb8e55e04ba67e7dfe2b20cc3b4774"
+          "bytes": 6528,
+          "sha256": "caee4eca67ba34876c0de7fa9d82525b2e8c9adfd92fc8643c518b30e4cd8efe"
         }
       ]
     },
@@ -702,8 +702,8 @@
           "name": "LIVE.SVC",
           "url": "files/LIVE.SVC",
           "drive": "MON3",
-          "bytes": 836,
-          "sha256": "704850b35329b75351b15ff2a54e400d051d1f4abbeeefb25c63caaeefa77417"
+          "bytes": 829,
+          "sha256": "ccff6ae099345266bb65ce45b78d9673bf37615cb731cdb44513bfce0e6eac00"
         }
       ]
     },
@@ -716,8 +716,8 @@
           "name": "LIVEED.SVC",
           "url": "files/LIVEED.SVC",
           "drive": "MON3",
-          "bytes": 13022,
-          "sha256": "89853e83273da4df2b741bade0061538e8696c969435f5ccc280fd365ff88a31"
+          "bytes": 13044,
+          "sha256": "fb62ff0e65091b02fe2c82d60cbb04163b96a6b91e2aa051dee0d193279b795f"
         }
       ]
     },
@@ -730,8 +730,8 @@
           "name": "LIVEDSK.SVC",
           "url": "files/LIVEDSK.SVC",
           "drive": "MON3",
-          "bytes": 10968,
-          "sha256": "bc41cc9deb07f0d10fd5d1b5f040b0082f5999428ae149e5985be5a437023a4c"
+          "bytes": 11375,
+          "sha256": "5d1f9a1433938c6548608adbb616e454b801a58dc84ed1979cadaec9861e02d0"
         }
       ]
     },
@@ -744,8 +744,8 @@
           "name": "LIVEDBG.SVC",
           "url": "files/LIVEDBG.SVC",
           "drive": "MON3",
-          "bytes": 12590,
-          "sha256": "2db773c85b3cdc8a4a6074449a8db02034b3ef640a7b8f080a0d2fa11a679859"
+          "bytes": 12612,
+          "sha256": "07e7a580a4de5b4f4592d99010c41a07be19e9620bcc041e78e81e2177659f22"
         }
       ]
     },
@@ -758,8 +758,8 @@
           "name": "LIVEDBG.HLP",
           "url": "files/LIVEDBG.HLP",
           "drive": "MON3",
-          "bytes": 1792,
-          "sha256": "b0aa06de1fe8ecffa8c3b4c2531633c7facb8e55e04ba67e7dfe2b20cc3b4774"
+          "bytes": 6528,
+          "sha256": "caee4eca67ba34876c0de7fa9d82525b2e8c9adfd92fc8643c518b30e4cd8efe"
         }
       ]
     },
@@ -940,8 +940,8 @@
           "name": "LIVE.SVC",
           "url": "files/LIVE.SVC",
           "drive": "GAMES",
-          "bytes": 836,
-          "sha256": "704850b35329b75351b15ff2a54e400d051d1f4abbeeefb25c63caaeefa77417"
+          "bytes": 829,
+          "sha256": "ccff6ae099345266bb65ce45b78d9673bf37615cb731cdb44513bfce0e6eac00"
         }
       ]
     },
@@ -954,8 +954,8 @@
           "name": "LIVEED.SVC",
           "url": "files/LIVEED.SVC",
           "drive": "GAMES",
-          "bytes": 13022,
-          "sha256": "89853e83273da4df2b741bade0061538e8696c969435f5ccc280fd365ff88a31"
+          "bytes": 13044,
+          "sha256": "fb62ff0e65091b02fe2c82d60cbb04163b96a6b91e2aa051dee0d193279b795f"
         }
       ]
     },
@@ -968,8 +968,8 @@
           "name": "LIVEDSK.SVC",
           "url": "files/LIVEDSK.SVC",
           "drive": "GAMES",
-          "bytes": 10968,
-          "sha256": "bc41cc9deb07f0d10fd5d1b5f040b0082f5999428ae149e5985be5a437023a4c"
+          "bytes": 11375,
+          "sha256": "5d1f9a1433938c6548608adbb616e454b801a58dc84ed1979cadaec9861e02d0"
         }
       ]
     },
@@ -982,8 +982,8 @@
           "name": "LIVEDBG.SVC",
           "url": "files/LIVEDBG.SVC",
           "drive": "GAMES",
-          "bytes": 12590,
-          "sha256": "2db773c85b3cdc8a4a6074449a8db02034b3ef640a7b8f080a0d2fa11a679859"
+          "bytes": 12612,
+          "sha256": "07e7a580a4de5b4f4592d99010c41a07be19e9620bcc041e78e81e2177659f22"
         }
       ]
     },
@@ -996,8 +996,8 @@
           "name": "LIVEDBG.HLP",
           "url": "files/LIVEDBG.HLP",
           "drive": "GAMES",
-          "bytes": 1792,
-          "sha256": "b0aa06de1fe8ecffa8c3b4c2531633c7facb8e55e04ba67e7dfe2b20cc3b4774"
+          "bytes": 6528,
+          "sha256": "caee4eca67ba34876c0de7fa9d82525b2e8c9adfd92fc8643c518b30e4cd8efe"
         }
       ]
     },

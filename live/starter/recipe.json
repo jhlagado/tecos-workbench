@@ -1,9 +1,9 @@
 {
   "schema": "tecos-file-recipe-v1",
   "id": "tecos-live",
-  "revision": "f287406",
+  "revision": "ba2e3ba",
   "name": "Tecos with LIVE",
-  "instruction": "Type LIVE HELLO.ENV to explore the example or LIVE GREET.ENV to start a project. F2 switches between Debug and Edit. TYPE LIVE.TXT lists the keys. CD A:ASM, CD A:BASIC, CD A:MON3 and CD A:GAMES select other volumes. CD A:SYSTEM returns home. B: is your work disk.",
+  "instruction": "LIVE HELLO opens the example on SYSTEM. LIVE GREET starts a project. E edits. Esc cancels a draft. Esc from the listing returns to Debug. In Debug, S saves the COM and TBG. L reloads from disk. Q quits. Use CD C:ASM then C:LIVEX HELLO to export HELLO.ASM on SYSTEM. CD A:BASIC, CD A:MON3 and CD A:GAMES select other volumes. CD A:SYSTEM returns home. SHELL.SVC loads file commands on demand. B: is your work disk.",
   "profile": "tecos",
   "drives": 4,
   "volumes": [
@@ -36,16 +36,100 @@
   ],
   "components": [
     {
-      "id": "system-startup-cmd",
-      "name": "STARTUP.CMD",
-      "description": "the commands run at cold boot",
+      "id": "system-live-svc",
+      "name": "LIVE.SVC",
+      "description": "LIVE module",
       "files": [
         {
-          "name": "STARTUP.CMD",
-          "url": "files/STARTUP.CMD",
+          "name": "LIVE.SVC",
+          "url": "files/LIVE.SVC",
           "drive": "SYSTEM",
-          "bytes": 31,
-          "sha256": "ce8ed38af0c5f98d00404db528f790a527f08275d390dc532c5e42ed25c109bf"
+          "bytes": 829,
+          "sha256": "ccff6ae099345266bb65ce45b78d9673bf37615cb731cdb44513bfce0e6eac00"
+        }
+      ]
+    },
+    {
+      "id": "system-liveed-svc",
+      "name": "LIVEED.SVC",
+      "description": "LIVE module",
+      "files": [
+        {
+          "name": "LIVEED.SVC",
+          "url": "files/LIVEED.SVC",
+          "drive": "SYSTEM",
+          "bytes": 13044,
+          "sha256": "fb62ff0e65091b02fe2c82d60cbb04163b96a6b91e2aa051dee0d193279b795f"
+        }
+      ]
+    },
+    {
+      "id": "system-livedsk-svc",
+      "name": "LIVEDSK.SVC",
+      "description": "LIVE module",
+      "files": [
+        {
+          "name": "LIVEDSK.SVC",
+          "url": "files/LIVEDSK.SVC",
+          "drive": "SYSTEM",
+          "bytes": 11375,
+          "sha256": "5d1f9a1433938c6548608adbb616e454b801a58dc84ed1979cadaec9861e02d0"
+        }
+      ]
+    },
+    {
+      "id": "system-livedbg-svc",
+      "name": "LIVEDBG.SVC",
+      "description": "LIVE module",
+      "files": [
+        {
+          "name": "LIVEDBG.SVC",
+          "url": "files/LIVEDBG.SVC",
+          "drive": "SYSTEM",
+          "bytes": 12612,
+          "sha256": "07e7a580a4de5b4f4592d99010c41a07be19e9620bcc041e78e81e2177659f22"
+        }
+      ]
+    },
+    {
+      "id": "system-livedbg-hlp",
+      "name": "LIVEDBG.HLP",
+      "description": "LIVE module",
+      "files": [
+        {
+          "name": "LIVEDBG.HLP",
+          "url": "files/LIVEDBG.HLP",
+          "drive": "SYSTEM",
+          "bytes": 6528,
+          "sha256": "caee4eca67ba34876c0de7fa9d82525b2e8c9adfd92fc8643c518b30e4cd8efe"
+        }
+      ]
+    },
+    {
+      "id": "system-hello-com",
+      "name": "HELLO.COM",
+      "description": "LIVE example or guide",
+      "files": [
+        {
+          "name": "HELLO.COM",
+          "url": "files/HELLO.COM",
+          "drive": "SYSTEM",
+          "bytes": 128,
+          "sha256": "d6fc457c8cb3de2bfbcd3c7159dbfcaf5a705b45ec3e7b02c4c229dca5997f00"
+        }
+      ]
+    },
+    {
+      "id": "system-hello-tbg",
+      "name": "HELLO.TBG",
+      "description": "LIVE example or guide",
+      "files": [
+        {
+          "name": "HELLO.TBG",
+          "url": "files/HELLO.TBG",
+          "drive": "SYSTEM",
+          "bytes": 384,
+          "sha256": "bab77437f6f5dc24831fc8ff3d40a90cf9630e1696503c0a3991df7d95e20afa"
         }
       ]
     },
@@ -78,310 +162,100 @@
       ]
     },
     {
-      "id": "system-ted-com",
-      "name": "TED.COM",
-      "description": "TED, the editor: TED NAME.ASM or NAME.BAS, ^S save, ^Q quit, ^T B build, ^T R run",
-      "files": [
-        {
-          "name": "TED.COM",
-          "url": "files/TED.COM",
-          "drive": "SYSTEM",
-          "bytes": 16208,
-          "sha256": "18c247a308982fa0d9b2bf673fb18a43357cd65a54798995f03b7c7da63ec836"
-        }
-      ]
-    },
-    {
-      "id": "system-tas-com",
-      "name": "TAS.COM",
-      "description": "TAS NAME assembles NAME.ASM into NAME.COM",
-      "files": [
-        {
-          "name": "TAS.COM",
-          "url": "files/TAS.COM",
-          "drive": "SYSTEM",
-          "bytes": 11173,
-          "sha256": "570b76704691d59b86bbfc557a568457e3fcba91d03c04bf6b645cba8dc3be0d"
-        }
-      ]
-    },
-    {
-      "id": "system-bazc-com",
-      "name": "BAZC.COM",
-      "description": "BAZC, the BASIC compiler: BAZC NAME, NAME.BAS to NAME.COM",
-      "files": [
-        {
-          "name": "BAZC.COM",
-          "url": "files/BAZC.COM",
-          "drive": "SYSTEM",
-          "bytes": 18048,
-          "sha256": "c5ef29e74d3f62f8b35ad1a28a0233704b880fbe0ba5eaedd53eacb323b89bba"
-        }
-      ]
-    },
-    {
-      "id": "system-bazc-rtl",
-      "name": "BAZC.RTL",
-      "description": "BAZC's runtime library, which it copies into each program",
-      "files": [
-        {
-          "name": "BAZC.RTL",
-          "url": "files/BAZC.RTL",
-          "drive": "SYSTEM",
-          "bytes": 13824,
-          "sha256": "7de32f7bad4d15c3f1a732d100a47c164dc7fdd4c2d9e190c953d92a42c3aa2b"
-        }
-      ]
-    },
-    {
-      "id": "system-baz-com",
-      "name": "BAZ.COM",
-      "description": "BAZ, the BASIC interpreter, a preview: BAZ NAME.BAS runs it; a statement it doesn't run yet stops with NOT IMPLEMENTED",
-      "files": [
-        {
-          "name": "BAZ.COM",
-          "url": "files/BAZ.COM",
-          "drive": "SYSTEM",
-          "bytes": 23296,
-          "sha256": "060378fee22b720ccd43ef9a59f21e7b80817507737373f09997bf7e9c2f21cb"
-        }
-      ]
-    },
-    {
-      "id": "system-mon3-svc",
-      "name": "MON3.SVC",
-      "description": "MON-3 compatibility service for MRUN",
-      "files": [
-        {
-          "name": "MON3.SVC",
-          "url": "files/MON3.SVC",
-          "drive": "SYSTEM",
-          "bytes": 3093,
-          "sha256": "9368be525c91208cfe20364a4bd4e848082cd61d606ad69c796e951ed65f0058"
-        }
-      ]
-    },
-    {
-      "id": "system-mrun-com",
-      "name": "MRUN.COM",
-      "description": "Run MON-3 BIN or Intel HEX files using the installed MON3.SVC",
-      "files": [
-        {
-          "name": "MRUN.COM",
-          "url": "files/MRUN.COM",
-          "drive": "SYSTEM",
-          "bytes": 630,
-          "sha256": "ac74f36b81f9a96d1e5840bb0042403394e812f335ba256250342243fb54a1ea"
-        }
-      ]
-    },
-    {
-      "id": "system-sample-asm",
-      "name": "SAMPLE.ASM",
-      "description": "a first program to build: TAS SAMPLE, then SAMPLE",
-      "files": [
-        {
-          "name": "SAMPLE.ASM",
-          "url": "files/SAMPLE.ASM",
-          "drive": "SYSTEM",
-          "bytes": 4437,
-          "sha256": "40391bf8e5bf68e74474a32c826bef05c48ca0cfe2ed3765841daee39ba8ca61"
-        }
-      ]
-    },
-    {
-      "id": "system-digtone-inc",
-      "name": "DIGTONE.INC",
-      "description": "TAS hardware routines linked by the starter programs",
-      "files": [
-        {
-          "name": "DIGTONE.INC",
-          "url": "files/DIGTONE.INC",
-          "drive": "SYSTEM",
-          "bytes": 898,
-          "sha256": "0117f23c95fb344ebd386a65bae8d6eb0bbed55aa9c05a207f0d48e9d43c9a05"
-        }
-      ]
-    },
-    {
-      "id": "system-times-bas",
-      "name": "TIMES.BAS",
-      "description": "a first BASIC program: BAZC TIMES, then TIMES",
-      "files": [
-        {
-          "name": "TIMES.BAS",
-          "url": "files/TIMES.BAS",
-          "drive": "SYSTEM",
-          "bytes": 625,
-          "sha256": "ae26e9662fb93f583d5bd8f844a298c1adc724d211929a38a57b54013bb5972b"
-        }
-      ]
-    },
-    {
       "id": "system-shell-svc",
       "name": "SHELL.SVC",
-      "description": "LIVE module",
+      "description": "Optional shell for COPY, TYPE and other commands",
       "files": [
         {
           "name": "SHELL.SVC",
           "url": "files/SHELL.SVC",
           "drive": "SYSTEM",
-          "bytes": 3587,
-          "sha256": "1ee3c261c31e55bde29971d8fe84137742ce0e7a4d2531b42e0370a3d98fb152"
+          "bytes": 3070,
+          "sha256": "f82514afe5b9306d863694a25d0ed9852bd7c09d7d159c52d503c7b788025863"
         }
       ]
     },
     {
-      "id": "system-tea-svc",
-      "name": "TEA.SVC",
-      "description": "LIVE Editor",
-      "files": [
-        {
-          "name": "TEA.SVC",
-          "url": "files/TEA.SVC",
-          "drive": "SYSTEM",
-          "bytes": 12999,
-          "sha256": "3d9655c9d708cacb2fd0d262edc4fcc690e930384ab80a5c7d4f33bae0775c70"
-        }
-      ]
-    },
-    {
-      "id": "system-tbug-svc",
-      "name": "TBUG.SVC",
-      "description": "LIVE Debugger",
-      "files": [
-        {
-          "name": "TBUG.SVC",
-          "url": "files/TBUG.SVC",
-          "drive": "SYSTEM",
-          "bytes": 12411,
-          "sha256": "181403f03f20ff91fd3d9b5bd7fc6cdc1c492d86c4ebff33b89cd1fee76c4716"
-        }
-      ]
-    },
-    {
-      "id": "system-tbug-hlp",
-      "name": "TBUG.HLP",
-      "description": "LIVE Debugger help",
-      "files": [
-        {
-          "name": "TBUG.HLP",
-          "url": "files/TBUG.HLP",
-          "drive": "SYSTEM",
-          "bytes": 1792,
-          "sha256": "94651b5c989313e813270511f6f5d496b959d0e13cf1c7cef9fcfdafed2120ac"
-        }
-      ]
-    },
-    {
-      "id": "system-hello-env",
-      "name": "HELLO.ENV",
-      "description": "LIVE example or guide",
-      "files": [
-        {
-          "name": "HELLO.ENV",
-          "url": "files/HELLO.ENV",
-          "drive": "SYSTEM",
-          "bytes": 128,
-          "sha256": "f4f385b039edc9ab3bb407a3551cee5193e88c7959c58d87e6eb5656597ee190"
-        }
-      ]
-    },
-    {
-      "id": "system-hello-tea",
-      "name": "HELLO.TEA",
-      "description": "LIVE example or guide",
-      "files": [
-        {
-          "name": "HELLO.TEA",
-          "url": "files/HELLO.TEA",
-          "drive": "SYSTEM",
-          "bytes": 256,
-          "sha256": "f82b891ac090dd1f1e0f20b82cca3926d810f1b5adb4d78d4ac34396b0434014"
-        }
-      ]
-    },
-    {
-      "id": "system-hello-lin",
-      "name": "HELLO.LIN",
-      "description": "LIVE example or guide",
-      "files": [
-        {
-          "name": "HELLO.LIN",
-          "url": "files/HELLO.LIN",
-          "drive": "SYSTEM",
-          "bytes": 128,
-          "sha256": "dfbc7f6698c53f951aa3c34b21856398ef3c1c15ab36dfce5170d5c14a6a4748"
-        }
-      ]
-    },
-    {
-      "id": "system-hello-ref",
-      "name": "HELLO.REF",
-      "description": "LIVE example or guide",
-      "files": [
-        {
-          "name": "HELLO.REF",
-          "url": "files/HELLO.REF",
-          "drive": "SYSTEM",
-          "bytes": 0,
-          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-        }
-      ]
-    },
-    {
-      "id": "system-hello-sym",
-      "name": "HELLO.SYM",
-      "description": "LIVE example or guide",
-      "files": [
-        {
-          "name": "HELLO.SYM",
-          "url": "files/HELLO.SYM",
-          "drive": "SYSTEM",
-          "bytes": 8192,
-          "sha256": "9f1dcbc35c350d6027f98be0f5c8b43b42ca52b7604459c0c42be3aa88913d47"
-        }
-      ]
-    },
-    {
-      "id": "system-greet-env",
-      "name": "GREET.ENV",
-      "description": "LIVE example or guide",
-      "files": [
-        {
-          "name": "GREET.ENV",
-          "url": "files/GREET.ENV",
-          "drive": "SYSTEM",
-          "bytes": 128,
-          "sha256": "f4f385b039edc9ab3bb407a3551cee5193e88c7959c58d87e6eb5656597ee190"
-        }
-      ]
-    },
-    {
-      "id": "system-live-txt",
-      "name": "LIVE.TXT",
-      "description": "LIVE example or guide",
-      "files": [
-        {
-          "name": "LIVE.TXT",
-          "url": "files/LIVE.TXT",
-          "drive": "SYSTEM",
-          "bytes": 384,
-          "sha256": "4ddd3ec4656cc9b66fd5184b7dba6a3eec3d4a89a2524ec4be2e09175dab7be7"
-        }
-      ]
-    },
-    {
-      "id": "asm-startup-cmd",
+      "id": "system-startup-cmd",
       "name": "STARTUP.CMD",
-      "description": "the commands run at cold boot",
+      "description": "Display selection at cold boot",
       "files": [
         {
           "name": "STARTUP.CMD",
           "url": "files/STARTUP.CMD",
+          "drive": "SYSTEM",
+          "bytes": 20,
+          "sha256": "f7a60d960c1387975b6fb8204d563eaf146aa34d1d84cebd33aaefbdd61038a3"
+        }
+      ]
+    },
+    {
+      "id": "asm-live-svc",
+      "name": "LIVE.SVC",
+      "description": "LIVE module",
+      "files": [
+        {
+          "name": "LIVE.SVC",
+          "url": "files/LIVE.SVC",
           "drive": "ASM",
-          "bytes": 31,
-          "sha256": "ce8ed38af0c5f98d00404db528f790a527f08275d390dc532c5e42ed25c109bf"
+          "bytes": 829,
+          "sha256": "ccff6ae099345266bb65ce45b78d9673bf37615cb731cdb44513bfce0e6eac00"
+        }
+      ]
+    },
+    {
+      "id": "asm-liveed-svc",
+      "name": "LIVEED.SVC",
+      "description": "LIVE module",
+      "files": [
+        {
+          "name": "LIVEED.SVC",
+          "url": "files/LIVEED.SVC",
+          "drive": "ASM",
+          "bytes": 13044,
+          "sha256": "fb62ff0e65091b02fe2c82d60cbb04163b96a6b91e2aa051dee0d193279b795f"
+        }
+      ]
+    },
+    {
+      "id": "asm-livedsk-svc",
+      "name": "LIVEDSK.SVC",
+      "description": "LIVE module",
+      "files": [
+        {
+          "name": "LIVEDSK.SVC",
+          "url": "files/LIVEDSK.SVC",
+          "drive": "ASM",
+          "bytes": 11375,
+          "sha256": "5d1f9a1433938c6548608adbb616e454b801a58dc84ed1979cadaec9861e02d0"
+        }
+      ]
+    },
+    {
+      "id": "asm-livedbg-svc",
+      "name": "LIVEDBG.SVC",
+      "description": "LIVE module",
+      "files": [
+        {
+          "name": "LIVEDBG.SVC",
+          "url": "files/LIVEDBG.SVC",
+          "drive": "ASM",
+          "bytes": 12612,
+          "sha256": "07e7a580a4de5b4f4592d99010c41a07be19e9620bcc041e78e81e2177659f22"
+        }
+      ]
+    },
+    {
+      "id": "asm-livedbg-hlp",
+      "name": "LIVEDBG.HLP",
+      "description": "LIVE module",
+      "files": [
+        {
+          "name": "LIVEDBG.HLP",
+          "url": "files/LIVEDBG.HLP",
+          "drive": "ASM",
+          "bytes": 6528,
+          "sha256": "caee4eca67ba34876c0de7fa9d82525b2e8c9adfd92fc8643c518b30e4cd8efe"
         }
       ]
     },
@@ -436,22 +310,22 @@
           "name": "TAS.COM",
           "url": "files/TAS.COM",
           "drive": "ASM",
-          "bytes": 11173,
-          "sha256": "570b76704691d59b86bbfc557a568457e3fcba91d03c04bf6b645cba8dc3be0d"
+          "bytes": 13911,
+          "sha256": "d9343acb15d7b90e63702386b25e5c301e3f0a210f741b4dc2948a118e575097"
         }
       ]
     },
     {
       "id": "asm-sample-asm",
       "name": "SAMPLE.ASM",
-      "description": "a first program to build: TAS SAMPLE, then SAMPLE",
+      "description": "Enter TAS SAMPLE and then LIVE SAMPLE to debug the example.",
       "files": [
         {
           "name": "SAMPLE.ASM",
           "url": "files/SAMPLE.ASM",
           "drive": "ASM",
-          "bytes": 4437,
-          "sha256": "40391bf8e5bf68e74474a32c826bef05c48ca0cfe2ed3765841daee39ba8ca61"
+          "bytes": 4456,
+          "sha256": "32568d80d1ac97ef18ea8bbbdc0c88f01b2d397996b0aeeef2b3900f2c0c21e9"
         }
       ]
     },
@@ -512,184 +386,114 @@
       ]
     },
     {
-      "id": "asm-hello3-asm",
-      "name": "HELLO3.ASM",
-      "description": "HELLO3's source: TAS HELLO3 HELLO3.BIN builds it, TED HELLO3.ASM reads it",
-      "files": [
-        {
-          "name": "HELLO3.ASM",
-          "url": "files/HELLO3.ASM",
-          "drive": "ASM",
-          "bytes": 2166,
-          "sha256": "08e5d993162d869a82017fdd9aba201088417f154cc5821e0363b41860026ac8"
-        }
-      ]
-    },
-    {
       "id": "asm-shell-svc",
       "name": "SHELL.SVC",
-      "description": "LIVE module",
+      "description": "Optional shell for COPY, TYPE and other commands",
       "files": [
         {
           "name": "SHELL.SVC",
           "url": "files/SHELL.SVC",
           "drive": "ASM",
-          "bytes": 3587,
-          "sha256": "1ee3c261c31e55bde29971d8fe84137742ce0e7a4d2531b42e0370a3d98fb152"
+          "bytes": 3070,
+          "sha256": "f82514afe5b9306d863694a25d0ed9852bd7c09d7d159c52d503c7b788025863"
         }
       ]
     },
     {
-      "id": "asm-tea-svc",
-      "name": "TEA.SVC",
-      "description": "LIVE Editor",
-      "files": [
-        {
-          "name": "TEA.SVC",
-          "url": "files/TEA.SVC",
-          "drive": "ASM",
-          "bytes": 12999,
-          "sha256": "3d9655c9d708cacb2fd0d262edc4fcc690e930384ab80a5c7d4f33bae0775c70"
-        }
-      ]
-    },
-    {
-      "id": "asm-tbug-svc",
-      "name": "TBUG.SVC",
-      "description": "LIVE Debugger",
-      "files": [
-        {
-          "name": "TBUG.SVC",
-          "url": "files/TBUG.SVC",
-          "drive": "ASM",
-          "bytes": 12411,
-          "sha256": "181403f03f20ff91fd3d9b5bd7fc6cdc1c492d86c4ebff33b89cd1fee76c4716"
-        }
-      ]
-    },
-    {
-      "id": "asm-tbug-hlp",
-      "name": "TBUG.HLP",
-      "description": "LIVE Debugger help",
-      "files": [
-        {
-          "name": "TBUG.HLP",
-          "url": "files/TBUG.HLP",
-          "drive": "ASM",
-          "bytes": 1792,
-          "sha256": "94651b5c989313e813270511f6f5d496b959d0e13cf1c7cef9fcfdafed2120ac"
-        }
-      ]
-    },
-    {
-      "id": "asm-hello-env",
-      "name": "HELLO.ENV",
-      "description": "LIVE example or guide",
-      "files": [
-        {
-          "name": "HELLO.ENV",
-          "url": "files/HELLO.ENV",
-          "drive": "ASM",
-          "bytes": 128,
-          "sha256": "f4f385b039edc9ab3bb407a3551cee5193e88c7959c58d87e6eb5656597ee190"
-        }
-      ]
-    },
-    {
-      "id": "asm-hello-tea",
-      "name": "HELLO.TEA",
-      "description": "LIVE example or guide",
-      "files": [
-        {
-          "name": "HELLO.TEA",
-          "url": "files/HELLO.TEA",
-          "drive": "ASM",
-          "bytes": 256,
-          "sha256": "f82b891ac090dd1f1e0f20b82cca3926d810f1b5adb4d78d4ac34396b0434014"
-        }
-      ]
-    },
-    {
-      "id": "asm-hello-lin",
-      "name": "HELLO.LIN",
-      "description": "LIVE example or guide",
-      "files": [
-        {
-          "name": "HELLO.LIN",
-          "url": "files/HELLO.LIN",
-          "drive": "ASM",
-          "bytes": 128,
-          "sha256": "dfbc7f6698c53f951aa3c34b21856398ef3c1c15ab36dfce5170d5c14a6a4748"
-        }
-      ]
-    },
-    {
-      "id": "asm-hello-ref",
-      "name": "HELLO.REF",
-      "description": "LIVE example or guide",
-      "files": [
-        {
-          "name": "HELLO.REF",
-          "url": "files/HELLO.REF",
-          "drive": "ASM",
-          "bytes": 0,
-          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-        }
-      ]
-    },
-    {
-      "id": "asm-hello-sym",
-      "name": "HELLO.SYM",
-      "description": "LIVE example or guide",
-      "files": [
-        {
-          "name": "HELLO.SYM",
-          "url": "files/HELLO.SYM",
-          "drive": "ASM",
-          "bytes": 8192,
-          "sha256": "9f1dcbc35c350d6027f98be0f5c8b43b42ca52b7604459c0c42be3aa88913d47"
-        }
-      ]
-    },
-    {
-      "id": "asm-greet-env",
-      "name": "GREET.ENV",
-      "description": "LIVE example or guide",
-      "files": [
-        {
-          "name": "GREET.ENV",
-          "url": "files/GREET.ENV",
-          "drive": "ASM",
-          "bytes": 128,
-          "sha256": "f4f385b039edc9ab3bb407a3551cee5193e88c7959c58d87e6eb5656597ee190"
-        }
-      ]
-    },
-    {
-      "id": "asm-live-txt",
-      "name": "LIVE.TXT",
-      "description": "LIVE example or guide",
-      "files": [
-        {
-          "name": "LIVE.TXT",
-          "url": "files/LIVE.TXT",
-          "drive": "ASM",
-          "bytes": 384,
-          "sha256": "4ddd3ec4656cc9b66fd5184b7dba6a3eec3d4a89a2524ec4be2e09175dab7be7"
-        }
-      ]
-    },
-    {
-      "id": "basic-startup-cmd",
+      "id": "asm-startup-cmd",
       "name": "STARTUP.CMD",
-      "description": "the commands run at cold boot",
+      "description": "Display selection at cold boot",
       "files": [
         {
           "name": "STARTUP.CMD",
           "url": "files/STARTUP.CMD",
+          "drive": "ASM",
+          "bytes": 20,
+          "sha256": "f7a60d960c1387975b6fb8204d563eaf146aa34d1d84cebd33aaefbdd61038a3"
+        }
+      ]
+    },
+    {
+      "id": "asm-livex-com",
+      "name": "LIVEX.COM",
+      "description": "LIVE Export. LIVEX NAME writes NAME.ASM from the COM and TBG pair.",
+      "files": [
+        {
+          "name": "LIVEX.COM",
+          "url": "files/LIVEX.COM",
+          "drive": "ASM",
+          "bytes": 13849,
+          "sha256": "0b09bbf470318ab1998385a6fd388e39fe19c4fd3ee93d739121bf4ea635832a"
+        }
+      ]
+    },
+    {
+      "id": "basic-live-svc",
+      "name": "LIVE.SVC",
+      "description": "LIVE module",
+      "files": [
+        {
+          "name": "LIVE.SVC",
+          "url": "files/LIVE.SVC",
           "drive": "BASIC",
-          "bytes": 31,
-          "sha256": "ce8ed38af0c5f98d00404db528f790a527f08275d390dc532c5e42ed25c109bf"
+          "bytes": 829,
+          "sha256": "ccff6ae099345266bb65ce45b78d9673bf37615cb731cdb44513bfce0e6eac00"
+        }
+      ]
+    },
+    {
+      "id": "basic-liveed-svc",
+      "name": "LIVEED.SVC",
+      "description": "LIVE module",
+      "files": [
+        {
+          "name": "LIVEED.SVC",
+          "url": "files/LIVEED.SVC",
+          "drive": "BASIC",
+          "bytes": 13044,
+          "sha256": "fb62ff0e65091b02fe2c82d60cbb04163b96a6b91e2aa051dee0d193279b795f"
+        }
+      ]
+    },
+    {
+      "id": "basic-livedsk-svc",
+      "name": "LIVEDSK.SVC",
+      "description": "LIVE module",
+      "files": [
+        {
+          "name": "LIVEDSK.SVC",
+          "url": "files/LIVEDSK.SVC",
+          "drive": "BASIC",
+          "bytes": 11375,
+          "sha256": "5d1f9a1433938c6548608adbb616e454b801a58dc84ed1979cadaec9861e02d0"
+        }
+      ]
+    },
+    {
+      "id": "basic-livedbg-svc",
+      "name": "LIVEDBG.SVC",
+      "description": "LIVE module",
+      "files": [
+        {
+          "name": "LIVEDBG.SVC",
+          "url": "files/LIVEDBG.SVC",
+          "drive": "BASIC",
+          "bytes": 12612,
+          "sha256": "07e7a580a4de5b4f4592d99010c41a07be19e9620bcc041e78e81e2177659f22"
+        }
+      ]
+    },
+    {
+      "id": "basic-livedbg-hlp",
+      "name": "LIVEDBG.HLP",
+      "description": "LIVE module",
+      "files": [
+        {
+          "name": "LIVEDBG.HLP",
+          "url": "files/LIVEDBG.HLP",
+          "drive": "BASIC",
+          "bytes": 6528,
+          "sha256": "caee4eca67ba34876c0de7fa9d82525b2e8c9adfd92fc8643c518b30e4cd8efe"
         }
       ]
     },
@@ -732,20 +536,6 @@
           "drive": "BASIC",
           "bytes": 16208,
           "sha256": "18c247a308982fa0d9b2bf673fb18a43357cd65a54798995f03b7c7da63ec836"
-        }
-      ]
-    },
-    {
-      "id": "basic-tas-com",
-      "name": "TAS.COM",
-      "description": "TAS NAME assembles NAME.ASM into NAME.COM",
-      "files": [
-        {
-          "name": "TAS.COM",
-          "url": "files/TAS.COM",
-          "drive": "BASIC",
-          "bytes": 11173,
-          "sha256": "570b76704691d59b86bbfc557a568457e3fcba91d03c04bf6b645cba8dc3be0d"
         }
       ]
     },
@@ -834,14 +624,14 @@
       ]
     },
     {
-      "id": "basic-life-asm",
+      "id": "asm-life-asm",
       "name": "LIFE.ASM",
       "description": "Conway's Game of Life in Z80 assembly, as LIFE.BAS draws it: TAS LIFE, then LIFE; R starts a new field, Q quits",
       "files": [
         {
           "name": "LIFE.ASM",
           "url": "files/LIFE.ASM",
-          "drive": "BASIC",
+          "drive": "ASM",
           "bytes": 6547,
           "sha256": "877468fa5d0643314fb11ffa0c6f48595aeba5527acde233349faa67ae25bbe1"
         }
@@ -878,168 +668,98 @@
     {
       "id": "basic-shell-svc",
       "name": "SHELL.SVC",
-      "description": "LIVE module",
+      "description": "Optional shell for COPY, TYPE and other commands",
       "files": [
         {
           "name": "SHELL.SVC",
           "url": "files/SHELL.SVC",
           "drive": "BASIC",
-          "bytes": 3587,
-          "sha256": "1ee3c261c31e55bde29971d8fe84137742ce0e7a4d2531b42e0370a3d98fb152"
+          "bytes": 3070,
+          "sha256": "f82514afe5b9306d863694a25d0ed9852bd7c09d7d159c52d503c7b788025863"
         }
       ]
     },
     {
-      "id": "basic-tea-svc",
-      "name": "TEA.SVC",
-      "description": "LIVE Editor",
-      "files": [
-        {
-          "name": "TEA.SVC",
-          "url": "files/TEA.SVC",
-          "drive": "BASIC",
-          "bytes": 12999,
-          "sha256": "3d9655c9d708cacb2fd0d262edc4fcc690e930384ab80a5c7d4f33bae0775c70"
-        }
-      ]
-    },
-    {
-      "id": "basic-tbug-svc",
-      "name": "TBUG.SVC",
-      "description": "LIVE Debugger",
-      "files": [
-        {
-          "name": "TBUG.SVC",
-          "url": "files/TBUG.SVC",
-          "drive": "BASIC",
-          "bytes": 12411,
-          "sha256": "181403f03f20ff91fd3d9b5bd7fc6cdc1c492d86c4ebff33b89cd1fee76c4716"
-        }
-      ]
-    },
-    {
-      "id": "basic-tbug-hlp",
-      "name": "TBUG.HLP",
-      "description": "LIVE Debugger help",
-      "files": [
-        {
-          "name": "TBUG.HLP",
-          "url": "files/TBUG.HLP",
-          "drive": "BASIC",
-          "bytes": 1792,
-          "sha256": "94651b5c989313e813270511f6f5d496b959d0e13cf1c7cef9fcfdafed2120ac"
-        }
-      ]
-    },
-    {
-      "id": "basic-hello-env",
-      "name": "HELLO.ENV",
-      "description": "LIVE example or guide",
-      "files": [
-        {
-          "name": "HELLO.ENV",
-          "url": "files/HELLO.ENV",
-          "drive": "BASIC",
-          "bytes": 128,
-          "sha256": "f4f385b039edc9ab3bb407a3551cee5193e88c7959c58d87e6eb5656597ee190"
-        }
-      ]
-    },
-    {
-      "id": "basic-hello-tea",
-      "name": "HELLO.TEA",
-      "description": "LIVE example or guide",
-      "files": [
-        {
-          "name": "HELLO.TEA",
-          "url": "files/HELLO.TEA",
-          "drive": "BASIC",
-          "bytes": 256,
-          "sha256": "f82b891ac090dd1f1e0f20b82cca3926d810f1b5adb4d78d4ac34396b0434014"
-        }
-      ]
-    },
-    {
-      "id": "basic-hello-lin",
-      "name": "HELLO.LIN",
-      "description": "LIVE example or guide",
-      "files": [
-        {
-          "name": "HELLO.LIN",
-          "url": "files/HELLO.LIN",
-          "drive": "BASIC",
-          "bytes": 128,
-          "sha256": "dfbc7f6698c53f951aa3c34b21856398ef3c1c15ab36dfce5170d5c14a6a4748"
-        }
-      ]
-    },
-    {
-      "id": "basic-hello-ref",
-      "name": "HELLO.REF",
-      "description": "LIVE example or guide",
-      "files": [
-        {
-          "name": "HELLO.REF",
-          "url": "files/HELLO.REF",
-          "drive": "BASIC",
-          "bytes": 0,
-          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-        }
-      ]
-    },
-    {
-      "id": "basic-hello-sym",
-      "name": "HELLO.SYM",
-      "description": "LIVE example or guide",
-      "files": [
-        {
-          "name": "HELLO.SYM",
-          "url": "files/HELLO.SYM",
-          "drive": "BASIC",
-          "bytes": 8192,
-          "sha256": "9f1dcbc35c350d6027f98be0f5c8b43b42ca52b7604459c0c42be3aa88913d47"
-        }
-      ]
-    },
-    {
-      "id": "basic-greet-env",
-      "name": "GREET.ENV",
-      "description": "LIVE example or guide",
-      "files": [
-        {
-          "name": "GREET.ENV",
-          "url": "files/GREET.ENV",
-          "drive": "BASIC",
-          "bytes": 128,
-          "sha256": "f4f385b039edc9ab3bb407a3551cee5193e88c7959c58d87e6eb5656597ee190"
-        }
-      ]
-    },
-    {
-      "id": "basic-live-txt",
-      "name": "LIVE.TXT",
-      "description": "LIVE example or guide",
-      "files": [
-        {
-          "name": "LIVE.TXT",
-          "url": "files/LIVE.TXT",
-          "drive": "BASIC",
-          "bytes": 384,
-          "sha256": "4ddd3ec4656cc9b66fd5184b7dba6a3eec3d4a89a2524ec4be2e09175dab7be7"
-        }
-      ]
-    },
-    {
-      "id": "mon3-startup-cmd",
+      "id": "basic-startup-cmd",
       "name": "STARTUP.CMD",
-      "description": "the commands run at cold boot",
+      "description": "Display selection at cold boot",
       "files": [
         {
           "name": "STARTUP.CMD",
           "url": "files/STARTUP.CMD",
+          "drive": "BASIC",
+          "bytes": 20,
+          "sha256": "f7a60d960c1387975b6fb8204d563eaf146aa34d1d84cebd33aaefbdd61038a3"
+        }
+      ]
+    },
+    {
+      "id": "mon3-live-svc",
+      "name": "LIVE.SVC",
+      "description": "LIVE module",
+      "files": [
+        {
+          "name": "LIVE.SVC",
+          "url": "files/LIVE.SVC",
           "drive": "MON3",
-          "bytes": 31,
-          "sha256": "ce8ed38af0c5f98d00404db528f790a527f08275d390dc532c5e42ed25c109bf"
+          "bytes": 829,
+          "sha256": "ccff6ae099345266bb65ce45b78d9673bf37615cb731cdb44513bfce0e6eac00"
+        }
+      ]
+    },
+    {
+      "id": "mon3-liveed-svc",
+      "name": "LIVEED.SVC",
+      "description": "LIVE module",
+      "files": [
+        {
+          "name": "LIVEED.SVC",
+          "url": "files/LIVEED.SVC",
+          "drive": "MON3",
+          "bytes": 13044,
+          "sha256": "fb62ff0e65091b02fe2c82d60cbb04163b96a6b91e2aa051dee0d193279b795f"
+        }
+      ]
+    },
+    {
+      "id": "mon3-livedsk-svc",
+      "name": "LIVEDSK.SVC",
+      "description": "LIVE module",
+      "files": [
+        {
+          "name": "LIVEDSK.SVC",
+          "url": "files/LIVEDSK.SVC",
+          "drive": "MON3",
+          "bytes": 11375,
+          "sha256": "5d1f9a1433938c6548608adbb616e454b801a58dc84ed1979cadaec9861e02d0"
+        }
+      ]
+    },
+    {
+      "id": "mon3-livedbg-svc",
+      "name": "LIVEDBG.SVC",
+      "description": "LIVE module",
+      "files": [
+        {
+          "name": "LIVEDBG.SVC",
+          "url": "files/LIVEDBG.SVC",
+          "drive": "MON3",
+          "bytes": 12612,
+          "sha256": "07e7a580a4de5b4f4592d99010c41a07be19e9620bcc041e78e81e2177659f22"
+        }
+      ]
+    },
+    {
+      "id": "mon3-livedbg-hlp",
+      "name": "LIVEDBG.HLP",
+      "description": "LIVE module",
+      "files": [
+        {
+          "name": "LIVEDBG.HLP",
+          "url": "files/LIVEDBG.HLP",
+          "drive": "MON3",
+          "bytes": 6528,
+          "sha256": "caee4eca67ba34876c0de7fa9d82525b2e8c9adfd92fc8643c518b30e4cd8efe"
         }
       ]
     },
@@ -1094,8 +814,8 @@
           "name": "TAS.COM",
           "url": "files/TAS.COM",
           "drive": "MON3",
-          "bytes": 11173,
-          "sha256": "570b76704691d59b86bbfc557a568457e3fcba91d03c04bf6b645cba8dc3be0d"
+          "bytes": 13911,
+          "sha256": "d9343acb15d7b90e63702386b25e5c301e3f0a210f741b4dc2948a118e575097"
         }
       ]
     },
@@ -1186,168 +906,98 @@
     {
       "id": "mon3-shell-svc",
       "name": "SHELL.SVC",
-      "description": "LIVE module",
+      "description": "Optional shell for COPY, TYPE and other commands",
       "files": [
         {
           "name": "SHELL.SVC",
           "url": "files/SHELL.SVC",
           "drive": "MON3",
-          "bytes": 3587,
-          "sha256": "1ee3c261c31e55bde29971d8fe84137742ce0e7a4d2531b42e0370a3d98fb152"
+          "bytes": 3070,
+          "sha256": "f82514afe5b9306d863694a25d0ed9852bd7c09d7d159c52d503c7b788025863"
         }
       ]
     },
     {
-      "id": "mon3-tea-svc",
-      "name": "TEA.SVC",
-      "description": "LIVE Editor",
-      "files": [
-        {
-          "name": "TEA.SVC",
-          "url": "files/TEA.SVC",
-          "drive": "MON3",
-          "bytes": 12999,
-          "sha256": "3d9655c9d708cacb2fd0d262edc4fcc690e930384ab80a5c7d4f33bae0775c70"
-        }
-      ]
-    },
-    {
-      "id": "mon3-tbug-svc",
-      "name": "TBUG.SVC",
-      "description": "LIVE Debugger",
-      "files": [
-        {
-          "name": "TBUG.SVC",
-          "url": "files/TBUG.SVC",
-          "drive": "MON3",
-          "bytes": 12411,
-          "sha256": "181403f03f20ff91fd3d9b5bd7fc6cdc1c492d86c4ebff33b89cd1fee76c4716"
-        }
-      ]
-    },
-    {
-      "id": "mon3-tbug-hlp",
-      "name": "TBUG.HLP",
-      "description": "LIVE Debugger help",
-      "files": [
-        {
-          "name": "TBUG.HLP",
-          "url": "files/TBUG.HLP",
-          "drive": "MON3",
-          "bytes": 1792,
-          "sha256": "94651b5c989313e813270511f6f5d496b959d0e13cf1c7cef9fcfdafed2120ac"
-        }
-      ]
-    },
-    {
-      "id": "mon3-hello-env",
-      "name": "HELLO.ENV",
-      "description": "LIVE example or guide",
-      "files": [
-        {
-          "name": "HELLO.ENV",
-          "url": "files/HELLO.ENV",
-          "drive": "MON3",
-          "bytes": 128,
-          "sha256": "f4f385b039edc9ab3bb407a3551cee5193e88c7959c58d87e6eb5656597ee190"
-        }
-      ]
-    },
-    {
-      "id": "mon3-hello-tea",
-      "name": "HELLO.TEA",
-      "description": "LIVE example or guide",
-      "files": [
-        {
-          "name": "HELLO.TEA",
-          "url": "files/HELLO.TEA",
-          "drive": "MON3",
-          "bytes": 256,
-          "sha256": "f82b891ac090dd1f1e0f20b82cca3926d810f1b5adb4d78d4ac34396b0434014"
-        }
-      ]
-    },
-    {
-      "id": "mon3-hello-lin",
-      "name": "HELLO.LIN",
-      "description": "LIVE example or guide",
-      "files": [
-        {
-          "name": "HELLO.LIN",
-          "url": "files/HELLO.LIN",
-          "drive": "MON3",
-          "bytes": 128,
-          "sha256": "dfbc7f6698c53f951aa3c34b21856398ef3c1c15ab36dfce5170d5c14a6a4748"
-        }
-      ]
-    },
-    {
-      "id": "mon3-hello-ref",
-      "name": "HELLO.REF",
-      "description": "LIVE example or guide",
-      "files": [
-        {
-          "name": "HELLO.REF",
-          "url": "files/HELLO.REF",
-          "drive": "MON3",
-          "bytes": 0,
-          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-        }
-      ]
-    },
-    {
-      "id": "mon3-hello-sym",
-      "name": "HELLO.SYM",
-      "description": "LIVE example or guide",
-      "files": [
-        {
-          "name": "HELLO.SYM",
-          "url": "files/HELLO.SYM",
-          "drive": "MON3",
-          "bytes": 8192,
-          "sha256": "9f1dcbc35c350d6027f98be0f5c8b43b42ca52b7604459c0c42be3aa88913d47"
-        }
-      ]
-    },
-    {
-      "id": "mon3-greet-env",
-      "name": "GREET.ENV",
-      "description": "LIVE example or guide",
-      "files": [
-        {
-          "name": "GREET.ENV",
-          "url": "files/GREET.ENV",
-          "drive": "MON3",
-          "bytes": 128,
-          "sha256": "f4f385b039edc9ab3bb407a3551cee5193e88c7959c58d87e6eb5656597ee190"
-        }
-      ]
-    },
-    {
-      "id": "mon3-live-txt",
-      "name": "LIVE.TXT",
-      "description": "LIVE example or guide",
-      "files": [
-        {
-          "name": "LIVE.TXT",
-          "url": "files/LIVE.TXT",
-          "drive": "MON3",
-          "bytes": 384,
-          "sha256": "4ddd3ec4656cc9b66fd5184b7dba6a3eec3d4a89a2524ec4be2e09175dab7be7"
-        }
-      ]
-    },
-    {
-      "id": "games-startup-cmd",
+      "id": "mon3-startup-cmd",
       "name": "STARTUP.CMD",
-      "description": "the commands run at cold boot",
+      "description": "Display selection at cold boot",
       "files": [
         {
           "name": "STARTUP.CMD",
           "url": "files/STARTUP.CMD",
+          "drive": "MON3",
+          "bytes": 20,
+          "sha256": "f7a60d960c1387975b6fb8204d563eaf146aa34d1d84cebd33aaefbdd61038a3"
+        }
+      ]
+    },
+    {
+      "id": "games-live-svc",
+      "name": "LIVE.SVC",
+      "description": "LIVE module",
+      "files": [
+        {
+          "name": "LIVE.SVC",
+          "url": "files/LIVE.SVC",
           "drive": "GAMES",
-          "bytes": 31,
-          "sha256": "ce8ed38af0c5f98d00404db528f790a527f08275d390dc532c5e42ed25c109bf"
+          "bytes": 829,
+          "sha256": "ccff6ae099345266bb65ce45b78d9673bf37615cb731cdb44513bfce0e6eac00"
+        }
+      ]
+    },
+    {
+      "id": "games-liveed-svc",
+      "name": "LIVEED.SVC",
+      "description": "LIVE module",
+      "files": [
+        {
+          "name": "LIVEED.SVC",
+          "url": "files/LIVEED.SVC",
+          "drive": "GAMES",
+          "bytes": 13044,
+          "sha256": "fb62ff0e65091b02fe2c82d60cbb04163b96a6b91e2aa051dee0d193279b795f"
+        }
+      ]
+    },
+    {
+      "id": "games-livedsk-svc",
+      "name": "LIVEDSK.SVC",
+      "description": "LIVE module",
+      "files": [
+        {
+          "name": "LIVEDSK.SVC",
+          "url": "files/LIVEDSK.SVC",
+          "drive": "GAMES",
+          "bytes": 11375,
+          "sha256": "5d1f9a1433938c6548608adbb616e454b801a58dc84ed1979cadaec9861e02d0"
+        }
+      ]
+    },
+    {
+      "id": "games-livedbg-svc",
+      "name": "LIVEDBG.SVC",
+      "description": "LIVE module",
+      "files": [
+        {
+          "name": "LIVEDBG.SVC",
+          "url": "files/LIVEDBG.SVC",
+          "drive": "GAMES",
+          "bytes": 12612,
+          "sha256": "07e7a580a4de5b4f4592d99010c41a07be19e9620bcc041e78e81e2177659f22"
+        }
+      ]
+    },
+    {
+      "id": "games-livedbg-hlp",
+      "name": "LIVEDBG.HLP",
+      "description": "LIVE module",
+      "files": [
+        {
+          "name": "LIVEDBG.HLP",
+          "url": "files/LIVEDBG.HLP",
+          "drive": "GAMES",
+          "bytes": 6528,
+          "sha256": "caee4eca67ba34876c0de7fa9d82525b2e8c9adfd92fc8643c518b30e4cd8efe"
         }
       ]
     },
@@ -1376,34 +1026,6 @@
           "drive": "GAMES",
           "bytes": 1003,
           "sha256": "5272bc9dd5d1e4bad56c75a733220ac9c4433d2d867e990083600e959c6d613e"
-        }
-      ]
-    },
-    {
-      "id": "games-ted-com",
-      "name": "TED.COM",
-      "description": "TED, the editor: TED NAME.ASM or NAME.BAS, ^S save, ^Q quit, ^T B build, ^T R run",
-      "files": [
-        {
-          "name": "TED.COM",
-          "url": "files/TED.COM",
-          "drive": "GAMES",
-          "bytes": 16208,
-          "sha256": "18c247a308982fa0d9b2bf673fb18a43357cd65a54798995f03b7c7da63ec836"
-        }
-      ]
-    },
-    {
-      "id": "games-tas-com",
-      "name": "TAS.COM",
-      "description": "TAS NAME assembles NAME.ASM into NAME.COM",
-      "files": [
-        {
-          "name": "TAS.COM",
-          "url": "files/TAS.COM",
-          "drive": "GAMES",
-          "bytes": 11173,
-          "sha256": "570b76704691d59b86bbfc557a568457e3fcba91d03c04bf6b645cba8dc3be0d"
         }
       ]
     },
@@ -1508,154 +1130,28 @@
     {
       "id": "games-shell-svc",
       "name": "SHELL.SVC",
-      "description": "LIVE module",
+      "description": "Optional shell for COPY, TYPE and other commands",
       "files": [
         {
           "name": "SHELL.SVC",
           "url": "files/SHELL.SVC",
           "drive": "GAMES",
-          "bytes": 3587,
-          "sha256": "1ee3c261c31e55bde29971d8fe84137742ce0e7a4d2531b42e0370a3d98fb152"
+          "bytes": 3070,
+          "sha256": "f82514afe5b9306d863694a25d0ed9852bd7c09d7d159c52d503c7b788025863"
         }
       ]
     },
     {
-      "id": "games-tea-svc",
-      "name": "TEA.SVC",
-      "description": "LIVE Editor",
+      "id": "games-startup-cmd",
+      "name": "STARTUP.CMD",
+      "description": "Display selection at cold boot",
       "files": [
         {
-          "name": "TEA.SVC",
-          "url": "files/TEA.SVC",
+          "name": "STARTUP.CMD",
+          "url": "files/STARTUP.CMD",
           "drive": "GAMES",
-          "bytes": 12999,
-          "sha256": "3d9655c9d708cacb2fd0d262edc4fcc690e930384ab80a5c7d4f33bae0775c70"
-        }
-      ]
-    },
-    {
-      "id": "games-tbug-svc",
-      "name": "TBUG.SVC",
-      "description": "LIVE Debugger",
-      "files": [
-        {
-          "name": "TBUG.SVC",
-          "url": "files/TBUG.SVC",
-          "drive": "GAMES",
-          "bytes": 12411,
-          "sha256": "181403f03f20ff91fd3d9b5bd7fc6cdc1c492d86c4ebff33b89cd1fee76c4716"
-        }
-      ]
-    },
-    {
-      "id": "games-tbug-hlp",
-      "name": "TBUG.HLP",
-      "description": "LIVE Debugger help",
-      "files": [
-        {
-          "name": "TBUG.HLP",
-          "url": "files/TBUG.HLP",
-          "drive": "GAMES",
-          "bytes": 1792,
-          "sha256": "94651b5c989313e813270511f6f5d496b959d0e13cf1c7cef9fcfdafed2120ac"
-        }
-      ]
-    },
-    {
-      "id": "games-hello-env",
-      "name": "HELLO.ENV",
-      "description": "LIVE example or guide",
-      "files": [
-        {
-          "name": "HELLO.ENV",
-          "url": "files/HELLO.ENV",
-          "drive": "GAMES",
-          "bytes": 128,
-          "sha256": "f4f385b039edc9ab3bb407a3551cee5193e88c7959c58d87e6eb5656597ee190"
-        }
-      ]
-    },
-    {
-      "id": "games-hello-tea",
-      "name": "HELLO.TEA",
-      "description": "LIVE example or guide",
-      "files": [
-        {
-          "name": "HELLO.TEA",
-          "url": "files/HELLO.TEA",
-          "drive": "GAMES",
-          "bytes": 256,
-          "sha256": "f82b891ac090dd1f1e0f20b82cca3926d810f1b5adb4d78d4ac34396b0434014"
-        }
-      ]
-    },
-    {
-      "id": "games-hello-lin",
-      "name": "HELLO.LIN",
-      "description": "LIVE example or guide",
-      "files": [
-        {
-          "name": "HELLO.LIN",
-          "url": "files/HELLO.LIN",
-          "drive": "GAMES",
-          "bytes": 128,
-          "sha256": "dfbc7f6698c53f951aa3c34b21856398ef3c1c15ab36dfce5170d5c14a6a4748"
-        }
-      ]
-    },
-    {
-      "id": "games-hello-ref",
-      "name": "HELLO.REF",
-      "description": "LIVE example or guide",
-      "files": [
-        {
-          "name": "HELLO.REF",
-          "url": "files/HELLO.REF",
-          "drive": "GAMES",
-          "bytes": 0,
-          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-        }
-      ]
-    },
-    {
-      "id": "games-hello-sym",
-      "name": "HELLO.SYM",
-      "description": "LIVE example or guide",
-      "files": [
-        {
-          "name": "HELLO.SYM",
-          "url": "files/HELLO.SYM",
-          "drive": "GAMES",
-          "bytes": 8192,
-          "sha256": "9f1dcbc35c350d6027f98be0f5c8b43b42ca52b7604459c0c42be3aa88913d47"
-        }
-      ]
-    },
-    {
-      "id": "games-greet-env",
-      "name": "GREET.ENV",
-      "description": "LIVE example or guide",
-      "files": [
-        {
-          "name": "GREET.ENV",
-          "url": "files/GREET.ENV",
-          "drive": "GAMES",
-          "bytes": 128,
-          "sha256": "f4f385b039edc9ab3bb407a3551cee5193e88c7959c58d87e6eb5656597ee190"
-        }
-      ]
-    },
-    {
-      "id": "games-live-txt",
-      "name": "LIVE.TXT",
-      "description": "LIVE example or guide",
-      "files": [
-        {
-          "name": "LIVE.TXT",
-          "url": "files/LIVE.TXT",
-          "drive": "GAMES",
-          "bytes": 384,
-          "sha256": "4ddd3ec4656cc9b66fd5184b7dba6a3eec3d4a89a2524ec4be2e09175dab7be7"
+          "bytes": 20,
+          "sha256": "f7a60d960c1387975b6fb8204d563eaf146aa34d1d84cebd33aaefbdd61038a3"
         }
       ]
     }

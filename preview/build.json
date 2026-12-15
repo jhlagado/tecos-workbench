@@ -1,22 +1,22 @@
 {
   "format": "tecos-workbench-build-v1",
   "workbench": {
-    "commit": "1cf0c03010ef1b8eb25f43dea5d5ce6004c32093",
+    "commit": "bcf2e38277f284579fc2a17cb94b550d9fca6a69",
     "clean": true
   },
   "tecos": {
     "commit": "91be96d13ab9bfbaabd488d78af1687ad8c921b7",
     "clean": true
   },
-  "live": "d891ac85482bc86a0fe2f82faf3289476250d3b6",
+  "live": "ba2e3ba7a42bd109382729cd7383be60509fd657",
   "files": {
     "FONT-NOTICES.txt": "577c3e97edcf1d7e183f4b668ec93a3125c90a414a6203fb3194ba6a6c612b41",
     "apple-touch-icon.png": "f51a160628599eb74ce8ab2a9e52f0a6f55cf038dc676e4f17aaac73860a4558",
+    "assets/index-Br6KxZNP.js": "451197a52451a114c53bb3f0de0398a4895afadba56d5a4d05818259ae7a0552",
     "assets/index-iIpIgJpY.css": "1aaa02072016268987499354e937c7fdbcea1c3596c13e10000164331718512a",
-    "assets/index-snCeOBXM.js": "b2d30efe61c8a4fdd9ea0980a2f89f4f977ca59f35c5d88e91ee014e46c12b4c",
     "favicon.ico": "e2d694095b941357b0fef993109f7d4b33aea42ef04f5cf8c2c6b78a02581e49",
     "favicon.svg": "5d25785e0003d79b41f327fe2d5189b8e476664902fa927b736edfa828aa51aa",
-    "index.html": "0f58d9637666b40eeacfe08736496fdfcf0d7d69b74e84533c7c1cd0cc033e7e",
+    "index.html": "f67201bef885564f0d77821ab3e273926e320385d4f0022ed79160e4c40e4409",
     "roms/tecos.rom": "aaf3f8ca35792cb05a3c68e9944a413eb5270e32492081dc48de716faa0f3795",
     "roms/tecos.symbols.json": "f4ee882fb0801dfa7d6ed84434079497a47cfa24d8691b254f26e5c0b5f03d42",
     "starter/files/BAZ.COM": "060378fee22b720ccd43ef9a59f21e7b80817507737373f09997bf7e9c2f21cb",
@@ -32,22 +32,22 @@
     "starter/files/FILEREC.INC": "5d11987e510998a04dfbb0fd950a0cce868ab3f58ea5570ef0836a602fc15900",
     "starter/files/GLCD.SVC": "5272bc9dd5d1e4bad56c75a733220ac9c4433d2d867e990083600e959c6d613e",
     "starter/files/HELLO.COM": "d6fc457c8cb3de2bfbcd3c7159dbfcaf5a705b45ec3e7b02c4c229dca5997f00",
-    "starter/files/HELLO.TBG": "659c344f1cc8d890dd05fc7541b71f0ace8034c469c87cfeaa0cd35252bc4dfb",
+    "starter/files/HELLO.TBG": "bab77437f6f5dc24831fc8ff3d40a90cf9630e1696503c0a3991df7d95e20afa",
     "starter/files/HELLO3.ASM": "08e5d993162d869a82017fdd9aba201088417f154cc5821e0363b41860026ac8",
     "starter/files/LIFE.ASM": "877468fa5d0643314fb11ffa0c6f48595aeba5527acde233349faa67ae25bbe1",
     "starter/files/LIFE.BAS": "586c7c586130dd2c5f5c2cb3682ceec2f86aa1f75375094f5d27bf9d13a53520",
     "starter/files/LIFE.COM": "d5eeb6728ec05fdff21a30b424d57d0accd59765d0d629ca9cd816772c14b1be",
-    "starter/files/LIVE.SVC": "704850b35329b75351b15ff2a54e400d051d1f4abbeeefb25c63caaeefa77417",
-    "starter/files/LIVEASM.COM": "dac81feaffa750a73af532c973ae714991cde3f0e1d9549cea76a9db85f430cb",
-    "starter/files/LIVEDBG.HLP": "b0aa06de1fe8ecffa8c3b4c2531633c7facb8e55e04ba67e7dfe2b20cc3b4774",
-    "starter/files/LIVEDBG.SVC": "2db773c85b3cdc8a4a6074449a8db02034b3ef640a7b8f080a0d2fa11a679859",
-    "starter/files/LIVEDSK.SVC": "bc41cc9deb07f0d10fd5d1b5f040b0082f5999428ae149e5985be5a437023a4c",
-    "starter/files/LIVEED.SVC": "89853e83273da4df2b741bade0061538e8696c969435f5ccc280fd365ff88a31",
+    "starter/files/LIVE.SVC": "ccff6ae099345266bb65ce45b78d9673bf37615cb731cdb44513bfce0e6eac00",
+    "starter/files/LIVEDBG.HLP": "caee4eca67ba34876c0de7fa9d82525b2e8c9adfd92fc8643c518b30e4cd8efe",
+    "starter/files/LIVEDBG.SVC": "07e7a580a4de5b4f4592d99010c41a07be19e9620bcc041e78e81e2177659f22",
+    "starter/files/LIVEDSK.SVC": "5d1f9a1433938c6548608adbb616e454b801a58dc84ed1979cadaec9861e02d0",
+    "starter/files/LIVEED.SVC": "fb62ff0e65091b02fe2c82d60cbb04163b96a6b91e2aa051dee0d193279b795f",
+    "starter/files/LIVEX.COM": "0b09bbf470318ab1998385a6fd388e39fe19c4fd3ee93d739121bf4ea635832a",
     "starter/files/M3DEMO.ASM": "fc930e5757ce8321e624f84a1e8a088e0b074266d0a75b36dbcb845894277c77",
     "starter/files/MON3.SVC": "9368be525c91208cfe20364a4bd4e848082cd61d606ad69c796e951ed65f0058",
     "starter/files/MRUN.COM": "ac74f36b81f9a96d1e5840bb0042403394e812f335ba256250342243fb54a1ea",
     "starter/files/RTC.INC": "5f14b656af6e0f69819e0488a3e1cebc577aa65a721944deefa9dd6e300d9ed7",
-    "starter/files/SAMPLE.ASM": "40391bf8e5bf68e74474a32c826bef05c48ca0cfe2ed3765841daee39ba8ca61",
+    "starter/files/SAMPLE.ASM": "32568d80d1ac97ef18ea8bbbdc0c88f01b2d397996b0aeeef2b3900f2c0c21e9",
     "starter/files/SHELL.SVC": "f82514afe5b9306d863694a25d0ed9852bd7c09d7d159c52d503c7b788025863",
     "starter/files/SNAKE9.ASM": "9528ea653fc615f1975a31489b427fc17f9217e033ab8448a64f3d9d9801d887",
     "starter/files/SNAKE9.BIN": "c1fa08cc2e19f13a56b41a484a56d9c9d1876ffa2d9ec4a82cdb780b962c3c5d",
@@ -56,6 +56,6 @@
     "starter/files/TED.COM": "18c247a308982fa0d9b2bf673fb18a43357cd65a54798995f03b7c7da63ec836",
     "starter/files/TIMES.BAS": "ae26e9662fb93f583d5bd8f844a298c1adc724d211929a38a57b54013bb5972b",
     "starter/files/VDP.SVC": "02cca0d751f2852cb61098da7504fa265b49c72d4796fb1f9ab16367cfcc1380",
-    "starter/recipe.json": "b8d92c88710e5ec7e8661dc963793a923dd95abe54572f92a87bc8b01a1bbf22"
+    "starter/recipe.json": "12431655957daaf6683ae5d82e14bd15f979bab0843c0a793fb78488c8205f7d"
   }
 }
