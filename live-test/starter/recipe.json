@@ -1,7 +1,7 @@
 {
   "schema": "tecos-file-recipe-v1",
   "id": "tecos-live",
-  "revision": "5d4977a",
+  "revision": "3a9ffb4",
   "name": "Unified LIVE test",
   "instruction": "On SYSTEM type LIVE TAS or LIVE TED. Allow about four minutes to open. Ctrl+F finds a line, F8 steps and Ctrl+S saves both files. Wait for Saved COM+TBG.",
   "profile": "tecos",
@@ -899,7 +899,7 @@
           "url": "files/trial-LIVEED.SVC",
           "drive": "SYSTEM",
           "bytes": 9163,
-          "sha256": "8fe101fcbda7f0386c1ddee05eb8c4fc887e0d950dd75122e60b5b097d987fae"
+          "sha256": "87692947710bb10a4b6ca4a696b7fecd1a41e59238cef673a50b3ebed24ef55a"
         }
       ]
     },
@@ -913,7 +913,7 @@
           "url": "files/trial-LIVEED.SVC",
           "drive": "ASM",
           "bytes": 9163,
-          "sha256": "8fe101fcbda7f0386c1ddee05eb8c4fc887e0d950dd75122e60b5b097d987fae"
+          "sha256": "87692947710bb10a4b6ca4a696b7fecd1a41e59238cef673a50b3ebed24ef55a"
         }
       ]
     },
@@ -927,7 +927,7 @@
           "url": "files/trial-LIVEED.SVC",
           "drive": "BASIC",
           "bytes": 9163,
-          "sha256": "8fe101fcbda7f0386c1ddee05eb8c4fc887e0d950dd75122e60b5b097d987fae"
+          "sha256": "87692947710bb10a4b6ca4a696b7fecd1a41e59238cef673a50b3ebed24ef55a"
         }
       ]
     },
@@ -941,7 +941,7 @@
           "url": "files/trial-LIVEED.SVC",
           "drive": "MON3",
           "bytes": 9163,
-          "sha256": "8fe101fcbda7f0386c1ddee05eb8c4fc887e0d950dd75122e60b5b097d987fae"
+          "sha256": "87692947710bb10a4b6ca4a696b7fecd1a41e59238cef673a50b3ebed24ef55a"
         }
       ]
     },
@@ -955,7 +955,7 @@
           "url": "files/trial-LIVEED.SVC",
           "drive": "GAMES",
           "bytes": 9163,
-          "sha256": "8fe101fcbda7f0386c1ddee05eb8c4fc887e0d950dd75122e60b5b097d987fae"
+          "sha256": "87692947710bb10a4b6ca4a696b7fecd1a41e59238cef673a50b3ebed24ef55a"
         }
       ]
     },
@@ -1039,7 +1039,7 @@
           "url": "files/trial-LIVEOV2.SVC",
           "drive": "SYSTEM",
           "bytes": 3575,
-          "sha256": "ad4566249b623363292b543c6f6f53ce53b6160e5e72cddba59bdbc2b484bd61"
+          "sha256": "fd925055f141c3a1c86f48dd135fbd795843520f45b508247626ac5c9d7c4715"
         }
       ]
     },
@@ -1053,7 +1053,7 @@
           "url": "files/trial-LIVEOV2.SVC",
           "drive": "ASM",
           "bytes": 3575,
-          "sha256": "ad4566249b623363292b543c6f6f53ce53b6160e5e72cddba59bdbc2b484bd61"
+          "sha256": "fd925055f141c3a1c86f48dd135fbd795843520f45b508247626ac5c9d7c4715"
         }
       ]
     },
@@ -1067,7 +1067,7 @@
           "url": "files/trial-LIVEOV2.SVC",
           "drive": "BASIC",
           "bytes": 3575,
-          "sha256": "ad4566249b623363292b543c6f6f53ce53b6160e5e72cddba59bdbc2b484bd61"
+          "sha256": "fd925055f141c3a1c86f48dd135fbd795843520f45b508247626ac5c9d7c4715"
         }
       ]
     },
@@ -1081,7 +1081,7 @@
           "url": "files/trial-LIVEOV2.SVC",
           "drive": "MON3",
           "bytes": 3575,
-          "sha256": "ad4566249b623363292b543c6f6f53ce53b6160e5e72cddba59bdbc2b484bd61"
+          "sha256": "fd925055f141c3a1c86f48dd135fbd795843520f45b508247626ac5c9d7c4715"
         }
       ]
     },
@@ -1095,7 +1095,7 @@
           "url": "files/trial-LIVEOV2.SVC",
           "drive": "GAMES",
           "bytes": 3575,
-          "sha256": "ad4566249b623363292b543c6f6f53ce53b6160e5e72cddba59bdbc2b484bd61"
+          "sha256": "fd925055f141c3a1c86f48dd135fbd795843520f45b508247626ac5c9d7c4715"
         }
       ]
     },
@@ -1249,7 +1249,7 @@
           "url": "files/trial-LIVEINS.SVC",
           "drive": "SYSTEM",
           "bytes": 11876,
-          "sha256": "17f35a27ea9f093f753e4756be3b84f00cdb43065f343069e522ffccd6b1b42a"
+          "sha256": "b119ef7dd7a503952d0be442f95ca679184fd04fd77c2bb588112231368f7d21"
         }
       ]
     },
@@ -1263,7 +1263,7 @@
           "url": "files/trial-LIVEINS.SVC",
           "drive": "ASM",
           "bytes": 11876,
-          "sha256": "17f35a27ea9f093f753e4756be3b84f00cdb43065f343069e522ffccd6b1b42a"
+          "sha256": "b119ef7dd7a503952d0be442f95ca679184fd04fd77c2bb588112231368f7d21"
         }
       ]
     },
@@ -1277,7 +1277,7 @@
           "url": "files/trial-LIVEINS.SVC",
           "drive": "BASIC",
           "bytes": 11876,
-          "sha256": "17f35a27ea9f093f753e4756be3b84f00cdb43065f343069e522ffccd6b1b42a"
+          "sha256": "b119ef7dd7a503952d0be442f95ca679184fd04fd77c2bb588112231368f7d21"
         }
       ]
     },
@@ -1291,7 +1291,7 @@
           "url": "files/trial-LIVEINS.SVC",
           "drive": "MON3",
           "bytes": 11876,
-          "sha256": "17f35a27ea9f093f753e4756be3b84f00cdb43065f343069e522ffccd6b1b42a"
+          "sha256": "b119ef7dd7a503952d0be442f95ca679184fd04fd77c2bb588112231368f7d21"
         }
       ]
     },
@@ -1305,7 +1305,7 @@
           "url": "files/trial-LIVEINS.SVC",
           "drive": "GAMES",
           "bytes": 11876,
-          "sha256": "17f35a27ea9f093f753e4756be3b84f00cdb43065f343069e522ffccd6b1b42a"
+          "sha256": "b119ef7dd7a503952d0be442f95ca679184fd04fd77c2bb588112231368f7d21"
         }
       ]
     },
@@ -1319,7 +1319,7 @@
           "url": "files/trial-LIVEDSK.SVC",
           "drive": "SYSTEM",
           "bytes": 11678,
-          "sha256": "e7d3bb67e108015a28a5595f6347c1bc2312169eb72d3442ba4ebac37bf3d04b"
+          "sha256": "b71ec45fee6797986fad15b910e27d1e1b90b4ca0786afa821f69e96d122e143"
         }
       ]
     },
@@ -1333,7 +1333,7 @@
           "url": "files/trial-LIVEDSK.SVC",
           "drive": "ASM",
           "bytes": 11678,
-          "sha256": "e7d3bb67e108015a28a5595f6347c1bc2312169eb72d3442ba4ebac37bf3d04b"
+          "sha256": "b71ec45fee6797986fad15b910e27d1e1b90b4ca0786afa821f69e96d122e143"
         }
       ]
     },
@@ -1347,7 +1347,7 @@
           "url": "files/trial-LIVEDSK.SVC",
           "drive": "BASIC",
           "bytes": 11678,
-          "sha256": "e7d3bb67e108015a28a5595f6347c1bc2312169eb72d3442ba4ebac37bf3d04b"
+          "sha256": "b71ec45fee6797986fad15b910e27d1e1b90b4ca0786afa821f69e96d122e143"
         }
       ]
     },
@@ -1361,7 +1361,7 @@
           "url": "files/trial-LIVEDSK.SVC",
           "drive": "MON3",
           "bytes": 11678,
-          "sha256": "e7d3bb67e108015a28a5595f6347c1bc2312169eb72d3442ba4ebac37bf3d04b"
+          "sha256": "b71ec45fee6797986fad15b910e27d1e1b90b4ca0786afa821f69e96d122e143"
         }
       ]
     },
@@ -1375,7 +1375,7 @@
           "url": "files/trial-LIVEDSK.SVC",
           "drive": "GAMES",
           "bytes": 11678,
-          "sha256": "e7d3bb67e108015a28a5595f6347c1bc2312169eb72d3442ba4ebac37bf3d04b"
+          "sha256": "b71ec45fee6797986fad15b910e27d1e1b90b4ca0786afa821f69e96d122e143"
         }
       ]
     },
