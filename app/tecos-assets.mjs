@@ -1,4 +1,3 @@
-import { live, starter, liveHost } from "./live-starter.mjs";
 // What the application takes from Tecos's build in the tec-os submodule
 // (npm run tecos at the top of the repository): the starter card's recipe and
 // files under starter/, where the Cards page builds the card from them, and
@@ -47,11 +46,12 @@ const notices = () => validateNotice(new Uint8Array(readFileSync(resolve(dist, "
 /** Each file served beside the page, by its path there, as a function giving its bytes. */
 function assets() {
   const files = new Map([
+    ["starter/recipe.json", () => readFileSync(resolve(dist, "starter.recipe.json"))],
     ["roms/tecos.rom", () => readFileSync(resolve(dist, "tecos.rom"))],
     ["roms/tecos.symbols.json", symbols],
     ["FONT-NOTICES.txt", () => notices().external],
   ]);
-  starter(files);
+  for (const name of readdirSync(resolve(dist, "files"))) files.set(`starter/files/${name}`, () => readFileSync(resolve(dist, "files", name)));
   return files;
 }
 
@@ -123,11 +123,6 @@ export function tecosAssets() {
       if (!RUNTIME.test(source) || options?.custom?.["tecos-assets"]) return null;
       return this.resolve(source, resolve(tecos, "package.json"), { ...options, skipSelf: true, custom: { "tecos-assets": true } });
     },
-    load(id) {
-      if (id === resolve(tecos, "host/card.mjs"))
-        return liveHost(readFileSync(id, "utf8"));
-      return null;
-    },
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const bytes = files?.get(decodeURIComponent(req.url.split("?")[0].slice(1)));
@@ -155,7 +150,8 @@ export function tecosAssets() {
         format: "tecos-workbench-build-v1",
         workbench: { commit: after.workbench.commit, clean: clean("workbench") },
         tecos: { commit: after.tecos.commit, clean: clean("tecos") },
-        live,
+        // LIVE source for the released modules pinned in Tecos test/inputs.json.
+        live: "ba2e3ba7a42bd109382729cd7383be60509fd657",
         files: outputHashes(outDir),
       };
       writeFileSync(resolve(outDir, "build.json"), JSON.stringify(record, null, 2) + "\n");

@@ -11,8 +11,8 @@ import { CpmVolume } from '../../tec-os/tools/lib/cpmfs.mjs';
 import { bindGuestProfile, GuestCacheObserver } from '../../src/guest-cache.mjs';
 import { checkGuestProfile } from '../../tools/guest-profile.mjs';
 import { ROOT } from './root.mjs';
-import shellProfile from '../fixtures/guest-shell-profile.json' with { type: 'json' };
-import shellSymbols from '../fixtures/guest-shell.symbols.json' with { type: 'json' };
+import pins from '../../pins.json' with { type: 'json' };
+const shell = readFileSync(new URL('../../tec-os/dist/files/SHELL.COM', import.meta.url));
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const rom = new Uint8Array(readFileSync(new URL('../../tec-os/dist/tecos.rom', import.meta.url)));
 const symbols = symbolsFromD8(JSON.parse(readFileSync(new URL('../../tec-os/dist/tecos.d8.json', import.meta.url))));
@@ -47,13 +47,11 @@ function ordinaryInput(f) {
   if (![0x0e, 10, 0xcd, 5, 0].every((byte, i) => memory[back - 5 + i] === byte)) return null;
   const table = word(s.SHOWN); let kind;
   if (!table && sp === s.CSTKTOP - 2 && buffer === s.CMDBUF) kind = 'bare command input';
-  else if (table) {
-    const o = shellProfile.offsets, base = table - o.TABLE;
-    // The shell's stack is at a fixed address below its overlay, not in its image.
-    if (sp === shellProfile.stackTop - 2 && back === base + o.TYPED + 16 && buffer === base + o.LBUF &&
-        word(base + 1) === s.BENTRY && word(base + 4) === o.REMOVE &&
-        String.fromCharCode(...memory.subarray(base + 17, base + 25)) === 'SHELL   ') kind = 'shell command input';
-  }
+  // SHELL.COM at 0100h sets its own SP and calls BDOS 10 with DE=LBUF.
+  // Check the entire loaded program, the return site and both operands.
+  if (!table && memory[s.STPOS] === 0x83 && back === 0x155 &&
+      sp === shell.readUInt16LE(0x0d) - 2 && buffer === shell.readUInt16LE(0x4b) &&
+      shell.equals(memory.subarray(0x100, 0x100 + shell.length))) kind = 'shell command input';
   return kind ? { kind, route, sp, back, buffer, pc: m.pc, cycles: m.cycles } : null;
 }
 
@@ -79,10 +77,9 @@ function puritySnapshot(m) {
 
 async function fixture({ board = 'serial', fixtureProgram = null, observe = true, purity = true, bootSteps = null, measureStack = false, cardTransform = null } = {}) {
   checkGuestProfile(); assert.equal(binding.supported, true);
-  assert.equal(sha(readFileSync(new URL('../fixtures/guest-shell.symbols.json', import.meta.url))), shellProfile.symbolMapSha256);
-  assert.equal(sha(readFileSync(new URL('../../tec-os/dist/files/SHELL.SVC', import.meta.url))), shellProfile.fileSha256);
-  for (const [name, offset] of Object.entries(shellProfile.offsets)) assert.equal(shellSymbols[name], offset);
-  assert.equal(shellSymbols.STKTOP + 0x100, shellProfile.stackTop);
+  assert.equal(sha(shell), pins.files['SHELL.COM']);
+  assert.equal(shell[0x0c], 0x31, 'LD SP,STKTOP');
+  assert.equal(shell[0x4a], 0x11, 'LD DE,LBUF');
   Machine.font = fontBytes(`${ROOT}/tec-os`);
   let image = new Uint8Array(readFileSync(new URL('../../tec-os/dist/starter.img', import.meta.url)));
   if (cardTransform) image = cardTransform(image);
@@ -98,9 +95,10 @@ async function fixture({ board = 'serial', fixtureProgram = null, observe = true
     fs.write('STARTUP.CMD', Buffer.from(`${startup.replace(/^CON VDP 80\r$/m, 'CON TTY\r')}\x1a`, 'latin1'));
   }
   const bootVolume = findVolume(parseContainer(image), 'A');
-  const actualShell = new CpmVolume(volumePayload(image, bootVolume), bootVolume.g).read('SHELL.SVC');
-  assert.equal(sha(actualShell), shellProfile.paddedFileSha256);
-  assert.equal(sha(actualShell.subarray(0, shellProfile.fileBytes)), shellProfile.fileSha256);
+  const actualShell = new CpmVolume(volumePayload(image, bootVolume), bootVolume.g).read('SHELL.COM');
+  const records = Buffer.alloc(Math.ceil(shell.length / 128) * 128);
+  shell.copy(records);
+  assert.ok(records.equals(actualShell), 'the pinned shell including record padding');
   const m = new Machine({ rom, symbols, sdImage: image, ...memoryProfile,
     tms: board === 'matrix', matrix: board === 'matrix' || board === 'crt', glcd: false, clock: new Date('2026-01-01T12:00:00Z') });
   const observer = new GuestCacheObserver(m, binding, memoryProfile, image);

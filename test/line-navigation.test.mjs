@@ -37,13 +37,13 @@ for(const shell of [false,true])for(const board of ['serial','vdp','glcd']){
   const a=findVolume(parseContainer(image),'A');
   const files=new CpmVolume(volumePayload(image,a),a.g);
   if(!shell){
-   // Display preparation inserts the shell whenever its file is present.
-   files.erase('SHELL.SVC');
+   files.erase('SHELL.COM');
    files.write('STARTUP.CMD',Buffer.from('\x1a','latin1'));
   }
   const m=power(image,board,40);
   run(m,()=>m.ready(),'the first prompt');
-  assert.equal(Boolean(word(m,m.sym('SHOWN'))),shell,'the actual shell hook');
+  assert.equal(word(m,m.sym('SHOWN')),0,'no resident shell');
+  assert.equal(Boolean(m.read(m.sym('STPOS'))&1),shell,'transient shell selection');
   assert.equal(m.read(m.sym('CONMOD')),{serial:0,vdp:1,glcd:3}[board],'the actual console');
   for(const key of 'ECHO ')queue(m,key);
   run(m,()=>held(m),'the partial command');

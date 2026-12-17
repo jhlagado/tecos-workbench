@@ -63,10 +63,10 @@ test("CD C:GAMES shows C: GAMES in the drives line and the volumes, and Power cy
 test("a reset with GAMES on A keeps GAMES and its own startup, whose VDP.SVC takes the console, and CD A:SYSTEM brings SYSTEM back", { timeout: 180_000 }, async (t) => {
   const { context, page, errors, id } = await start(t);
   // The LCD is Tecos's own console. A reset runs GAMES's own startup, not
-  // the one the page prepared on SYSTEM: SHELL.SVC, VDP.SVC and GLCD.SVC.
+  // the one the page prepared on SYSTEM: SHELL.COM, VDP.SVC and GLCD.SVC.
   // On a board with both displays VDP.SVC takes the console from the LCD,
   // GLCD.SVC then gives way, and the page shows the VDP in the main spot.
-  // The startup is done when the bare prompt follows GLCD.SVC's echo there: a
+  // The startup is done when the shell prompt follows GLCD.SVC's echo there: a
   // key typed before it is lost to the warm boot that ends the service's load.
   const startupDone = async (name) => {
     await page.waitForFunction(

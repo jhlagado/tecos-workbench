@@ -26,10 +26,9 @@
 // waits as before: on the VDP board
 // the matrix becomes the console only
 // when STARTUP.CMD's CON VDP line has
-// loaded VDP.SVC, and the shell runs
-// that line after the ROM has taken
-// SHELL.SVC. The GLCD board's console
-// is the ROM's own from the banner.
+// loaded VDP.SVC. The ROM runs the
+// display line before SHELL.COM
+// takes its first input.
 // Startup is over at the first console
 // read that waits for a key, once the
 // ROM has taken STARTUP.CMD's first

@@ -6,29 +6,13 @@ machine, card and file-system libraries are in the `tec-os/` submodule.
 
 ## 1. Establish the version
 
-The gitlink at `tec-os/` selects firmware commit
-`e191bbd493014b2c5faf52927db2d24fad1b9885`, ABI 6.1, with every program on the card saying Tecos, whose banner says "Tecos 0.1 for TEC-1G", with TBUG from tbug `8062628` (`tbug NAME`, F1 for help, the Labels view, no key repeats, the first stop in Code), a bare service name read from A: as a COM is, BOUNCE titled BAZ BASIC, BAZC, the BASIC compiler under its new name, `TAS.COM` on every A: volume, the CCP's own pager, line history, `CLS` and labelled prompt (ABI 5.6), Shift-Tab as back-tab, F1-F10 on Fn with a
-digit key, Page Up, Page Down, Home and End on Fn with an arrow, Shift with an arrow sent as xterm sends it, the ROM's name parser exported as `TN_PARSE` (ABI 5.4), TBUG with its symbols built in,
-cooperative housekeeping and ROM CD recovery, built with TAS alone, on the
-release 1 candidate with BASIC: the Compact font, a 40-column cold console,
-the squeezed ROM with a small CCP and three drives, `SHELL.SVC`, the
-9-page resident shell, whose `DIR`, `COPY` and `SERVICES` are read from its file as an overlay, with `CD`, the sized `DIR` and the prompt
-`A:SYSTEM>`, TED from TED `b2f98bc` with F9 to build, F5 to run and its language table and its
-session in `TED.SES`, `TED.ERR` and `TED.PRJ`, which keeps
-the document on the card for files up to 65,535 bytes, TAS from TAS `f1e4dbc`
-with chained lines and Intel HEX output, BAZC, the compiler, from Baza `3f31488` with
-its runtime from the same commit, BOUNCE from `7beac04`, BAZ, the interpreter, from `3f31488`, and the 19-page
-`MON3.SVC`. Tecos builds one card, the starter card, of five
-volumes, and the emulator runs it. Its `STARTUP.CMD` loads `SHELL.SVC`, which then
-holds the prompt: `CD`, `COPY`, `DEL`, `DIR` with a row of name and size for
-each file, the `[more]` pager,
-the history on Up/Down and ^W/^N, and lines joined by `!` and `&`. The card also holds
-`MON3.SVC` and `HELLO3.ASM`, a small MON-3 program's source. At the CP/M
-prompt, `TAS HELLO3 HELLO3.BIN` builds its binary, or `TAS HELLO3 HELLO3.HEX`
-its Intel HEX; then `MON3.SVC`, `LOAD HELLO3.BIN` (or `LOAD HELLO3.HEX`) and
-`GO` show HELLO3's four lines on the LCD. The ROM's
-basic `CD` remains available if a reset starts without the shell: `CD ?`,
-`CD A:SYSTEM` and `SHELL.SVC` restore the starter's shell.
+The gitlink at `tec-os/` selects the ROM, machine and starter together.
+The ROM (ABI 6.8) runs STARTUP.CMD, command chains, services and COM files.
+On new starters SHELL.COM supplies the interactive prompt and file commands.
+LIVE.SVC runs independently of the shell, using the resident loader for its
+editor, debugger and disk services. See [Workbench with LIVE](live-starters.md)
+for the starter contents and the three editions' separate libraries.
+
 [Qualification](qualification.md) records the dependency, receiving scope and historical baselines.
 [pins.json](../pins.json) holds the expected ROM, card-file and canonical
 recipe digests.

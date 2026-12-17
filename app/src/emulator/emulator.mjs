@@ -227,8 +227,8 @@ async function loadRom() {
 
 async function powerOnNow(options) {
   const staged = state.card.slice();
-  // LIVE needs a matched shell, modules and project files. Install them
-  // together when making a starter. Power on only prepares the display.
+  // LIVE runs independently of the shell. Keep saved cards and their
+  // choice of shell intact. Power on only prepares the display.
   const loaded = await loadRom();
   // Fence old frame continuations before preparation or publication.
   state.machine = null;

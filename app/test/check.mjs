@@ -306,7 +306,9 @@ try {
     const volumes = await role("region", "Volumes").locator("button").allTextContents();
     expect(volumes.map((v) => v.split("2 MiB")[0]).join("|"), "A: SYSTEM|B: WORK|ASM|BASIC|MON3|GAMES", "volumes");
     await role("region", "Files").getByRole("heading", { name: /^SYSTEM/ }).waitFor();
-    for (const name of ["SHELL.SVC", "STARTUP.CMD", "TAS.COM"]) expect((await files()).includes(name), true, name);
+    const system = await files();
+    for (const name of ["SHELL.COM", "STARTUP.CMD", "TAS.COM", "LIVE.SVC", "HELLO.COM", "HELLO.TBG"]) expect(system.includes(name), true, name);
+    for (const name of ["SHELL.SVC", "TBUG.SVC", "TEA.COM"]) expect(system.includes(name), false, name);
   });
 
   await check("choosing a volume shows its files", async () => {

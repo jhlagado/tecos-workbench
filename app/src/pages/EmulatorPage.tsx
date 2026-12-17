@@ -360,7 +360,7 @@ export function EmulatorPage() {
                 <li><strong>Debug &gt;</strong> · Tab changes view. Space sets a breakpoint. F7 steps over calls. F8 steps into them. F10 restarts. P follows the PC. F5 runs to the selection or continues.</li>
                 <li><strong>Edit</strong> · Tab and Shift+Tab cycle completions. Ctrl+L toggles addresses. Ctrl+F opens Find.</li>
                 <li><strong>Debug</strong> · C opens Code, N Names, M Memory and T Text. F opens Find. Use Up and Down to choose a match, Enter to go there or Esc to cancel. F1 opens help.</li>
-                <li>For older cards, export a backup and create a new starter to try LIVE.</li>
+                <li>Older cards keep their files. Export a backup and choose New starter card for LIVE and the current shell.</li>
                 <li>Click a display, then type. On a phone, tap it.</li>
                 <li>
                   <code>CON LCD</code>, <code>CON GLCD</code> and <code>CON VDP</code> move the console.{" "}
@@ -368,7 +368,7 @@ export function EmulatorPage() {
                 </li>
                 <li>The card is saved in this browser. Export image keeps a copy.</li>
                 <li>
-                  Type <code>SHELL.SVC</code> for file commands and <code>UNLOAD</code> to leave the shell.
+                  New cards start <code>SHELL.COM</code>. Try <code>DIR /W</code> to list files. <code>EXIT</code> leaves the shell. Type <code>SHELL.COM</code> to return.
                   Use <code>CD A:ASM</code> for assembly tools, <code>CD A:BASIC</code> for BASIC
                   and <code>CD A:SYSTEM</code> for the LIVE example.
                 </li>

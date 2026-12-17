@@ -1,0 +1,55 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { prepareCard } from "../tec-os/host/card.mjs";
+import { parseContainer, findVolume, volumePayload } from "../tec-os/tools/lib/container.mjs";
+import { CpmVolume } from "../tec-os/tools/lib/cpmfs.mjs";
+import { card } from "./lib/assets.mjs";
+
+function volume(image, label) {
+  const v = findVolume(parseContainer(image), label);
+  return new CpmVolume(volumePayload(image, v), v.g);
+}
+
+const lines = fs => Buffer.from(fs.read("STARTUP.CMD")).toString("latin1").split("\x1a")[0].trim().split("\r\n");
+
+test("the page builds the pinned Tecos image with LIVE and the transient shell", async () => {
+  const image = await card();
+  const pinned = readFileSync(new URL("../tec-os/dist/starter.img", import.meta.url));
+  assert.ok(pinned.equals(image), "the page and Tecos build the same disk");
+  for (const label of ["SYSTEM", "ASM", "BASIC", "MON3", "GAMES"]) {
+    const fs = volume(image, label);
+    const files = new Set(fs.list({ user: 0 }).map(f => f.name));
+    for (const name of ["SHELL.COM", "LIVE.SVC", "LIVEED.SVC", "LIVEDBG.SVC", "LIVEDSK.SVC", "LIVEDBG.HLP"]) {
+      assert.ok(files.has(name), label + " needs " + name);
+    }
+    for (const name of files) assert.doesNotMatch(name, /^(SHELL\.SVC|TBUG\..*|TEA\..*)$/);
+    assert.deepEqual(lines(fs), ["SHELL.COM", "VDP.SVC", "GLCD.SVC"]);
+    if (label === "SYSTEM") assert.ok(files.has("HELLO.COM") && files.has("HELLO.TBG") && files.has("LIVE.TXT"));
+    if (label === "ASM") assert.ok(files.has("LIVEX.COM"));
+  }
+  assert.deepEqual(volume(image, "WORK").list(), []);
+});
+
+test("display changes keep the saved shell choice, startup chain and project", async () => {
+  const starter = await card();
+  for (const shell of ["SHELL.COM", "SHELL.SVC", ""]) {
+    const image = starter.slice();
+    const a = volume(image, "A");
+    // Only the directory entry matters for a saved card's display selection.
+    if (shell !== "SHELL.COM") {
+      a.erase("SHELL.COM");
+      a.write("SHELL.SVC", Uint8Array.of(0));
+    }
+    const chain = "ECHO Boot &CON VDP 80!ECHO Ready";
+    a.write("STARTUP.CMD", Buffer.from([shell, "CON VDP 80", chain, "\x1a"].filter(Boolean).join("\r\n")));
+    const project = a.read("HELLO.TBG");
+    for (const [board, line] of [["lcd", ""], ["glcd", "CON GLCD"], ["tms", "CON VDP 40"]]) {
+      assert.equal(prepareCard(image, board, 40).problem, null);
+      const current = volume(image, "A");
+      assert.deepEqual(lines(current), [shell, line, chain].filter(Boolean));
+      assert.deepEqual(current.read("HELLO.TBG"), project);
+      assert.equal(current.list().some(f => f.name === "SHELL.COM"), shell === "SHELL.COM");
+    }
+  }
+});

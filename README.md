@@ -50,8 +50,7 @@ display service from A: when it isn't loaded. The **Starts on** selector
 chooses the display Tecos starts on. A first visit starts on the LCD, whose
 console is in the ROM, so the card's `STARTUP.CMD` needs no display line;
 starting on the GLCD adds a `CON GLCD` line, and starting on the VDP a
-`CON VDP` line with the width from **Columns**. TBUG shares the LCD with the
-console and gives it back when it quits. The GLCD has a pale blue-grey look of
+`CON VDP` line with the width from **Columns**. The GLCD has a pale blue-grey look of
 the emulator's own (the board's is yellow-green), and its dots change slowly,
 as an LCD's do, so text fades in and leaves a brief ghost as it scrolls.
 
@@ -60,43 +59,22 @@ retained. The **Columns** selector provides all three choices. Changing
 Columns or Starts on restarts the machine and restores the card's default drives
 and startup. Missing, invalid or unavailable saved preferences use 40 columns.
 
-The firmware pin is Tecos `e191bbd`, ABI 6.1 with the character LCD services and the RAM service entry at `BF40h`, MRUN.COM beside the standalone `MON3.SVC`, with every program on the card saying Tecos, whose banner says "Tecos 0.1 for TEC-1G", with TBUG from tbug `8062628` (`tbug NAME`, F1 for help, the Labels view, no key repeats, the first stop in Code), a bare service name read from A: as a COM is, BOUNCE titled BAZ BASIC, BAZC, the BASIC compiler under its new name, `TAS.COM` on every A: volume, the CCP's own pager, 96-byte line history, `CLS` and the prompt `A:SYSTEM>` naming the drive's volume, with or without the shell (ABI 5.6, `TN_PAGE` and `TN_PRMPT`), Shift-Tab as back-tab, with the packed ROM font (glyphs through service 17), services claiming RST 7 alone,
-the COM launch vector `COMVEC`, the ROM's name parser exported as `TN_PARSE` (ABI 5.4) and F1-F10 on Fn with a digit key, Page Up, Page Down, Home and End on Fn with an arrow and Shift with an arrow sent as xterm sends it, with the five-volume starter card (SYSTEM, ASM,
-BASIC, MON3 and GAMES on A:, WORK on B:, a spare C:) and TBUG from tbug `8062628`, with its symbols built in, which builds with
-TAS alone, on the release 1 candidate with BASIC: the Compact font, a cold
-40-column console, the squeezed ROM with a small CCP and three drives,
-`SHELL.SVC`, the resident shell, in 9 pages, `MON3.SVC`, the standalone compatibility service,
-in 12 pages, TED from TED `b2f98bc`, with F9 to build and F5 to run, which keeps its session in `TED.SES`, `TED.ERR` and `TED.PRJ` and its document on the card for files up to 65,535 bytes, TAS from TAS `f1e4dbc`,
-which takes several statements on a line and writes Intel HEX, and BAZC, the compiler, from Baza `3f31488` with its runtime from the same commit
-and `BOUNCE.BAS` from Baza `7beac04`, BAZ, the BASIC interpreter, from Baza `3f31488`, with the card's `BOUNCE.BAS` and
-`TIMES.BAS` in the BASIC style, and the Compact font's notices shipped beside
-in the Workbench's footer. Tecos builds one card, and the emulator runs it: the starter
-card, 14 MiB, of six volumes on three drives: SYSTEM on A:, WORK (8 MiB,
-empty, the work disk) on B:, and the themed volumes ASM, BASIC, MON3 and
-GAMES, which `CD A:NAME` puts on A:; C: is a spare drive. Every A: volume
-carries the core set, `STARTUP.CMD`, `SHELL.SVC`, `VDP.SVC`, `TED.COM`,
-`TBUG.SVC`, `TBUG.HLP` and `TAS.COM`, plus its theme's files. SYSTEM adds
-`BAZC.COM`, `BAZC.RTL`, `BAZ.COM`, `MON3.SVC`, `SAMPLE.ASM` and `TIMES.BAS`;
-ASM adds `SAMPLE.ASM`, `DEMO.ASM` and `HELLO3.ASM`; BASIC adds BAZC
-and its runtime and BAZ with `TIMES.BAS`, `BOUNCE.BAS`, `CAVERNS.BAS` and
-`CAVERNS.TXT`; MON3 adds `MON3.SVC` with `SNAKE9.ASM`, `SNAKE9.BIN`
-and `HELLO3.ASM`; and GAMES holds the finished programs, `CAVERNS.COM`,
-`BOUNCE.COM`, and `SNAKE9.BIN` with `MON3.SVC`. The card's `STARTUP.CMD` loads
-`SHELL.SVC` first, so the shell holds the prompt when SYSTEM is selected on A:, and the
-prompt names the drive and its volume, `A:SYSTEM>`. The shell has `CD`, which
-changes the directory presented by a drive (`CD A:GAMES`, `CD ?` to list them), `COPY`, `DEL`,
-`SERVICES`, `CLS`, `ECHO` and `PAUSE`, `DIR` with a row for each file, its
-whole name and its size, as `SHELL.SVC       4224`, then the count, the bytes
-and the drive's free space (`DIR /W` is the ROM's wide listing), the
-`[more]` pager in `TYPE` and `DIR`, history on Up/Down and ^W/^N, and lines of
-several commands, joined by `!` (always go on) or ` &` (go on if the last one
-succeeded). The ROM's own prompt provides `CD`, `DIR`, `ERA`, `REN`,
-`TYPE`, `CON` and `UNLOAD`; Tecos's
-[docs/shell.md](https://github.com/jhlagado/tecos/blob/0ceac781c1fc/docs/shell.md)
-has the rest. The shell's eleven pages leave 43,776 bytes of TPA
-with three drives (the word at `0006h` is `AC00h`), seven pages more than the
-eighteen-page shell left. `DIR`, `COPY` and `SERVICES` live in an overlay the
-shell reads from its own file, on the drive it was loaded from, when one of them runs.
+The Tecos ROM (ABI 6.8) runs `STARTUP.CMD`, scripts and command chains.
+On a new starter, `SHELL.COM` provides the prompt and file commands.
+Try `DIR` or `DIR /W` to list files. Programs can use the shell's memory
+while they run. When they finish, Tecos reloads the shell. Type `EXIT`
+for the recovery prompt and `SHELL.COM` to restart the shell.
+
+Type `LIVE HELLO` on SYSTEM to open the example. Press E to edit and
+Esc from the listing to return to Debug. S saves both HELLO.COM and
+HELLO.TBG. Keep them together when you move a project. Q quits.
+See [Workbench with LIVE](docs/live-starters.md) for help and export.
+
+Use `CD ?` to list volumes. SYSTEM starts on A: and WORK on B:.
+`CD A:SYSTEM` returns to SYSTEM. All five boot volumes have LIVE,
+the shell and both display drivers. WORK starts empty.
+
+
 After `CD A:ASM`, `TAS DEMO` then `DEMO` build and run the
 hardware demo, and `TED DEMO.ASM` reads it; `TAS SAMPLE` and `SAMPLE` build
 and run a first program. After `CD A:BASIC`, `BAZC TIMES` and `TIMES` build one in BASIC, and `BAZC
@@ -111,15 +89,15 @@ runner. The service and its client interface live in
 
 ## BASIC Caverns
 
-Select the VDP at **80 columns**, type `BAZC CAVERNS` to compile the supplied
+Select the VDP at **80 columns**, type `CD A:BASIC`, then `BAZC CAVERNS` to compile the supplied
 source, then `CAVERNS` to play. The 35,968-byte executable is created on your
-card; it is not preinstalled. `TYPE CAVERNS.TXT` gives instructions and
+BASIC volume. GAMES has a ready-to-play copy. `TYPE CAVERNS.TXT` gives instructions and
 `TED CAVERNS.BAS` opens the author-refined BASIC source. The matching BAZC
-compiler/runtime pair is on the card; compilation works with the shell resident.
+compiler/runtime pair is on the card.
 The game includes its selected runtime rather than loading BAZC.RTL separately.
 QUIT followed by N returns to the shell. Returning home banks treasures and
 shows the score while permitting more exploration. Developer checkpoints are
-separate from this public source-only disk; there is no in-game SAVE command.
+separate from the distributed game. There is no in-game SAVE command.
 The listing uses ten-step line numbers, uppercase keywords and lowercase
 variables, leaving room for reader experiments. The assembly Caverns80
 comparison remains development-only.
@@ -130,30 +108,12 @@ The firmware tests include a complete quest, a 54-room tour and the exact TED
 copy/edit/save/build/run/reopen exercise; these are emulator results.
 Physical-board and author gameplay review remain separate.
 
-Saved cards with `SHELL.SVC` retain that copy. The eleven-page shell needs a
-ROM at ABI 5.4 or later and refuses to install on an older one.
+Older cards retain their files and shell choice when changing displays.
+A card that started at the bare prompt still does so. File commands such
+as `DIR /W` and `CLS` need the current shell. Export a backup and use
+**New starter card** to get the current programs in a separate card.
+Workbench, LIVE and Preview each keep their own library.
 
-## Drives and the card in the emulator
-
-The Emulator page's drives line, and the running card's Card page, show each
-volume on the drive the running machine has it on, so after `CD D:GAMES` they
-show `D: GAMES`. A reset keeps the drives as `CD` left them. After
-`CD A:GAMES`, a reset can give the bare `A>` on GAMES. The ROM's `CD ?`,
-`CD A:SYSTEM`, `USER 0` and `SHELL.SVC` restore the shell; the Emulator page
-says so under **Recover the shell**. Power cycle restores the card's default
-drives and startup.
-
-A card with no `SHELL.SVC` on A: and no `MON3.SVC` that is entered as it
-installs, as a card saved before the shell is, is brought up to date as the
-emulator powers it on: it gets the starter card's `SHELL.SVC`, and the
-starter's `MON3.SVC` in place of its own if it has one, and `SHELL.SVC` goes
-first in `STARTUP.CMD`. The serial pane says what was written, and the card's
-other files and its volumes are as they were. So taking off both `SHELL.SVC`
-and `MON3.SVC` brings the shell back at the next power-on, while a card whose
-`SHELL.SVC` alone was taken off keeps today's `MON3.SVC` and is left at the
-ROM's bare prompt. If the files can't be written, a full A: for one, or the
-starter card can't be fetched, the card boots without the shell and the serial
-pane says why; the next power-on tries again.
 
 Starting a card in the emulator saves it as a new version, and what Tecos
 writes is saved into that version every few seconds, so the version from
@@ -201,8 +161,7 @@ work. Check and resolve disk errors before restarting.
 
 ## Building and testing
 
-[Qualification](docs/qualification.md) records the pin, its ROM and the tests
-that passed on it.
+[Qualification](docs/qualification.md) records earlier firmware pins and test runs.
 
 Tecos is a submodule at `tec-os/`, and its commit there is the pin. The
 Workbench imports Tecos's machine, card and recipe libraries from it and holds
@@ -212,11 +171,10 @@ gives them. The application's own dependencies are in `app/`; the tests take
 the runtime, esbuild and Playwright from `tec-os/node_modules`, which
 `npm run tecos` installs.
 
-`npm run tecos` needs read access to seven repositories: jhlagado/tecos, the `tec-os` submodule, at the pin, and the six its
-inputs come from, at the commits Tecos's `test/inputs.json` pins: jhlagado/tas (`e153f0b` for `TAS.COM` and the runner),
-jhlagado/ted (`716ce03` for `TED.COM`), jhlagado/baza (`5ddbc30` for the compiler, the runtime and `BAZ.COM`, `7beac04` for
-BOUNCE), jhlagado/tbug (`8062628` for `TBUG.SVC` and `TBUG.HLP`, its Preview build), jhlagado/tecos-mon3 (`332379b` for
-`MON3.SVC` and `MRUN.COM`) and jhlagado/debug80-tec1g-mon3 (`000c052`, MON-3's ROM and sources). Without that access, supply the inputs in `tec-os/.inputs/`.
+The build needs the pinned Tecos submodule and the inputs recorded in
+`tec-os/test/inputs.json`. These include the LIVE files from the earlier
+Workbench publication at `0e00c61`. Supply local inputs in `tec-os/.inputs/`
+if the repositories are unavailable.
 
 ```
 git clone --recurse-submodules https://github.com/jhlagado/tecos-workbench.git
@@ -235,7 +193,7 @@ Tecos's README describes, and Tecos checks the runner against its pins.
 - `npm run tecos` builds Tecos's ROM and media in the submodule and stops, naming the cause, if the submodule has changes or what
   it made differs from `pins.json`. That includes the ROM, the card's files and the starter recipe, which is pinned in full by its
   canonical digest. It runs Tecos's `npm run inputs` first, which takes the inputs Tecos's `test/inputs.json` pins, among them
-  `TAS.COM` from TAS, `TED.COM` from TED, `BAZC.COM`, `BAZC.RTL`, `BAZ.COM` and `BOUNCE.BAS` from Baza and MON-3's ROM and sources,
+  the LIVE modules and matching `TAS.COM` from the pinned Workbench release, `TED.COM` from TED, `BAZC.COM`, `BAZC.RTL`, `BAZ.COM` and `BOUNCE.BAS` from Baza and MON-3's ROM and sources,
   each from its variable there (`TAS_COM`, `BAZC_COM` and the rest) when set, else `tec-os/.inputs/`, else a pinned sibling checkout
   beside `tec-os/`, as Tecos's README says, else fetches it, and refuses any that differs from its pin. To supply the files
   without fetching them, put them in `tec-os/.inputs/` or name them in those variables.
@@ -276,40 +234,3 @@ Browser save and stored-card scenarios have individual entry files so each
 scenario has its own process lifetime. Shared helpers register no tests.
 Stored-card setup reuses its seed tab for a fresh application document after
 the native storage transaction completes.
-
-## TBUG, the LCD debugger
-
-The starter card carries TBUG.SVC and TBUG.HLP on every A: volume. At the
-prompt, type `tbug name` for a COM on the card, such as `tbug step`; from B:, `tbug step` still finds A:TBUG.SVC. TBUG's first
-stop opens in Code. Keys typed while the machine has focus, the serial pane and the
-phone keyboard aside, go to the matrix with their Shift or
-Ctrl, whichever display was clicked, and F1 to F10 go as Fn with a digit (F10
-as Fn+0), as on the TEC-1G. On a Mac, press fn with the F-key unless the
-keyboard sends standard function keys. The matrix doesn't repeat: a key held
-is one press, and it lifts at its keyup. TBUG's keys:
-
-- C, R, L, S and M open Code, Registers, Labels, Stack and Memory; Tab and
-  Shift+Tab cycle them.
-- F1 opens help. F5 runs, or runs to the selected line; F6, F7 and F8 step
-  out, over and in (F8 also into RST 08h to 28h).
-- Space sets or clears a breakpoint in Code and Labels.
-- Enter follows a jump or call in Code, opens a label in Code from Labels,
-  edits in Registers and Memory (as E does), and opens a Stack slot in Memory.
-- A opens Memory at the selection's address. In Memory, B, D, H, X and Y jump
-  to the byte at BC, DE, HL, IX and IY.
-- P goes to PC: Code's top row, Registers' PC field, or PC's byte in Memory.
-- Left and Right pan Code's selected line, and move Memory's cursor.
-- G goes to an address; F in Labels finds a label by the start of its name.
-- Esc goes back through up to four places. Q quits, after "Quit TBUG? Y/N".
-- W saves the program as it is in memory over its own COM file, after
-  "Save NAME.COM? Y/N". Leave a Text edit, F or G with Esc first.
-- Ctrl+Esc held breaks in at the next BDOS call, during F7 and F6 too. The [TBUG book](https://tec-os.org/tbug/) walks through a first
-session.
-
-The TBUG browser tests, in `test/tbg/`, are part of `npm test`. The first
-assembles the book's STEP.ASM with TAS on the card, starts it with `tbug step`, steps,
-sets a breakpoint and checks the labels from STEP.TBG. The second drives Code,
-G, Esc, F5 to a line, step out and the help pages, and the third the one keyboard
-shared by the screen and the LCD. The fourth loads MON3.SVC, builds SAMPLE,
-changes its greeting in Text, saves it with W, and runs the changed SAMPLE
-from the prompt and after a power cycle.

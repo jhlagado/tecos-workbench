@@ -22,13 +22,13 @@
 // gives the console back on Q; TAS DEMO
 // builds DEMO.COM and DEMO runs it
 // until a key; and DEL erases a file
-// as ERA does. A card whose SHELL.SVC
+// as ERA does. A card whose SHELL.COM
 // was taken off, which keeps today's
 // MON3.SVC and so isn't upgraded,
 // boots to the ROM's bare prompt,
 // A:SYSTEM>, which
-// refuses DEL and takes DIR!TYPE as one
-// word.
+// refuses file commands and still
+// handles chains.
 // Tecos holds a program's writes in
 // its cache: the drive it is logged on
 // is written behind, and the others'
@@ -206,21 +206,22 @@ test("in the page's machine, DEL erases a file, as ERA does", { timeout: 300_000
   assert.deepEqual(m.violations, []);
 });
 
-test("in the page's machine, a card whose SHELL.SVC was taken off boots to the ROM's bare prompt, where DEL and ! are not the shell's", { timeout: 300_000 }, async () => {
+test("in the page's machine, a card whose SHELL.COM was taken off boots to the ROM's bare prompt, where chains work without file commands", { timeout: 300_000 }, async () => {
   const image = await card();
   const a = driveA(image);
-  a.erase("SHELL.SVC");
+  a.erase("SHELL.COM");
   a.write("STARTUP.CMD", Buffer.from("VDP.SVC\r\n\x1a", "latin1"));
   const m = power(image, "vdp", 40);
   m.runUntilChecked(() => m.ready() && m.screen().some((l) => l.trimEnd() === "A:SYSTEM>"), LIMIT, "the prompt");
-  assert.equal(Buffer.from(driveA(image).read("STARTUP.CMD", { text: true })).toString("latin1"), "CON VDP 40\n", "the page's startup file, with no SHELL.SVC line");
+  assert.equal(Buffer.from(driveA(image).read("STARTUP.CMD", { text: true })).toString("latin1"), "CON VDP 40\n", "the page's startup file, with no SHELL.COM line");
   let mark = m.output.length;
   keys(m, "del times.bas\r", "DEL", () => m.ready() && /A:SYSTEM>$/.test(m.text(mark)));
   assert.match(m.text(mark), /DEL\?/, "DEL is refused");
   assert.ok(names(image).includes("TIMES.BAS"), "TIMES.BAS stays");
   mark = m.output.length;
-  keys(m, "dir!type times.bas\r", "DIR!TYPE", () => m.ready() && /A:SYSTEM>$/.test(m.text(mark)));
-  assert.match(m.text(mark), /DIR!TYPE\?/, "the line is one word");
+  keys(m, "dir!echo READY\r", "DIR!ECHO", () => m.ready() && /A:SYSTEM>$/.test(m.text(mark)));
+  assert.match(m.text(mark), /DIR\?/, "DIR needs the shell");
+  assert.match(m.text(mark), /\r\nREADY\r\n/, "the ROM continues the chain");
   assert.deepEqual(m.violations, []);
 });
 
