@@ -94,10 +94,10 @@ function trimStarter(recipe) {
     ASM: ["TED.COM", "TAS.COM", "LIVEX.COM", "SAMPLE.ASM", "DEMO.ASM", "LIFE.ASM",
       "DIGTONE.INC", "RTC.INC", "FILEREC.INC"],
     BASIC: ["TED.COM", "BAZ.COM", "BAZC.COM", "BAZC.RTL", "TIMES.BAS", "BOUNCE.BAS",
-      "LIFE.BAS", "CAVERNS.BAS", "CAVERNS.TXT"],
+      "LIFE.BAS"],
     MON3: ["TED.COM", "TAS.COM", "MON3.SVC", "MRUN.COM", "SNAKE9.ASM", "SNAKE9.BIN",
       "HELLO3.ASM", "M3DEMO.ASM"],
-    GAMES: ["CAVERNS.COM", "CAVERNS.TXT", "BOUNCE.COM", "LIFE.COM", "MON3.SVC",
+    GAMES: ["BOUNCE.COM", "LIFE.COM", "MON3.SVC",
       "MRUN.COM", "SNAKE9.BIN"],
   };
   const life = recipe.components.find(c => c.name === "LIFE.ASM");
