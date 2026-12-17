@@ -41,13 +41,13 @@ test("display changes keep the saved shell choice, startup chain and project", a
       a.erase("SHELL.COM");
       a.write("SHELL.SVC", Uint8Array.of(0));
     }
-    const chain = "ECHO Boot &CON VDP 80!ECHO Ready";
-    a.write("STARTUP.CMD", Buffer.from([shell, "CON VDP 80", chain, "\x1a"].filter(Boolean).join("\r\n")));
+    const chain = ["ECHO Boot &CON VDP 80!ECHO Ready", "! &ECHO blocked"];
+    a.write("STARTUP.CMD", Buffer.from([shell, "CON VDP 80", ...chain, "\x1a"].filter(Boolean).join("\r\n")));
     const project = a.read("HELLO.TBG");
     for (const [board, line] of [["lcd", ""], ["glcd", "CON GLCD"], ["tms", "CON VDP 40"]]) {
       assert.equal(prepareCard(image, board, 40).problem, null);
       const current = volume(image, "A");
-      assert.deepEqual(lines(current), [shell, line, chain].filter(Boolean));
+      assert.deepEqual(lines(current), [shell, line, ...chain].filter(Boolean));
       assert.deepEqual(current.read("HELLO.TBG"), project);
       assert.equal(current.list().some(f => f.name === "SHELL.COM"), shell === "SHELL.COM");
     }
