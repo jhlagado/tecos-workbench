@@ -354,13 +354,10 @@ export function EmulatorPage() {
               }}
             >
               <ul className="flex flex-col gap-2">
-                <li>Type <code>LIVE HELLO</code> for the example or <code>LIVE GREET</code> to create GREET.
-                  In Code press E to edit. Enter accepts a line. Esc cancels a draft or returns from the listing. In Debug press S to save. Wait for Saved COM+TBG. L reloads from disk. Q offers to save unsaved changes. Copy HELLO.COM and HELLO.TBG together.
-                  From SYSTEM, enter <code>CD C:ASM</code> then <code>C:LIVEX HELLO</code> to write HELLO.ASM.</li>
-                <li><strong>Debug &gt;</strong> · Tab changes view. Space sets a breakpoint. F7 steps over calls. F8 steps into them. F10 restarts. P follows the PC. F5 runs to the selection or continues.</li>
-                <li><strong>Edit</strong> · Tab and Shift+Tab cycle completions. Ctrl+L toggles addresses. Ctrl+F opens Find.</li>
-                <li><strong>Debug</strong> · C opens Code, N Names, M Memory and T Text. F opens Find. Use Up and Down to choose a match, Enter to go there or Esc to cancel. F1 opens help.</li>
-                <li>For older cards, export a backup and create a new starter to try LIVE.</li>
+                <li>On SYSTEM type <code>LIVE TAS</code> or <code>LIVE TED</code>. Keep the tab active and allow about four minutes for the listing.</li>
+                <li>Ctrl+F opens Find. Ctrl+Enter inserts a line. Esc cancels a draft. Ctrl+S saves the COM and TBG together. Wait for Saved COM+TBG.</li>
+                <li>F8 steps. Shift+Alt+R shows registers, Shift+Alt+S the stack and Shift+Alt+B toggles a breakpoint. On Mac use Option for Alt. F6 opens the full inspector. Use Esc to leave a quick view.</li>
+                <li>Use a fresh starter for testing. Export a backup before changing a project.</li>
                 <li>Click a display, then type. On a phone, tap it.</li>
                 <li>
                   <code>CON LCD</code>, <code>CON GLCD</code> and <code>CON VDP</code> move the console.{" "}
@@ -452,7 +449,7 @@ export function EmulatorPage() {
               )}
               {hint && power && (
                 <p data-testid="hint" className="rounded bg-white/90 px-2 py-1 text-sm text-black">
-                  On a new starter click a display, type <code>LIVE HELLO</code> and press Enter. E edits. Esc returns from the listing. S saves both files in Debug.
+                  Click a display and enter <code>LIVE TAS</code> or <code>LIVE TED</code>. Allow about four minutes to open. F8 steps. Ctrl+S saves.
                 </p>
               )}
               <div ref={lcdSpot} data-testid="lcd-spot" />

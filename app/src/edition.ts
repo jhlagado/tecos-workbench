@@ -5,5 +5,5 @@
 // Keep LIVE cards and display settings separate from both editions.
 export const LIVE = import.meta.env?.VITE_WORKBENCH_LIVE === "1";
 export const PREVIEW = import.meta.env?.VITE_WORKBENCH_PREVIEW === "1";
-export const LIBRARY = LIVE ? "tecos-workbench-live" : PREVIEW ? "tecos-workbench-preview" : "tecos-workbench";
-export const NAME = LIVE ? "Tecos Workbench · LIVE" : PREVIEW ? "Tecos Workbench Preview" : "Tecos Workbench";
+export const LIBRARY = LIVE ? "tecos-workbench-live-test" : PREVIEW ? "tecos-workbench-preview" : "tecos-workbench";
+export const NAME = LIVE ? "Tecos Workbench · LIVE test" : PREVIEW ? "Tecos Workbench Preview" : "Tecos Workbench";

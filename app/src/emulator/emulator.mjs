@@ -844,6 +844,11 @@ const CONTROL_KEYS = new Set(["Tab", "Enter", "Escape", "Backspace", "ArrowUp", 
 
 /** The matrix key and modifier key event E stands for, its text input to queue, or null. */
 function matrixKey(e) {
+  const letter = e.altKey && e.shiftKey && !e.metaKey && !e.ctrlKey && /^Key([A-Z])$/.exec(e.code);
+  if (letter) {
+    const combo = getMatrixCombosForAscii(letter[1].charCodeAt(0)).find(c => !c.capsLock);
+    if (combo) return { key: combo.row * 8 + combo.col, mod: MODS.fn };
+  }
   const fn = /^F(10|[1-9])$/.exec(e.key),
     space = e.key === " ";
   const input = fn ? { text: fn[1] === "10" ? "0" : fn[1] } : space ? { text: " " } : keyInput(e, true);
