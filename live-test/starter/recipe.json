@@ -1,0 +1,1439 @@
+{
+  "schema": "tecos-file-recipe-v1",
+  "id": "tecos-live",
+  "revision": "5d4977a",
+  "name": "Unified LIVE test",
+  "instruction": "On SYSTEM type LIVE TAS or LIVE TED. Allow about four minutes to open. Ctrl+F finds a line, F8 steps and Ctrl+S saves both files. Wait for Saved COM+TBG.",
+  "profile": "tecos",
+  "drives": 4,
+  "volumes": [
+    {
+      "geometry": "G2M",
+      "label": "SYSTEM",
+      "mount": "A"
+    },
+    {
+      "geometry": "G2M",
+      "label": "WORK",
+      "mount": "B"
+    },
+    {
+      "geometry": "G2M",
+      "label": "ASM"
+    },
+    {
+      "geometry": "G2M",
+      "label": "BASIC"
+    },
+    {
+      "geometry": "G2M",
+      "label": "MON3"
+    },
+    {
+      "geometry": "G2M",
+      "label": "GAMES"
+    }
+  ],
+  "components": [
+    {
+      "id": "system-livedbg-hlp",
+      "name": "LIVEDBG.HLP",
+      "description": "LIVE module",
+      "files": [
+        {
+          "name": "LIVEDBG.HLP",
+          "url": "files/LIVEDBG.HLP",
+          "drive": "SYSTEM",
+          "bytes": 6528,
+          "sha256": "caee4eca67ba34876c0de7fa9d82525b2e8c9adfd92fc8643c518b30e4cd8efe"
+        }
+      ]
+    },
+    {
+      "id": "system-hello-com",
+      "name": "HELLO.COM",
+      "description": "LIVE example or guide",
+      "files": [
+        {
+          "name": "HELLO.COM",
+          "url": "files/HELLO.COM",
+          "drive": "SYSTEM",
+          "bytes": 128,
+          "sha256": "d6fc457c8cb3de2bfbcd3c7159dbfcaf5a705b45ec3e7b02c4c229dca5997f00"
+        }
+      ]
+    },
+    {
+      "id": "system-hello-tbg",
+      "name": "HELLO.TBG",
+      "description": "LIVE example or guide",
+      "files": [
+        {
+          "name": "HELLO.TBG",
+          "url": "files/HELLO.TBG",
+          "drive": "SYSTEM",
+          "bytes": 384,
+          "sha256": "bab77437f6f5dc24831fc8ff3d40a90cf9630e1696503c0a3991df7d95e20afa"
+        }
+      ]
+    },
+    {
+      "id": "system-vdp-svc",
+      "name": "VDP.SVC",
+      "description": "the VDP console, a driver",
+      "files": [
+        {
+          "name": "VDP.SVC",
+          "url": "files/VDP.SVC",
+          "drive": "SYSTEM",
+          "bytes": 834,
+          "sha256": "02cca0d751f2852cb61098da7504fa265b49c72d4796fb1f9ab16367cfcc1380"
+        }
+      ]
+    },
+    {
+      "id": "system-glcd-svc",
+      "name": "GLCD.SVC",
+      "description": "the GLCD console, a driver",
+      "files": [
+        {
+          "name": "GLCD.SVC",
+          "url": "files/GLCD.SVC",
+          "drive": "SYSTEM",
+          "bytes": 1003,
+          "sha256": "5272bc9dd5d1e4bad56c75a733220ac9c4433d2d867e990083600e959c6d613e"
+        }
+      ]
+    },
+    {
+      "id": "system-shell-svc",
+      "name": "SHELL.SVC",
+      "description": "Optional shell for COPY, TYPE and other commands",
+      "files": [
+        {
+          "name": "SHELL.SVC",
+          "url": "files/SHELL.SVC",
+          "drive": "SYSTEM",
+          "bytes": 3070,
+          "sha256": "f82514afe5b9306d863694a25d0ed9852bd7c09d7d159c52d503c7b788025863"
+        }
+      ]
+    },
+    {
+      "id": "system-startup-cmd",
+      "name": "STARTUP.CMD",
+      "description": "Display selection at cold boot",
+      "files": [
+        {
+          "name": "STARTUP.CMD",
+          "url": "files/STARTUP.CMD",
+          "drive": "SYSTEM",
+          "bytes": 20,
+          "sha256": "f7a60d960c1387975b6fb8204d563eaf146aa34d1d84cebd33aaefbdd61038a3"
+        }
+      ]
+    },
+    {
+      "id": "asm-livedbg-hlp",
+      "name": "LIVEDBG.HLP",
+      "description": "LIVE module",
+      "files": [
+        {
+          "name": "LIVEDBG.HLP",
+          "url": "files/LIVEDBG.HLP",
+          "drive": "ASM",
+          "bytes": 6528,
+          "sha256": "caee4eca67ba34876c0de7fa9d82525b2e8c9adfd92fc8643c518b30e4cd8efe"
+        }
+      ]
+    },
+    {
+      "id": "asm-vdp-svc",
+      "name": "VDP.SVC",
+      "description": "the VDP console, a driver",
+      "files": [
+        {
+          "name": "VDP.SVC",
+          "url": "files/VDP.SVC",
+          "drive": "ASM",
+          "bytes": 834,
+          "sha256": "02cca0d751f2852cb61098da7504fa265b49c72d4796fb1f9ab16367cfcc1380"
+        }
+      ]
+    },
+    {
+      "id": "asm-glcd-svc",
+      "name": "GLCD.SVC",
+      "description": "the GLCD console, a driver",
+      "files": [
+        {
+          "name": "GLCD.SVC",
+          "url": "files/GLCD.SVC",
+          "drive": "ASM",
+          "bytes": 1003,
+          "sha256": "5272bc9dd5d1e4bad56c75a733220ac9c4433d2d867e990083600e959c6d613e"
+        }
+      ]
+    },
+    {
+      "id": "asm-ted-com",
+      "name": "TED.COM",
+      "description": "TED, the editor: TED NAME.ASM or NAME.BAS, ^S save, ^Q quit, ^T B build, ^T R run",
+      "files": [
+        {
+          "name": "TED.COM",
+          "url": "files/TED.COM",
+          "drive": "ASM",
+          "bytes": 16208,
+          "sha256": "18c247a308982fa0d9b2bf673fb18a43357cd65a54798995f03b7c7da63ec836"
+        }
+      ]
+    },
+    {
+      "id": "asm-tas-com",
+      "name": "TAS.COM",
+      "description": "TAS NAME assembles NAME.ASM into NAME.COM",
+      "files": [
+        {
+          "name": "TAS.COM",
+          "url": "files/TAS.COM",
+          "drive": "ASM",
+          "bytes": 13911,
+          "sha256": "d9343acb15d7b90e63702386b25e5c301e3f0a210f741b4dc2948a118e575097"
+        }
+      ]
+    },
+    {
+      "id": "asm-sample-asm",
+      "name": "SAMPLE.ASM",
+      "description": "Enter TAS SAMPLE and then LIVE SAMPLE to debug the example.",
+      "files": [
+        {
+          "name": "SAMPLE.ASM",
+          "url": "files/SAMPLE.ASM",
+          "drive": "ASM",
+          "bytes": 4456,
+          "sha256": "32568d80d1ac97ef18ea8bbbdc0c88f01b2d397996b0aeeef2b3900f2c0c21e9"
+        }
+      ]
+    },
+    {
+      "id": "asm-demo-asm",
+      "name": "DEMO.ASM",
+      "description": "a demonstration of the hardware, LCD, digits, LEDs and VDP, as source: TAS DEMO builds DEMO.COM, TED DEMO.ASM reads it",
+      "files": [
+        {
+          "name": "DEMO.ASM",
+          "url": "files/DEMO.ASM",
+          "drive": "ASM",
+          "bytes": 15221,
+          "sha256": "b438b5a7d5fbc730fa63e96e56449d965258a6069384d0568981a334f5f19a34"
+        }
+      ]
+    },
+    {
+      "id": "asm-digtone-inc",
+      "name": "DIGTONE.INC",
+      "description": "TAS hardware routines linked by the starter programs",
+      "files": [
+        {
+          "name": "DIGTONE.INC",
+          "url": "files/DIGTONE.INC",
+          "drive": "ASM",
+          "bytes": 898,
+          "sha256": "0117f23c95fb344ebd386a65bae8d6eb0bbed55aa9c05a207f0d48e9d43c9a05"
+        }
+      ]
+    },
+    {
+      "id": "asm-rtc-inc",
+      "name": "RTC.INC",
+      "description": "TAS hardware routines linked by the starter programs",
+      "files": [
+        {
+          "name": "RTC.INC",
+          "url": "files/RTC.INC",
+          "drive": "ASM",
+          "bytes": 2787,
+          "sha256": "5f14b656af6e0f69819e0488a3e1cebc577aa65a721944deefa9dd6e300d9ed7"
+        }
+      ]
+    },
+    {
+      "id": "asm-filerec-inc",
+      "name": "FILEREC.INC",
+      "description": "TAS routine: a whole file as one checked record, through the BDOS",
+      "files": [
+        {
+          "name": "FILEREC.INC",
+          "url": "files/FILEREC.INC",
+          "drive": "ASM",
+          "bytes": 2886,
+          "sha256": "5d11987e510998a04dfbb0fd950a0cce868ab3f58ea5570ef0836a602fc15900"
+        }
+      ]
+    },
+    {
+      "id": "asm-shell-svc",
+      "name": "SHELL.SVC",
+      "description": "Optional shell for COPY, TYPE and other commands",
+      "files": [
+        {
+          "name": "SHELL.SVC",
+          "url": "files/SHELL.SVC",
+          "drive": "ASM",
+          "bytes": 3070,
+          "sha256": "f82514afe5b9306d863694a25d0ed9852bd7c09d7d159c52d503c7b788025863"
+        }
+      ]
+    },
+    {
+      "id": "asm-startup-cmd",
+      "name": "STARTUP.CMD",
+      "description": "Display selection at cold boot",
+      "files": [
+        {
+          "name": "STARTUP.CMD",
+          "url": "files/STARTUP.CMD",
+          "drive": "ASM",
+          "bytes": 20,
+          "sha256": "f7a60d960c1387975b6fb8204d563eaf146aa34d1d84cebd33aaefbdd61038a3"
+        }
+      ]
+    },
+    {
+      "id": "asm-livex-com",
+      "name": "LIVEX.COM",
+      "description": "LIVE Export. LIVEX NAME writes NAME.ASM from the COM and TBG pair.",
+      "files": [
+        {
+          "name": "LIVEX.COM",
+          "url": "files/LIVEX.COM",
+          "drive": "ASM",
+          "bytes": 13849,
+          "sha256": "0b09bbf470318ab1998385a6fd388e39fe19c4fd3ee93d739121bf4ea635832a"
+        }
+      ]
+    },
+    {
+      "id": "basic-livedbg-hlp",
+      "name": "LIVEDBG.HLP",
+      "description": "LIVE module",
+      "files": [
+        {
+          "name": "LIVEDBG.HLP",
+          "url": "files/LIVEDBG.HLP",
+          "drive": "BASIC",
+          "bytes": 6528,
+          "sha256": "caee4eca67ba34876c0de7fa9d82525b2e8c9adfd92fc8643c518b30e4cd8efe"
+        }
+      ]
+    },
+    {
+      "id": "basic-vdp-svc",
+      "name": "VDP.SVC",
+      "description": "the VDP console, a driver",
+      "files": [
+        {
+          "name": "VDP.SVC",
+          "url": "files/VDP.SVC",
+          "drive": "BASIC",
+          "bytes": 834,
+          "sha256": "02cca0d751f2852cb61098da7504fa265b49c72d4796fb1f9ab16367cfcc1380"
+        }
+      ]
+    },
+    {
+      "id": "basic-glcd-svc",
+      "name": "GLCD.SVC",
+      "description": "the GLCD console, a driver",
+      "files": [
+        {
+          "name": "GLCD.SVC",
+          "url": "files/GLCD.SVC",
+          "drive": "BASIC",
+          "bytes": 1003,
+          "sha256": "5272bc9dd5d1e4bad56c75a733220ac9c4433d2d867e990083600e959c6d613e"
+        }
+      ]
+    },
+    {
+      "id": "basic-ted-com",
+      "name": "TED.COM",
+      "description": "TED, the editor: TED NAME.ASM or NAME.BAS, ^S save, ^Q quit, ^T B build, ^T R run",
+      "files": [
+        {
+          "name": "TED.COM",
+          "url": "files/TED.COM",
+          "drive": "BASIC",
+          "bytes": 16208,
+          "sha256": "18c247a308982fa0d9b2bf673fb18a43357cd65a54798995f03b7c7da63ec836"
+        }
+      ]
+    },
+    {
+      "id": "basic-bazc-com",
+      "name": "BAZC.COM",
+      "description": "BAZC, the BASIC compiler: BAZC NAME, NAME.BAS to NAME.COM",
+      "files": [
+        {
+          "name": "BAZC.COM",
+          "url": "files/BAZC.COM",
+          "drive": "BASIC",
+          "bytes": 18048,
+          "sha256": "c5ef29e74d3f62f8b35ad1a28a0233704b880fbe0ba5eaedd53eacb323b89bba"
+        }
+      ]
+    },
+    {
+      "id": "basic-bazc-rtl",
+      "name": "BAZC.RTL",
+      "description": "BAZC's runtime library, which it copies into each program",
+      "files": [
+        {
+          "name": "BAZC.RTL",
+          "url": "files/BAZC.RTL",
+          "drive": "BASIC",
+          "bytes": 13824,
+          "sha256": "7de32f7bad4d15c3f1a732d100a47c164dc7fdd4c2d9e190c953d92a42c3aa2b"
+        }
+      ]
+    },
+    {
+      "id": "basic-baz-com",
+      "name": "BAZ.COM",
+      "description": "BAZ, the BASIC interpreter, a preview: BAZ NAME.BAS runs it; a statement it doesn't run yet stops with NOT IMPLEMENTED",
+      "files": [
+        {
+          "name": "BAZ.COM",
+          "url": "files/BAZ.COM",
+          "drive": "BASIC",
+          "bytes": 23296,
+          "sha256": "060378fee22b720ccd43ef9a59f21e7b80817507737373f09997bf7e9c2f21cb"
+        }
+      ]
+    },
+    {
+      "id": "basic-times-bas",
+      "name": "TIMES.BAS",
+      "description": "a first BASIC program: BAZC TIMES, then TIMES",
+      "files": [
+        {
+          "name": "TIMES.BAS",
+          "url": "files/TIMES.BAS",
+          "drive": "BASIC",
+          "bytes": 625,
+          "sha256": "ae26e9662fb93f583d5bd8f844a298c1adc724d211929a38a57b54013bb5972b"
+        }
+      ]
+    },
+    {
+      "id": "basic-bounce-bas",
+      "name": "BOUNCE.BAS",
+      "description": "a BASIC game with sprites on the VDP: BAZC BOUNCE, then BOUNCE; W/A/S/D or the arrow keys steer, Q quits",
+      "files": [
+        {
+          "name": "BOUNCE.BAS",
+          "url": "files/BOUNCE.BAS",
+          "drive": "BASIC",
+          "bytes": 5609,
+          "sha256": "6e54ca0664711d4eb48043ef3fb9ad42ff3296fe8c699df747842c95b093525a"
+        }
+      ]
+    },
+    {
+      "id": "basic-life-bas",
+      "name": "LIFE.BAS",
+      "description": "Conway's Game of Life on the VDP, 32 x 24 cells, four to a tile: BAZC LIFE, then LIFE, or BAZ LIFE to interpret it; R starts a new field, Q quits",
+      "files": [
+        {
+          "name": "LIFE.BAS",
+          "url": "files/LIFE.BAS",
+          "drive": "BASIC",
+          "bytes": 3488,
+          "sha256": "586c7c586130dd2c5f5c2cb3682ceec2f86aa1f75375094f5d27bf9d13a53520"
+        }
+      ]
+    },
+    {
+      "id": "asm-life-asm",
+      "name": "LIFE.ASM",
+      "description": "Conway's Game of Life in Z80 assembly, as LIFE.BAS draws it: TAS LIFE, then LIFE; R starts a new field, Q quits",
+      "files": [
+        {
+          "name": "LIFE.ASM",
+          "url": "files/LIFE.ASM",
+          "drive": "ASM",
+          "bytes": 6547,
+          "sha256": "877468fa5d0643314fb11ffa0c6f48595aeba5527acde233349faa67ae25bbe1"
+        }
+      ]
+    },
+    {
+      "id": "basic-shell-svc",
+      "name": "SHELL.SVC",
+      "description": "Optional shell for COPY, TYPE and other commands",
+      "files": [
+        {
+          "name": "SHELL.SVC",
+          "url": "files/SHELL.SVC",
+          "drive": "BASIC",
+          "bytes": 3070,
+          "sha256": "f82514afe5b9306d863694a25d0ed9852bd7c09d7d159c52d503c7b788025863"
+        }
+      ]
+    },
+    {
+      "id": "basic-startup-cmd",
+      "name": "STARTUP.CMD",
+      "description": "Display selection at cold boot",
+      "files": [
+        {
+          "name": "STARTUP.CMD",
+          "url": "files/STARTUP.CMD",
+          "drive": "BASIC",
+          "bytes": 20,
+          "sha256": "f7a60d960c1387975b6fb8204d563eaf146aa34d1d84cebd33aaefbdd61038a3"
+        }
+      ]
+    },
+    {
+      "id": "mon3-livedbg-hlp",
+      "name": "LIVEDBG.HLP",
+      "description": "LIVE module",
+      "files": [
+        {
+          "name": "LIVEDBG.HLP",
+          "url": "files/LIVEDBG.HLP",
+          "drive": "MON3",
+          "bytes": 6528,
+          "sha256": "caee4eca67ba34876c0de7fa9d82525b2e8c9adfd92fc8643c518b30e4cd8efe"
+        }
+      ]
+    },
+    {
+      "id": "mon3-vdp-svc",
+      "name": "VDP.SVC",
+      "description": "the VDP console, a driver",
+      "files": [
+        {
+          "name": "VDP.SVC",
+          "url": "files/VDP.SVC",
+          "drive": "MON3",
+          "bytes": 834,
+          "sha256": "02cca0d751f2852cb61098da7504fa265b49c72d4796fb1f9ab16367cfcc1380"
+        }
+      ]
+    },
+    {
+      "id": "mon3-glcd-svc",
+      "name": "GLCD.SVC",
+      "description": "the GLCD console, a driver",
+      "files": [
+        {
+          "name": "GLCD.SVC",
+          "url": "files/GLCD.SVC",
+          "drive": "MON3",
+          "bytes": 1003,
+          "sha256": "5272bc9dd5d1e4bad56c75a733220ac9c4433d2d867e990083600e959c6d613e"
+        }
+      ]
+    },
+    {
+      "id": "mon3-ted-com",
+      "name": "TED.COM",
+      "description": "TED, the editor: TED NAME.ASM or NAME.BAS, ^S save, ^Q quit, ^T B build, ^T R run",
+      "files": [
+        {
+          "name": "TED.COM",
+          "url": "files/TED.COM",
+          "drive": "MON3",
+          "bytes": 16208,
+          "sha256": "18c247a308982fa0d9b2bf673fb18a43357cd65a54798995f03b7c7da63ec836"
+        }
+      ]
+    },
+    {
+      "id": "mon3-tas-com",
+      "name": "TAS.COM",
+      "description": "TAS NAME assembles NAME.ASM into NAME.COM",
+      "files": [
+        {
+          "name": "TAS.COM",
+          "url": "files/TAS.COM",
+          "drive": "MON3",
+          "bytes": 13911,
+          "sha256": "d9343acb15d7b90e63702386b25e5c301e3f0a210f741b4dc2948a118e575097"
+        }
+      ]
+    },
+    {
+      "id": "mon3-mon3-svc",
+      "name": "MON3.SVC",
+      "description": "MON-3 compatibility service for MRUN",
+      "files": [
+        {
+          "name": "MON3.SVC",
+          "url": "files/MON3.SVC",
+          "drive": "MON3",
+          "bytes": 3093,
+          "sha256": "9368be525c91208cfe20364a4bd4e848082cd61d606ad69c796e951ed65f0058"
+        }
+      ]
+    },
+    {
+      "id": "mon3-mrun-com",
+      "name": "MRUN.COM",
+      "description": "Run MON-3 BIN or Intel HEX files using the installed MON3.SVC",
+      "files": [
+        {
+          "name": "MRUN.COM",
+          "url": "files/MRUN.COM",
+          "drive": "MON3",
+          "bytes": 630,
+          "sha256": "ac74f36b81f9a96d1e5840bb0042403394e812f335ba256250342243fb54a1ea"
+        }
+      ]
+    },
+    {
+      "id": "mon3-snake9-asm",
+      "name": "SNAKE9.ASM",
+      "description": "Tutankhamen's Snake source: TAS SNAKE9 SNAKE9.BIN rebuilds the game",
+      "files": [
+        {
+          "name": "SNAKE9.ASM",
+          "url": "files/SNAKE9.ASM",
+          "drive": "MON3",
+          "bytes": 97956,
+          "sha256": "9528ea653fc615f1975a31489b427fc17f9217e033ab8448a64f3d9d9801d887"
+        }
+      ]
+    },
+    {
+      "id": "mon3-snake9-bin",
+      "name": "SNAKE9.BIN",
+      "description": "Tutankhamen's Snake for MON-3 on the 8×8 RGB matrix",
+      "files": [
+        {
+          "name": "SNAKE9.BIN",
+          "url": "files/SNAKE9.BIN",
+          "drive": "MON3",
+          "bytes": 6204,
+          "sha256": "c1fa08cc2e19f13a56b41a484a56d9c9d1876ffa2d9ec4a82cdb780b962c3c5d"
+        }
+      ]
+    },
+    {
+      "id": "mon3-hello3-asm",
+      "name": "HELLO3.ASM",
+      "description": "HELLO3's source: TAS HELLO3 HELLO3.BIN builds it, TED HELLO3.ASM reads it",
+      "files": [
+        {
+          "name": "HELLO3.ASM",
+          "url": "files/HELLO3.ASM",
+          "drive": "MON3",
+          "bytes": 2166,
+          "sha256": "08e5d993162d869a82017fdd9aba201088417f154cc5821e0363b41860026ac8"
+        }
+      ]
+    },
+    {
+      "id": "mon3-m3demo-asm",
+      "name": "M3DEMO.ASM",
+      "description": "MON-3 LCD demo at 5000h",
+      "files": [
+        {
+          "name": "M3DEMO.ASM",
+          "url": "files/M3DEMO.ASM",
+          "drive": "MON3",
+          "bytes": 313,
+          "sha256": "fc930e5757ce8321e624f84a1e8a088e0b074266d0a75b36dbcb845894277c77"
+        }
+      ]
+    },
+    {
+      "id": "mon3-shell-svc",
+      "name": "SHELL.SVC",
+      "description": "Optional shell for COPY, TYPE and other commands",
+      "files": [
+        {
+          "name": "SHELL.SVC",
+          "url": "files/SHELL.SVC",
+          "drive": "MON3",
+          "bytes": 3070,
+          "sha256": "f82514afe5b9306d863694a25d0ed9852bd7c09d7d159c52d503c7b788025863"
+        }
+      ]
+    },
+    {
+      "id": "mon3-startup-cmd",
+      "name": "STARTUP.CMD",
+      "description": "Display selection at cold boot",
+      "files": [
+        {
+          "name": "STARTUP.CMD",
+          "url": "files/STARTUP.CMD",
+          "drive": "MON3",
+          "bytes": 20,
+          "sha256": "f7a60d960c1387975b6fb8204d563eaf146aa34d1d84cebd33aaefbdd61038a3"
+        }
+      ]
+    },
+    {
+      "id": "games-livedbg-hlp",
+      "name": "LIVEDBG.HLP",
+      "description": "LIVE module",
+      "files": [
+        {
+          "name": "LIVEDBG.HLP",
+          "url": "files/LIVEDBG.HLP",
+          "drive": "GAMES",
+          "bytes": 6528,
+          "sha256": "caee4eca67ba34876c0de7fa9d82525b2e8c9adfd92fc8643c518b30e4cd8efe"
+        }
+      ]
+    },
+    {
+      "id": "games-vdp-svc",
+      "name": "VDP.SVC",
+      "description": "the VDP console, a driver",
+      "files": [
+        {
+          "name": "VDP.SVC",
+          "url": "files/VDP.SVC",
+          "drive": "GAMES",
+          "bytes": 834,
+          "sha256": "02cca0d751f2852cb61098da7504fa265b49c72d4796fb1f9ab16367cfcc1380"
+        }
+      ]
+    },
+    {
+      "id": "games-glcd-svc",
+      "name": "GLCD.SVC",
+      "description": "the GLCD console, a driver",
+      "files": [
+        {
+          "name": "GLCD.SVC",
+          "url": "files/GLCD.SVC",
+          "drive": "GAMES",
+          "bytes": 1003,
+          "sha256": "5272bc9dd5d1e4bad56c75a733220ac9c4433d2d867e990083600e959c6d613e"
+        }
+      ]
+    },
+    {
+      "id": "games-bounce-com",
+      "name": "BOUNCE.COM",
+      "description": "a game with sprites on the VDP: BOUNCE; W/A/S/D or the arrow keys steer, Q quits",
+      "files": [
+        {
+          "name": "BOUNCE.COM",
+          "url": "files/BOUNCE.COM",
+          "drive": "GAMES",
+          "bytes": 14592,
+          "sha256": "9a6189f941d3b38fb41056894bb36fde3188cf4e09c636505ae9d47c508220da"
+        }
+      ]
+    },
+    {
+      "id": "games-life-com",
+      "name": "LIFE.COM",
+      "description": "Conway's Game of Life on the VDP, 32 x 24 cells, four to a tile: LIFE; R starts a new field, Q quits",
+      "files": [
+        {
+          "name": "LIFE.COM",
+          "url": "files/LIFE.COM",
+          "drive": "GAMES",
+          "bytes": 12928,
+          "sha256": "d5eeb6728ec05fdff21a30b424d57d0accd59765d0d629ca9cd816772c14b1be"
+        }
+      ]
+    },
+    {
+      "id": "games-mon3-svc",
+      "name": "MON3.SVC",
+      "description": "MON-3 compatibility service for MRUN",
+      "files": [
+        {
+          "name": "MON3.SVC",
+          "url": "files/MON3.SVC",
+          "drive": "GAMES",
+          "bytes": 3093,
+          "sha256": "9368be525c91208cfe20364a4bd4e848082cd61d606ad69c796e951ed65f0058"
+        }
+      ]
+    },
+    {
+      "id": "games-mrun-com",
+      "name": "MRUN.COM",
+      "description": "Run MON-3 BIN or Intel HEX files using the installed MON3.SVC",
+      "files": [
+        {
+          "name": "MRUN.COM",
+          "url": "files/MRUN.COM",
+          "drive": "GAMES",
+          "bytes": 630,
+          "sha256": "ac74f36b81f9a96d1e5840bb0042403394e812f335ba256250342243fb54a1ea"
+        }
+      ]
+    },
+    {
+      "id": "games-snake9-bin",
+      "name": "SNAKE9.BIN",
+      "description": "Tutankhamen's Snake for MON-3 on the 8×8 RGB matrix",
+      "files": [
+        {
+          "name": "SNAKE9.BIN",
+          "url": "files/SNAKE9.BIN",
+          "drive": "GAMES",
+          "bytes": 6204,
+          "sha256": "c1fa08cc2e19f13a56b41a484a56d9c9d1876ffa2d9ec4a82cdb780b962c3c5d"
+        }
+      ]
+    },
+    {
+      "id": "games-shell-svc",
+      "name": "SHELL.SVC",
+      "description": "Optional shell for COPY, TYPE and other commands",
+      "files": [
+        {
+          "name": "SHELL.SVC",
+          "url": "files/SHELL.SVC",
+          "drive": "GAMES",
+          "bytes": 3070,
+          "sha256": "f82514afe5b9306d863694a25d0ed9852bd7c09d7d159c52d503c7b788025863"
+        }
+      ]
+    },
+    {
+      "id": "games-startup-cmd",
+      "name": "STARTUP.CMD",
+      "description": "Display selection at cold boot",
+      "files": [
+        {
+          "name": "STARTUP.CMD",
+          "url": "files/STARTUP.CMD",
+          "drive": "GAMES",
+          "bytes": 20,
+          "sha256": "f7a60d960c1387975b6fb8204d563eaf146aa34d1d84cebd33aaefbdd61038a3"
+        }
+      ]
+    },
+    {
+      "id": "system-live-svc",
+      "name": "LIVE.SVC",
+      "description": "Unified LIVE module",
+      "files": [
+        {
+          "name": "LIVE.SVC",
+          "url": "files/trial-LIVE.SVC",
+          "drive": "SYSTEM",
+          "bytes": 833,
+          "sha256": "0bd34847c335bc19c26e33b451ccbc9e7f6eaf78beb2c987f8965d532bd25320"
+        }
+      ]
+    },
+    {
+      "id": "asm-live-svc",
+      "name": "LIVE.SVC",
+      "description": "Unified LIVE module",
+      "files": [
+        {
+          "name": "LIVE.SVC",
+          "url": "files/trial-LIVE.SVC",
+          "drive": "ASM",
+          "bytes": 833,
+          "sha256": "0bd34847c335bc19c26e33b451ccbc9e7f6eaf78beb2c987f8965d532bd25320"
+        }
+      ]
+    },
+    {
+      "id": "basic-live-svc",
+      "name": "LIVE.SVC",
+      "description": "Unified LIVE module",
+      "files": [
+        {
+          "name": "LIVE.SVC",
+          "url": "files/trial-LIVE.SVC",
+          "drive": "BASIC",
+          "bytes": 833,
+          "sha256": "0bd34847c335bc19c26e33b451ccbc9e7f6eaf78beb2c987f8965d532bd25320"
+        }
+      ]
+    },
+    {
+      "id": "mon3-live-svc",
+      "name": "LIVE.SVC",
+      "description": "Unified LIVE module",
+      "files": [
+        {
+          "name": "LIVE.SVC",
+          "url": "files/trial-LIVE.SVC",
+          "drive": "MON3",
+          "bytes": 833,
+          "sha256": "0bd34847c335bc19c26e33b451ccbc9e7f6eaf78beb2c987f8965d532bd25320"
+        }
+      ]
+    },
+    {
+      "id": "games-live-svc",
+      "name": "LIVE.SVC",
+      "description": "Unified LIVE module",
+      "files": [
+        {
+          "name": "LIVE.SVC",
+          "url": "files/trial-LIVE.SVC",
+          "drive": "GAMES",
+          "bytes": 833,
+          "sha256": "0bd34847c335bc19c26e33b451ccbc9e7f6eaf78beb2c987f8965d532bd25320"
+        }
+      ]
+    },
+    {
+      "id": "system-liveed-svc",
+      "name": "LIVEED.SVC",
+      "description": "Unified LIVE module",
+      "files": [
+        {
+          "name": "LIVEED.SVC",
+          "url": "files/trial-LIVEED.SVC",
+          "drive": "SYSTEM",
+          "bytes": 9163,
+          "sha256": "8fe101fcbda7f0386c1ddee05eb8c4fc887e0d950dd75122e60b5b097d987fae"
+        }
+      ]
+    },
+    {
+      "id": "asm-liveed-svc",
+      "name": "LIVEED.SVC",
+      "description": "Unified LIVE module",
+      "files": [
+        {
+          "name": "LIVEED.SVC",
+          "url": "files/trial-LIVEED.SVC",
+          "drive": "ASM",
+          "bytes": 9163,
+          "sha256": "8fe101fcbda7f0386c1ddee05eb8c4fc887e0d950dd75122e60b5b097d987fae"
+        }
+      ]
+    },
+    {
+      "id": "basic-liveed-svc",
+      "name": "LIVEED.SVC",
+      "description": "Unified LIVE module",
+      "files": [
+        {
+          "name": "LIVEED.SVC",
+          "url": "files/trial-LIVEED.SVC",
+          "drive": "BASIC",
+          "bytes": 9163,
+          "sha256": "8fe101fcbda7f0386c1ddee05eb8c4fc887e0d950dd75122e60b5b097d987fae"
+        }
+      ]
+    },
+    {
+      "id": "mon3-liveed-svc",
+      "name": "LIVEED.SVC",
+      "description": "Unified LIVE module",
+      "files": [
+        {
+          "name": "LIVEED.SVC",
+          "url": "files/trial-LIVEED.SVC",
+          "drive": "MON3",
+          "bytes": 9163,
+          "sha256": "8fe101fcbda7f0386c1ddee05eb8c4fc887e0d950dd75122e60b5b097d987fae"
+        }
+      ]
+    },
+    {
+      "id": "games-liveed-svc",
+      "name": "LIVEED.SVC",
+      "description": "Unified LIVE module",
+      "files": [
+        {
+          "name": "LIVEED.SVC",
+          "url": "files/trial-LIVEED.SVC",
+          "drive": "GAMES",
+          "bytes": 9163,
+          "sha256": "8fe101fcbda7f0386c1ddee05eb8c4fc887e0d950dd75122e60b5b097d987fae"
+        }
+      ]
+    },
+    {
+      "id": "system-liveov1-svc",
+      "name": "LIVEOV1.SVC",
+      "description": "Unified LIVE module",
+      "files": [
+        {
+          "name": "LIVEOV1.SVC",
+          "url": "files/trial-LIVEOV1.SVC",
+          "drive": "SYSTEM",
+          "bytes": 3686,
+          "sha256": "042855fd927bc746854c0c64c692c797b814d780d46f7d54204ecaedc109ab15"
+        }
+      ]
+    },
+    {
+      "id": "asm-liveov1-svc",
+      "name": "LIVEOV1.SVC",
+      "description": "Unified LIVE module",
+      "files": [
+        {
+          "name": "LIVEOV1.SVC",
+          "url": "files/trial-LIVEOV1.SVC",
+          "drive": "ASM",
+          "bytes": 3686,
+          "sha256": "042855fd927bc746854c0c64c692c797b814d780d46f7d54204ecaedc109ab15"
+        }
+      ]
+    },
+    {
+      "id": "basic-liveov1-svc",
+      "name": "LIVEOV1.SVC",
+      "description": "Unified LIVE module",
+      "files": [
+        {
+          "name": "LIVEOV1.SVC",
+          "url": "files/trial-LIVEOV1.SVC",
+          "drive": "BASIC",
+          "bytes": 3686,
+          "sha256": "042855fd927bc746854c0c64c692c797b814d780d46f7d54204ecaedc109ab15"
+        }
+      ]
+    },
+    {
+      "id": "mon3-liveov1-svc",
+      "name": "LIVEOV1.SVC",
+      "description": "Unified LIVE module",
+      "files": [
+        {
+          "name": "LIVEOV1.SVC",
+          "url": "files/trial-LIVEOV1.SVC",
+          "drive": "MON3",
+          "bytes": 3686,
+          "sha256": "042855fd927bc746854c0c64c692c797b814d780d46f7d54204ecaedc109ab15"
+        }
+      ]
+    },
+    {
+      "id": "games-liveov1-svc",
+      "name": "LIVEOV1.SVC",
+      "description": "Unified LIVE module",
+      "files": [
+        {
+          "name": "LIVEOV1.SVC",
+          "url": "files/trial-LIVEOV1.SVC",
+          "drive": "GAMES",
+          "bytes": 3686,
+          "sha256": "042855fd927bc746854c0c64c692c797b814d780d46f7d54204ecaedc109ab15"
+        }
+      ]
+    },
+    {
+      "id": "system-liveov2-svc",
+      "name": "LIVEOV2.SVC",
+      "description": "Unified LIVE module",
+      "files": [
+        {
+          "name": "LIVEOV2.SVC",
+          "url": "files/trial-LIVEOV2.SVC",
+          "drive": "SYSTEM",
+          "bytes": 3575,
+          "sha256": "ad4566249b623363292b543c6f6f53ce53b6160e5e72cddba59bdbc2b484bd61"
+        }
+      ]
+    },
+    {
+      "id": "asm-liveov2-svc",
+      "name": "LIVEOV2.SVC",
+      "description": "Unified LIVE module",
+      "files": [
+        {
+          "name": "LIVEOV2.SVC",
+          "url": "files/trial-LIVEOV2.SVC",
+          "drive": "ASM",
+          "bytes": 3575,
+          "sha256": "ad4566249b623363292b543c6f6f53ce53b6160e5e72cddba59bdbc2b484bd61"
+        }
+      ]
+    },
+    {
+      "id": "basic-liveov2-svc",
+      "name": "LIVEOV2.SVC",
+      "description": "Unified LIVE module",
+      "files": [
+        {
+          "name": "LIVEOV2.SVC",
+          "url": "files/trial-LIVEOV2.SVC",
+          "drive": "BASIC",
+          "bytes": 3575,
+          "sha256": "ad4566249b623363292b543c6f6f53ce53b6160e5e72cddba59bdbc2b484bd61"
+        }
+      ]
+    },
+    {
+      "id": "mon3-liveov2-svc",
+      "name": "LIVEOV2.SVC",
+      "description": "Unified LIVE module",
+      "files": [
+        {
+          "name": "LIVEOV2.SVC",
+          "url": "files/trial-LIVEOV2.SVC",
+          "drive": "MON3",
+          "bytes": 3575,
+          "sha256": "ad4566249b623363292b543c6f6f53ce53b6160e5e72cddba59bdbc2b484bd61"
+        }
+      ]
+    },
+    {
+      "id": "games-liveov2-svc",
+      "name": "LIVEOV2.SVC",
+      "description": "Unified LIVE module",
+      "files": [
+        {
+          "name": "LIVEOV2.SVC",
+          "url": "files/trial-LIVEOV2.SVC",
+          "drive": "GAMES",
+          "bytes": 3575,
+          "sha256": "ad4566249b623363292b543c6f6f53ce53b6160e5e72cddba59bdbc2b484bd61"
+        }
+      ]
+    },
+    {
+      "id": "system-liveov3-svc",
+      "name": "LIVEOV3.SVC",
+      "description": "Unified LIVE module",
+      "files": [
+        {
+          "name": "LIVEOV3.SVC",
+          "url": "files/trial-LIVEOV3.SVC",
+          "drive": "SYSTEM",
+          "bytes": 2282,
+          "sha256": "89431925d62e24ef09012a90001a43202e730ae3076f0c120752434191399fbe"
+        }
+      ]
+    },
+    {
+      "id": "asm-liveov3-svc",
+      "name": "LIVEOV3.SVC",
+      "description": "Unified LIVE module",
+      "files": [
+        {
+          "name": "LIVEOV3.SVC",
+          "url": "files/trial-LIVEOV3.SVC",
+          "drive": "ASM",
+          "bytes": 2282,
+          "sha256": "89431925d62e24ef09012a90001a43202e730ae3076f0c120752434191399fbe"
+        }
+      ]
+    },
+    {
+      "id": "basic-liveov3-svc",
+      "name": "LIVEOV3.SVC",
+      "description": "Unified LIVE module",
+      "files": [
+        {
+          "name": "LIVEOV3.SVC",
+          "url": "files/trial-LIVEOV3.SVC",
+          "drive": "BASIC",
+          "bytes": 2282,
+          "sha256": "89431925d62e24ef09012a90001a43202e730ae3076f0c120752434191399fbe"
+        }
+      ]
+    },
+    {
+      "id": "mon3-liveov3-svc",
+      "name": "LIVEOV3.SVC",
+      "description": "Unified LIVE module",
+      "files": [
+        {
+          "name": "LIVEOV3.SVC",
+          "url": "files/trial-LIVEOV3.SVC",
+          "drive": "MON3",
+          "bytes": 2282,
+          "sha256": "89431925d62e24ef09012a90001a43202e730ae3076f0c120752434191399fbe"
+        }
+      ]
+    },
+    {
+      "id": "games-liveov3-svc",
+      "name": "LIVEOV3.SVC",
+      "description": "Unified LIVE module",
+      "files": [
+        {
+          "name": "LIVEOV3.SVC",
+          "url": "files/trial-LIVEOV3.SVC",
+          "drive": "GAMES",
+          "bytes": 2282,
+          "sha256": "89431925d62e24ef09012a90001a43202e730ae3076f0c120752434191399fbe"
+        }
+      ]
+    },
+    {
+      "id": "system-liveov4-svc",
+      "name": "LIVEOV4.SVC",
+      "description": "Unified LIVE module",
+      "files": [
+        {
+          "name": "LIVEOV4.SVC",
+          "url": "files/trial-LIVEOV4.SVC",
+          "drive": "SYSTEM",
+          "bytes": 3509,
+          "sha256": "9766cb850b1fe9723dd538c8e670f4cf74bda8fde9704e5c602a5db519b6eb99"
+        }
+      ]
+    },
+    {
+      "id": "asm-liveov4-svc",
+      "name": "LIVEOV4.SVC",
+      "description": "Unified LIVE module",
+      "files": [
+        {
+          "name": "LIVEOV4.SVC",
+          "url": "files/trial-LIVEOV4.SVC",
+          "drive": "ASM",
+          "bytes": 3509,
+          "sha256": "9766cb850b1fe9723dd538c8e670f4cf74bda8fde9704e5c602a5db519b6eb99"
+        }
+      ]
+    },
+    {
+      "id": "basic-liveov4-svc",
+      "name": "LIVEOV4.SVC",
+      "description": "Unified LIVE module",
+      "files": [
+        {
+          "name": "LIVEOV4.SVC",
+          "url": "files/trial-LIVEOV4.SVC",
+          "drive": "BASIC",
+          "bytes": 3509,
+          "sha256": "9766cb850b1fe9723dd538c8e670f4cf74bda8fde9704e5c602a5db519b6eb99"
+        }
+      ]
+    },
+    {
+      "id": "mon3-liveov4-svc",
+      "name": "LIVEOV4.SVC",
+      "description": "Unified LIVE module",
+      "files": [
+        {
+          "name": "LIVEOV4.SVC",
+          "url": "files/trial-LIVEOV4.SVC",
+          "drive": "MON3",
+          "bytes": 3509,
+          "sha256": "9766cb850b1fe9723dd538c8e670f4cf74bda8fde9704e5c602a5db519b6eb99"
+        }
+      ]
+    },
+    {
+      "id": "games-liveov4-svc",
+      "name": "LIVEOV4.SVC",
+      "description": "Unified LIVE module",
+      "files": [
+        {
+          "name": "LIVEOV4.SVC",
+          "url": "files/trial-LIVEOV4.SVC",
+          "drive": "GAMES",
+          "bytes": 3509,
+          "sha256": "9766cb850b1fe9723dd538c8e670f4cf74bda8fde9704e5c602a5db519b6eb99"
+        }
+      ]
+    },
+    {
+      "id": "system-liveins-svc",
+      "name": "LIVEINS.SVC",
+      "description": "Unified LIVE module",
+      "files": [
+        {
+          "name": "LIVEINS.SVC",
+          "url": "files/trial-LIVEINS.SVC",
+          "drive": "SYSTEM",
+          "bytes": 11876,
+          "sha256": "17f35a27ea9f093f753e4756be3b84f00cdb43065f343069e522ffccd6b1b42a"
+        }
+      ]
+    },
+    {
+      "id": "asm-liveins-svc",
+      "name": "LIVEINS.SVC",
+      "description": "Unified LIVE module",
+      "files": [
+        {
+          "name": "LIVEINS.SVC",
+          "url": "files/trial-LIVEINS.SVC",
+          "drive": "ASM",
+          "bytes": 11876,
+          "sha256": "17f35a27ea9f093f753e4756be3b84f00cdb43065f343069e522ffccd6b1b42a"
+        }
+      ]
+    },
+    {
+      "id": "basic-liveins-svc",
+      "name": "LIVEINS.SVC",
+      "description": "Unified LIVE module",
+      "files": [
+        {
+          "name": "LIVEINS.SVC",
+          "url": "files/trial-LIVEINS.SVC",
+          "drive": "BASIC",
+          "bytes": 11876,
+          "sha256": "17f35a27ea9f093f753e4756be3b84f00cdb43065f343069e522ffccd6b1b42a"
+        }
+      ]
+    },
+    {
+      "id": "mon3-liveins-svc",
+      "name": "LIVEINS.SVC",
+      "description": "Unified LIVE module",
+      "files": [
+        {
+          "name": "LIVEINS.SVC",
+          "url": "files/trial-LIVEINS.SVC",
+          "drive": "MON3",
+          "bytes": 11876,
+          "sha256": "17f35a27ea9f093f753e4756be3b84f00cdb43065f343069e522ffccd6b1b42a"
+        }
+      ]
+    },
+    {
+      "id": "games-liveins-svc",
+      "name": "LIVEINS.SVC",
+      "description": "Unified LIVE module",
+      "files": [
+        {
+          "name": "LIVEINS.SVC",
+          "url": "files/trial-LIVEINS.SVC",
+          "drive": "GAMES",
+          "bytes": 11876,
+          "sha256": "17f35a27ea9f093f753e4756be3b84f00cdb43065f343069e522ffccd6b1b42a"
+        }
+      ]
+    },
+    {
+      "id": "system-livedsk-svc",
+      "name": "LIVEDSK.SVC",
+      "description": "Unified LIVE module",
+      "files": [
+        {
+          "name": "LIVEDSK.SVC",
+          "url": "files/trial-LIVEDSK.SVC",
+          "drive": "SYSTEM",
+          "bytes": 11678,
+          "sha256": "e7d3bb67e108015a28a5595f6347c1bc2312169eb72d3442ba4ebac37bf3d04b"
+        }
+      ]
+    },
+    {
+      "id": "asm-livedsk-svc",
+      "name": "LIVEDSK.SVC",
+      "description": "Unified LIVE module",
+      "files": [
+        {
+          "name": "LIVEDSK.SVC",
+          "url": "files/trial-LIVEDSK.SVC",
+          "drive": "ASM",
+          "bytes": 11678,
+          "sha256": "e7d3bb67e108015a28a5595f6347c1bc2312169eb72d3442ba4ebac37bf3d04b"
+        }
+      ]
+    },
+    {
+      "id": "basic-livedsk-svc",
+      "name": "LIVEDSK.SVC",
+      "description": "Unified LIVE module",
+      "files": [
+        {
+          "name": "LIVEDSK.SVC",
+          "url": "files/trial-LIVEDSK.SVC",
+          "drive": "BASIC",
+          "bytes": 11678,
+          "sha256": "e7d3bb67e108015a28a5595f6347c1bc2312169eb72d3442ba4ebac37bf3d04b"
+        }
+      ]
+    },
+    {
+      "id": "mon3-livedsk-svc",
+      "name": "LIVEDSK.SVC",
+      "description": "Unified LIVE module",
+      "files": [
+        {
+          "name": "LIVEDSK.SVC",
+          "url": "files/trial-LIVEDSK.SVC",
+          "drive": "MON3",
+          "bytes": 11678,
+          "sha256": "e7d3bb67e108015a28a5595f6347c1bc2312169eb72d3442ba4ebac37bf3d04b"
+        }
+      ]
+    },
+    {
+      "id": "games-livedsk-svc",
+      "name": "LIVEDSK.SVC",
+      "description": "Unified LIVE module",
+      "files": [
+        {
+          "name": "LIVEDSK.SVC",
+          "url": "files/trial-LIVEDSK.SVC",
+          "drive": "GAMES",
+          "bytes": 11678,
+          "sha256": "e7d3bb67e108015a28a5595f6347c1bc2312169eb72d3442ba4ebac37bf3d04b"
+        }
+      ]
+    },
+    {
+      "id": "system-tas-com",
+      "name": "TAS.COM",
+      "description": "LIVE test project",
+      "files": [
+        {
+          "name": "TAS.COM",
+          "url": "files/trial-TAS.COM",
+          "drive": "SYSTEM",
+          "bytes": 13911,
+          "sha256": "d9343acb15d7b90e63702386b25e5c301e3f0a210f741b4dc2948a118e575097"
+        }
+      ]
+    },
+    {
+      "id": "system-tas-tbg",
+      "name": "TAS.TBG",
+      "description": "LIVE test project",
+      "files": [
+        {
+          "name": "TAS.TBG",
+          "url": "files/trial-TAS.TBG",
+          "drive": "SYSTEM",
+          "bytes": 75776,
+          "sha256": "c03698728697f30f4c885b87b105b969982bdb0a743a054367cec0acb6f9c380"
+        }
+      ]
+    },
+    {
+      "id": "system-ted-com",
+      "name": "TED.COM",
+      "description": "LIVE test project",
+      "files": [
+        {
+          "name": "TED.COM",
+          "url": "files/trial-TED.COM",
+          "drive": "SYSTEM",
+          "bytes": 16208,
+          "sha256": "6a4b61549127219c3da318f46906497f32571a41d5a599fa609cf4946b38f305"
+        }
+      ]
+    },
+    {
+      "id": "system-ted-tbg",
+      "name": "TED.TBG",
+      "description": "LIVE test project",
+      "files": [
+        {
+          "name": "TED.TBG",
+          "url": "files/trial-TED.TBG",
+          "drive": "SYSTEM",
+          "bytes": 77696,
+          "sha256": "2d9e2ff646ddc56298f3f051bc4392888b32e098e3e3253df038a872e81ca6ce"
+        }
+      ]
+    }
+  ]
+}
