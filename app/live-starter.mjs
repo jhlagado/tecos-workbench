@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 if (process.env.VITE_WORKBENCH_LIVE !== "1" || process.env.VITE_WORKBENCH_PREVIEW === "1") {
   throw Error("Build this branch only as the separate LIVE test edition");
 }
-export const live = "5d4977ac62627806c3a63a7e00d6449576d4e792";
+export const live = "3a9ffb4b2508fc99d3d0392e17086af2bbbbe5c9";
 
 function checked(path, expected) {
   const bytes = readFileSync(path);
@@ -50,13 +50,13 @@ export function starter(files) {
 
 const services = {
   "LIVE.SVC": ["build/rich/module/LIVE.SVC", "0bd34847c335bc19c26e33b451ccbc9e7f6eaf78beb2c987f8965d532bd25320"],
-  "LIVEED.SVC": ["build/rich/module/linked.svc", "8fe101fcbda7f0386c1ddee05eb8c4fc887e0d950dd75122e60b5b097d987fae"],
+  "LIVEED.SVC": ["build/rich/module/linked.svc", "87692947710bb10a4b6ca4a696b7fecd1a41e59238cef673a50b3ebed24ef55a"],
   "LIVEOV1.SVC": ["build/rich/module/LIVEOV1.SVC", "042855fd927bc746854c0c64c692c797b814d780d46f7d54204ecaedc109ab15"],
-  "LIVEOV2.SVC": ["build/rich/module/LIVEOV2.SVC", "ad4566249b623363292b543c6f6f53ce53b6160e5e72cddba59bdbc2b484bd61"],
+  "LIVEOV2.SVC": ["build/rich/module/LIVEOV2.SVC", "fd925055f141c3a1c86f48dd135fbd795843520f45b508247626ac5c9d7c4715"],
   "LIVEOV3.SVC": ["build/rich/module/LIVEOV3.SVC", "89431925d62e24ef09012a90001a43202e730ae3076f0c120752434191399fbe"],
   "LIVEOV4.SVC": ["build/rich/module/LIVEOV4.SVC", "9766cb850b1fe9723dd538c8e670f4cf74bda8fde9704e5c602a5db519b6eb99"],
-  "LIVEINS.SVC": ["build/rich/module/LIVEINS.SVC", "17f35a27ea9f093f753e4756be3b84f00cdb43065f343069e522ffccd6b1b42a"],
-  "LIVEDSK.SVC": ["build/rich/disk/build/LIVEDSK.SVC", "e7d3bb67e108015a28a5595f6347c1bc2312169eb72d3442ba4ebac37bf3d04b"],
+  "LIVEINS.SVC": ["build/rich/module/LIVEINS.SVC", "b119ef7dd7a503952d0be442f95ca679184fd04fd77c2bb588112231368f7d21"],
+  "LIVEDSK.SVC": ["build/rich/disk/build/LIVEDSK.SVC", "b71ec45fee6797986fad15b910e27d1e1b90b4ca0786afa821f69e96d122e143"],
 };
 const projects = {
   "TAS.COM": ["../tbg-verified/TAS/TAS.COM", "d9343acb15d7b90e63702386b25e5c301e3f0a210f741b4dc2948a118e575097"],
