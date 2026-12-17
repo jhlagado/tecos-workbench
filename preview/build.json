@@ -1,24 +1,24 @@
 {
   "format": "tecos-workbench-build-v1",
   "workbench": {
-    "commit": "bcf2e38277f284579fc2a17cb94b550d9fca6a69",
+    "commit": "8b2e37b0cb901adba345d1bd13ffb6404858fa1f",
     "clean": true
   },
   "tecos": {
-    "commit": "91be96d13ab9bfbaabd488d78af1687ad8c921b7",
+    "commit": "614c81b5dc33f15d3d943fab3db215c0bb6466a9",
     "clean": true
   },
   "live": "ba2e3ba7a42bd109382729cd7383be60509fd657",
   "files": {
     "FONT-NOTICES.txt": "577c3e97edcf1d7e183f4b668ec93a3125c90a414a6203fb3194ba6a6c612b41",
     "apple-touch-icon.png": "f51a160628599eb74ce8ab2a9e52f0a6f55cf038dc676e4f17aaac73860a4558",
-    "assets/index-Br6KxZNP.js": "451197a52451a114c53bb3f0de0398a4895afadba56d5a4d05818259ae7a0552",
+    "assets/index-B_-M3Kl1.js": "e2847fe81ece61abe3d668804e42c341f498e708eccac6478c1590a0d91427ac",
     "assets/index-iIpIgJpY.css": "1aaa02072016268987499354e937c7fdbcea1c3596c13e10000164331718512a",
     "favicon.ico": "e2d694095b941357b0fef993109f7d4b33aea42ef04f5cf8c2c6b78a02581e49",
     "favicon.svg": "5d25785e0003d79b41f327fe2d5189b8e476664902fa927b736edfa828aa51aa",
-    "index.html": "f67201bef885564f0d77821ab3e273926e320385d4f0022ed79160e4c40e4409",
-    "roms/tecos.rom": "aaf3f8ca35792cb05a3c68e9944a413eb5270e32492081dc48de716faa0f3795",
-    "roms/tecos.symbols.json": "f4ee882fb0801dfa7d6ed84434079497a47cfa24d8691b254f26e5c0b5f03d42",
+    "index.html": "d4ce7d33ab2302aa70abd044d9fc623246180d3420dfeb2498e21db239becf98",
+    "roms/tecos.rom": "2358a5abe6fa23bb80e7a88e0d7be2c4f3644f7ecd93b3c939bc286d51887a30",
+    "roms/tecos.symbols.json": "6814b38002126af4862632931d2cb38c68f8b022a15a522f038310516f6df286",
     "starter/files/BAZ.COM": "060378fee22b720ccd43ef9a59f21e7b80817507737373f09997bf7e9c2f21cb",
     "starter/files/BAZC.COM": "c5ef29e74d3f62f8b35ad1a28a0233704b880fbe0ba5eaedd53eacb323b89bba",
     "starter/files/BAZC.RTL": "7de32f7bad4d15c3f1a732d100a47c164dc7fdd4c2d9e190c953d92a42c3aa2b",
@@ -38,6 +38,7 @@
     "starter/files/LIFE.BAS": "586c7c586130dd2c5f5c2cb3682ceec2f86aa1f75375094f5d27bf9d13a53520",
     "starter/files/LIFE.COM": "d5eeb6728ec05fdff21a30b424d57d0accd59765d0d629ca9cd816772c14b1be",
     "starter/files/LIVE.SVC": "ccff6ae099345266bb65ce45b78d9673bf37615cb731cdb44513bfce0e6eac00",
+    "starter/files/LIVE.TXT": "2ccf0e332527c2c5f78f6407de8aa5647ab18b36c090c9bb9d5eb57c42f6de7b",
     "starter/files/LIVEDBG.HLP": "caee4eca67ba34876c0de7fa9d82525b2e8c9adfd92fc8643c518b30e4cd8efe",
     "starter/files/LIVEDBG.SVC": "07e7a580a4de5b4f4592d99010c41a07be19e9620bcc041e78e81e2177659f22",
     "starter/files/LIVEDSK.SVC": "5d1f9a1433938c6548608adbb616e454b801a58dc84ed1979cadaec9861e02d0",
@@ -48,14 +49,14 @@
     "starter/files/MRUN.COM": "ac74f36b81f9a96d1e5840bb0042403394e812f335ba256250342243fb54a1ea",
     "starter/files/RTC.INC": "5f14b656af6e0f69819e0488a3e1cebc577aa65a721944deefa9dd6e300d9ed7",
     "starter/files/SAMPLE.ASM": "32568d80d1ac97ef18ea8bbbdc0c88f01b2d397996b0aeeef2b3900f2c0c21e9",
-    "starter/files/SHELL.SVC": "f82514afe5b9306d863694a25d0ed9852bd7c09d7d159c52d503c7b788025863",
+    "starter/files/SHELL.COM": "75654360146bd724e080facdff5f6d6e8e246ff1b8a4bc13be5ec51e55a74698",
     "starter/files/SNAKE9.ASM": "9528ea653fc615f1975a31489b427fc17f9217e033ab8448a64f3d9d9801d887",
     "starter/files/SNAKE9.BIN": "c1fa08cc2e19f13a56b41a484a56d9c9d1876ffa2d9ec4a82cdb780b962c3c5d",
-    "starter/files/STARTUP.CMD": "f7a60d960c1387975b6fb8204d563eaf146aa34d1d84cebd33aaefbdd61038a3",
+    "starter/files/STARTUP.CMD": "018c14bb70b66d09c9ec09a56a19c0d64cbe55f1876e9407668831e24169632e",
     "starter/files/TAS.COM": "d9343acb15d7b90e63702386b25e5c301e3f0a210f741b4dc2948a118e575097",
     "starter/files/TED.COM": "18c247a308982fa0d9b2bf673fb18a43357cd65a54798995f03b7c7da63ec836",
     "starter/files/TIMES.BAS": "ae26e9662fb93f583d5bd8f844a298c1adc724d211929a38a57b54013bb5972b",
     "starter/files/VDP.SVC": "02cca0d751f2852cb61098da7504fa265b49c72d4796fb1f9ab16367cfcc1380",
-    "starter/recipe.json": "12431655957daaf6683ae5d82e14bd15f979bab0843c0a793fb78488c8205f7d"
+    "starter/recipe.json": "bd4693c2a1d4c84a3f4d936719b278e6b55ddb40fb604b74991d861f56485929"
   }
 }

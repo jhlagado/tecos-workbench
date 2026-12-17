@@ -1,9 +1,9 @@
 {
   "schema": "tecos-file-recipe-v1",
-  "id": "tecos-live",
-  "revision": "ba2e3ba-preview",
-  "name": "Tecos with LIVE",
-  "instruction": "LIVE HELLO opens the example on SYSTEM. LIVE GREET starts a project. E edits. Esc cancels a draft. Esc from the listing returns to Debug. In Debug, S saves the COM and TBG. L reloads from disk. Q quits. Use CD C:ASM then C:LIVEX HELLO to export HELLO.ASM on SYSTEM. CD A:BASIC, CD A:MON3 and CD A:GAMES select other volumes. CD A:SYSTEM returns home. SHELL.SVC loads file commands on demand. B: is your work disk.",
+  "id": "starter",
+  "revision": "45",
+  "name": "Tecos starter",
+  "instruction": "Type LIVE HELLO to edit and debug the example, LIVE GREET to create a project or TYPE LIVE.TXT for help. A: holds SYSTEM, the volume for the first chapters. CD ? lists the volumes; CD NAME puts one on the drive you are on and CD A:NAME on A: (CD A:ASM, CD A:BASIC, CD A:MON3 or CD A:GAMES), and CD A:SYSTEM brings this one back. Every A: volume has the shell, SHELL.COM, which STARTUP.CMD starts and EXIT leaves, TED, VDP.SVC and GLCD.SVC. The 20 x 4 LCD is the console until STARTUP.CMD loads a display: VDP.SVC where there is a VDP, else GLCD.SVC where there is a GLCD; CON LCD, CON GLCD and CON VDP change it. B: (WORK) is your work disk: type B:, copy an example and its includes there (COPY A:SAMPLE.ASM B:, then COPY A:DIGTONE.INC B:) and build and run it there; programs come from A:. C: and D: are spare drives: CD C:NAME or CD D:NAME puts a volume on one. At A:SYSTEM>, TAS SAMPLE then SAMPLE builds and runs a first program, BAZC TIMES then TIMES one in BASIC, and TED SAMPLE.ASM or TED TIMES.BAS reads one. On GAMES, CAVERNS plays the adventure (TYPE CAVERNS.TXT for instructions), BOUNCE plays a game on the VDP (tap W/A/S/D or the arrow keys, Q to quit; where VDP.SVC is not loaded, type VDP.SVC first). On BASIC, BAZC CAVERNS and BAZC BOUNCE rebuild them. On ASM, TAS DEMO then DEMO shows the hardware (TED DEMO.ASM to read it). On MON3, TAS M3DEMO DEMO.BIN builds the demo for 5000h. TAS HELLO3 HELLO3.BIN builds the LCD example and TAS SNAKE9 SNAKE9.BIN rebuilds Snake9. MON3.SVC then MRUN runs a MON-3 BIN or HEX file under MON3.SVC. Pending block writes get priority at OS calls and key waits. Acknowledged data stays in RAM for retry if its card write fails. Follow the program’s normal Save workflow and resolve write errors; browser saving is separate. Power off (Power cycle on the page) gives the card's own drives again.",
   "profile": "tecos",
   "drives": 4,
   "volumes": [
@@ -36,100 +36,30 @@
   ],
   "components": [
     {
-      "id": "system-live-svc",
-      "name": "LIVE.SVC",
-      "description": "LIVE module",
+      "id": "system-startup-cmd",
+      "name": "STARTUP.CMD",
+      "description": "the commands run at cold boot",
       "files": [
         {
-          "name": "LIVE.SVC",
-          "url": "files/LIVE.SVC",
+          "name": "STARTUP.CMD",
+          "url": "files/STARTUP.CMD",
           "drive": "SYSTEM",
-          "bytes": 829,
-          "sha256": "ccff6ae099345266bb65ce45b78d9673bf37615cb731cdb44513bfce0e6eac00"
+          "bytes": 31,
+          "sha256": "018c14bb70b66d09c9ec09a56a19c0d64cbe55f1876e9407668831e24169632e"
         }
       ]
     },
     {
-      "id": "system-liveed-svc",
-      "name": "LIVEED.SVC",
-      "description": "LIVE module",
+      "id": "system-shell-com",
+      "name": "SHELL.COM",
+      "description": "the shell, started by STARTUP.CMD: ! and & lines, COPY, DEL, SERVICES and the rest in no resident pages; EXIT leaves it, A:SHELL.COM starts it again",
       "files": [
         {
-          "name": "LIVEED.SVC",
-          "url": "files/LIVEED.SVC",
+          "name": "SHELL.COM",
+          "url": "files/SHELL.COM",
           "drive": "SYSTEM",
-          "bytes": 13044,
-          "sha256": "fb62ff0e65091b02fe2c82d60cbb04163b96a6b91e2aa051dee0d193279b795f"
-        }
-      ]
-    },
-    {
-      "id": "system-livedsk-svc",
-      "name": "LIVEDSK.SVC",
-      "description": "LIVE module",
-      "files": [
-        {
-          "name": "LIVEDSK.SVC",
-          "url": "files/LIVEDSK.SVC",
-          "drive": "SYSTEM",
-          "bytes": 11375,
-          "sha256": "5d1f9a1433938c6548608adbb616e454b801a58dc84ed1979cadaec9861e02d0"
-        }
-      ]
-    },
-    {
-      "id": "system-livedbg-svc",
-      "name": "LIVEDBG.SVC",
-      "description": "LIVE module",
-      "files": [
-        {
-          "name": "LIVEDBG.SVC",
-          "url": "files/LIVEDBG.SVC",
-          "drive": "SYSTEM",
-          "bytes": 12612,
-          "sha256": "07e7a580a4de5b4f4592d99010c41a07be19e9620bcc041e78e81e2177659f22"
-        }
-      ]
-    },
-    {
-      "id": "system-livedbg-hlp",
-      "name": "LIVEDBG.HLP",
-      "description": "LIVE module",
-      "files": [
-        {
-          "name": "LIVEDBG.HLP",
-          "url": "files/LIVEDBG.HLP",
-          "drive": "SYSTEM",
-          "bytes": 6528,
-          "sha256": "caee4eca67ba34876c0de7fa9d82525b2e8c9adfd92fc8643c518b30e4cd8efe"
-        }
-      ]
-    },
-    {
-      "id": "system-hello-com",
-      "name": "HELLO.COM",
-      "description": "LIVE example or guide",
-      "files": [
-        {
-          "name": "HELLO.COM",
-          "url": "files/HELLO.COM",
-          "drive": "SYSTEM",
-          "bytes": 128,
-          "sha256": "d6fc457c8cb3de2bfbcd3c7159dbfcaf5a705b45ec3e7b02c4c229dca5997f00"
-        }
-      ]
-    },
-    {
-      "id": "system-hello-tbg",
-      "name": "HELLO.TBG",
-      "description": "LIVE example or guide",
-      "files": [
-        {
-          "name": "HELLO.TBG",
-          "url": "files/HELLO.TBG",
-          "drive": "SYSTEM",
-          "bytes": 384,
-          "sha256": "bab77437f6f5dc24831fc8ff3d40a90cf9630e1696503c0a3991df7d95e20afa"
+          "bytes": 2300,
+          "sha256": "75654360146bd724e080facdff5f6d6e8e246ff1b8a4bc13be5ec51e55a74698"
         }
       ]
     },
@@ -162,100 +92,282 @@
       ]
     },
     {
-      "id": "system-shell-svc",
-      "name": "SHELL.SVC",
-      "description": "Optional shell for COPY, TYPE and other commands",
+      "id": "system-ted-com",
+      "name": "TED.COM",
+      "description": "TED, the editor: TED NAME.ASM or NAME.BAS, ^S save, ^Q quit, ^T B build, ^T R run",
       "files": [
         {
-          "name": "SHELL.SVC",
-          "url": "files/SHELL.SVC",
+          "name": "TED.COM",
+          "url": "files/TED.COM",
           "drive": "SYSTEM",
-          "bytes": 3070,
-          "sha256": "f82514afe5b9306d863694a25d0ed9852bd7c09d7d159c52d503c7b788025863"
+          "bytes": 16208,
+          "sha256": "18c247a308982fa0d9b2bf673fb18a43357cd65a54798995f03b7c7da63ec836"
         }
       ]
     },
     {
-      "id": "system-startup-cmd",
-      "name": "STARTUP.CMD",
-      "description": "Display selection at cold boot",
+      "id": "system-tas-com",
+      "name": "TAS.COM",
+      "description": "TAS, the assembler: TAS NAME, NAME.ASM to NAME.COM and NAME.TBG",
       "files": [
         {
-          "name": "STARTUP.CMD",
-          "url": "files/STARTUP.CMD",
+          "name": "TAS.COM",
+          "url": "files/TAS.COM",
           "drive": "SYSTEM",
-          "bytes": 20,
-          "sha256": "f7a60d960c1387975b6fb8204d563eaf146aa34d1d84cebd33aaefbdd61038a3"
+          "bytes": 13911,
+          "sha256": "d9343acb15d7b90e63702386b25e5c301e3f0a210f741b4dc2948a118e575097"
         }
       ]
     },
     {
-      "id": "asm-live-svc",
+      "id": "system-live-svc",
       "name": "LIVE.SVC",
-      "description": "LIVE module",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
       "files": [
         {
           "name": "LIVE.SVC",
           "url": "files/LIVE.SVC",
-          "drive": "ASM",
+          "drive": "SYSTEM",
           "bytes": 829,
           "sha256": "ccff6ae099345266bb65ce45b78d9673bf37615cb731cdb44513bfce0e6eac00"
         }
       ]
     },
     {
-      "id": "asm-liveed-svc",
-      "name": "LIVEED.SVC",
-      "description": "LIVE module",
-      "files": [
-        {
-          "name": "LIVEED.SVC",
-          "url": "files/LIVEED.SVC",
-          "drive": "ASM",
-          "bytes": 13044,
-          "sha256": "fb62ff0e65091b02fe2c82d60cbb04163b96a6b91e2aa051dee0d193279b795f"
-        }
-      ]
-    },
-    {
-      "id": "asm-livedsk-svc",
-      "name": "LIVEDSK.SVC",
-      "description": "LIVE module",
-      "files": [
-        {
-          "name": "LIVEDSK.SVC",
-          "url": "files/LIVEDSK.SVC",
-          "drive": "ASM",
-          "bytes": 11375,
-          "sha256": "5d1f9a1433938c6548608adbb616e454b801a58dc84ed1979cadaec9861e02d0"
-        }
-      ]
-    },
-    {
-      "id": "asm-livedbg-svc",
+      "id": "system-livedbg-svc",
       "name": "LIVEDBG.SVC",
-      "description": "LIVE module",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
       "files": [
         {
           "name": "LIVEDBG.SVC",
           "url": "files/LIVEDBG.SVC",
-          "drive": "ASM",
+          "drive": "SYSTEM",
           "bytes": 12612,
           "sha256": "07e7a580a4de5b4f4592d99010c41a07be19e9620bcc041e78e81e2177659f22"
         }
       ]
     },
     {
-      "id": "asm-livedbg-hlp",
+      "id": "system-liveed-svc",
+      "name": "LIVEED.SVC",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVEED.SVC",
+          "url": "files/LIVEED.SVC",
+          "drive": "SYSTEM",
+          "bytes": 13044,
+          "sha256": "fb62ff0e65091b02fe2c82d60cbb04163b96a6b91e2aa051dee0d193279b795f"
+        }
+      ]
+    },
+    {
+      "id": "system-livedsk-svc",
+      "name": "LIVEDSK.SVC",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVEDSK.SVC",
+          "url": "files/LIVEDSK.SVC",
+          "drive": "SYSTEM",
+          "bytes": 11375,
+          "sha256": "5d1f9a1433938c6548608adbb616e454b801a58dc84ed1979cadaec9861e02d0"
+        }
+      ]
+    },
+    {
+      "id": "system-livedbg-hlp",
       "name": "LIVEDBG.HLP",
-      "description": "LIVE module",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
       "files": [
         {
           "name": "LIVEDBG.HLP",
           "url": "files/LIVEDBG.HLP",
-          "drive": "ASM",
+          "drive": "SYSTEM",
           "bytes": 6528,
           "sha256": "caee4eca67ba34876c0de7fa9d82525b2e8c9adfd92fc8643c518b30e4cd8efe"
+        }
+      ]
+    },
+    {
+      "id": "system-bazc-com",
+      "name": "BAZC.COM",
+      "description": "BAZC, the BASIC compiler: BAZC NAME, NAME.BAS to NAME.COM",
+      "files": [
+        {
+          "name": "BAZC.COM",
+          "url": "files/BAZC.COM",
+          "drive": "SYSTEM",
+          "bytes": 18048,
+          "sha256": "c5ef29e74d3f62f8b35ad1a28a0233704b880fbe0ba5eaedd53eacb323b89bba"
+        }
+      ]
+    },
+    {
+      "id": "system-bazc-rtl",
+      "name": "BAZC.RTL",
+      "description": "BAZC's runtime library, which it copies into each program",
+      "files": [
+        {
+          "name": "BAZC.RTL",
+          "url": "files/BAZC.RTL",
+          "drive": "SYSTEM",
+          "bytes": 13824,
+          "sha256": "7de32f7bad4d15c3f1a732d100a47c164dc7fdd4c2d9e190c953d92a42c3aa2b"
+        }
+      ]
+    },
+    {
+      "id": "system-baz-com",
+      "name": "BAZ.COM",
+      "description": "BAZ, the BASIC interpreter, a preview: BAZ NAME.BAS runs it; a statement it doesn't run yet stops with NOT IMPLEMENTED",
+      "files": [
+        {
+          "name": "BAZ.COM",
+          "url": "files/BAZ.COM",
+          "drive": "SYSTEM",
+          "bytes": 23296,
+          "sha256": "060378fee22b720ccd43ef9a59f21e7b80817507737373f09997bf7e9c2f21cb"
+        }
+      ]
+    },
+    {
+      "id": "system-mon3-svc",
+      "name": "MON3.SVC",
+      "description": "MON-3 compatibility service for MRUN",
+      "files": [
+        {
+          "name": "MON3.SVC",
+          "url": "files/MON3.SVC",
+          "drive": "SYSTEM",
+          "bytes": 3093,
+          "sha256": "9368be525c91208cfe20364a4bd4e848082cd61d606ad69c796e951ed65f0058"
+        }
+      ]
+    },
+    {
+      "id": "system-mrun-com",
+      "name": "MRUN.COM",
+      "description": "Run MON-3 BIN or Intel HEX files using the installed MON3.SVC",
+      "files": [
+        {
+          "name": "MRUN.COM",
+          "url": "files/MRUN.COM",
+          "drive": "SYSTEM",
+          "bytes": 630,
+          "sha256": "ac74f36b81f9a96d1e5840bb0042403394e812f335ba256250342243fb54a1ea"
+        }
+      ]
+    },
+    {
+      "id": "system-sample-asm",
+      "name": "SAMPLE.ASM",
+      "description": "a first program to build: TAS SAMPLE, then SAMPLE",
+      "files": [
+        {
+          "name": "SAMPLE.ASM",
+          "url": "files/SAMPLE.ASM",
+          "drive": "SYSTEM",
+          "bytes": 4456,
+          "sha256": "32568d80d1ac97ef18ea8bbbdc0c88f01b2d397996b0aeeef2b3900f2c0c21e9"
+        }
+      ]
+    },
+    {
+      "id": "system-digtone-inc",
+      "name": "DIGTONE.INC",
+      "description": "TAS hardware routines linked by the starter programs",
+      "files": [
+        {
+          "name": "DIGTONE.INC",
+          "url": "files/DIGTONE.INC",
+          "drive": "SYSTEM",
+          "bytes": 898,
+          "sha256": "0117f23c95fb344ebd386a65bae8d6eb0bbed55aa9c05a207f0d48e9d43c9a05"
+        }
+      ]
+    },
+    {
+      "id": "system-times-bas",
+      "name": "TIMES.BAS",
+      "description": "a first BASIC program: BAZC TIMES, then TIMES",
+      "files": [
+        {
+          "name": "TIMES.BAS",
+          "url": "files/TIMES.BAS",
+          "drive": "SYSTEM",
+          "bytes": 625,
+          "sha256": "ae26e9662fb93f583d5bd8f844a298c1adc724d211929a38a57b54013bb5972b"
+        }
+      ]
+    },
+    {
+      "id": "system-hello-com",
+      "name": "HELLO.COM",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "HELLO.COM",
+          "url": "files/HELLO.COM",
+          "drive": "SYSTEM",
+          "bytes": 128,
+          "sha256": "d6fc457c8cb3de2bfbcd3c7159dbfcaf5a705b45ec3e7b02c4c229dca5997f00"
+        }
+      ]
+    },
+    {
+      "id": "system-hello-tbg",
+      "name": "HELLO.TBG",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "HELLO.TBG",
+          "url": "files/HELLO.TBG",
+          "drive": "SYSTEM",
+          "bytes": 384,
+          "sha256": "bab77437f6f5dc24831fc8ff3d40a90cf9630e1696503c0a3991df7d95e20afa"
+        }
+      ]
+    },
+    {
+      "id": "system-live-txt",
+      "name": "LIVE.TXT",
+      "description": "Getting started with LIVE",
+      "files": [
+        {
+          "name": "LIVE.TXT",
+          "url": "files/LIVE.TXT",
+          "drive": "SYSTEM",
+          "bytes": 434,
+          "sha256": "2ccf0e332527c2c5f78f6407de8aa5647ab18b36c090c9bb9d5eb57c42f6de7b"
+        }
+      ]
+    },
+    {
+      "id": "asm-startup-cmd",
+      "name": "STARTUP.CMD",
+      "description": "the commands run at cold boot",
+      "files": [
+        {
+          "name": "STARTUP.CMD",
+          "url": "files/STARTUP.CMD",
+          "drive": "ASM",
+          "bytes": 31,
+          "sha256": "018c14bb70b66d09c9ec09a56a19c0d64cbe55f1876e9407668831e24169632e"
+        }
+      ]
+    },
+    {
+      "id": "asm-shell-com",
+      "name": "SHELL.COM",
+      "description": "the shell, started by STARTUP.CMD: ! and & lines, COPY, DEL, SERVICES and the rest in no resident pages; EXIT leaves it, A:SHELL.COM starts it again",
+      "files": [
+        {
+          "name": "SHELL.COM",
+          "url": "files/SHELL.COM",
+          "drive": "ASM",
+          "bytes": 2300,
+          "sha256": "75654360146bd724e080facdff5f6d6e8e246ff1b8a4bc13be5ec51e55a74698"
         }
       ]
     },
@@ -304,7 +416,7 @@
     {
       "id": "asm-tas-com",
       "name": "TAS.COM",
-      "description": "TAS NAME assembles NAME.ASM into NAME.COM",
+      "description": "TAS, the assembler: TAS NAME, NAME.ASM to NAME.COM and NAME.TBG",
       "files": [
         {
           "name": "TAS.COM",
@@ -316,9 +428,79 @@
       ]
     },
     {
+      "id": "asm-live-svc",
+      "name": "LIVE.SVC",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVE.SVC",
+          "url": "files/LIVE.SVC",
+          "drive": "ASM",
+          "bytes": 829,
+          "sha256": "ccff6ae099345266bb65ce45b78d9673bf37615cb731cdb44513bfce0e6eac00"
+        }
+      ]
+    },
+    {
+      "id": "asm-livedbg-svc",
+      "name": "LIVEDBG.SVC",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVEDBG.SVC",
+          "url": "files/LIVEDBG.SVC",
+          "drive": "ASM",
+          "bytes": 12612,
+          "sha256": "07e7a580a4de5b4f4592d99010c41a07be19e9620bcc041e78e81e2177659f22"
+        }
+      ]
+    },
+    {
+      "id": "asm-liveed-svc",
+      "name": "LIVEED.SVC",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVEED.SVC",
+          "url": "files/LIVEED.SVC",
+          "drive": "ASM",
+          "bytes": 13044,
+          "sha256": "fb62ff0e65091b02fe2c82d60cbb04163b96a6b91e2aa051dee0d193279b795f"
+        }
+      ]
+    },
+    {
+      "id": "asm-livedsk-svc",
+      "name": "LIVEDSK.SVC",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVEDSK.SVC",
+          "url": "files/LIVEDSK.SVC",
+          "drive": "ASM",
+          "bytes": 11375,
+          "sha256": "5d1f9a1433938c6548608adbb616e454b801a58dc84ed1979cadaec9861e02d0"
+        }
+      ]
+    },
+    {
+      "id": "asm-livedbg-hlp",
+      "name": "LIVEDBG.HLP",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVEDBG.HLP",
+          "url": "files/LIVEDBG.HLP",
+          "drive": "ASM",
+          "bytes": 6528,
+          "sha256": "caee4eca67ba34876c0de7fa9d82525b2e8c9adfd92fc8643c518b30e4cd8efe"
+        }
+      ]
+    },
+    {
       "id": "asm-sample-asm",
       "name": "SAMPLE.ASM",
-      "description": "Enter TAS SAMPLE and then LIVE SAMPLE to debug the example.",
+      "description": "a first program to build: TAS SAMPLE, then SAMPLE",
       "files": [
         {
           "name": "SAMPLE.ASM",
@@ -386,37 +568,23 @@
       ]
     },
     {
-      "id": "asm-shell-svc",
-      "name": "SHELL.SVC",
-      "description": "Optional shell for COPY, TYPE and other commands",
+      "id": "asm-hello3-asm",
+      "name": "HELLO3.ASM",
+      "description": "HELLO3's source: TAS HELLO3 HELLO3.BIN builds it, TED HELLO3.ASM reads it",
       "files": [
         {
-          "name": "SHELL.SVC",
-          "url": "files/SHELL.SVC",
+          "name": "HELLO3.ASM",
+          "url": "files/HELLO3.ASM",
           "drive": "ASM",
-          "bytes": 3070,
-          "sha256": "f82514afe5b9306d863694a25d0ed9852bd7c09d7d159c52d503c7b788025863"
-        }
-      ]
-    },
-    {
-      "id": "asm-startup-cmd",
-      "name": "STARTUP.CMD",
-      "description": "Display selection at cold boot",
-      "files": [
-        {
-          "name": "STARTUP.CMD",
-          "url": "files/STARTUP.CMD",
-          "drive": "ASM",
-          "bytes": 20,
-          "sha256": "f7a60d960c1387975b6fb8204d563eaf146aa34d1d84cebd33aaefbdd61038a3"
+          "bytes": 2166,
+          "sha256": "08e5d993162d869a82017fdd9aba201088417f154cc5821e0363b41860026ac8"
         }
       ]
     },
     {
       "id": "asm-livex-com",
       "name": "LIVEX.COM",
-      "description": "LIVE Export. LIVEX NAME writes NAME.ASM from the COM and TBG pair.",
+      "description": "Export a LIVE project to assembly source",
       "files": [
         {
           "name": "LIVEX.COM",
@@ -428,72 +596,30 @@
       ]
     },
     {
-      "id": "basic-live-svc",
-      "name": "LIVE.SVC",
-      "description": "LIVE module",
+      "id": "basic-startup-cmd",
+      "name": "STARTUP.CMD",
+      "description": "the commands run at cold boot",
       "files": [
         {
-          "name": "LIVE.SVC",
-          "url": "files/LIVE.SVC",
+          "name": "STARTUP.CMD",
+          "url": "files/STARTUP.CMD",
           "drive": "BASIC",
-          "bytes": 829,
-          "sha256": "ccff6ae099345266bb65ce45b78d9673bf37615cb731cdb44513bfce0e6eac00"
+          "bytes": 31,
+          "sha256": "018c14bb70b66d09c9ec09a56a19c0d64cbe55f1876e9407668831e24169632e"
         }
       ]
     },
     {
-      "id": "basic-liveed-svc",
-      "name": "LIVEED.SVC",
-      "description": "LIVE module",
+      "id": "basic-shell-com",
+      "name": "SHELL.COM",
+      "description": "the shell, started by STARTUP.CMD: ! and & lines, COPY, DEL, SERVICES and the rest in no resident pages; EXIT leaves it, A:SHELL.COM starts it again",
       "files": [
         {
-          "name": "LIVEED.SVC",
-          "url": "files/LIVEED.SVC",
+          "name": "SHELL.COM",
+          "url": "files/SHELL.COM",
           "drive": "BASIC",
-          "bytes": 13044,
-          "sha256": "fb62ff0e65091b02fe2c82d60cbb04163b96a6b91e2aa051dee0d193279b795f"
-        }
-      ]
-    },
-    {
-      "id": "basic-livedsk-svc",
-      "name": "LIVEDSK.SVC",
-      "description": "LIVE module",
-      "files": [
-        {
-          "name": "LIVEDSK.SVC",
-          "url": "files/LIVEDSK.SVC",
-          "drive": "BASIC",
-          "bytes": 11375,
-          "sha256": "5d1f9a1433938c6548608adbb616e454b801a58dc84ed1979cadaec9861e02d0"
-        }
-      ]
-    },
-    {
-      "id": "basic-livedbg-svc",
-      "name": "LIVEDBG.SVC",
-      "description": "LIVE module",
-      "files": [
-        {
-          "name": "LIVEDBG.SVC",
-          "url": "files/LIVEDBG.SVC",
-          "drive": "BASIC",
-          "bytes": 12612,
-          "sha256": "07e7a580a4de5b4f4592d99010c41a07be19e9620bcc041e78e81e2177659f22"
-        }
-      ]
-    },
-    {
-      "id": "basic-livedbg-hlp",
-      "name": "LIVEDBG.HLP",
-      "description": "LIVE module",
-      "files": [
-        {
-          "name": "LIVEDBG.HLP",
-          "url": "files/LIVEDBG.HLP",
-          "drive": "BASIC",
-          "bytes": 6528,
-          "sha256": "caee4eca67ba34876c0de7fa9d82525b2e8c9adfd92fc8643c518b30e4cd8efe"
+          "bytes": 2300,
+          "sha256": "75654360146bd724e080facdff5f6d6e8e246ff1b8a4bc13be5ec51e55a74698"
         }
       ]
     },
@@ -536,6 +662,90 @@
           "drive": "BASIC",
           "bytes": 16208,
           "sha256": "18c247a308982fa0d9b2bf673fb18a43357cd65a54798995f03b7c7da63ec836"
+        }
+      ]
+    },
+    {
+      "id": "basic-tas-com",
+      "name": "TAS.COM",
+      "description": "TAS, the assembler: TAS NAME, NAME.ASM to NAME.COM and NAME.TBG",
+      "files": [
+        {
+          "name": "TAS.COM",
+          "url": "files/TAS.COM",
+          "drive": "BASIC",
+          "bytes": 13911,
+          "sha256": "d9343acb15d7b90e63702386b25e5c301e3f0a210f741b4dc2948a118e575097"
+        }
+      ]
+    },
+    {
+      "id": "basic-live-svc",
+      "name": "LIVE.SVC",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVE.SVC",
+          "url": "files/LIVE.SVC",
+          "drive": "BASIC",
+          "bytes": 829,
+          "sha256": "ccff6ae099345266bb65ce45b78d9673bf37615cb731cdb44513bfce0e6eac00"
+        }
+      ]
+    },
+    {
+      "id": "basic-livedbg-svc",
+      "name": "LIVEDBG.SVC",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVEDBG.SVC",
+          "url": "files/LIVEDBG.SVC",
+          "drive": "BASIC",
+          "bytes": 12612,
+          "sha256": "07e7a580a4de5b4f4592d99010c41a07be19e9620bcc041e78e81e2177659f22"
+        }
+      ]
+    },
+    {
+      "id": "basic-liveed-svc",
+      "name": "LIVEED.SVC",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVEED.SVC",
+          "url": "files/LIVEED.SVC",
+          "drive": "BASIC",
+          "bytes": 13044,
+          "sha256": "fb62ff0e65091b02fe2c82d60cbb04163b96a6b91e2aa051dee0d193279b795f"
+        }
+      ]
+    },
+    {
+      "id": "basic-livedsk-svc",
+      "name": "LIVEDSK.SVC",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVEDSK.SVC",
+          "url": "files/LIVEDSK.SVC",
+          "drive": "BASIC",
+          "bytes": 11375,
+          "sha256": "5d1f9a1433938c6548608adbb616e454b801a58dc84ed1979cadaec9861e02d0"
+        }
+      ]
+    },
+    {
+      "id": "basic-livedbg-hlp",
+      "name": "LIVEDBG.HLP",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVEDBG.HLP",
+          "url": "files/LIVEDBG.HLP",
+          "drive": "BASIC",
+          "bytes": 6528,
+          "sha256": "caee4eca67ba34876c0de7fa9d82525b2e8c9adfd92fc8643c518b30e4cd8efe"
         }
       ]
     },
@@ -624,14 +834,14 @@
       ]
     },
     {
-      "id": "asm-life-asm",
+      "id": "basic-life-asm",
       "name": "LIFE.ASM",
       "description": "Conway's Game of Life in Z80 assembly, as LIFE.BAS draws it: TAS LIFE, then LIFE; R starts a new field, Q quits",
       "files": [
         {
           "name": "LIFE.ASM",
           "url": "files/LIFE.ASM",
-          "drive": "ASM",
+          "drive": "BASIC",
           "bytes": 6547,
           "sha256": "877468fa5d0643314fb11ffa0c6f48595aeba5527acde233349faa67ae25bbe1"
         }
@@ -666,100 +876,30 @@
       ]
     },
     {
-      "id": "basic-shell-svc",
-      "name": "SHELL.SVC",
-      "description": "Optional shell for COPY, TYPE and other commands",
-      "files": [
-        {
-          "name": "SHELL.SVC",
-          "url": "files/SHELL.SVC",
-          "drive": "BASIC",
-          "bytes": 3070,
-          "sha256": "f82514afe5b9306d863694a25d0ed9852bd7c09d7d159c52d503c7b788025863"
-        }
-      ]
-    },
-    {
-      "id": "basic-startup-cmd",
+      "id": "mon3-startup-cmd",
       "name": "STARTUP.CMD",
-      "description": "Display selection at cold boot",
+      "description": "the commands run at cold boot",
       "files": [
         {
           "name": "STARTUP.CMD",
           "url": "files/STARTUP.CMD",
-          "drive": "BASIC",
-          "bytes": 20,
-          "sha256": "f7a60d960c1387975b6fb8204d563eaf146aa34d1d84cebd33aaefbdd61038a3"
+          "drive": "MON3",
+          "bytes": 31,
+          "sha256": "018c14bb70b66d09c9ec09a56a19c0d64cbe55f1876e9407668831e24169632e"
         }
       ]
     },
     {
-      "id": "mon3-live-svc",
-      "name": "LIVE.SVC",
-      "description": "LIVE module",
+      "id": "mon3-shell-com",
+      "name": "SHELL.COM",
+      "description": "the shell, started by STARTUP.CMD: ! and & lines, COPY, DEL, SERVICES and the rest in no resident pages; EXIT leaves it, A:SHELL.COM starts it again",
       "files": [
         {
-          "name": "LIVE.SVC",
-          "url": "files/LIVE.SVC",
+          "name": "SHELL.COM",
+          "url": "files/SHELL.COM",
           "drive": "MON3",
-          "bytes": 829,
-          "sha256": "ccff6ae099345266bb65ce45b78d9673bf37615cb731cdb44513bfce0e6eac00"
-        }
-      ]
-    },
-    {
-      "id": "mon3-liveed-svc",
-      "name": "LIVEED.SVC",
-      "description": "LIVE module",
-      "files": [
-        {
-          "name": "LIVEED.SVC",
-          "url": "files/LIVEED.SVC",
-          "drive": "MON3",
-          "bytes": 13044,
-          "sha256": "fb62ff0e65091b02fe2c82d60cbb04163b96a6b91e2aa051dee0d193279b795f"
-        }
-      ]
-    },
-    {
-      "id": "mon3-livedsk-svc",
-      "name": "LIVEDSK.SVC",
-      "description": "LIVE module",
-      "files": [
-        {
-          "name": "LIVEDSK.SVC",
-          "url": "files/LIVEDSK.SVC",
-          "drive": "MON3",
-          "bytes": 11375,
-          "sha256": "5d1f9a1433938c6548608adbb616e454b801a58dc84ed1979cadaec9861e02d0"
-        }
-      ]
-    },
-    {
-      "id": "mon3-livedbg-svc",
-      "name": "LIVEDBG.SVC",
-      "description": "LIVE module",
-      "files": [
-        {
-          "name": "LIVEDBG.SVC",
-          "url": "files/LIVEDBG.SVC",
-          "drive": "MON3",
-          "bytes": 12612,
-          "sha256": "07e7a580a4de5b4f4592d99010c41a07be19e9620bcc041e78e81e2177659f22"
-        }
-      ]
-    },
-    {
-      "id": "mon3-livedbg-hlp",
-      "name": "LIVEDBG.HLP",
-      "description": "LIVE module",
-      "files": [
-        {
-          "name": "LIVEDBG.HLP",
-          "url": "files/LIVEDBG.HLP",
-          "drive": "MON3",
-          "bytes": 6528,
-          "sha256": "caee4eca67ba34876c0de7fa9d82525b2e8c9adfd92fc8643c518b30e4cd8efe"
+          "bytes": 2300,
+          "sha256": "75654360146bd724e080facdff5f6d6e8e246ff1b8a4bc13be5ec51e55a74698"
         }
       ]
     },
@@ -808,7 +948,7 @@
     {
       "id": "mon3-tas-com",
       "name": "TAS.COM",
-      "description": "TAS NAME assembles NAME.ASM into NAME.COM",
+      "description": "TAS, the assembler: TAS NAME, NAME.ASM to NAME.COM and NAME.TBG",
       "files": [
         {
           "name": "TAS.COM",
@@ -816,6 +956,76 @@
           "drive": "MON3",
           "bytes": 13911,
           "sha256": "d9343acb15d7b90e63702386b25e5c301e3f0a210f741b4dc2948a118e575097"
+        }
+      ]
+    },
+    {
+      "id": "mon3-live-svc",
+      "name": "LIVE.SVC",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVE.SVC",
+          "url": "files/LIVE.SVC",
+          "drive": "MON3",
+          "bytes": 829,
+          "sha256": "ccff6ae099345266bb65ce45b78d9673bf37615cb731cdb44513bfce0e6eac00"
+        }
+      ]
+    },
+    {
+      "id": "mon3-livedbg-svc",
+      "name": "LIVEDBG.SVC",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVEDBG.SVC",
+          "url": "files/LIVEDBG.SVC",
+          "drive": "MON3",
+          "bytes": 12612,
+          "sha256": "07e7a580a4de5b4f4592d99010c41a07be19e9620bcc041e78e81e2177659f22"
+        }
+      ]
+    },
+    {
+      "id": "mon3-liveed-svc",
+      "name": "LIVEED.SVC",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVEED.SVC",
+          "url": "files/LIVEED.SVC",
+          "drive": "MON3",
+          "bytes": 13044,
+          "sha256": "fb62ff0e65091b02fe2c82d60cbb04163b96a6b91e2aa051dee0d193279b795f"
+        }
+      ]
+    },
+    {
+      "id": "mon3-livedsk-svc",
+      "name": "LIVEDSK.SVC",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVEDSK.SVC",
+          "url": "files/LIVEDSK.SVC",
+          "drive": "MON3",
+          "bytes": 11375,
+          "sha256": "5d1f9a1433938c6548608adbb616e454b801a58dc84ed1979cadaec9861e02d0"
+        }
+      ]
+    },
+    {
+      "id": "mon3-livedbg-hlp",
+      "name": "LIVEDBG.HLP",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVEDBG.HLP",
+          "url": "files/LIVEDBG.HLP",
+          "drive": "MON3",
+          "bytes": 6528,
+          "sha256": "caee4eca67ba34876c0de7fa9d82525b2e8c9adfd92fc8643c518b30e4cd8efe"
         }
       ]
     },
@@ -904,100 +1114,30 @@
       ]
     },
     {
-      "id": "mon3-shell-svc",
-      "name": "SHELL.SVC",
-      "description": "Optional shell for COPY, TYPE and other commands",
-      "files": [
-        {
-          "name": "SHELL.SVC",
-          "url": "files/SHELL.SVC",
-          "drive": "MON3",
-          "bytes": 3070,
-          "sha256": "f82514afe5b9306d863694a25d0ed9852bd7c09d7d159c52d503c7b788025863"
-        }
-      ]
-    },
-    {
-      "id": "mon3-startup-cmd",
+      "id": "games-startup-cmd",
       "name": "STARTUP.CMD",
-      "description": "Display selection at cold boot",
+      "description": "the commands run at cold boot",
       "files": [
         {
           "name": "STARTUP.CMD",
           "url": "files/STARTUP.CMD",
-          "drive": "MON3",
-          "bytes": 20,
-          "sha256": "f7a60d960c1387975b6fb8204d563eaf146aa34d1d84cebd33aaefbdd61038a3"
+          "drive": "GAMES",
+          "bytes": 31,
+          "sha256": "018c14bb70b66d09c9ec09a56a19c0d64cbe55f1876e9407668831e24169632e"
         }
       ]
     },
     {
-      "id": "games-live-svc",
-      "name": "LIVE.SVC",
-      "description": "LIVE module",
+      "id": "games-shell-com",
+      "name": "SHELL.COM",
+      "description": "the shell, started by STARTUP.CMD: ! and & lines, COPY, DEL, SERVICES and the rest in no resident pages; EXIT leaves it, A:SHELL.COM starts it again",
       "files": [
         {
-          "name": "LIVE.SVC",
-          "url": "files/LIVE.SVC",
+          "name": "SHELL.COM",
+          "url": "files/SHELL.COM",
           "drive": "GAMES",
-          "bytes": 829,
-          "sha256": "ccff6ae099345266bb65ce45b78d9673bf37615cb731cdb44513bfce0e6eac00"
-        }
-      ]
-    },
-    {
-      "id": "games-liveed-svc",
-      "name": "LIVEED.SVC",
-      "description": "LIVE module",
-      "files": [
-        {
-          "name": "LIVEED.SVC",
-          "url": "files/LIVEED.SVC",
-          "drive": "GAMES",
-          "bytes": 13044,
-          "sha256": "fb62ff0e65091b02fe2c82d60cbb04163b96a6b91e2aa051dee0d193279b795f"
-        }
-      ]
-    },
-    {
-      "id": "games-livedsk-svc",
-      "name": "LIVEDSK.SVC",
-      "description": "LIVE module",
-      "files": [
-        {
-          "name": "LIVEDSK.SVC",
-          "url": "files/LIVEDSK.SVC",
-          "drive": "GAMES",
-          "bytes": 11375,
-          "sha256": "5d1f9a1433938c6548608adbb616e454b801a58dc84ed1979cadaec9861e02d0"
-        }
-      ]
-    },
-    {
-      "id": "games-livedbg-svc",
-      "name": "LIVEDBG.SVC",
-      "description": "LIVE module",
-      "files": [
-        {
-          "name": "LIVEDBG.SVC",
-          "url": "files/LIVEDBG.SVC",
-          "drive": "GAMES",
-          "bytes": 12612,
-          "sha256": "07e7a580a4de5b4f4592d99010c41a07be19e9620bcc041e78e81e2177659f22"
-        }
-      ]
-    },
-    {
-      "id": "games-livedbg-hlp",
-      "name": "LIVEDBG.HLP",
-      "description": "LIVE module",
-      "files": [
-        {
-          "name": "LIVEDBG.HLP",
-          "url": "files/LIVEDBG.HLP",
-          "drive": "GAMES",
-          "bytes": 6528,
-          "sha256": "caee4eca67ba34876c0de7fa9d82525b2e8c9adfd92fc8643c518b30e4cd8efe"
+          "bytes": 2300,
+          "sha256": "75654360146bd724e080facdff5f6d6e8e246ff1b8a4bc13be5ec51e55a74698"
         }
       ]
     },
@@ -1026,6 +1166,104 @@
           "drive": "GAMES",
           "bytes": 1003,
           "sha256": "5272bc9dd5d1e4bad56c75a733220ac9c4433d2d867e990083600e959c6d613e"
+        }
+      ]
+    },
+    {
+      "id": "games-ted-com",
+      "name": "TED.COM",
+      "description": "TED, the editor: TED NAME.ASM or NAME.BAS, ^S save, ^Q quit, ^T B build, ^T R run",
+      "files": [
+        {
+          "name": "TED.COM",
+          "url": "files/TED.COM",
+          "drive": "GAMES",
+          "bytes": 16208,
+          "sha256": "18c247a308982fa0d9b2bf673fb18a43357cd65a54798995f03b7c7da63ec836"
+        }
+      ]
+    },
+    {
+      "id": "games-tas-com",
+      "name": "TAS.COM",
+      "description": "TAS, the assembler: TAS NAME, NAME.ASM to NAME.COM and NAME.TBG",
+      "files": [
+        {
+          "name": "TAS.COM",
+          "url": "files/TAS.COM",
+          "drive": "GAMES",
+          "bytes": 13911,
+          "sha256": "d9343acb15d7b90e63702386b25e5c301e3f0a210f741b4dc2948a118e575097"
+        }
+      ]
+    },
+    {
+      "id": "games-live-svc",
+      "name": "LIVE.SVC",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVE.SVC",
+          "url": "files/LIVE.SVC",
+          "drive": "GAMES",
+          "bytes": 829,
+          "sha256": "ccff6ae099345266bb65ce45b78d9673bf37615cb731cdb44513bfce0e6eac00"
+        }
+      ]
+    },
+    {
+      "id": "games-livedbg-svc",
+      "name": "LIVEDBG.SVC",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVEDBG.SVC",
+          "url": "files/LIVEDBG.SVC",
+          "drive": "GAMES",
+          "bytes": 12612,
+          "sha256": "07e7a580a4de5b4f4592d99010c41a07be19e9620bcc041e78e81e2177659f22"
+        }
+      ]
+    },
+    {
+      "id": "games-liveed-svc",
+      "name": "LIVEED.SVC",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVEED.SVC",
+          "url": "files/LIVEED.SVC",
+          "drive": "GAMES",
+          "bytes": 13044,
+          "sha256": "fb62ff0e65091b02fe2c82d60cbb04163b96a6b91e2aa051dee0d193279b795f"
+        }
+      ]
+    },
+    {
+      "id": "games-livedsk-svc",
+      "name": "LIVEDSK.SVC",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVEDSK.SVC",
+          "url": "files/LIVEDSK.SVC",
+          "drive": "GAMES",
+          "bytes": 11375,
+          "sha256": "5d1f9a1433938c6548608adbb616e454b801a58dc84ed1979cadaec9861e02d0"
+        }
+      ]
+    },
+    {
+      "id": "games-livedbg-hlp",
+      "name": "LIVEDBG.HLP",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVEDBG.HLP",
+          "url": "files/LIVEDBG.HLP",
+          "drive": "GAMES",
+          "bytes": 6528,
+          "sha256": "caee4eca67ba34876c0de7fa9d82525b2e8c9adfd92fc8643c518b30e4cd8efe"
         }
       ]
     },
@@ -1124,34 +1362,6 @@
           "drive": "GAMES",
           "bytes": 6204,
           "sha256": "c1fa08cc2e19f13a56b41a484a56d9c9d1876ffa2d9ec4a82cdb780b962c3c5d"
-        }
-      ]
-    },
-    {
-      "id": "games-shell-svc",
-      "name": "SHELL.SVC",
-      "description": "Optional shell for COPY, TYPE and other commands",
-      "files": [
-        {
-          "name": "SHELL.SVC",
-          "url": "files/SHELL.SVC",
-          "drive": "GAMES",
-          "bytes": 3070,
-          "sha256": "f82514afe5b9306d863694a25d0ed9852bd7c09d7d159c52d503c7b788025863"
-        }
-      ]
-    },
-    {
-      "id": "games-startup-cmd",
-      "name": "STARTUP.CMD",
-      "description": "Display selection at cold boot",
-      "files": [
-        {
-          "name": "STARTUP.CMD",
-          "url": "files/STARTUP.CMD",
-          "drive": "GAMES",
-          "bytes": 20,
-          "sha256": "f7a60d960c1387975b6fb8204d563eaf146aa34d1d84cebd33aaefbdd61038a3"
         }
       ]
     }
