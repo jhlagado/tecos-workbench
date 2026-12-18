@@ -106,6 +106,20 @@
       ]
     },
     {
+      "id": "system-tc-com",
+      "name": "TC.COM",
+      "description": "Tec Commander: TC, two file panels with copy, move, rename, edit and run",
+      "files": [
+        {
+          "name": "TC.COM",
+          "url": "files/TC.COM",
+          "drive": "SYSTEM",
+          "bytes": 9003,
+          "sha256": "9e5759a2a91060d7993185ad191ed09277d88eb18123e9c550dac102a7f0e2db"
+        }
+      ]
+    },
+    {
       "id": "system-tas-com",
       "name": "TAS.COM",
       "description": "TAS, the assembler: TAS NAME, NAME.ASM to NAME.COM and NAME.TBG",
@@ -414,6 +428,20 @@
       ]
     },
     {
+      "id": "asm-tc-com",
+      "name": "TC.COM",
+      "description": "Tec Commander: TC, two file panels with copy, move, rename, edit and run",
+      "files": [
+        {
+          "name": "TC.COM",
+          "url": "files/TC.COM",
+          "drive": "ASM",
+          "bytes": 9003,
+          "sha256": "9e5759a2a91060d7993185ad191ed09277d88eb18123e9c550dac102a7f0e2db"
+        }
+      ]
+    },
+    {
       "id": "asm-tas-com",
       "name": "TAS.COM",
       "description": "TAS, the assembler: TAS NAME, NAME.ASM to NAME.COM and NAME.TBG",
@@ -662,6 +690,20 @@
           "drive": "BASIC",
           "bytes": 16208,
           "sha256": "18c247a308982fa0d9b2bf673fb18a43357cd65a54798995f03b7c7da63ec836"
+        }
+      ]
+    },
+    {
+      "id": "basic-tc-com",
+      "name": "TC.COM",
+      "description": "Tec Commander: TC, two file panels with copy, move, rename, edit and run",
+      "files": [
+        {
+          "name": "TC.COM",
+          "url": "files/TC.COM",
+          "drive": "BASIC",
+          "bytes": 9003,
+          "sha256": "9e5759a2a91060d7993185ad191ed09277d88eb18123e9c550dac102a7f0e2db"
         }
       ]
     },
@@ -946,6 +988,20 @@
       ]
     },
     {
+      "id": "mon3-tc-com",
+      "name": "TC.COM",
+      "description": "Tec Commander: TC, two file panels with copy, move, rename, edit and run",
+      "files": [
+        {
+          "name": "TC.COM",
+          "url": "files/TC.COM",
+          "drive": "MON3",
+          "bytes": 9003,
+          "sha256": "9e5759a2a91060d7993185ad191ed09277d88eb18123e9c550dac102a7f0e2db"
+        }
+      ]
+    },
+    {
       "id": "mon3-tas-com",
       "name": "TAS.COM",
       "description": "TAS, the assembler: TAS NAME, NAME.ASM to NAME.COM and NAME.TBG",
@@ -1180,6 +1236,20 @@
           "drive": "GAMES",
           "bytes": 16208,
           "sha256": "18c247a308982fa0d9b2bf673fb18a43357cd65a54798995f03b7c7da63ec836"
+        }
+      ]
+    },
+    {
+      "id": "games-tc-com",
+      "name": "TC.COM",
+      "description": "Tec Commander: TC, two file panels with copy, move, rename, edit and run",
+      "files": [
+        {
+          "name": "TC.COM",
+          "url": "files/TC.COM",
+          "drive": "GAMES",
+          "bytes": 9003,
+          "sha256": "9e5759a2a91060d7993185ad191ed09277d88eb18123e9c550dac102a7f0e2db"
         }
       ]
     },
