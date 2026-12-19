@@ -1,9 +1,9 @@
 {
   "schema": "tecos-file-recipe-v1",
   "id": "starter",
-  "revision": "46",
+  "revision": "47",
   "name": "Tecos starter",
-  "instruction": "Type LIVE HELLO to edit and debug the example, LIVE GREET to create a project or TYPE LIVE.TXT for help. A: holds SYSTEM, the volume for the first chapters. CD ? lists the volumes; CD NAME puts one on the drive you are on and CD A:NAME on A: (CD A:ASM, CD A:BASIC, CD A:MON3 or CD A:GAMES), and CD A:SYSTEM brings this one back. Every A: volume has the shell, SHELL.COM, which STARTUP.CMD starts and EXIT leaves, TED, VDP.SVC and GLCD.SVC. The 20 x 4 LCD is the console until STARTUP.CMD loads a display: VDP.SVC where there is a VDP, else GLCD.SVC where there is a GLCD; CON LCD, CON GLCD and CON VDP change it. B: (WORK) is your work disk: type B:, copy an example and its includes there (COPY A:SAMPLE.ASM B:, then COPY A:DIGTONE.INC B:) and build and run it there; programs come from A:. C: and D: are spare drives: CD C:NAME or CD D:NAME puts a volume on one. At A:SYSTEM>, TAS SAMPLE then SAMPLE builds and runs a first program, BAZC TIMES then TIMES one in BASIC, and TED SAMPLE.ASM or TED TIMES.BAS reads one. On GAMES, CAVERNS plays the adventure (TYPE CAVERNS.TXT for instructions), BOUNCE plays a game on the VDP (tap W/A/S/D or the arrow keys, Q to quit; where VDP.SVC is not loaded, type VDP.SVC first). On BASIC, BAZC CAVERNS and BAZC BOUNCE rebuild them. On ASM, TAS DEMO then DEMO shows the hardware (TED DEMO.ASM to read it). On MON3, TAS M3DEMO DEMO.BIN builds the demo for 5000h. TAS HELLO3 HELLO3.BIN builds the LCD example and TAS SNAKE9 SNAKE9.BIN rebuilds Snake9. MON3.SVC then MRUN runs a MON-3 BIN or HEX file under MON3.SVC. Pending block writes get priority at OS calls and key waits. Acknowledged data stays in RAM for retry if its card write fails. Follow the program’s normal Save workflow and resolve write errors; browser saving is separate. Power off (Power cycle on the page) gives the card's own drives again.",
+  "instruction": "Type LIVE HELLO to edit and debug the example or LIVE GREET to create a project. F1 in LIVE opens its help. A: holds SYSTEM, the volume for the first chapters. CD ? lists the volumes; CD NAME puts one on the drive you are on and CD A:NAME on A: (CD A:ASM or CD A:BASIC), and CD A:SYSTEM brings this one back. Every A: volume has the shell, SHELL.COM, which STARTUP.CMD starts and EXIT leaves, TAS, TED, TC, LIVE, MON3.SVC and MRUN, VDP.SVC and GLCD.SVC. The 20 x 4 LCD is the console until STARTUP.CMD loads a display: VDP.SVC where there is a VDP, else GLCD.SVC where there is a GLCD; CON LCD, CON GLCD and CON VDP change it. B: (WORK) is your work disk: type B:, copy an example and its includes there (COPY A:SAMPLE.ASM B:, then COPY A:DIGTONE.INC B:) and build and run it there; programs come from A:. C: and D: are spare drives: CD C:NAME or CD D:NAME puts a volume on one. At A:SYSTEM>, TAS SAMPLE then SAMPLE builds and runs a first program, and TED SAMPLE.ASM reads it. On ASM, TAS DEMO then DEMO shows the hardware (TED DEMO.ASM to read it), and TAS LIFE then LIFE runs Life in assembly. TAS SNAKE9 SNAKE9.BIN builds Snake9, and MON3.SVC then MRUN SNAKE9.BIN plays it on the 8x8 matrix. TAS HELLO3 HELLO3.BIN builds the LCD example and TAS M3DEMO DEMO.BIN the demo for 5000h; MRUN runs a MON-3 BIN or HEX file under MON3.SVC. On BASIC, BAZC TIMES then TIMES builds and runs a first program in BASIC, and TED TIMES.BAS reads it. BAZC CAVERNS then CAVERNS builds and plays the adventure (TYPE CAVERNS.TXT for instructions), and BAZC BOUNCE then BOUNCE a game on the VDP (tap W/A/S/D or the arrow keys, Q to quit; where VDP.SVC is not loaded, type VDP.SVC first). Pending block writes get priority at OS calls and key waits. Acknowledged data stays in RAM for retry if its card write fails. Follow the program’s normal Save workflow and resolve write errors; browser saving is separate. Power off (Power cycle on the page) gives the card's own drives again.",
   "profile": "tecos",
   "drives": 4,
   "volumes": [
@@ -24,14 +24,6 @@
     {
       "geometry": "G2M",
       "label": "BASIC"
-    },
-    {
-      "geometry": "G2M",
-      "label": "MON3"
-    },
-    {
-      "geometry": "G2M",
-      "label": "GAMES"
     }
   ],
   "components": [
@@ -92,30 +84,30 @@
       ]
     },
     {
-      "id": "system-ted-com",
-      "name": "TED.COM",
-      "description": "TED, the editor: TED NAME.ASM or NAME.BAS, ^S save, ^Q quit, ^T B build, ^T R run",
+      "id": "system-mon3-svc",
+      "name": "MON3.SVC",
+      "description": "MON-3 compatibility service for MRUN",
       "files": [
         {
-          "name": "TED.COM",
-          "url": "files/TED.COM",
+          "name": "MON3.SVC",
+          "url": "files/MON3.SVC",
           "drive": "SYSTEM",
-          "bytes": 16254,
-          "sha256": "e5351bcb61ed11861b121800d3cafa96c661a27768c75849d8857bde6e2b57ed"
+          "bytes": 3093,
+          "sha256": "9368be525c91208cfe20364a4bd4e848082cd61d606ad69c796e951ed65f0058"
         }
       ]
     },
     {
-      "id": "system-tc-com",
-      "name": "TC.COM",
-      "description": "Tec Commander: TC, two file panels with copy, move, rename, edit and run",
+      "id": "system-mrun-com",
+      "name": "MRUN.COM",
+      "description": "Run MON-3 BIN or Intel HEX files using the installed MON3.SVC",
       "files": [
         {
-          "name": "TC.COM",
-          "url": "files/TC.COM",
+          "name": "MRUN.COM",
+          "url": "files/MRUN.COM",
           "drive": "SYSTEM",
-          "bytes": 10421,
-          "sha256": "89b99920a548c694d7e89d2226cce34fd280ef5f4a0e9588fdd55c523121ef58"
+          "bytes": 630,
+          "sha256": "ac74f36b81f9a96d1e5840bb0042403394e812f335ba256250342243fb54a1ea"
         }
       ]
     },
@@ -128,8 +120,36 @@
           "name": "TAS.COM",
           "url": "files/TAS.COM",
           "drive": "SYSTEM",
-          "bytes": 13911,
-          "sha256": "d9343acb15d7b90e63702386b25e5c301e3f0a210f741b4dc2948a118e575097"
+          "bytes": 13260,
+          "sha256": "5609b6d3b6008bfe4c9e49f8b0364420c256480dff323725c1793172feb26330"
+        }
+      ]
+    },
+    {
+      "id": "system-ted-com",
+      "name": "TED.COM",
+      "description": "TED, the editor: TED NAME.ASM or NAME.BAS, ^S save, ^Q quit, ^T B build, ^T R run",
+      "files": [
+        {
+          "name": "TED.COM",
+          "url": "files/TED.COM",
+          "drive": "SYSTEM",
+          "bytes": 14441,
+          "sha256": "b33aded0305948bd852df39d34a46435b2f76166836f011ededc26fe9c32020a"
+        }
+      ]
+    },
+    {
+      "id": "system-tc-com",
+      "name": "TC.COM",
+      "description": "Tec Commander: TC, two file panels with copy, move, rename, edit and run",
+      "files": [
+        {
+          "name": "TC.COM",
+          "url": "files/TC.COM",
+          "drive": "SYSTEM",
+          "bytes": 10444,
+          "sha256": "78b22070a77b1e80168348537caf7cabcf46c78e8739e4adaaa64a4b4c8b0322"
         }
       ]
     },
@@ -148,20 +168,6 @@
       ]
     },
     {
-      "id": "system-livedbg-svc",
-      "name": "LIVEDBG.SVC",
-      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
-      "files": [
-        {
-          "name": "LIVEDBG.SVC",
-          "url": "files/LIVEDBG.SVC",
-          "drive": "SYSTEM",
-          "bytes": 12612,
-          "sha256": "07e7a580a4de5b4f4592d99010c41a07be19e9620bcc041e78e81e2177659f22"
-        }
-      ]
-    },
-    {
       "id": "system-liveed-svc",
       "name": "LIVEED.SVC",
       "description": "LIVE HELLO on SYSTEM. F1 opens help.",
@@ -172,6 +178,20 @@
           "drive": "SYSTEM",
           "bytes": 13044,
           "sha256": "fb62ff0e65091b02fe2c82d60cbb04163b96a6b91e2aa051dee0d193279b795f"
+        }
+      ]
+    },
+    {
+      "id": "system-livedbg-svc",
+      "name": "LIVEDBG.SVC",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVEDBG.SVC",
+          "url": "files/LIVEDBG.SVC",
+          "drive": "SYSTEM",
+          "bytes": 12612,
+          "sha256": "07e7a580a4de5b4f4592d99010c41a07be19e9620bcc041e78e81e2177659f22"
         }
       ]
     },
@@ -204,72 +224,16 @@
       ]
     },
     {
-      "id": "system-bazc-com",
-      "name": "BAZC.COM",
-      "description": "BAZC, the BASIC compiler: BAZC NAME, NAME.BAS to NAME.COM",
+      "id": "system-livex-com",
+      "name": "LIVEX.COM",
+      "description": "Export a LIVE project to assembly source",
       "files": [
         {
-          "name": "BAZC.COM",
-          "url": "files/BAZC.COM",
+          "name": "LIVEX.COM",
+          "url": "files/LIVEX.COM",
           "drive": "SYSTEM",
-          "bytes": 18048,
-          "sha256": "c5ef29e74d3f62f8b35ad1a28a0233704b880fbe0ba5eaedd53eacb323b89bba"
-        }
-      ]
-    },
-    {
-      "id": "system-bazc-rtl",
-      "name": "BAZC.RTL",
-      "description": "BAZC's runtime library, which it copies into each program",
-      "files": [
-        {
-          "name": "BAZC.RTL",
-          "url": "files/BAZC.RTL",
-          "drive": "SYSTEM",
-          "bytes": 13824,
-          "sha256": "7de32f7bad4d15c3f1a732d100a47c164dc7fdd4c2d9e190c953d92a42c3aa2b"
-        }
-      ]
-    },
-    {
-      "id": "system-baz-com",
-      "name": "BAZ.COM",
-      "description": "BAZ, the BASIC interpreter, a preview: BAZ NAME.BAS runs it; a statement it doesn't run yet stops with NOT IMPLEMENTED",
-      "files": [
-        {
-          "name": "BAZ.COM",
-          "url": "files/BAZ.COM",
-          "drive": "SYSTEM",
-          "bytes": 23296,
-          "sha256": "060378fee22b720ccd43ef9a59f21e7b80817507737373f09997bf7e9c2f21cb"
-        }
-      ]
-    },
-    {
-      "id": "system-mon3-svc",
-      "name": "MON3.SVC",
-      "description": "MON-3 compatibility service for MRUN",
-      "files": [
-        {
-          "name": "MON3.SVC",
-          "url": "files/MON3.SVC",
-          "drive": "SYSTEM",
-          "bytes": 3093,
-          "sha256": "9368be525c91208cfe20364a4bd4e848082cd61d606ad69c796e951ed65f0058"
-        }
-      ]
-    },
-    {
-      "id": "system-mrun-com",
-      "name": "MRUN.COM",
-      "description": "Run MON-3 BIN or Intel HEX files using the installed MON3.SVC",
-      "files": [
-        {
-          "name": "MRUN.COM",
-          "url": "files/MRUN.COM",
-          "drive": "SYSTEM",
-          "bytes": 630,
-          "sha256": "ac74f36b81f9a96d1e5840bb0042403394e812f335ba256250342243fb54a1ea"
+          "bytes": 13849,
+          "sha256": "0b09bbf470318ab1998385a6fd388e39fe19c4fd3ee93d739121bf4ea635832a"
         }
       ]
     },
@@ -302,20 +266,6 @@
       ]
     },
     {
-      "id": "system-times-bas",
-      "name": "TIMES.BAS",
-      "description": "a first BASIC program: BAZC TIMES, then TIMES",
-      "files": [
-        {
-          "name": "TIMES.BAS",
-          "url": "files/TIMES.BAS",
-          "drive": "SYSTEM",
-          "bytes": 625,
-          "sha256": "ae26e9662fb93f583d5bd8f844a298c1adc724d211929a38a57b54013bb5972b"
-        }
-      ]
-    },
-    {
       "id": "system-hello-com",
       "name": "HELLO.COM",
       "description": "LIVE HELLO on SYSTEM. F1 opens help.",
@@ -340,20 +290,6 @@
           "drive": "SYSTEM",
           "bytes": 384,
           "sha256": "bab77437f6f5dc24831fc8ff3d40a90cf9630e1696503c0a3991df7d95e20afa"
-        }
-      ]
-    },
-    {
-      "id": "system-live-txt",
-      "name": "LIVE.TXT",
-      "description": "Getting started with LIVE",
-      "files": [
-        {
-          "name": "LIVE.TXT",
-          "url": "files/LIVE.TXT",
-          "drive": "SYSTEM",
-          "bytes": 434,
-          "sha256": "2ccf0e332527c2c5f78f6407de8aa5647ab18b36c090c9bb9d5eb57c42f6de7b"
         }
       ]
     },
@@ -414,30 +350,30 @@
       ]
     },
     {
-      "id": "asm-ted-com",
-      "name": "TED.COM",
-      "description": "TED, the editor: TED NAME.ASM or NAME.BAS, ^S save, ^Q quit, ^T B build, ^T R run",
+      "id": "asm-mon3-svc",
+      "name": "MON3.SVC",
+      "description": "MON-3 compatibility service for MRUN",
       "files": [
         {
-          "name": "TED.COM",
-          "url": "files/TED.COM",
+          "name": "MON3.SVC",
+          "url": "files/MON3.SVC",
           "drive": "ASM",
-          "bytes": 16254,
-          "sha256": "e5351bcb61ed11861b121800d3cafa96c661a27768c75849d8857bde6e2b57ed"
+          "bytes": 3093,
+          "sha256": "9368be525c91208cfe20364a4bd4e848082cd61d606ad69c796e951ed65f0058"
         }
       ]
     },
     {
-      "id": "asm-tc-com",
-      "name": "TC.COM",
-      "description": "Tec Commander: TC, two file panels with copy, move, rename, edit and run",
+      "id": "asm-mrun-com",
+      "name": "MRUN.COM",
+      "description": "Run MON-3 BIN or Intel HEX files using the installed MON3.SVC",
       "files": [
         {
-          "name": "TC.COM",
-          "url": "files/TC.COM",
+          "name": "MRUN.COM",
+          "url": "files/MRUN.COM",
           "drive": "ASM",
-          "bytes": 10421,
-          "sha256": "89b99920a548c694d7e89d2226cce34fd280ef5f4a0e9588fdd55c523121ef58"
+          "bytes": 630,
+          "sha256": "ac74f36b81f9a96d1e5840bb0042403394e812f335ba256250342243fb54a1ea"
         }
       ]
     },
@@ -450,8 +386,36 @@
           "name": "TAS.COM",
           "url": "files/TAS.COM",
           "drive": "ASM",
-          "bytes": 13911,
-          "sha256": "d9343acb15d7b90e63702386b25e5c301e3f0a210f741b4dc2948a118e575097"
+          "bytes": 13260,
+          "sha256": "5609b6d3b6008bfe4c9e49f8b0364420c256480dff323725c1793172feb26330"
+        }
+      ]
+    },
+    {
+      "id": "asm-ted-com",
+      "name": "TED.COM",
+      "description": "TED, the editor: TED NAME.ASM or NAME.BAS, ^S save, ^Q quit, ^T B build, ^T R run",
+      "files": [
+        {
+          "name": "TED.COM",
+          "url": "files/TED.COM",
+          "drive": "ASM",
+          "bytes": 14441,
+          "sha256": "b33aded0305948bd852df39d34a46435b2f76166836f011ededc26fe9c32020a"
+        }
+      ]
+    },
+    {
+      "id": "asm-tc-com",
+      "name": "TC.COM",
+      "description": "Tec Commander: TC, two file panels with copy, move, rename, edit and run",
+      "files": [
+        {
+          "name": "TC.COM",
+          "url": "files/TC.COM",
+          "drive": "ASM",
+          "bytes": 10444,
+          "sha256": "78b22070a77b1e80168348537caf7cabcf46c78e8739e4adaaa64a4b4c8b0322"
         }
       ]
     },
@@ -470,20 +434,6 @@
       ]
     },
     {
-      "id": "asm-livedbg-svc",
-      "name": "LIVEDBG.SVC",
-      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
-      "files": [
-        {
-          "name": "LIVEDBG.SVC",
-          "url": "files/LIVEDBG.SVC",
-          "drive": "ASM",
-          "bytes": 12612,
-          "sha256": "07e7a580a4de5b4f4592d99010c41a07be19e9620bcc041e78e81e2177659f22"
-        }
-      ]
-    },
-    {
       "id": "asm-liveed-svc",
       "name": "LIVEED.SVC",
       "description": "LIVE HELLO on SYSTEM. F1 opens help.",
@@ -494,6 +444,20 @@
           "drive": "ASM",
           "bytes": 13044,
           "sha256": "fb62ff0e65091b02fe2c82d60cbb04163b96a6b91e2aa051dee0d193279b795f"
+        }
+      ]
+    },
+    {
+      "id": "asm-livedbg-svc",
+      "name": "LIVEDBG.SVC",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVEDBG.SVC",
+          "url": "files/LIVEDBG.SVC",
+          "drive": "ASM",
+          "bytes": 12612,
+          "sha256": "07e7a580a4de5b4f4592d99010c41a07be19e9620bcc041e78e81e2177659f22"
         }
       ]
     },
@@ -526,6 +490,20 @@
       ]
     },
     {
+      "id": "asm-livex-com",
+      "name": "LIVEX.COM",
+      "description": "Export a LIVE project to assembly source",
+      "files": [
+        {
+          "name": "LIVEX.COM",
+          "url": "files/LIVEX.COM",
+          "drive": "ASM",
+          "bytes": 13849,
+          "sha256": "0b09bbf470318ab1998385a6fd388e39fe19c4fd3ee93d739121bf4ea635832a"
+        }
+      ]
+    },
+    {
       "id": "asm-sample-asm",
       "name": "SAMPLE.ASM",
       "description": "a first program to build: TAS SAMPLE, then SAMPLE",
@@ -536,20 +514,6 @@
           "drive": "ASM",
           "bytes": 4456,
           "sha256": "32568d80d1ac97ef18ea8bbbdc0c88f01b2d397996b0aeeef2b3900f2c0c21e9"
-        }
-      ]
-    },
-    {
-      "id": "asm-demo-asm",
-      "name": "DEMO.ASM",
-      "description": "a demonstration of the hardware, LCD, digits, LEDs and VDP, as source: TAS DEMO builds DEMO.COM, TED DEMO.ASM reads it",
-      "files": [
-        {
-          "name": "DEMO.ASM",
-          "url": "files/DEMO.ASM",
-          "drive": "ASM",
-          "bytes": 15221,
-          "sha256": "b438b5a7d5fbc730fa63e96e56449d965258a6069384d0568981a334f5f19a34"
         }
       ]
     },
@@ -568,6 +532,20 @@
       ]
     },
     {
+      "id": "asm-demo-asm",
+      "name": "DEMO.ASM",
+      "description": "a demonstration of the hardware, LCD, digits, LEDs and VDP, as source: TAS DEMO builds DEMO.COM, TED DEMO.ASM reads it",
+      "files": [
+        {
+          "name": "DEMO.ASM",
+          "url": "files/DEMO.ASM",
+          "drive": "ASM",
+          "bytes": 15221,
+          "sha256": "b438b5a7d5fbc730fa63e96e56449d965258a6069384d0568981a334f5f19a34"
+        }
+      ]
+    },
+    {
       "id": "asm-rtc-inc",
       "name": "RTC.INC",
       "description": "TAS hardware routines linked by the starter programs",
@@ -582,16 +560,16 @@
       ]
     },
     {
-      "id": "asm-filerec-inc",
-      "name": "FILEREC.INC",
-      "description": "TAS routine: a whole file as one checked record, through the BDOS",
+      "id": "asm-life-asm",
+      "name": "LIFE.ASM",
+      "description": "Conway's Game of Life in Z80 assembly, as LIFE.BAS draws it: TAS LIFE, then LIFE; R starts a new field, Q quits",
       "files": [
         {
-          "name": "FILEREC.INC",
-          "url": "files/FILEREC.INC",
+          "name": "LIFE.ASM",
+          "url": "files/LIFE.ASM",
           "drive": "ASM",
-          "bytes": 2886,
-          "sha256": "5d11987e510998a04dfbb0fd950a0cce868ab3f58ea5570ef0836a602fc15900"
+          "bytes": 6547,
+          "sha256": "877468fa5d0643314fb11ffa0c6f48595aeba5527acde233349faa67ae25bbe1"
         }
       ]
     },
@@ -610,16 +588,30 @@
       ]
     },
     {
-      "id": "asm-livex-com",
-      "name": "LIVEX.COM",
-      "description": "Export a LIVE project to assembly source",
+      "id": "asm-m3demo-asm",
+      "name": "M3DEMO.ASM",
+      "description": "MON-3 LCD demo at 5000h",
       "files": [
         {
-          "name": "LIVEX.COM",
-          "url": "files/LIVEX.COM",
+          "name": "M3DEMO.ASM",
+          "url": "files/M3DEMO.ASM",
           "drive": "ASM",
-          "bytes": 13849,
-          "sha256": "0b09bbf470318ab1998385a6fd388e39fe19c4fd3ee93d739121bf4ea635832a"
+          "bytes": 313,
+          "sha256": "fc930e5757ce8321e624f84a1e8a088e0b074266d0a75b36dbcb845894277c77"
+        }
+      ]
+    },
+    {
+      "id": "asm-snake9-asm",
+      "name": "SNAKE9.ASM",
+      "description": "Tutankhamen's Snake source: TAS SNAKE9 SNAKE9.BIN builds the game, MON3.SVC then MRUN SNAKE9.BIN plays it",
+      "files": [
+        {
+          "name": "SNAKE9.ASM",
+          "url": "files/SNAKE9.ASM",
+          "drive": "ASM",
+          "bytes": 97956,
+          "sha256": "9528ea653fc615f1975a31489b427fc17f9217e033ab8448a64f3d9d9801d887"
         }
       ]
     },
@@ -680,30 +672,30 @@
       ]
     },
     {
-      "id": "basic-ted-com",
-      "name": "TED.COM",
-      "description": "TED, the editor: TED NAME.ASM or NAME.BAS, ^S save, ^Q quit, ^T B build, ^T R run",
+      "id": "basic-mon3-svc",
+      "name": "MON3.SVC",
+      "description": "MON-3 compatibility service for MRUN",
       "files": [
         {
-          "name": "TED.COM",
-          "url": "files/TED.COM",
+          "name": "MON3.SVC",
+          "url": "files/MON3.SVC",
           "drive": "BASIC",
-          "bytes": 16254,
-          "sha256": "e5351bcb61ed11861b121800d3cafa96c661a27768c75849d8857bde6e2b57ed"
+          "bytes": 3093,
+          "sha256": "9368be525c91208cfe20364a4bd4e848082cd61d606ad69c796e951ed65f0058"
         }
       ]
     },
     {
-      "id": "basic-tc-com",
-      "name": "TC.COM",
-      "description": "Tec Commander: TC, two file panels with copy, move, rename, edit and run",
+      "id": "basic-mrun-com",
+      "name": "MRUN.COM",
+      "description": "Run MON-3 BIN or Intel HEX files using the installed MON3.SVC",
       "files": [
         {
-          "name": "TC.COM",
-          "url": "files/TC.COM",
+          "name": "MRUN.COM",
+          "url": "files/MRUN.COM",
           "drive": "BASIC",
-          "bytes": 10421,
-          "sha256": "89b99920a548c694d7e89d2226cce34fd280ef5f4a0e9588fdd55c523121ef58"
+          "bytes": 630,
+          "sha256": "ac74f36b81f9a96d1e5840bb0042403394e812f335ba256250342243fb54a1ea"
         }
       ]
     },
@@ -716,8 +708,36 @@
           "name": "TAS.COM",
           "url": "files/TAS.COM",
           "drive": "BASIC",
-          "bytes": 13911,
-          "sha256": "d9343acb15d7b90e63702386b25e5c301e3f0a210f741b4dc2948a118e575097"
+          "bytes": 13260,
+          "sha256": "5609b6d3b6008bfe4c9e49f8b0364420c256480dff323725c1793172feb26330"
+        }
+      ]
+    },
+    {
+      "id": "basic-ted-com",
+      "name": "TED.COM",
+      "description": "TED, the editor: TED NAME.ASM or NAME.BAS, ^S save, ^Q quit, ^T B build, ^T R run",
+      "files": [
+        {
+          "name": "TED.COM",
+          "url": "files/TED.COM",
+          "drive": "BASIC",
+          "bytes": 14441,
+          "sha256": "b33aded0305948bd852df39d34a46435b2f76166836f011ededc26fe9c32020a"
+        }
+      ]
+    },
+    {
+      "id": "basic-tc-com",
+      "name": "TC.COM",
+      "description": "Tec Commander: TC, two file panels with copy, move, rename, edit and run",
+      "files": [
+        {
+          "name": "TC.COM",
+          "url": "files/TC.COM",
+          "drive": "BASIC",
+          "bytes": 10444,
+          "sha256": "78b22070a77b1e80168348537caf7cabcf46c78e8739e4adaaa64a4b4c8b0322"
         }
       ]
     },
@@ -736,20 +756,6 @@
       ]
     },
     {
-      "id": "basic-livedbg-svc",
-      "name": "LIVEDBG.SVC",
-      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
-      "files": [
-        {
-          "name": "LIVEDBG.SVC",
-          "url": "files/LIVEDBG.SVC",
-          "drive": "BASIC",
-          "bytes": 12612,
-          "sha256": "07e7a580a4de5b4f4592d99010c41a07be19e9620bcc041e78e81e2177659f22"
-        }
-      ]
-    },
-    {
       "id": "basic-liveed-svc",
       "name": "LIVEED.SVC",
       "description": "LIVE HELLO on SYSTEM. F1 opens help.",
@@ -760,6 +766,20 @@
           "drive": "BASIC",
           "bytes": 13044,
           "sha256": "fb62ff0e65091b02fe2c82d60cbb04163b96a6b91e2aa051dee0d193279b795f"
+        }
+      ]
+    },
+    {
+      "id": "basic-livedbg-svc",
+      "name": "LIVEDBG.SVC",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVEDBG.SVC",
+          "url": "files/LIVEDBG.SVC",
+          "drive": "BASIC",
+          "bytes": 12612,
+          "sha256": "07e7a580a4de5b4f4592d99010c41a07be19e9620bcc041e78e81e2177659f22"
         }
       ]
     },
@@ -792,6 +812,34 @@
       ]
     },
     {
+      "id": "basic-livex-com",
+      "name": "LIVEX.COM",
+      "description": "Export a LIVE project to assembly source",
+      "files": [
+        {
+          "name": "LIVEX.COM",
+          "url": "files/LIVEX.COM",
+          "drive": "BASIC",
+          "bytes": 13849,
+          "sha256": "0b09bbf470318ab1998385a6fd388e39fe19c4fd3ee93d739121bf4ea635832a"
+        }
+      ]
+    },
+    {
+      "id": "basic-baz-com",
+      "name": "BAZ.COM",
+      "description": "BAZ, the BASIC interpreter, a preview: BAZ NAME.BAS runs it; a statement it doesn't run yet stops with NOT IMPLEMENTED",
+      "files": [
+        {
+          "name": "BAZ.COM",
+          "url": "files/BAZ.COM",
+          "drive": "BASIC",
+          "bytes": 23296,
+          "sha256": "060378fee22b720ccd43ef9a59f21e7b80817507737373f09997bf7e9c2f21cb"
+        }
+      ]
+    },
+    {
       "id": "basic-bazc-com",
       "name": "BAZC.COM",
       "description": "BAZC, the BASIC compiler: BAZC NAME, NAME.BAS to NAME.COM",
@@ -820,20 +868,6 @@
       ]
     },
     {
-      "id": "basic-baz-com",
-      "name": "BAZ.COM",
-      "description": "BAZ, the BASIC interpreter, a preview: BAZ NAME.BAS runs it; a statement it doesn't run yet stops with NOT IMPLEMENTED",
-      "files": [
-        {
-          "name": "BAZ.COM",
-          "url": "files/BAZ.COM",
-          "drive": "BASIC",
-          "bytes": 23296,
-          "sha256": "060378fee22b720ccd43ef9a59f21e7b80817507737373f09997bf7e9c2f21cb"
-        }
-      ]
-    },
-    {
       "id": "basic-times-bas",
       "name": "TIMES.BAS",
       "description": "a first BASIC program: BAZC TIMES, then TIMES",
@@ -844,20 +878,6 @@
           "drive": "BASIC",
           "bytes": 625,
           "sha256": "ae26e9662fb93f583d5bd8f844a298c1adc724d211929a38a57b54013bb5972b"
-        }
-      ]
-    },
-    {
-      "id": "basic-bounce-bas",
-      "name": "BOUNCE.BAS",
-      "description": "a BASIC game with sprites on the VDP: BAZC BOUNCE, then BOUNCE; W/A/S/D or the arrow keys steer, Q quits",
-      "files": [
-        {
-          "name": "BOUNCE.BAS",
-          "url": "files/BOUNCE.BAS",
-          "drive": "BASIC",
-          "bytes": 5609,
-          "sha256": "6e54ca0664711d4eb48043ef3fb9ad42ff3296fe8c699df747842c95b093525a"
         }
       ]
     },
@@ -876,16 +896,16 @@
       ]
     },
     {
-      "id": "basic-life-asm",
-      "name": "LIFE.ASM",
-      "description": "Conway's Game of Life in Z80 assembly, as LIFE.BAS draws it: TAS LIFE, then LIFE; R starts a new field, Q quits",
+      "id": "basic-bounce-bas",
+      "name": "BOUNCE.BAS",
+      "description": "a BASIC game with sprites on the VDP: BAZC BOUNCE, then BOUNCE; W/A/S/D or the arrow keys steer, Q quits",
       "files": [
         {
-          "name": "LIFE.ASM",
-          "url": "files/LIFE.ASM",
+          "name": "BOUNCE.BAS",
+          "url": "files/BOUNCE.BAS",
           "drive": "BASIC",
-          "bytes": 6547,
-          "sha256": "877468fa5d0643314fb11ffa0c6f48595aeba5527acde233349faa67ae25bbe1"
+          "bytes": 5265,
+          "sha256": "2c18a65ffa82eef01e8b99d864db5a167e7d80775d793646efc2342ddcb95730"
         }
       ]
     },
@@ -912,526 +932,8 @@
           "name": "CAVERNS.TXT",
           "url": "files/CAVERNS.TXT",
           "drive": "BASIC",
-          "bytes": 4767,
-          "sha256": "d9be488dac28b15f04ddf3ea3701dc2214259cb9be4d099721ae5fa485c1bb72"
-        }
-      ]
-    },
-    {
-      "id": "mon3-startup-cmd",
-      "name": "STARTUP.CMD",
-      "description": "the commands run at cold boot",
-      "files": [
-        {
-          "name": "STARTUP.CMD",
-          "url": "files/STARTUP.CMD",
-          "drive": "MON3",
-          "bytes": 31,
-          "sha256": "018c14bb70b66d09c9ec09a56a19c0d64cbe55f1876e9407668831e24169632e"
-        }
-      ]
-    },
-    {
-      "id": "mon3-shell-com",
-      "name": "SHELL.COM",
-      "description": "the shell, started by STARTUP.CMD: ! and & lines, COPY, DEL, SERVICES and the rest in no resident pages; EXIT leaves it, A:SHELL.COM starts it again",
-      "files": [
-        {
-          "name": "SHELL.COM",
-          "url": "files/SHELL.COM",
-          "drive": "MON3",
-          "bytes": 1981,
-          "sha256": "3fce6a8db2493c6a987cfbc1df098f9a067b3df9046cc6b8b2bd8fb7d1b8cc13"
-        }
-      ]
-    },
-    {
-      "id": "mon3-vdp-svc",
-      "name": "VDP.SVC",
-      "description": "the VDP console, a driver",
-      "files": [
-        {
-          "name": "VDP.SVC",
-          "url": "files/VDP.SVC",
-          "drive": "MON3",
-          "bytes": 834,
-          "sha256": "02cca0d751f2852cb61098da7504fa265b49c72d4796fb1f9ab16367cfcc1380"
-        }
-      ]
-    },
-    {
-      "id": "mon3-glcd-svc",
-      "name": "GLCD.SVC",
-      "description": "the GLCD console, a driver",
-      "files": [
-        {
-          "name": "GLCD.SVC",
-          "url": "files/GLCD.SVC",
-          "drive": "MON3",
-          "bytes": 1003,
-          "sha256": "5272bc9dd5d1e4bad56c75a733220ac9c4433d2d867e990083600e959c6d613e"
-        }
-      ]
-    },
-    {
-      "id": "mon3-ted-com",
-      "name": "TED.COM",
-      "description": "TED, the editor: TED NAME.ASM or NAME.BAS, ^S save, ^Q quit, ^T B build, ^T R run",
-      "files": [
-        {
-          "name": "TED.COM",
-          "url": "files/TED.COM",
-          "drive": "MON3",
-          "bytes": 16254,
-          "sha256": "e5351bcb61ed11861b121800d3cafa96c661a27768c75849d8857bde6e2b57ed"
-        }
-      ]
-    },
-    {
-      "id": "mon3-tc-com",
-      "name": "TC.COM",
-      "description": "Tec Commander: TC, two file panels with copy, move, rename, edit and run",
-      "files": [
-        {
-          "name": "TC.COM",
-          "url": "files/TC.COM",
-          "drive": "MON3",
-          "bytes": 10421,
-          "sha256": "89b99920a548c694d7e89d2226cce34fd280ef5f4a0e9588fdd55c523121ef58"
-        }
-      ]
-    },
-    {
-      "id": "mon3-tas-com",
-      "name": "TAS.COM",
-      "description": "TAS, the assembler: TAS NAME, NAME.ASM to NAME.COM and NAME.TBG",
-      "files": [
-        {
-          "name": "TAS.COM",
-          "url": "files/TAS.COM",
-          "drive": "MON3",
-          "bytes": 13911,
-          "sha256": "d9343acb15d7b90e63702386b25e5c301e3f0a210f741b4dc2948a118e575097"
-        }
-      ]
-    },
-    {
-      "id": "mon3-live-svc",
-      "name": "LIVE.SVC",
-      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
-      "files": [
-        {
-          "name": "LIVE.SVC",
-          "url": "files/LIVE.SVC",
-          "drive": "MON3",
-          "bytes": 829,
-          "sha256": "ccff6ae099345266bb65ce45b78d9673bf37615cb731cdb44513bfce0e6eac00"
-        }
-      ]
-    },
-    {
-      "id": "mon3-livedbg-svc",
-      "name": "LIVEDBG.SVC",
-      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
-      "files": [
-        {
-          "name": "LIVEDBG.SVC",
-          "url": "files/LIVEDBG.SVC",
-          "drive": "MON3",
-          "bytes": 12612,
-          "sha256": "07e7a580a4de5b4f4592d99010c41a07be19e9620bcc041e78e81e2177659f22"
-        }
-      ]
-    },
-    {
-      "id": "mon3-liveed-svc",
-      "name": "LIVEED.SVC",
-      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
-      "files": [
-        {
-          "name": "LIVEED.SVC",
-          "url": "files/LIVEED.SVC",
-          "drive": "MON3",
-          "bytes": 13044,
-          "sha256": "fb62ff0e65091b02fe2c82d60cbb04163b96a6b91e2aa051dee0d193279b795f"
-        }
-      ]
-    },
-    {
-      "id": "mon3-livedsk-svc",
-      "name": "LIVEDSK.SVC",
-      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
-      "files": [
-        {
-          "name": "LIVEDSK.SVC",
-          "url": "files/LIVEDSK.SVC",
-          "drive": "MON3",
-          "bytes": 11375,
-          "sha256": "5d1f9a1433938c6548608adbb616e454b801a58dc84ed1979cadaec9861e02d0"
-        }
-      ]
-    },
-    {
-      "id": "mon3-livedbg-hlp",
-      "name": "LIVEDBG.HLP",
-      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
-      "files": [
-        {
-          "name": "LIVEDBG.HLP",
-          "url": "files/LIVEDBG.HLP",
-          "drive": "MON3",
-          "bytes": 6528,
-          "sha256": "caee4eca67ba34876c0de7fa9d82525b2e8c9adfd92fc8643c518b30e4cd8efe"
-        }
-      ]
-    },
-    {
-      "id": "mon3-mon3-svc",
-      "name": "MON3.SVC",
-      "description": "MON-3 compatibility service for MRUN",
-      "files": [
-        {
-          "name": "MON3.SVC",
-          "url": "files/MON3.SVC",
-          "drive": "MON3",
-          "bytes": 3093,
-          "sha256": "9368be525c91208cfe20364a4bd4e848082cd61d606ad69c796e951ed65f0058"
-        }
-      ]
-    },
-    {
-      "id": "mon3-mrun-com",
-      "name": "MRUN.COM",
-      "description": "Run MON-3 BIN or Intel HEX files using the installed MON3.SVC",
-      "files": [
-        {
-          "name": "MRUN.COM",
-          "url": "files/MRUN.COM",
-          "drive": "MON3",
-          "bytes": 630,
-          "sha256": "ac74f36b81f9a96d1e5840bb0042403394e812f335ba256250342243fb54a1ea"
-        }
-      ]
-    },
-    {
-      "id": "mon3-snake9-asm",
-      "name": "SNAKE9.ASM",
-      "description": "Tutankhamen's Snake source: TAS SNAKE9 SNAKE9.BIN rebuilds the game",
-      "files": [
-        {
-          "name": "SNAKE9.ASM",
-          "url": "files/SNAKE9.ASM",
-          "drive": "MON3",
-          "bytes": 97956,
-          "sha256": "9528ea653fc615f1975a31489b427fc17f9217e033ab8448a64f3d9d9801d887"
-        }
-      ]
-    },
-    {
-      "id": "mon3-snake9-bin",
-      "name": "SNAKE9.BIN",
-      "description": "Tutankhamen's Snake for MON-3 on the 8×8 RGB matrix",
-      "files": [
-        {
-          "name": "SNAKE9.BIN",
-          "url": "files/SNAKE9.BIN",
-          "drive": "MON3",
-          "bytes": 6204,
-          "sha256": "c1fa08cc2e19f13a56b41a484a56d9c9d1876ffa2d9ec4a82cdb780b962c3c5d"
-        }
-      ]
-    },
-    {
-      "id": "mon3-hello3-asm",
-      "name": "HELLO3.ASM",
-      "description": "HELLO3's source: TAS HELLO3 HELLO3.BIN builds it, TED HELLO3.ASM reads it",
-      "files": [
-        {
-          "name": "HELLO3.ASM",
-          "url": "files/HELLO3.ASM",
-          "drive": "MON3",
-          "bytes": 2166,
-          "sha256": "08e5d993162d869a82017fdd9aba201088417f154cc5821e0363b41860026ac8"
-        }
-      ]
-    },
-    {
-      "id": "mon3-m3demo-asm",
-      "name": "M3DEMO.ASM",
-      "description": "MON-3 LCD demo at 5000h",
-      "files": [
-        {
-          "name": "M3DEMO.ASM",
-          "url": "files/M3DEMO.ASM",
-          "drive": "MON3",
-          "bytes": 313,
-          "sha256": "fc930e5757ce8321e624f84a1e8a088e0b074266d0a75b36dbcb845894277c77"
-        }
-      ]
-    },
-    {
-      "id": "games-startup-cmd",
-      "name": "STARTUP.CMD",
-      "description": "the commands run at cold boot",
-      "files": [
-        {
-          "name": "STARTUP.CMD",
-          "url": "files/STARTUP.CMD",
-          "drive": "GAMES",
-          "bytes": 31,
-          "sha256": "018c14bb70b66d09c9ec09a56a19c0d64cbe55f1876e9407668831e24169632e"
-        }
-      ]
-    },
-    {
-      "id": "games-shell-com",
-      "name": "SHELL.COM",
-      "description": "the shell, started by STARTUP.CMD: ! and & lines, COPY, DEL, SERVICES and the rest in no resident pages; EXIT leaves it, A:SHELL.COM starts it again",
-      "files": [
-        {
-          "name": "SHELL.COM",
-          "url": "files/SHELL.COM",
-          "drive": "GAMES",
-          "bytes": 1981,
-          "sha256": "3fce6a8db2493c6a987cfbc1df098f9a067b3df9046cc6b8b2bd8fb7d1b8cc13"
-        }
-      ]
-    },
-    {
-      "id": "games-vdp-svc",
-      "name": "VDP.SVC",
-      "description": "the VDP console, a driver",
-      "files": [
-        {
-          "name": "VDP.SVC",
-          "url": "files/VDP.SVC",
-          "drive": "GAMES",
-          "bytes": 834,
-          "sha256": "02cca0d751f2852cb61098da7504fa265b49c72d4796fb1f9ab16367cfcc1380"
-        }
-      ]
-    },
-    {
-      "id": "games-glcd-svc",
-      "name": "GLCD.SVC",
-      "description": "the GLCD console, a driver",
-      "files": [
-        {
-          "name": "GLCD.SVC",
-          "url": "files/GLCD.SVC",
-          "drive": "GAMES",
-          "bytes": 1003,
-          "sha256": "5272bc9dd5d1e4bad56c75a733220ac9c4433d2d867e990083600e959c6d613e"
-        }
-      ]
-    },
-    {
-      "id": "games-ted-com",
-      "name": "TED.COM",
-      "description": "TED, the editor: TED NAME.ASM or NAME.BAS, ^S save, ^Q quit, ^T B build, ^T R run",
-      "files": [
-        {
-          "name": "TED.COM",
-          "url": "files/TED.COM",
-          "drive": "GAMES",
-          "bytes": 16254,
-          "sha256": "e5351bcb61ed11861b121800d3cafa96c661a27768c75849d8857bde6e2b57ed"
-        }
-      ]
-    },
-    {
-      "id": "games-tc-com",
-      "name": "TC.COM",
-      "description": "Tec Commander: TC, two file panels with copy, move, rename, edit and run",
-      "files": [
-        {
-          "name": "TC.COM",
-          "url": "files/TC.COM",
-          "drive": "GAMES",
-          "bytes": 10421,
-          "sha256": "89b99920a548c694d7e89d2226cce34fd280ef5f4a0e9588fdd55c523121ef58"
-        }
-      ]
-    },
-    {
-      "id": "games-tas-com",
-      "name": "TAS.COM",
-      "description": "TAS, the assembler: TAS NAME, NAME.ASM to NAME.COM and NAME.TBG",
-      "files": [
-        {
-          "name": "TAS.COM",
-          "url": "files/TAS.COM",
-          "drive": "GAMES",
-          "bytes": 13911,
-          "sha256": "d9343acb15d7b90e63702386b25e5c301e3f0a210f741b4dc2948a118e575097"
-        }
-      ]
-    },
-    {
-      "id": "games-live-svc",
-      "name": "LIVE.SVC",
-      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
-      "files": [
-        {
-          "name": "LIVE.SVC",
-          "url": "files/LIVE.SVC",
-          "drive": "GAMES",
-          "bytes": 829,
-          "sha256": "ccff6ae099345266bb65ce45b78d9673bf37615cb731cdb44513bfce0e6eac00"
-        }
-      ]
-    },
-    {
-      "id": "games-livedbg-svc",
-      "name": "LIVEDBG.SVC",
-      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
-      "files": [
-        {
-          "name": "LIVEDBG.SVC",
-          "url": "files/LIVEDBG.SVC",
-          "drive": "GAMES",
-          "bytes": 12612,
-          "sha256": "07e7a580a4de5b4f4592d99010c41a07be19e9620bcc041e78e81e2177659f22"
-        }
-      ]
-    },
-    {
-      "id": "games-liveed-svc",
-      "name": "LIVEED.SVC",
-      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
-      "files": [
-        {
-          "name": "LIVEED.SVC",
-          "url": "files/LIVEED.SVC",
-          "drive": "GAMES",
-          "bytes": 13044,
-          "sha256": "fb62ff0e65091b02fe2c82d60cbb04163b96a6b91e2aa051dee0d193279b795f"
-        }
-      ]
-    },
-    {
-      "id": "games-livedsk-svc",
-      "name": "LIVEDSK.SVC",
-      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
-      "files": [
-        {
-          "name": "LIVEDSK.SVC",
-          "url": "files/LIVEDSK.SVC",
-          "drive": "GAMES",
-          "bytes": 11375,
-          "sha256": "5d1f9a1433938c6548608adbb616e454b801a58dc84ed1979cadaec9861e02d0"
-        }
-      ]
-    },
-    {
-      "id": "games-livedbg-hlp",
-      "name": "LIVEDBG.HLP",
-      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
-      "files": [
-        {
-          "name": "LIVEDBG.HLP",
-          "url": "files/LIVEDBG.HLP",
-          "drive": "GAMES",
-          "bytes": 6528,
-          "sha256": "caee4eca67ba34876c0de7fa9d82525b2e8c9adfd92fc8643c518b30e4cd8efe"
-        }
-      ]
-    },
-    {
-      "id": "games-caverns-com",
-      "name": "CAVERNS.COM",
-      "description": "Caverns, the adventure: CAVERNS to play; TYPE CAVERNS.TXT for instructions",
-      "files": [
-        {
-          "name": "CAVERNS.COM",
-          "url": "files/CAVERNS.COM",
-          "drive": "GAMES",
-          "bytes": 35328,
-          "sha256": "aec3524c415cfc9f15822ae6889257ca40169b7a17d37abf2a9cb3d8ae8d178d"
-        }
-      ]
-    },
-    {
-      "id": "games-caverns-txt",
-      "name": "CAVERNS.TXT",
-      "description": "Playing Caverns and rebuilding it with BAZC",
-      "files": [
-        {
-          "name": "CAVERNS.TXT",
-          "url": "files/CAVERNS.TXT",
-          "drive": "GAMES",
-          "bytes": 4767,
-          "sha256": "d9be488dac28b15f04ddf3ea3701dc2214259cb9be4d099721ae5fa485c1bb72"
-        }
-      ]
-    },
-    {
-      "id": "games-bounce-com",
-      "name": "BOUNCE.COM",
-      "description": "a game with sprites on the VDP: BOUNCE; W/A/S/D or the arrow keys steer, Q quits",
-      "files": [
-        {
-          "name": "BOUNCE.COM",
-          "url": "files/BOUNCE.COM",
-          "drive": "GAMES",
-          "bytes": 14592,
-          "sha256": "9a6189f941d3b38fb41056894bb36fde3188cf4e09c636505ae9d47c508220da"
-        }
-      ]
-    },
-    {
-      "id": "games-life-com",
-      "name": "LIFE.COM",
-      "description": "Conway's Game of Life on the VDP, 32 x 24 cells, four to a tile: LIFE; R starts a new field, Q quits",
-      "files": [
-        {
-          "name": "LIFE.COM",
-          "url": "files/LIFE.COM",
-          "drive": "GAMES",
-          "bytes": 12928,
-          "sha256": "d5eeb6728ec05fdff21a30b424d57d0accd59765d0d629ca9cd816772c14b1be"
-        }
-      ]
-    },
-    {
-      "id": "games-mon3-svc",
-      "name": "MON3.SVC",
-      "description": "MON-3 compatibility service for MRUN",
-      "files": [
-        {
-          "name": "MON3.SVC",
-          "url": "files/MON3.SVC",
-          "drive": "GAMES",
-          "bytes": 3093,
-          "sha256": "9368be525c91208cfe20364a4bd4e848082cd61d606ad69c796e951ed65f0058"
-        }
-      ]
-    },
-    {
-      "id": "games-mrun-com",
-      "name": "MRUN.COM",
-      "description": "Run MON-3 BIN or Intel HEX files using the installed MON3.SVC",
-      "files": [
-        {
-          "name": "MRUN.COM",
-          "url": "files/MRUN.COM",
-          "drive": "GAMES",
-          "bytes": 630,
-          "sha256": "ac74f36b81f9a96d1e5840bb0042403394e812f335ba256250342243fb54a1ea"
-        }
-      ]
-    },
-    {
-      "id": "games-snake9-bin",
-      "name": "SNAKE9.BIN",
-      "description": "Tutankhamen's Snake for MON-3 on the 8×8 RGB matrix",
-      "files": [
-        {
-          "name": "SNAKE9.BIN",
-          "url": "files/SNAKE9.BIN",
-          "drive": "GAMES",
-          "bytes": 6204,
-          "sha256": "c1fa08cc2e19f13a56b41a484a56d9c9d1876ffa2d9ec4a82cdb780b962c3c5d"
+          "bytes": 4764,
+          "sha256": "0a67a20be50761128e03cd7971cfcd4f55660933a2fbbe2119af65b69de4bbd5"
         }
       ]
     }
