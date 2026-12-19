@@ -244,8 +244,8 @@ test("in the page's machine, a native program closes sixteen pages onto A: befor
 });
 
 /**
- * Run W TIMES.BAS on DRIVE, logged there,
- * with TIMES.BAS on that drive: W opens
+ * Run W SAMPLE.ASM on DRIVE, logged there,
+ * with SAMPLE.ASM on that drive: W opens
  * the file named in its tail, sets the
  * DMA to 0200h, writes record 0 at
  * random, waits for a key at BDOS 1 and
@@ -268,14 +268,14 @@ async function recordAtKeyWait(drive) {
   com.set(record, 0x100);
   driveA(image).write("W.COM", com);
   const on = volumeOf(image, drive);
-  if (drive !== "A") on.write("TIMES.BAS", driveA(image).read("TIMES.BAS"));
+  if (drive !== "A") on.write("SAMPLE.ASM", driveA(image).read("SAMPLE.ASM"));
   const m = power(image, "vdp", 40);
   m.runUntilChecked(() => m.ready() && m.screen().some((l) => l.trimEnd() === "A:SYSTEM>"), LIMIT, "the prompt");
   const prompt = new RegExp(`${drive}:[A-Z]+>$`);
   if (drive !== "A") m.command(`${drive}:`, { prompt });
-  const first = () => Array.from(volumeOf(image, drive).read("TIMES.BAS").subarray(0, 128));
-  assert.notDeepEqual(first(), record, "TIMES.BAS's first record before");
-  m.type("W TIMES.BAS\r");
+  const first = () => Array.from(volumeOf(image, drive).read("SAMPLE.ASM").subarray(0, 128));
+  assert.notDeepEqual(first(), record, "SAMPLE.ASM's first record before");
+  m.type("W SAMPLE.ASM\r");
   const fncin = m.sym("FNCIN");
   let entered = false;
   m.runUntil(() => (entered ||= m.pc === fncin, entered && m.waitingForInput()), LIMIT, "the program's BDOS 1");
