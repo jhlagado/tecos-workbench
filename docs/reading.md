@@ -44,8 +44,10 @@ through Tecos's own container and CP/M libraries.
 The machine is [app/src/emulator/emulator.mjs](../app/src/emulator/emulator.mjs):
 one module, one machine, for as long as the application is open. The Emulator
 page's first `attach()` starts the card used last. `insert` checks the card,
-starts its run (which saves it as a new version), prepares it for the chosen
-display and width, loads the ROM and symbols, then creates a `Machine`. The
+starts its run (which saves it as a new version), brings its programs and
+services up to the starter card's, prepares it for the chosen display and
+width, loads the ROM and symbols, then creates a `Machine`. The starter card
+is built from the site's recipe once for each recipe the site serves. The
 frame loop steps that machine and renders its state; it keeps running while
 another page is shown, and `detach()` only lets the page's elements go.
 Lifecycle requests queue in `lifecycle()`, so a slow earlier request cannot

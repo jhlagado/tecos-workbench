@@ -21,6 +21,7 @@ import { bindGuestProfile, GuestCacheObserver } from "@core/guest-cache.mjs";
 import { isText80, renderText80, renderVdp } from "@core/vdp.mjs";
 import { createLcdRenderer } from "@core/lcd.mjs";
 import { beginRun, cardToRun, endRun, provideRunningImage, readImage, saveRun } from "@/cards/store";
+import { starterCard, starterRecipe } from "@/tecos/card";
 import { LIBRARY } from "@/edition";
 
 const CPU_HZ = 4_000_000;
@@ -56,6 +57,7 @@ const state = {
   prepareProblem: null, // Why the card in now couldn't be prepared, as shown.
   machine: null,
   observer: null,
+  starter: null, // { key, card }: the starter card this site serves, built once for each recipe.
   card: null, // The running image.
   run: null, // { id, version, name }: the library card in the machine.
   volumes: [], // The running card's volumes: { index, label, drive }.
@@ -225,16 +227,37 @@ async function loadRom() {
   }
 }
 
+/**
+ * The starter card this site serves, built once for each recipe, or null with
+ * a note if it can't be had. Its recipe is fetched at every power-on, so a
+ * page open across a release builds the new one.
+ */
+async function currentStarter() {
+  try {
+    const recipe = await starterRecipe();
+    const key = JSON.stringify(recipe);
+    if (state.starter?.key !== key) state.starter = { key, card: await starterCard(recipe) };
+    return { starter: state.starter.card, note: null };
+  } catch (error) {
+    return {
+      starter: null,
+      note: `The Workbench couldn't build the current starter card (${error.message}), so this card's programs weren't brought up to date. The next power-on tries again.`,
+    };
+  }
+}
+
 async function powerOnNow(options) {
   const staged = state.card.slice();
-  // LIVE runs independently of the shell. Keep saved cards and their
-  // choice of shell intact. Power on only prepares the display.
+  // Power on brings the card's programs and services up to the starter
+  // card's and sets its display line. Its sources, its own files and its
+  // choice of shell stay as they are.
+  const { starter, note: unfetched } = await currentStarter();
   const loaded = await loadRom();
   // Fence old frame continuations before preparation or publication.
   state.machine = null;
   state.machineGeneration++;
   // Tecos names the VDP board "tms".
-  const prepared = prepareCard(staged, options.display === "vdp" ? "tms" : options.display, options.width);
+  const prepared = prepareCard(staged, options.display === "vdp" ? "tms" : options.display, options.width, starter);
   if (prepared.changed) {
     // Preparation is usable in memory even when browser storage fails.
     await persistence.exclusive(() => {
@@ -269,8 +292,7 @@ async function powerOnNow(options) {
   state.drives = null;
   state.serialSeen = 0;
   appendSerial("\n[power on]\n");
-  const note = prepared.note;
-  for (const words of [prepared.problem, note]) if (words) appendSerial(`[${words}]\n`);
+  for (const words of [prepared.problem, prepared.note, unfetched]) if (words) appendSerial(`[${words}]\n`);
   // Why the card didn't start where it was asked shows on the page, not only on the serial terminal.
   if (state.problem && state.problem === state.prepareProblem) state.problem = null;
   state.prepareProblem = prepared.problem;

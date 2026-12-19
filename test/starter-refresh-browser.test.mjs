@@ -1,0 +1,87 @@
+// A saved card powered on in Chromium gets the starter card's current
+// programs and services: an older TC.COM on every volume that ships it is
+// replaced and a missing LIVEX.COM comes back, while the user's own files, an
+// edited source and LIVE's HELLO project stay as they were. The page builds
+// the starter card from its own starter/ and saves the refreshed card. When
+// the starter card can't be had, the card boots with its own programs and the
+// serial terminal says why. Run npm run tecos first.
+
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { findVolume, parseContainer, volumePayload } from "../tec-os/tools/lib/container.mjs";
+import { CpmVolume } from "../tec-os/tools/lib/cpmfs.mjs";
+import { card, web } from "./lib/page.mjs";
+import { fromTecos } from "./lib/root.mjs";
+import { open, serve } from "./lib/serve.mjs";
+import { prompt, serial, storedImage } from "./lib/workbench.mjs";
+
+const volume = (image, label) => {
+  const v = findVolume(parseContainer(image), label);
+  return new CpmVolume(volumePayload(image, v), v.g);
+};
+const text = (s) => Buffer.from(s.replace(/\n/g, "\r\n") + "\x1a", "latin1");
+const PROGRAMS = ["SYSTEM", "ASM", "BASIC"];
+
+/** The starter card as a user left it: an older TC.COM everywhere, BASIC's LIVEX.COM gone and their own changes on SYSTEM. */
+async function savedCard() {
+  const starter = await card();
+  const image = starter.slice();
+  const tc = volume(starter, "SYSTEM").read("TC.COM");
+  const older = tc.slice(0, tc.length - 1024);
+  for (const label of PROGRAMS) volume(image, label).write("TC.COM", older);
+  volume(image, "BASIC").erase("LIVEX.COM");
+  const system = volume(image, "SYSTEM");
+  system.write("SAMPLE.ASM", Buffer.concat([Buffer.from("; my change\r\n", "latin1"), Buffer.from(system.read("SAMPLE.ASM"))]));
+  const sample = system.read("SAMPLE.ASM");
+  system.write("HELLO.COM", Uint8Array.of(0xc9));
+  system.write("MINE.COM", Uint8Array.of(0xc9));
+  volume(image, "WORK").write("NOTES.TXT", text("mine\n"));
+  return { starter, image, tc, older, sample };
+}
+
+async function browse(t) {
+  web();
+  const { chromium } = fromTecos("playwright");
+  const server = await serve();
+  t.after(() => server.close());
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  return { browser, url: `http://127.0.0.1:${server.address().port}/` };
+}
+
+const saved = (page) => page.waitForFunction(() => document.querySelector("[data-testid=saving]")?.textContent === "Saved", null, { timeout: 60_000 });
+
+test("power-on brings a saved card's programs up to the starter card's and keeps the user's files and edited sources", { timeout: 180_000 }, async (t) => {
+  const { browser, url } = await browse(t);
+  const { starter, image, tc, sample } = await savedCard();
+  const { context, page, errors, id } = await open(browser, url, image, "vdp", "40");
+  await prompt(page);
+  await saved(page);
+  const stored = await storedImage(page, id);
+  for (const label of PROGRAMS) assert.deepEqual(volume(stored, label).read("TC.COM"), tc, `${label}:TC.COM is the starter card's`);
+  assert.deepEqual(volume(stored, "BASIC").read("LIVEX.COM"), volume(starter, "BASIC").read("LIVEX.COM"), "BASIC:LIVEX.COM is back");
+  const system = volume(stored, "SYSTEM");
+  assert.deepEqual(system.read("SAMPLE.ASM"), sample, "the edited source stays");
+  assert.deepEqual(system.read("HELLO.COM").slice(0, 1), Uint8Array.of(0xc9), "LIVE's HELLO project stays");
+  assert.ok(system.find("MINE.COM"), "the user's program stays");
+  assert.ok(volume(stored, "WORK").find("NOTES.TXT"), "the user's file stays");
+  assert.doesNotMatch(await serial(page), /starter card|update /, "nothing to report");
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test("a card whose starter card can't be fetched boots with its own programs, and the serial terminal says why", { timeout: 180_000 }, async (t) => {
+  const { browser, url } = await browse(t);
+  const { image, older } = await savedCard();
+  const setup = (context) => context.route(/\/starter\/recipe\.json$/, (r) => r.fulfill({ status: 503 }));
+  const { context, page, errors, id } = await open(browser, url, image, "vdp", "40", { setup });
+  await prompt(page);
+  await page.waitForFunction(() => /couldn't build the current starter card/.test(document.querySelector("[data-testid=serial]")?.textContent ?? ""));
+  assert.match(await serial(page), /starter\/recipe\.json: 503/, "the reason");
+  await saved(page);
+  const stored = await storedImage(page, id);
+  for (const label of PROGRAMS) assert.deepEqual(volume(stored, label).read("TC.COM"), older, `${label}:TC.COM is the card's own`);
+  assert.equal(volume(stored, "BASIC").find("LIVEX.COM"), undefined);
+  assert.deepEqual(errors, []);
+  await context.close();
+});

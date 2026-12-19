@@ -118,6 +118,46 @@ test("a card whose power-on fails goes back to the library", async () => {
   assert.match(h.emulator.snapshot().problem, /preparation failed/);
 });
 
+// ---- The starter card's programs
+
+test("power-on hands preparation the starter card, built once for each recipe the site serves", async () => {
+  const starters = [];
+  const handed = [];
+  let recipe = { revision: "47" };
+  const h = await running({
+    starterRecipe: async () => recipe,
+    starterCard: async (r) => (starters.push(r.revision), { revision: r.revision }),
+    prepareCard: (_bytes, _display, _width, starter) => (handed.push(starter?.revision), { changed: false, problem: null, note: null }),
+  });
+  await h.emulator.powerCycle();
+  await h.emulator.insert("b");
+  assert.deepEqual(starters, ["47"], "built once");
+  assert.deepEqual(handed, ["47", "47", "47"], "and handed to every power-on");
+  recipe = { revision: "48" };
+  await h.emulator.powerCycle();
+  assert.deepEqual(starters, ["47", "48"], "a new release's recipe builds its card");
+  assert.deepEqual(handed.at(-1), "48");
+});
+
+test("a starter card that can't be built leaves the card's programs to it, says why on the serial terminal and tries again at the next power-on", async () => {
+  let fail = true;
+  const handed = [];
+  const h = await running({
+    starterRecipe: async () => {
+      if (fail) throw new Error("starter/recipe.json: 503");
+      return { revision: "47" };
+    },
+    starterCard: async (r) => ({ revision: r.revision }),
+    prepareCard: (_bytes, _display, _width, starter) => (handed.push(starter), { changed: false, problem: null, note: null }),
+  });
+  assert.deepEqual(handed, [null], "the display alone");
+  assert.equal(h.emulator.snapshot().power, "on", "the card still starts");
+  assert.match(h.state.serialText, /\[The Workbench couldn't build the current starter card \(starter\/recipe\.json: 503\), so this card's programs weren't brought up to date\. The next power-on tries again\.\]/);
+  fail = false;
+  await h.emulator.powerCycle();
+  assert.deepEqual(handed.at(-1), { revision: "47" });
+});
+
 // ---- The run loop
 
 test("a frame doesn't step a machine during a lifecycle turn or while paused, and stops when the machine is replaced", async () => {

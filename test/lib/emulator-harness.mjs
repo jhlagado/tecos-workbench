@@ -31,8 +31,7 @@ const STUBS = {
     export const starterRecipe = (...a) => globalThis.__harness.starterRecipe(...a);`,
   "@tecos/host/machine.mjs": `export class Machine { constructor(options) { return globalThis.__harness.createMachine(options); } }
     export const symbolsFromD8 = (d8) => new Map(d8.symbols.map((s) => [s.name, s.address]));`,
-  "@tecos/host/card.mjs": `export const needsStarter = (...a) => globalThis.__harness.needsStarter(...a);
-    export const prepareCard = (...a) => globalThis.__harness.prepareCard(...a);`,
+  "@tecos/host/card.mjs": `export const prepareCard = (...a) => globalThis.__harness.prepareCard(...a);`,
   "@core/guest-cache.mjs": `export const bindGuestProfile = async () => null;
     export class GuestCacheObserver { constructor(...a) { return globalThis.__harness.observer(...a); } }`,
   "@core/keys.mjs": `export const keyInput = () => false; export const keyText = () => ""; export const pumpKeys = () => {};
@@ -144,8 +143,9 @@ export function stubLibrary(cards, { save = async () => {}, read = async (id) =>
 
 /**
  * A fresh copy of the emulator module. OVERRIDES replace the stand-ins:
- * store, createMachine, prepareCard, needsStarter, starterRecipe, starterCard,
- * observer, localStorage. Gives the module's exports, its internals, and the timers it
+ * store, createMachine, prepareCard, starterRecipe, starterCard, observer,
+ * localStorage. By default there is no starter card: power-on prepares the
+ * card's display alone. Gives the module's exports, its internals, and the timers it
  * set: intervals, by function, and animation frames, which don't run on their own.
  */
 export async function emulatorHarness(overrides = {}) {
@@ -157,11 +157,8 @@ export async function emulatorHarness(overrides = {}) {
     store: stubLibrary({}),
     createMachine: stubMachine,
     prepareCard: () => ({ changed: false, problem: null, note: null }),
-    needsStarter: () => false,
     starterRecipe: async () => null,
-    starterCard: async () => {
-      throw new Error("no starter card in this test");
-    },
+    starterCard: async () => null,
     observer: (machine, _binding, _profile, image) => ({ machine, image, beforeStep() {}, afterStep() {}, reset() {}, invalidate() {}, status: () => ({ supported: false }) }),
     localStorage: {
       getItem: (key) => stored.get(key) ?? null,
