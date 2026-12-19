@@ -25,6 +25,8 @@ import { starterCard, starterRecipe } from "@/tecos/card";
 import { LIBRARY } from "@/edition";
 
 const CPU_HZ = 4_000_000;
+// How long power-on waits for the starter card, its recipe and every file.
+const STARTER_MS = 15_000;
 const PREFIX = LIBRARY;
 const memoryProfile = { ram96: false, windowRam: true, mains: 2, expands: 2 };
 
@@ -55,6 +57,7 @@ const state = {
   console: null, // The display Tecos's console is on: "lcd", "glcd" or "vdp".
   consoleSeen: null, // The display read last, and since when: { display, since }.
   prepareProblem: null, // Why the card in now couldn't be prepared, as shown.
+  unsaved: null, // Why the card in now stays in: it isn't saved, as shown.
   machine: null,
   observer: null,
   starter: null, // { key, card }: the starter card this site serves, built once for each recipe.
@@ -183,7 +186,11 @@ const persistence = new Persistence({
     if (!run) throw new Error("no card in the emulator");
     return saveRun(run.id, run.version, image);
   },
-  changed: () => publish(),
+  changed: () => {
+    // The card kept in for want of a save may go once its changes are saved.
+    if (state.problem && state.problem === state.unsaved && libraryHasCard()) state.problem = state.unsaved = null;
+    publish();
+  },
 });
 let turn = Promise.resolve();
 
@@ -229,20 +236,37 @@ async function loadRom() {
 
 /**
  * The starter card this site serves, built once for each recipe, or null with
- * a note if it can't be had. Its recipe is fetched at every power-on, so a
- * page open across a release builds the new one.
+ * a note if it can't be had within STARTER_MS. Its recipe is fetched at every
+ * power-on, so a page open across a release builds the new one. A build past
+ * the deadline is abandoned: its downloads are aborted, and whatever it
+ * finishes with is never kept or used.
  */
 async function currentStarter() {
-  try {
-    const recipe = await starterRecipe();
+  const abort = new AbortController();
+  let timer;
+  const deadline = new Promise((_, fail) => {
+    timer = setTimeout(() => {
+      const error = new Error(`it took longer than ${STARTER_MS / 1000} seconds`);
+      abort.abort(error);
+      fail(error);
+    }, STARTER_MS);
+  });
+  const build = (async () => {
+    const recipe = await starterRecipe(abort.signal);
     const key = JSON.stringify(recipe);
-    if (state.starter?.key !== key) state.starter = { key, card: await starterCard(recipe) };
+    return state.starter?.key === key ? state.starter : { key, card: await starterCard(recipe, abort.signal) };
+  })();
+  build.catch(() => {}); // A build that loses the race fails or finishes unheard.
+  try {
+    state.starter = await Promise.race([build, deadline]);
     return { starter: state.starter.card, note: null };
   } catch (error) {
     return {
       starter: null,
       note: `The Workbench couldn't build the current starter card (${error.message}), so this card's programs weren't brought up to date. The next power-on tries again.`,
     };
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -300,16 +324,37 @@ async function powerOnNow(options) {
   render(machine);
 }
 
-/** Save what the machine has written, then let the card go. */
+/** Why the running card can't be let go: its last changes aren't saved. */
+class Unsaved extends Error {}
+
+/** Whether the library holds the running card's last change. */
+const libraryHasCard = () => persistence.matches(persistence.completed) && !persistence.status().failure;
+
+/** Say why the card stays in, until a save lets it go. */
+function unsaved(error) {
+  state.unsaved = error.message;
+  problem(error.message);
+}
+
+/**
+ * Save what the machine has written, then let the card go. A card whose
+ * changes can't be saved stays in, running, and the page says why: letting
+ * it go would lose them. It goes once a save succeeds.
+ */
 async function powerOffNow() {
+  if (state.run) {
+    await persistence.autosave();
+    // Saved in the library: the image's last change is stored. (status().saved
+    // also waits for this lifecycle turn to end.)
+    if (!libraryHasCard()) {
+      throw new Unsaved(`${state.run.name} isn't saved in this browser (${persistence.status().failure ?? "its last changes are still to save"}), so it stays in the emulator until it is. Export image keeps a copy.`);
+    }
+  }
   state.machine = null;
   state.observer = null;
   state.machineGeneration++;
   if (state.run) {
-    await persistence.autosave();
-    const saved = persistence.status().saved;
     endRun(state.run.id);
-    if (!saved) problem(`${state.run.name} was powered off before its last changes were saved: ${persistence.status().failure ?? "browser storage failed"}`);
     appendSerial("\n[power off]\n");
   }
   state.run = null;
@@ -348,12 +393,12 @@ export function insert(id = null) {
       throw error;
     }
     startLoop();
-  }).catch((error) => problem(`The card couldn't be started: ${error.message}`));
+  }).catch((error) => (error instanceof Unsaved ? unsaved(error) : problem(`The card couldn't be started: ${error.message}`)));
 }
 
 /** Power off and let the card go back to the library. */
 export function powerOff() {
-  return lifecycle(powerOffNow).catch((error) => problem(`Power off failed: ${error.message}`));
+  return lifecycle(powerOffNow).catch((error) => (error instanceof Unsaved ? unsaved(error) : problem(`Power off failed: ${error.message}`)));
 }
 
 /** Start the card used last, unless a card is in already or on its way. */

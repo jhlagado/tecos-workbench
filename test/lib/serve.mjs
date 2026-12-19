@@ -16,12 +16,19 @@ export const PLANTED = { id: "planted", name: "Planted card" };
 
 /**
  * Serve app/dist at 127.0.0.1 on the port returned by server.address().port.
- * SEEDIMAGE, if given, is served once at /planted.img.
+ * SEEDIMAGE, if given, is served once at /planted.img. STALL, if given, names
+ * the paths whose response sends its headers and a first byte and then never
+ * finishes; server.closeAllConnections() ends them.
  */
 export function serve(options = {}) {
-  const { directory = DIST, seedImage: seed = null } = typeof options === "string" ? { directory: options } : options;
+  const { directory = DIST, seedImage: seed = null, stall = () => false } = typeof options === "string" ? { directory: options } : options;
   let seedImage = seed;
   const server = createServer(async (req, res) => {
+    if (stall(new URL(req.url, "http://x").pathname)) {
+      res.writeHead(200, { "content-type": "application/octet-stream", "content-length": 1 << 20 });
+      res.write(Buffer.of(0));
+      return;
+    }
     if (req.url === "/__test_setup__") {
       res.writeHead(200, { "content-type": "text/html" });
       res.end("<!doctype html><title>Test setup</title>");

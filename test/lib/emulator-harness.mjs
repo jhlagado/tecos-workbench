@@ -144,7 +144,7 @@ export function stubLibrary(cards, { save = async () => {}, read = async (id) =>
 /**
  * A fresh copy of the emulator module. OVERRIDES replace the stand-ins:
  * store, createMachine, prepareCard, starterRecipe, starterCard, observer,
- * localStorage. By default there is no starter card: power-on prepares the
+ * localStorage, setTimeout and clearTimeout. By default there is no starter card: power-on prepares the
  * card's display alone. Gives the module's exports, its internals, and the timers it
  * set: intervals, by function, and animation frames, which don't run on their own.
  */
@@ -159,6 +159,8 @@ export async function emulatorHarness(overrides = {}) {
     prepareCard: () => ({ changed: false, problem: null, note: null }),
     starterRecipe: async () => null,
     starterCard: async () => null,
+    setTimeout: (fn, ms) => setTimeout(fn, ms),
+    clearTimeout: (id) => clearTimeout(id),
     observer: (machine, _binding, _profile, image) => ({ machine, image, beforeStep() {}, afterStep() {}, reset() {}, invalidate() {}, status: () => ({ supported: false }) }),
     localStorage: {
       getItem: (key) => stored.get(key) ?? null,
@@ -171,8 +173,8 @@ export async function emulatorHarness(overrides = {}) {
     console,
     performance: { now: () => 0 },
     setInterval: (fn) => intervals.push(fn),
-    setTimeout,
-    clearTimeout,
+    setTimeout: (...a) => harness.setTimeout(...a),
+    clearTimeout: (...a) => harness.clearTimeout(...a),
     requestAnimationFrame: (fn) => frames.push(fn),
     Worker: class {},
     Blob,
@@ -187,6 +189,7 @@ export async function emulatorHarness(overrides = {}) {
       return harness.localStorage;
     },
     Uint8Array,
+    AbortController,
     ArrayBuffer,
     Error,
     Promise,

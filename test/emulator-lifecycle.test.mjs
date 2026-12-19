@@ -158,6 +158,64 @@ test("a starter card that can't be built leaves the card's programs to it, says 
   assert.deepEqual(handed.at(-1), { revision: "47" });
 });
 
+test("a starter card past its deadline is abandoned: the card boots with its own programs, a card switch works, and the late build is never used", async () => {
+  const deadlines = [];
+  const builds = [];
+  const handed = [];
+  const store = stubLibrary({ a: card(), b: card() });
+  const h = await emulatorHarness({
+    store,
+    setTimeout: (fn, ms) => (deadlines.push({ fn, ms }), deadlines.length),
+    clearTimeout: () => {},
+    starterRecipe: async () => ({ revision: "47" }),
+    // Each build stalls until the test finishes it.
+    starterCard: (_recipe, signal) => new Promise((resolve) => builds.push({ resolve, signal })),
+    prepareCard: (_bytes, _display, _width, starter) => (handed.push(starter), { changed: false, problem: null, note: null }),
+  });
+  const state = h.internals.state;
+  const first = h.emulator.insert("a");
+  await tick();
+  assert.equal(deadlines.length, 1);
+  assert.equal(deadlines[0].ms, 15_000, "fifteen seconds for the whole starter card");
+  deadlines[0].fn();
+  await first;
+  assert.equal(h.emulator.snapshot().power, "on", "the machine starts");
+  assert.deepEqual(handed, [null], "with the card's own programs");
+  assert.ok(builds[0].signal.aborted, "the stalled downloads are aborted");
+  assert.match(state.serialText, /\[The Workbench couldn't build the current starter card \(it took longer than 15 seconds\)/);
+  builds[0].resolve({ revision: "late" });
+  await tick();
+  assert.equal(state.starter, null, "the late build isn't kept");
+  const second = h.emulator.insert("b");
+  await tick();
+  deadlines[1].fn();
+  await second;
+  assert.equal(state.run.id, "b", "the card switch works");
+  assert.deepEqual(handed, [null, null], "and the late build is never handed to preparation");
+});
+
+test("a preparation that changes the card publishes the prepared bytes to the machine and to the next save", async () => {
+  const starter = { revision: "47" };
+  const h = await running({
+    starterRecipe: async () => ({ revision: "47" }),
+    starterCard: async () => starter,
+    prepareCard: (bytes, _display, _width, given) => {
+      assert.equal(given, starter);
+      fs(bytes).write("TC.COM", Uint8Array.of(0xc9, 2));
+      return { changed: true, problem: null, note: null };
+    },
+  });
+  const image = h.state.card;
+  assert.equal(h.state.machine.options.sdImage, image, "the machine runs the card's own image");
+  assert.deepEqual(fs(image).read("TC.COM").subarray(0, 2), Uint8Array.of(0xc9, 2), "holding the refreshed bytes");
+  assert.equal(h.persistence.status().saved, false, "a change to save");
+  await h.autosave();
+  const saved = h.store.saves.at(-1);
+  assert.equal(saved.id, "a");
+  assert.deepEqual(fs(saved.image).read("TC.COM").subarray(0, 2), Uint8Array.of(0xc9, 2), "the save has the refreshed bytes");
+  assert.equal(h.persistence.status().saved, true);
+});
+
 // ---- The run loop
 
 test("a frame doesn't step a machine during a lifecycle turn or while paused, and stops when the machine is replaced", async () => {
@@ -519,6 +577,40 @@ test("the card is saved one save at a time, and after three failures the page sa
   h.persistence.dirty();
   await h.autosave();
   assert.equal(h.emulator.snapshot().saving, "Saved", "saved once storage works");
+});
+
+test("a card whose changes can't be saved stays in on Change card and Power off, with its bytes and the warning, until a save lets it go", async () => {
+  let fail = false;
+  const h = await running({
+    save: async () => {
+      if (fail) throw new Error("quota exceeded");
+    },
+  });
+  const machine = h.state.machine;
+  fs(h.state.card).write("MINE.TXT", Uint8Array.of(65));
+  fail = true;
+  h.persistence.dirty();
+  await h.autosave();
+  const kept = h.state.card.slice();
+  const refusal = /^Card a isn't saved in this browser \(quota exceeded\), so it stays in the emulator until it is\. Export image keeps a copy\.$/;
+  for (const leave of [() => h.emulator.insert("b"), () => h.emulator.powerOff()]) {
+    await leave();
+    assert.equal(h.state.run.id, "a", "the card stays in");
+    assert.equal(h.state.machine, machine, "still running");
+    assert.deepEqual(h.state.card, kept, "with its unsaved bytes");
+    assert.equal(h.store.running, "a");
+    assert.match(h.emulator.snapshot().problem, refusal);
+    assert.match(h.emulator.snapshot().saveFailure, /quota exceeded/, "the save's warning stays");
+  }
+  fail = false;
+  await h.autosave();
+  assert.equal(h.emulator.snapshot().problem, null, "a save clears the refusal");
+  assert.ok(fs(h.store.saves.at(-1).image).find("MINE.TXT"), "the change is in the library");
+  await h.emulator.insert("b");
+  assert.equal(h.state.run.id, "b", "and the card can go");
+  await h.emulator.powerOff();
+  assert.equal(h.emulator.snapshot().card, null);
+  assert.equal(h.emulator.snapshot().problem, null, "a saved card powers off with nothing to say");
 });
 
 test("a change made during an autosave is saved after it, so the library ends with the change", async () => {

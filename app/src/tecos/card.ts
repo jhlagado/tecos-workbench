@@ -123,19 +123,25 @@ export function blankCard() {
   ]);
 }
 
-async function starterFetch(path: string) {
-  const response = await fetch(`starter/${path}`, { cache: "no-cache" });
+async function starterFetch(path: string, signal?: AbortSignal) {
+  const response = await fetch(`starter/${path}`, { cache: "no-cache", signal });
   if (!response.ok) throw new Error(`starter/${path}: ${response.status}`);
   return response;
 }
 
-/** The starter card's recipe, which the build places under starter/: its files' names and SHA-256s, no bytes. */
-export async function starterRecipe(): Promise<unknown> {
-  return (await starterFetch("recipe.json")).json();
+/**
+ * The starter card's recipe, which the build places under starter/: its files'
+ * names and SHA-256s, no bytes. SIGNAL, if given, abandons the download.
+ */
+export async function starterRecipe(signal?: AbortSignal): Promise<unknown> {
+  return (await starterFetch("recipe.json", signal)).json();
 }
 
-/** The starter card, built from Tecos's recipe (RECIPE, or the build's) and files under starter/. */
-export async function starterCard(recipe?: unknown) {
-  const source = recipe ?? (await starterRecipe());
-  return buildRecipe(source, async (url) => new Uint8Array(await (await starterFetch(url)).arrayBuffer()));
+/**
+ * The starter card, built from Tecos's recipe (RECIPE, or the build's) and
+ * files under starter/. SIGNAL, if given, abandons the downloads.
+ */
+export async function starterCard(recipe?: unknown, signal?: AbortSignal) {
+  const source = recipe ?? (await starterRecipe(signal));
+  return buildRecipe(source, async (url) => new Uint8Array(await (await starterFetch(url, signal)).arrayBuffer()));
 }
