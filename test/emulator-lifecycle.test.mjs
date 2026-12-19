@@ -385,10 +385,10 @@ test("a width saved as 32, 40 or 80 is kept; anything else, or none, starts at 4
   for (const width of ["32", "40", "80"]) assert.equal((await startup({ width })).width, width);
 });
 
-test("a display saved as lcd, glcd or vdp is kept, with its own width; anything else starts on the LCD, the ROM's console", async () => {
+test("a display saved as lcd, glcd or vdp is kept, with its own width; anything else starts on the VDP, every edition's first display", async () => {
   for (const display of [null, "", "VDP", "GLCD", "LCD", "vdp ", " glcd", "garbage", "40"]) {
     const s = await startup(display === null ? {} : { display });
-    assert.equal(s.display, "lcd", String(display));
+    assert.equal(s.display, "vdp", String(display));
     assert.equal(s.width, "40");
   }
   for (const display of ["lcd", "vdp", "glcd"])
@@ -403,9 +403,9 @@ test("a display saved as tms, the VDP's earlier name, is the VDP", async () => {
   assert.deepEqual([s.display, s.width], ["vdp", "80"]);
 });
 
-test("storage that can't be read starts on the LCD, with the VDP at 40 columns", async () => {
+test("storage that can't be read starts on the VDP at 40 columns", async () => {
   const s = await startup({ display: "vdp", width: "80" }, { readFails: true });
-  assert.deepEqual([s.display, s.width], ["lcd", "40"]);
+  assert.deepEqual([s.display, s.width], ["vdp", "40"]);
 });
 
 test("each width chosen is kept for the next visit and prepares the card, even when storage can't keep it", async () => {
