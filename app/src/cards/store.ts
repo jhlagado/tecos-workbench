@@ -223,10 +223,15 @@ export function endRun(id: string) {
   if (library.running === id) set({ running: null });
 }
 
+// The starter card being made for the card to run: one at a time, so callers
+// that find the library empty together share it.
+let starterToRun: Promise<Card> | null = null;
+
 /**
  * The card the emulator would start with: the one used last, or a new starter
- * card. On a first visit that is the visit's own starter card, or why it
- * couldn't be made, rather than a second build at once.
+ * card, one for every caller waiting on it. On a first visit that is the
+ * visit's own starter card, or why it couldn't be made, rather than a second
+ * build at once.
  */
 export async function cardToRun() {
   await (loading ??= load());
@@ -234,7 +239,9 @@ export async function cardToRun() {
   if (last) return last;
   const first = firstStarter;
   firstStarter = null;
-  return await (first ?? newStarterCard());
+  if (first) return await first;
+  starterToRun ??= newStarterCard().finally(() => (starterToRun = null));
+  return await starterToRun;
 }
 
 // The emulator's bytes for the card it runs, which can be ahead of the last
