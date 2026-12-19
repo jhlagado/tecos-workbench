@@ -54,7 +54,7 @@ and leaves a brief ghost as it scrolls.
 The VDP starts at 40 columns. `CON VDP 32`, `CON VDP 40` and `CON VDP 80` set
 its width, and the next power-on keeps it.
 
-The Tecos ROM (ABI 6.8) runs `STARTUP.CMD`, scripts and command chains.
+The Tecos ROM (ABI 6.10) runs `STARTUP.CMD`, scripts and command chains.
 On a new starter, `SHELL.COM` provides the prompt and file commands.
 Try `DIR` or `DIR /W` to list files. Programs can use the shell's memory
 while they run. When they finish, Tecos reloads the shell. Type `EXIT`

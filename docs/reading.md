@@ -7,7 +7,7 @@ machine, card and file-system libraries are in the `tec-os/` submodule.
 ## 1. Establish the version
 
 The gitlink at `tec-os/` selects the ROM, machine and starter together.
-The ROM (ABI 6.8) runs STARTUP.CMD, command chains, services and COM files.
+The ROM (ABI 6.10) runs STARTUP.CMD, command chains, services and COM files.
 On new starters SHELL.COM supplies the interactive prompt and file commands.
 LIVE.SVC runs independently of the shell, using the resident loader for its
 editor, debugger and disk services. See [Workbench with LIVE](live-starters.md)

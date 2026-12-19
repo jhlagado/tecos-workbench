@@ -397,7 +397,7 @@ try {
     await role("region", "Files").getByRole("heading", { name: /^SYSTEM/ }).waitFor();
     const system = await files();
     for (const name of ["SHELL.COM", "STARTUP.CMD", "TAS.COM", "LIVE.SVC", "HELLO.COM", "HELLO.TBG"]) expect(system.includes(name), true, name);
-    for (const name of ["SHELL.SVC", "TBUG.SVC", "TEA.COM"]) expect(system.includes(name), false, name);
+    for (const name of ["TBUG.SVC", "TEA.COM"]) expect(system.includes(name), false, name);
   });
 
   await check("choosing a volume shows its files", async () => {

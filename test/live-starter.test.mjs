@@ -39,14 +39,11 @@ test("the page builds the pinned Tecos image: four volumes, one core with LIVE a
 
 test("display changes keep the saved shell choice, startup chain and project", async () => {
   const starter = await card();
-  for (const shell of ["SHELL.COM", "SHELL.SVC", ""]) {
+  // SHELL.COM, or the bare prompt of a card without it.
+  for (const shell of ["SHELL.COM", ""]) {
     const image = starter.slice();
     const a = volume(image, "A");
-    // Only the directory entry matters for a saved card's display selection.
-    if (shell !== "SHELL.COM") {
-      a.erase("SHELL.COM");
-      a.write("SHELL.SVC", Uint8Array.of(0));
-    }
+    if (!shell) a.erase("SHELL.COM");
     const chain = ["ECHO Boot &CON VDP 80!ECHO Ready", "! &ECHO blocked"];
     a.write("STARTUP.CMD", Buffer.from([shell, "CON VDP 80", ...chain, "\x1a"].filter(Boolean).join("\r\n")));
     const project = a.read("HELLO.TBG");

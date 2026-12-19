@@ -18,7 +18,7 @@ drivers, SHELL.COM, TAS, TED, TC, MON3.SVC and MRUN.
 The shell starts automatically. Type `DIR /W` for a wide listing, `EXIT`
 to leave the shell and `SHELL.COM` to restart it. LIVE runs from either
 prompt. Changing display keeps the saved shell choice, including a bare
-prompt or an explicit SHELL.SVC line on earlier cards.
+prompt.
 
 SYSTEM carries HELLO and SAMPLE.ASM. On SYSTEM type `LIVEX HELLO` to
 export HELLO.ASM. ASM has the assembly and MON-3 examples as source.
