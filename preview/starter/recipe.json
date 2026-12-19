@@ -58,8 +58,8 @@
           "name": "SHELL.COM",
           "url": "files/SHELL.COM",
           "drive": "SYSTEM",
-          "bytes": 2304,
-          "sha256": "9bdad2772854d3819ea37f0c2971dd3fd1fc0ee6d3ea8d0be45427a931fdbb86"
+          "bytes": 1981,
+          "sha256": "3fce6a8db2493c6a987cfbc1df098f9a067b3df9046cc6b8b2bd8fb7d1b8cc13"
         }
       ]
     },
@@ -100,8 +100,8 @@
           "name": "TED.COM",
           "url": "files/TED.COM",
           "drive": "SYSTEM",
-          "bytes": 16208,
-          "sha256": "18c247a308982fa0d9b2bf673fb18a43357cd65a54798995f03b7c7da63ec836"
+          "bytes": 16254,
+          "sha256": "e5351bcb61ed11861b121800d3cafa96c661a27768c75849d8857bde6e2b57ed"
         }
       ]
     },
@@ -114,8 +114,8 @@
           "name": "TC.COM",
           "url": "files/TC.COM",
           "drive": "SYSTEM",
-          "bytes": 9281,
-          "sha256": "756a9e3ee5b6daae73963872204a00cd5e5fd7dc9e7433746f090b8e071a4a1b"
+          "bytes": 10312,
+          "sha256": "c379a90f056a84fe529d381900dbd32ff5993c6653a53daab61b28620f419a1e"
         }
       ]
     },
@@ -380,8 +380,8 @@
           "name": "SHELL.COM",
           "url": "files/SHELL.COM",
           "drive": "ASM",
-          "bytes": 2304,
-          "sha256": "9bdad2772854d3819ea37f0c2971dd3fd1fc0ee6d3ea8d0be45427a931fdbb86"
+          "bytes": 1981,
+          "sha256": "3fce6a8db2493c6a987cfbc1df098f9a067b3df9046cc6b8b2bd8fb7d1b8cc13"
         }
       ]
     },
@@ -422,8 +422,8 @@
           "name": "TED.COM",
           "url": "files/TED.COM",
           "drive": "ASM",
-          "bytes": 16208,
-          "sha256": "18c247a308982fa0d9b2bf673fb18a43357cd65a54798995f03b7c7da63ec836"
+          "bytes": 16254,
+          "sha256": "e5351bcb61ed11861b121800d3cafa96c661a27768c75849d8857bde6e2b57ed"
         }
       ]
     },
@@ -436,8 +436,8 @@
           "name": "TC.COM",
           "url": "files/TC.COM",
           "drive": "ASM",
-          "bytes": 9281,
-          "sha256": "756a9e3ee5b6daae73963872204a00cd5e5fd7dc9e7433746f090b8e071a4a1b"
+          "bytes": 10312,
+          "sha256": "c379a90f056a84fe529d381900dbd32ff5993c6653a53daab61b28620f419a1e"
         }
       ]
     },
@@ -646,8 +646,8 @@
           "name": "SHELL.COM",
           "url": "files/SHELL.COM",
           "drive": "BASIC",
-          "bytes": 2304,
-          "sha256": "9bdad2772854d3819ea37f0c2971dd3fd1fc0ee6d3ea8d0be45427a931fdbb86"
+          "bytes": 1981,
+          "sha256": "3fce6a8db2493c6a987cfbc1df098f9a067b3df9046cc6b8b2bd8fb7d1b8cc13"
         }
       ]
     },
@@ -688,8 +688,8 @@
           "name": "TED.COM",
           "url": "files/TED.COM",
           "drive": "BASIC",
-          "bytes": 16208,
-          "sha256": "18c247a308982fa0d9b2bf673fb18a43357cd65a54798995f03b7c7da63ec836"
+          "bytes": 16254,
+          "sha256": "e5351bcb61ed11861b121800d3cafa96c661a27768c75849d8857bde6e2b57ed"
         }
       ]
     },
@@ -702,8 +702,8 @@
           "name": "TC.COM",
           "url": "files/TC.COM",
           "drive": "BASIC",
-          "bytes": 9281,
-          "sha256": "756a9e3ee5b6daae73963872204a00cd5e5fd7dc9e7433746f090b8e071a4a1b"
+          "bytes": 10312,
+          "sha256": "c379a90f056a84fe529d381900dbd32ff5993c6653a53daab61b28620f419a1e"
         }
       ]
     },
@@ -940,8 +940,8 @@
           "name": "SHELL.COM",
           "url": "files/SHELL.COM",
           "drive": "MON3",
-          "bytes": 2304,
-          "sha256": "9bdad2772854d3819ea37f0c2971dd3fd1fc0ee6d3ea8d0be45427a931fdbb86"
+          "bytes": 1981,
+          "sha256": "3fce6a8db2493c6a987cfbc1df098f9a067b3df9046cc6b8b2bd8fb7d1b8cc13"
         }
       ]
     },
@@ -982,8 +982,8 @@
           "name": "TED.COM",
           "url": "files/TED.COM",
           "drive": "MON3",
-          "bytes": 16208,
-          "sha256": "18c247a308982fa0d9b2bf673fb18a43357cd65a54798995f03b7c7da63ec836"
+          "bytes": 16254,
+          "sha256": "e5351bcb61ed11861b121800d3cafa96c661a27768c75849d8857bde6e2b57ed"
         }
       ]
     },
@@ -996,8 +996,8 @@
           "name": "TC.COM",
           "url": "files/TC.COM",
           "drive": "MON3",
-          "bytes": 9281,
-          "sha256": "756a9e3ee5b6daae73963872204a00cd5e5fd7dc9e7433746f090b8e071a4a1b"
+          "bytes": 10312,
+          "sha256": "c379a90f056a84fe529d381900dbd32ff5993c6653a53daab61b28620f419a1e"
         }
       ]
     },
@@ -1192,8 +1192,8 @@
           "name": "SHELL.COM",
           "url": "files/SHELL.COM",
           "drive": "GAMES",
-          "bytes": 2304,
-          "sha256": "9bdad2772854d3819ea37f0c2971dd3fd1fc0ee6d3ea8d0be45427a931fdbb86"
+          "bytes": 1981,
+          "sha256": "3fce6a8db2493c6a987cfbc1df098f9a067b3df9046cc6b8b2bd8fb7d1b8cc13"
         }
       ]
     },
@@ -1234,8 +1234,8 @@
           "name": "TED.COM",
           "url": "files/TED.COM",
           "drive": "GAMES",
-          "bytes": 16208,
-          "sha256": "18c247a308982fa0d9b2bf673fb18a43357cd65a54798995f03b7c7da63ec836"
+          "bytes": 16254,
+          "sha256": "e5351bcb61ed11861b121800d3cafa96c661a27768c75849d8857bde6e2b57ed"
         }
       ]
     },
@@ -1248,8 +1248,8 @@
           "name": "TC.COM",
           "url": "files/TC.COM",
           "drive": "GAMES",
-          "bytes": 9281,
-          "sha256": "756a9e3ee5b6daae73963872204a00cd5e5fd7dc9e7433746f090b8e071a4a1b"
+          "bytes": 10312,
+          "sha256": "c379a90f056a84fe529d381900dbd32ff5993c6653a53daab61b28620f419a1e"
         }
       ]
     },

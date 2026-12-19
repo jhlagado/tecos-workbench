@@ -1,7 +1,7 @@
 {
   "schema": "tecos-file-recipe-v1",
   "id": "starter",
-  "revision": "45",
+  "revision": "46",
   "name": "Tecos starter",
   "instruction": "Type LIVE HELLO to edit and debug the example, LIVE GREET to create a project or TYPE LIVE.TXT for help. A: holds SYSTEM, the volume for the first chapters. CD ? lists the volumes; CD NAME puts one on the drive you are on and CD A:NAME on A: (CD A:ASM, CD A:BASIC, CD A:MON3 or CD A:GAMES), and CD A:SYSTEM brings this one back. Every A: volume has the shell, SHELL.COM, which STARTUP.CMD starts and EXIT leaves, TED, VDP.SVC and GLCD.SVC. The 20 x 4 LCD is the console until STARTUP.CMD loads a display: VDP.SVC where there is a VDP, else GLCD.SVC where there is a GLCD; CON LCD, CON GLCD and CON VDP change it. B: (WORK) is your work disk: type B:, copy an example and its includes there (COPY A:SAMPLE.ASM B:, then COPY A:DIGTONE.INC B:) and build and run it there; programs come from A:. C: and D: are spare drives: CD C:NAME or CD D:NAME puts a volume on one. At A:SYSTEM>, TAS SAMPLE then SAMPLE builds and runs a first program, BAZC TIMES then TIMES one in BASIC, and TED SAMPLE.ASM or TED TIMES.BAS reads one. On GAMES, CAVERNS plays the adventure (TYPE CAVERNS.TXT for instructions), BOUNCE plays a game on the VDP (tap W/A/S/D or the arrow keys, Q to quit; where VDP.SVC is not loaded, type VDP.SVC first). On BASIC, BAZC CAVERNS and BAZC BOUNCE rebuild them. On ASM, TAS DEMO then DEMO shows the hardware (TED DEMO.ASM to read it). On MON3, TAS M3DEMO DEMO.BIN builds the demo for 5000h. TAS HELLO3 HELLO3.BIN builds the LCD example and TAS SNAKE9 SNAKE9.BIN rebuilds Snake9. MON3.SVC then MRUN runs a MON-3 BIN or HEX file under MON3.SVC. Pending block writes get priority at OS calls and key waits. Acknowledged data stays in RAM for retry if its card write fails. Follow the program’s normal Save workflow and resolve write errors; browser saving is separate. Power off (Power cycle on the page) gives the card's own drives again.",
   "profile": "tecos",
@@ -58,8 +58,8 @@
           "name": "SHELL.COM",
           "url": "files/SHELL.COM",
           "drive": "SYSTEM",
-          "bytes": 2300,
-          "sha256": "75654360146bd724e080facdff5f6d6e8e246ff1b8a4bc13be5ec51e55a74698"
+          "bytes": 1981,
+          "sha256": "3fce6a8db2493c6a987cfbc1df098f9a067b3df9046cc6b8b2bd8fb7d1b8cc13"
         }
       ]
     },
@@ -100,8 +100,22 @@
           "name": "TED.COM",
           "url": "files/TED.COM",
           "drive": "SYSTEM",
-          "bytes": 16208,
-          "sha256": "18c247a308982fa0d9b2bf673fb18a43357cd65a54798995f03b7c7da63ec836"
+          "bytes": 16254,
+          "sha256": "e5351bcb61ed11861b121800d3cafa96c661a27768c75849d8857bde6e2b57ed"
+        }
+      ]
+    },
+    {
+      "id": "system-tc-com",
+      "name": "TC.COM",
+      "description": "Tec Commander: TC, two file panels with copy, move, rename, edit and run",
+      "files": [
+        {
+          "name": "TC.COM",
+          "url": "files/TC.COM",
+          "drive": "SYSTEM",
+          "bytes": 10312,
+          "sha256": "c379a90f056a84fe529d381900dbd32ff5993c6653a53daab61b28620f419a1e"
         }
       ]
     },
@@ -366,8 +380,8 @@
           "name": "SHELL.COM",
           "url": "files/SHELL.COM",
           "drive": "ASM",
-          "bytes": 2300,
-          "sha256": "75654360146bd724e080facdff5f6d6e8e246ff1b8a4bc13be5ec51e55a74698"
+          "bytes": 1981,
+          "sha256": "3fce6a8db2493c6a987cfbc1df098f9a067b3df9046cc6b8b2bd8fb7d1b8cc13"
         }
       ]
     },
@@ -408,8 +422,22 @@
           "name": "TED.COM",
           "url": "files/TED.COM",
           "drive": "ASM",
-          "bytes": 16208,
-          "sha256": "18c247a308982fa0d9b2bf673fb18a43357cd65a54798995f03b7c7da63ec836"
+          "bytes": 16254,
+          "sha256": "e5351bcb61ed11861b121800d3cafa96c661a27768c75849d8857bde6e2b57ed"
+        }
+      ]
+    },
+    {
+      "id": "asm-tc-com",
+      "name": "TC.COM",
+      "description": "Tec Commander: TC, two file panels with copy, move, rename, edit and run",
+      "files": [
+        {
+          "name": "TC.COM",
+          "url": "files/TC.COM",
+          "drive": "ASM",
+          "bytes": 10312,
+          "sha256": "c379a90f056a84fe529d381900dbd32ff5993c6653a53daab61b28620f419a1e"
         }
       ]
     },
@@ -618,8 +646,8 @@
           "name": "SHELL.COM",
           "url": "files/SHELL.COM",
           "drive": "BASIC",
-          "bytes": 2300,
-          "sha256": "75654360146bd724e080facdff5f6d6e8e246ff1b8a4bc13be5ec51e55a74698"
+          "bytes": 1981,
+          "sha256": "3fce6a8db2493c6a987cfbc1df098f9a067b3df9046cc6b8b2bd8fb7d1b8cc13"
         }
       ]
     },
@@ -660,8 +688,22 @@
           "name": "TED.COM",
           "url": "files/TED.COM",
           "drive": "BASIC",
-          "bytes": 16208,
-          "sha256": "18c247a308982fa0d9b2bf673fb18a43357cd65a54798995f03b7c7da63ec836"
+          "bytes": 16254,
+          "sha256": "e5351bcb61ed11861b121800d3cafa96c661a27768c75849d8857bde6e2b57ed"
+        }
+      ]
+    },
+    {
+      "id": "basic-tc-com",
+      "name": "TC.COM",
+      "description": "Tec Commander: TC, two file panels with copy, move, rename, edit and run",
+      "files": [
+        {
+          "name": "TC.COM",
+          "url": "files/TC.COM",
+          "drive": "BASIC",
+          "bytes": 10312,
+          "sha256": "c379a90f056a84fe529d381900dbd32ff5993c6653a53daab61b28620f419a1e"
         }
       ]
     },
@@ -898,8 +940,8 @@
           "name": "SHELL.COM",
           "url": "files/SHELL.COM",
           "drive": "MON3",
-          "bytes": 2300,
-          "sha256": "75654360146bd724e080facdff5f6d6e8e246ff1b8a4bc13be5ec51e55a74698"
+          "bytes": 1981,
+          "sha256": "3fce6a8db2493c6a987cfbc1df098f9a067b3df9046cc6b8b2bd8fb7d1b8cc13"
         }
       ]
     },
@@ -940,8 +982,22 @@
           "name": "TED.COM",
           "url": "files/TED.COM",
           "drive": "MON3",
-          "bytes": 16208,
-          "sha256": "18c247a308982fa0d9b2bf673fb18a43357cd65a54798995f03b7c7da63ec836"
+          "bytes": 16254,
+          "sha256": "e5351bcb61ed11861b121800d3cafa96c661a27768c75849d8857bde6e2b57ed"
+        }
+      ]
+    },
+    {
+      "id": "mon3-tc-com",
+      "name": "TC.COM",
+      "description": "Tec Commander: TC, two file panels with copy, move, rename, edit and run",
+      "files": [
+        {
+          "name": "TC.COM",
+          "url": "files/TC.COM",
+          "drive": "MON3",
+          "bytes": 10312,
+          "sha256": "c379a90f056a84fe529d381900dbd32ff5993c6653a53daab61b28620f419a1e"
         }
       ]
     },
@@ -1136,8 +1192,8 @@
           "name": "SHELL.COM",
           "url": "files/SHELL.COM",
           "drive": "GAMES",
-          "bytes": 2300,
-          "sha256": "75654360146bd724e080facdff5f6d6e8e246ff1b8a4bc13be5ec51e55a74698"
+          "bytes": 1981,
+          "sha256": "3fce6a8db2493c6a987cfbc1df098f9a067b3df9046cc6b8b2bd8fb7d1b8cc13"
         }
       ]
     },
@@ -1178,8 +1234,22 @@
           "name": "TED.COM",
           "url": "files/TED.COM",
           "drive": "GAMES",
-          "bytes": 16208,
-          "sha256": "18c247a308982fa0d9b2bf673fb18a43357cd65a54798995f03b7c7da63ec836"
+          "bytes": 16254,
+          "sha256": "e5351bcb61ed11861b121800d3cafa96c661a27768c75849d8857bde6e2b57ed"
+        }
+      ]
+    },
+    {
+      "id": "games-tc-com",
+      "name": "TC.COM",
+      "description": "Tec Commander: TC, two file panels with copy, move, rename, edit and run",
+      "files": [
+        {
+          "name": "TC.COM",
+          "url": "files/TC.COM",
+          "drive": "GAMES",
+          "bytes": 10312,
+          "sha256": "c379a90f056a84fe529d381900dbd32ff5993c6653a53daab61b28620f419a1e"
         }
       ]
     },
