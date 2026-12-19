@@ -5,11 +5,16 @@
 // and a card's volumes and files, with the versions each card keeps. Run
 // `npm run build` first. Each run starts with an empty browser profile. Prints
 // one line per check and exits non-zero if any fails. Set CHECK_SCREENSHOT to
-// a file name to keep a picture of the Cards page.
+// a file name to keep a picture of the Cards page, and CHECK_BAIL to stop at
+// the first failure, as the checks after it start from where it left the page.
 import { spawn } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { createRequire } from "node:module";
+import { LEAN_CHROMIUM } from "../../test/lib/root.mjs";
+import { isPrompt, untilLcd } from "../../test/lib/lcd.mjs";
 
 // Playwright comes from the machine (NODE_PATH), not from this package.
 const { chromium } = createRequire(import.meta.url)("playwright");
@@ -30,12 +35,21 @@ const server = spawn(process.execPath, [`${root}node_modules/vite/bin/vite.js`, 
 });
 
 const results = [];
+const record = (ok, name) => {
+  results.push([ok, name]);
+  console.log(`${ok ? "pass" : "FAIL"}  ${name}`);
+};
+// A promise that fails after its check has finished is a failure too, not a crash.
+process.on("unhandledRejection", (error) => record(false, `unhandled: ${String(error?.message ?? error).split("\n")[0]}`));
 const check = async (name, fn) => {
   try {
     await fn();
-    results.push([true, name]);
+    record(true, name);
   } catch (error) {
-    results.push([false, `${name}: ${error.message.split("\n")[0]}`]);
+    // Playwright's first line, and what it was waiting for, when it says.
+    const waiting = error.message.match(/waiting for (.*)/)?.[1];
+    record(false, `${name}: ${error.message.split("\n")[0]}${waiting ? ` (waiting for ${waiting})` : ""}`);
+    if (process.env.CHECK_BAIL) throw new Error("stopped at the first failure (CHECK_BAIL)");
   }
 };
 const expect = (actual, wanted, what) => {
@@ -43,6 +57,7 @@ const expect = (actual, wanted, what) => {
 };
 
 let browser;
+const scratch = mkdtempSync(join(tmpdir(), "workbench-check-"));
 try {
   for (let i = 0; i < 50; i++) {
     try {
@@ -52,7 +67,8 @@ try {
       await sleep(100);
     }
   }
-  browser = await chromium.launch();
+  // The strict tests' process layout, which keeps the page inside their memory guard.
+  browser = await chromium.launch({ args: LEAN_CHROMIUM });
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -65,6 +81,9 @@ try {
   const names = () => page.locator("tbody tr td:nth-child(2)").allTextContents();
   const files = () => role("region", "Files").locator("tbody tr td:nth-child(2)").allTextContents();
   const toast = (text) => page.locator("[data-sonner-toast]").filter({ hasText: text }).first().waitFor();
+  // The file a download gives, waited for together with ACTION, so a failed
+  // action can't leave the wait to reject unheard.
+  const download = async (action) => (await Promise.all([page.waitForEvent("download"), action()]))[0];
   const rowCommand = async (card, command) => {
     await role("button", `Commands for ${card}`).click();
     await role("menuitem", command).click();
@@ -95,8 +114,15 @@ try {
       id,
     );
   const screen = () => page.evaluate(() => globalThis.tecos.screen().join("\n"));
-  const onScreen = (pattern, timeout = 30000) =>
-    page.waitForFunction((source) => new RegExp(source).test(globalThis.tecos.screen().join("\n")), pattern.source, { timeout });
+  // Wait for PATTERN on Tecos's screen, or fail with the screen's last lines.
+  const onScreen = async (pattern, timeout = 30000) => {
+    try {
+      await page.waitForFunction((source) => new RegExp(source).test(globalThis.tecos.screen().join("\n")), pattern.source, { timeout });
+    } catch {
+      const tail = (await screen()).trimEnd().split("\n").slice(-4).map((line) => line.trimEnd()).join(" / ");
+      throw new Error(`screen: wanted ${pattern}, it ends "${tail}"`);
+    }
+  };
   const emulatorCard = () => page.getByTestId("emulator-card").textContent();
   // Type a command at Tecos's prompt, a key at a time as the matrix takes them.
   const command = async (text) => {
@@ -119,27 +145,68 @@ try {
     }
   };
 
-  // A first visit starts on the LCD. These checks read Tecos's text from the
-  // VDP, so this page starts on it; the display checks below choose for themselves.
-  await page.addInitScript(() => {
-    if (!localStorage.getItem("tecos-workbench.display")) localStorage.setItem("tecos-workbench.display", "vdp");
+  // The console's display, whether a pane is open, and Tecos's prompt on the LCD.
+  const consoleOn = (target, display) =>
+    target.waitForFunction((d) => document.querySelector("[data-console]").dataset.console === d, display, { timeout: 30000 });
+  const paneOpen = (target, pane) => target.locator(`section[data-pane=${pane}] > button`).getAttribute("aria-expanded");
+  const lcdPrompt = (target, timeout = 30000) => untilLcd(target, (lines) => isPrompt(lines.at(-1)), "Tecos's prompt", timeout);
+  // A page of its own is a profile of its own: a first visit. These run before
+  // the main page loads, so only one machine runs at a time.
+  await check("a first visit starts on the VDP, with its pane open and the GLCD's folded", async () => {
+    const fresh = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    fresh.on("pageerror", (e) => errors.push(e.message));
+    try {
+      await fresh.goto(base);
+      await fresh.getByRole("heading", { name: "Emulator", exact: true }).waitFor();
+      await fresh.waitForFunction(() => globalThis.tecos.screen().some((l) => /^A:SYSTEM>\s*$/.test(l)), null, { timeout: 60000 });
+      await consoleOn(fresh, "vdp");
+      expect(await paneOpen(fresh, "vdp"), "true", "the VDP's pane");
+      expect(await paneOpen(fresh, "glcd"), "false", "the GLCD's pane");
+      expect(await paneOpen(fresh, "lcd"), "true", "the LCD's pane");
+    } finally {
+      await fresh.close();
+    }
   });
+
+  await check("on a phone a bottom bar navigates and the cards are a list", async () => {
+    const phone = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    phone.on("pageerror", (e) => errors.push(e.message));
+    try {
+      await phone.goto(base);
+      await phone.getByRole("heading", { name: "Emulator", exact: true }).waitFor();
+      const navs = phone.locator("nav[aria-label=Pages]");
+      expect(await navs.nth(0).isVisible(), false, "sidebar hidden");
+      expect(await navs.nth(1).isVisible(), true, "bottom bar shown");
+      await navs.nth(1).getByRole("link", { name: "Cards", exact: true }).click();
+      await phone.getByRole("heading", { name: "Cards", exact: true }).waitFor();
+      const list = phone.getByRole("list", { name: "Cards", exact: true });
+      await list.getByRole("link", { name: /^Starter card/ }).waitFor({ timeout: 20000 });
+      expect(await phone.locator("table").first().isVisible(), false, "table hidden");
+    } finally {
+      await phone.close();
+    }
+  });
+
+  // A first visit starts on the VDP, whose text these checks read.
   await page.goto(base);
 
-  await check("the Cards page is the front page, and a first visit makes the starter card", async () => {
+  await check("a first visit makes the starter card and starts it on the Emulator page; the Cards page lists it", async () => {
+    await page.waitForFunction(() => document.querySelector("[data-testid=emulator-card]")?.textContent === "Emulator: Starter card, running", null, { timeout: 60000 });
+    await heading("Emulator").waitFor();
+    expect(await hash(), "#/emulator", "address");
+    expect(await page.evaluate(() => "__k" in document.getElementById("app")), true, "Preact's root marker");
+    await onScreen(/A:SYSTEM>\s*$/, 60000);
+    await role("link", "Cards").first().click();
     await heading("Cards").waitFor();
     expect(await page.title(), "Cards · Tecos Workbench", "title");
     expect((await current()).join("|"), "Cards", "current page in the sidebar");
-    expect(await page.evaluate(() => "__k" in document.getElementById("app")), true, "Preact's root marker");
-    await role("link", "Starter card").first().waitFor({ timeout: 20000 });
     expect((await names()).join("|"), "Starter card", "the library");
     expect(await page.locator("tbody tr td:nth-child(5)").first().textContent(), "The starter", "came from");
-    expect((await page.getByTestId("viewer-cards").textContent()).startsWith("A card kept in the Viewer stays there"), true, "the Viewer's cards");
     expect(errors.length, 0, `errors ${errors.join(" | ")}`);
   });
 
   await check("the status bar names the emulator's card and the storage state", async () => {
-    expect(await page.getByTestId("emulator-card").textContent(), "Emulator: no card", "emulator");
+    expect(await page.getByTestId("emulator-card").textContent(), "Emulator: Starter card, running", "emulator");
     await page.waitForFunction(() => !document.querySelector("[data-testid=storage-state]").textContent.includes("unknown"));
     const storage = await page.getByTestId("storage-state").textContent();
     expect(/^Storage: (persistent|may be cleared)( · [\d.]+ (bytes|KB|MiB) used)?$/.test(storage), true, `storage "${storage}"`);
@@ -155,11 +222,20 @@ try {
   });
 
   await check("menu bar: by keyboard, Card then ArrowRight to View, Enter on Cards", async () => {
-    await role("menuitem", "Card").focus();
+    // A menu that has just closed hands focus back to its own trigger a moment
+    // later, so Card is focused until focus stays there.
+    for (let tries = 1; ; tries += 1) {
+      await role("menuitem", "Card").focus();
+      await sleep(250);
+      if ((await page.evaluate(() => document.activeElement?.textContent?.trim())) === "Card") break;
+      if (tries === 8) throw new Error("focus doesn't stay on Card");
+    }
     await page.keyboard.press("Enter");
     await page.getByRole("menu").waitFor();
     await page.keyboard.press("ArrowRight");
     await role("menuitem", "Open the Viewer").waitFor();
+    // The View menu takes focus from its trigger a moment after it opens.
+    await page.waitForFunction(() => document.activeElement?.closest("[role=menu]"));
     await page.keyboard.press("ArrowDown");
     await focusIs(/^Cards$/);
     await page.keyboard.press("Enter");
@@ -181,7 +257,7 @@ try {
   await check("New starter card on the Cards page says at once it is under way, then adds a second, under a name of its own, running in the emulator", async () => {
     await role("link", "Cards").first().click();
     await role("button", "New starter card").click();
-    await page.getByText("Making a new starter card…").first().waitFor({ timeout: 1000 });
+    await page.getByTestId("making-starter").waitFor({ timeout: 1000 });
     await page.waitForFunction(() => document.querySelector("[data-testid=emulator-card]")?.textContent === "Emulator: Starter card 2, running", null, { timeout: 30000 });
     await heading("Emulator").waitFor();
     // The checks after this one work on the first starter card, in the emulator as before.
@@ -204,7 +280,7 @@ try {
   await check("table: Size sorts by number, not text", async () => {
     await role("button", "Size").click();
     const sizes = await page.locator("tbody tr td:nth-child(3)").allTextContents();
-    expect(sizes.join("|"), "5 MiB|13 MiB|13 MiB", "ascending sizes");
+    expect(sizes.join("|"), "5 MiB|9 MiB|9 MiB", "ascending sizes");
   });
 
   await check("table: a row checkbox selects that row", async () => {
@@ -263,21 +339,25 @@ try {
     await role("checkbox", "Select Arcade").click();
   }
 
-  let exported;
+  // The exported image, kept as a file: Playwright hands a file to the page by
+  // its path, where a buffer would cross the protocol as base64.
+  const exported = join(scratch, "Arcade.img");
   await check("Export image saves the card as NAME.img, a Tecos card of its own size", async () => {
-    const saving = page.waitForEvent("download");
-    await rowCommand("Arcade", "Export image");
-    const file = await saving;
+    const file = await download(() => rowCommand("Arcade", "Export image"));
     expect(file.suggestedFilename(), "Arcade.img", "file name");
-    exported = readFileSync(await file.path());
-    expect(exported.length, 13 * 1_048_576, "bytes");
-    expect(exported.subarray(0, 8).toString("latin1"), "TECOSVOL", "magic");
+    copyFileSync(await file.path(), exported);
+    const bytes = readFileSync(exported);
+    expect(bytes.length, 9 * 1_048_576, "bytes");
+    expect(bytes.subarray(0, 8).toString("latin1"), "TECOSVOL", "magic");
   });
 
   await check("Import image adds a card from a file, and refuses a file that isn't a card", async () => {
+    // Playwright takes paths or buffers in one call, not both.
+    const notes = join(scratch, "notes.img");
+    writeFileSync(notes, "not a card");
     await page.getByTestId("import-chooser").setInputFiles([
-      { name: "Arcade.img", mimeType: "application/octet-stream", buffer: exported },
-      { name: "notes.img", mimeType: "application/octet-stream", buffer: Buffer.from("not a card") },
+      exported,
+      notes,
     ]);
     await role("link", "Arcade 2").waitFor();
     expect(await page.locator("tr", { hasText: "Arcade 2" }).locator("td:nth-child(5)").textContent(), "An imported file", "came from");
@@ -319,9 +399,7 @@ try {
 
   await check("a file downloads with its bytes as Tecos built them", async () => {
     await role("region", "Volumes").getByRole("button", { name: /^A: SYSTEM/ }).click();
-    const saving = page.waitForEvent("download");
-    await rowCommand("TAS.COM", "Download");
-    const file = await saving;
+    const file = await download(() => rowCommand("TAS.COM", "Download"));
     expect(file.suggestedFilename(), "TAS.COM", "name");
     const bytes = readFileSync(await file.path());
     const built = tecos("TAS.COM");
@@ -356,9 +434,8 @@ try {
     await page.getByTestId("upload-chooser").setInputFiles({ name: "lf.bas", mimeType: "text/plain", buffer: Buffer.from("10 PRINT 1\n20 END\n") });
     await role("region", "Files").getByText("LF.BAS", { exact: true }).waitFor();
     const take = async () => {
-      const saving = page.waitForEvent("download");
-      await rowCommand("LF.BAS", "Download");
-      return readFileSync(await (await saving).path()).toString("latin1");
+      const file = await download(() => rowCommand("LF.BAS", "Download"));
+      return readFileSync(await file.path()).toString("latin1");
     };
     expect(await take(), "10 PRINT 1\n20 END\n", "by file");
     await role("combobox", "Copy as").selectOption("raw");
@@ -421,7 +498,10 @@ try {
   });
 
   await check("Run in emulator puts the card in and Tecos boots from it", async () => {
+    // A load with no page opens the last page visited, which may be the Emulator.
     await page.goto(base);
+    await role("link", "Cards").first().click();
+    await heading("Cards").waitFor();
     await rowCommand("Arcade", "Run in emulator");
     await heading("Emulator").waitFor();
     await page.waitForFunction(() => document.querySelector("[data-testid=emulator-card]").textContent === "Emulator: Arcade, running");
@@ -449,7 +529,7 @@ try {
   await check("what Tecos writes is saved into the run's version, and shows on the card's page", async () => {
     await command("COPY B:TWO.BAS B:THREE.BAS");
     await onScreen(/A:SYSTEM>\s*$/);
-    await page.waitForFunction(() => document.querySelector("[data-testid=saving]").textContent === "Saved in this browser", null, { timeout: 15000 });
+    await page.waitForFunction(() => document.querySelector("[data-testid=saving]").textContent === "Saved", null, { timeout: 15000 });
     expect(await versions(arcade) <= 3, true, "versions kept");
     await role("link", "Files").click();
     await heading("Arcade").waitFor();
@@ -473,7 +553,10 @@ try {
     await onScreen(/A:SYSTEM>\s*$/);
     await command("CD C:BASIC");
     await onScreen(/A:SYSTEM>\s*$/);
-    await page.waitForFunction(() => document.querySelector("[data-testid=drives]").textContent.includes("C: BASIC"));
+    // The Files link's title lists the drives as the machine has them.
+    await page.waitForFunction(() => document.querySelector("[data-testid=drives]").title.includes("C: BASIC"), null, { timeout: 5000 }).catch(async () => {
+      throw new Error(`drives: "${await page.getByTestId("drives").getAttribute("title")}"`);
+    });
     await role("link", "Files").click();
     await heading("Arcade").waitFor();
     await role("region", "Volumes").getByRole("button", { name: /^C: BASIC/ }).waitFor();
@@ -494,7 +577,7 @@ try {
 
   await check("Power cycle gives the card's own drives again", async () => {
     await role("button", "Power cycle").click();
-    await page.waitForFunction(() => !document.querySelector("[data-testid=drives]").textContent.includes("C: BASIC"), null, { timeout: 30000 });
+    await page.waitForFunction(() => !document.querySelector("[data-testid=drives]").title.includes("C: BASIC"), null, { timeout: 30000 });
     await onScreen(/A:SYSTEM>/, 60000);
   });
 
@@ -513,23 +596,11 @@ try {
     await page.waitForFunction(() => document.querySelector("[data-testid=emulator-card]").textContent.endsWith("running"));
   });
 
-  await check("a first visit starts on the LCD, in the main spot, with the GLCD and the VDP beside it", async () => {
-    const fresh = await browser.newPage({ viewport: { width: 1280, height: 800 } });
-    try {
-      await fresh.goto(`${base}#/emulator`);
-      expect(await fresh.getByLabel("Starts on").inputValue(), "lcd", "Starts on");
-      await fresh.waitForFunction(() => /A:SYSTEM>\s*$/.test(document.querySelector("[data-testid=lcd]").textContent), null, { timeout: 60000 });
-      await fresh.waitForFunction(() => document.querySelector("[data-console]").dataset.console === "lcd", null, { timeout: 30000 });
-      const spots = await fresh.evaluate(() => ["main-spot", "side-spot"].map((id) => document.querySelector(`[data-testid=${id}]`).firstElementChild?.className));
-      expect(spots.join("|"), "lcd|glcd-frame", "the LCD in the main spot, the GLCD and the VDP in the side spot");
-      expect(await fresh.getByTestId("glcd").isVisible(), true, "the GLCD is shown too");
-      expect(await fresh.getByTestId("vdp").isVisible(), true, "the VDP is shown too");
-    } finally {
-      await fresh.close();
-    }
-  });
+  // The pane on top of the left column, and how many times the machine has powered on.
+  const topLeft = () => page.evaluate(() => document.querySelector("[data-testid=glcd-spot], [data-testid=vdp-spot]").dataset.testid);
+  const powerOns = () => page.locator("pre[aria-label^='Serial terminal']").textContent().then((t) => t.split("[power on]").length - 1);
 
-  await check("CON GLCD, CON LCD and CON VDP move the console, and its display takes the main spot; the GLCD's dots change as an LCD's do", async () => {
+  await check("CON GLCD, CON LCD and CON VDP move the console, its pane opens and comes to the top; the GLCD's dots change as an LCD's do", async () => {
     // The GLCD's dots, read at their centres: how many are dark, and how many are part way, as an LCD's dots are while they change.
     const dots = () =>
       page.evaluate(() => {
@@ -547,19 +618,12 @@ try {
           }
         return { dark, between };
       });
-    const mainSpot = () => page.evaluate(() => document.querySelector("[data-testid=main-spot]").firstElementChild.className);
-    const consoleOn = async (display) => {
-      await page.waitForFunction((d) => document.querySelector("[data-console]").dataset.console === d, display, { timeout: 30000 });
-      // Starts on follows the console, so the selector and the main spot agree.
-      await page.waitForFunction((d) => document.querySelector("select[title^='The display Tecos']").value === d, display, { timeout: 5000 });
-    };
-    expect(await mainSpot(), "screen", "the VDP in the main spot");
-    expect(await page.getByTestId("glcd").isVisible(), true, "the GLCD is shown too");
+    expect(await topLeft(), "vdp-spot", "the VDP on top");
     await page.getByTestId("vdp").click();
     await command("con glcd");
-    await consoleOn("glcd");
-    expect(await mainSpot(), "glcd-frame", "the GLCD in the main spot");
-    expect(await page.getByTestId("vdp").isVisible(), true, "the VDP is shown too");
+    await consoleOn(page, "glcd");
+    expect(await topLeft(), "glcd-spot", "the GLCD on top");
+    expect(await paneOpen(page, "glcd"), "true", "the GLCD's pane");
     // CON clears the GLCD, then its prompt comes, at the ROM's pace.
     const deadline = Date.now() + 10000;
     let settled = await dots();
@@ -586,25 +650,33 @@ try {
     await page.keyboard.press("Backspace");
     await page.keyboard.press("Backspace");
     await command("con lcd");
-    await consoleOn("lcd");
-    expect(await mainSpot(), "lcd", "the LCD in the main spot");
-    await page.waitForFunction(() => /A:SYSTEM>\s*$/.test(document.querySelector("[data-testid=lcd]").textContent), null, { timeout: 30000 });
+    await consoleOn(page, "lcd");
+    await lcdPrompt(page);
     await page.getByTestId("lcd").click();
     await command("con vdp");
-    await consoleOn("vdp");
-    expect(await mainSpot(), "screen", "the VDP back in the main spot");
+    await consoleOn(page, "vdp");
+    expect(await topLeft(), "vdp-spot", "the VDP back on top");
     await onScreen(/A:SYSTEM>\s*$/, 60000);
   });
 
-  await check("Starts on LCD restarts on the LCD, Starts on GLCD on the GLCD, and Starts on VDP on the VDP", async () => {
-    await page.getByLabel("Starts on").selectOption("lcd");
-    await page.waitForFunction(() => document.querySelector("[data-testid=main-spot]").firstElementChild.className === "lcd", null, { timeout: 30000 });
-    await page.waitForFunction(() => /A:SYSTEM>\s*$/.test(document.querySelector("[data-testid=lcd]").textContent), null, { timeout: 60000 });
-    await page.getByLabel("Starts on").selectOption("glcd");
-    await page.waitForFunction(() => document.querySelector("[data-testid=speed]").textContent.endsWith("MHz"), null, { timeout: 30000 });
-    await page.waitForFunction(() => document.querySelector("[data-testid=main-spot]").firstElementChild.className === "glcd-frame", null, { timeout: 30000 });
-    await page.getByLabel("Starts on").selectOption("vdp");
-    await page.waitForFunction(() => document.querySelector("[data-testid=main-spot]").firstElementChild.className === "screen", null, { timeout: 30000 });
+  await check("the next start follows the console: after CON LCD a power cycle starts on the LCD, and after CON VDP on the VDP", async () => {
+    await page.getByTestId("vdp").click();
+    await command("con lcd");
+    await consoleOn(page, "lcd");
+    await lcdPrompt(page);
+    // The old machine's prompt is still on the LCD until the new one starts.
+    const before = await powerOns();
+    await role("button", "Power cycle").click();
+    await page.waitForFunction(
+      (n) => document.querySelector("pre[aria-label^='Serial terminal']").textContent.split("[power on]").length - 1 > n,
+      before,
+      { timeout: 30000 },
+    );
+    await consoleOn(page, "lcd");
+    await lcdPrompt(page, 60000);
+    await page.getByTestId("lcd").click();
+    await command("con vdp");
+    await consoleOn(page, "vdp");
     await onScreen(/A:SYSTEM>\s*$/, 60000);
   });
 
@@ -636,23 +708,6 @@ try {
     await heading("Cards").waitFor();
   });
 
-  await check("on a phone the cards are a list and a bottom bar navigates", async () => {
-    // A page of its own is a profile of its own: a first visit again.
-    const phone = await browser.newPage({ viewport: { width: 390, height: 844 } });
-    phone.on("pageerror", (e) => errors.push(e.message));
-    await phone.goto(base);
-    await phone.getByRole("heading", { name: "Cards", exact: true }).waitFor();
-    const list = phone.getByRole("list", { name: "Cards", exact: true });
-    await list.getByRole("link", { name: /^Starter card/ }).waitFor({ timeout: 20000 });
-    expect(await phone.locator("table").first().isVisible(), false, "table hidden");
-    const navs = phone.locator("nav[aria-label=Pages]");
-    expect(await navs.nth(0).isVisible(), false, "sidebar hidden");
-    expect(await navs.nth(1).isVisible(), true, "bottom bar shown");
-    await navs.nth(1).getByRole("link", { name: "Emulator", exact: true }).click();
-    await phone.getByRole("heading", { name: "Emulator", exact: true }).waitFor();
-    await phone.close();
-  });
-
   await check("the ROM font's notices ship beside the page and inline in it", async () => {
     const beside = await (await fetch(`${base}FONT-NOTICES.txt`)).text();
     expect(beside, readFileSync(new URL("../../tec-os/dist/FONT-NOTICES.txt", import.meta.url), "utf8"), "FONT-NOTICES.txt");
@@ -672,12 +727,15 @@ try {
   await check("no errors while driving the pages", async () => {
     expect(errors.length, 0, `errors ${errors.join(" | ")}`);
   });
+} catch (error) {
+  // A failure outside any one check still ends with the results so far.
+  record(false, `the run stopped: ${error.message.split("\n")[0]}`);
 } finally {
   await browser?.close();
+  rmSync(scratch, { recursive: true, force: true });
   server.kill();
 }
 
-for (const [ok, name] of results) console.log(`${ok ? "pass" : "FAIL"}  ${name}`);
 const failed = results.filter(([ok]) => !ok).length;
 console.log(`${results.length - failed} of ${results.length} passed`);
 process.exit(failed ? 1 : 0);
