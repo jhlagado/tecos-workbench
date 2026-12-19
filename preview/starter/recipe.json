@@ -3,7 +3,7 @@
   "id": "starter",
   "revision": "46",
   "name": "Tecos starter",
-  "instruction": "Type LIVE HELLO to edit and debug the example, LIVE GREET to create a project or TYPE LIVE.TXT for help. A: holds SYSTEM, the volume for the first chapters. CD ? lists the volumes; CD NAME puts one on the drive you are on and CD A:NAME on A: (CD A:ASM, CD A:BASIC, CD A:MON3 or CD A:GAMES), and CD A:SYSTEM brings this one back. Every A: volume has the shell, SHELL.COM, which STARTUP.CMD starts and EXIT leaves, TED, VDP.SVC and GLCD.SVC. The 20 x 4 LCD is the console until STARTUP.CMD loads a display: VDP.SVC where there is a VDP, else GLCD.SVC where there is a GLCD; CON LCD, CON GLCD and CON VDP change it. B: (WORK) is your work disk: type B:, copy an example and its includes there (COPY A:SAMPLE.ASM B:, then COPY A:DIGTONE.INC B:) and build and run it there; programs come from A:. C: and D: are spare drives: CD C:NAME or CD D:NAME puts a volume on one. At A:SYSTEM>, TAS SAMPLE then SAMPLE builds and runs a first program, BAZC TIMES then TIMES one in BASIC, and TED SAMPLE.ASM or TED TIMES.BAS reads one. On GAMES, CAVERNS plays the adventure (TYPE CAVERNS.TXT for instructions), BOUNCE plays a game on the VDP (tap W/A/S/D or the arrow keys, Q to quit; where VDP.SVC is not loaded, type VDP.SVC first). On BASIC, BAZC CAVERNS and BAZC BOUNCE rebuild them. On ASM, TAS DEMO then DEMO shows the hardware (TED DEMO.ASM to read it). On MON3, TAS M3DEMO DEMO.BIN builds the demo for 5000h. TAS HELLO3 HELLO3.BIN builds the LCD example and TAS SNAKE9 SNAKE9.BIN rebuilds Snake9. MON3.SVC then MRUN runs a MON-3 BIN or HEX file under MON3.SVC. Pending block writes get priority at OS calls and key waits. Acknowledged data stays in RAM for retry if its card write fails. Follow the program’s normal Save workflow and resolve write errors; browser saving is separate. Power off (Power cycle on the page) gives the card's own drives again.",
+  "instruction": "Type LIVE HELLO to edit and debug the example, LIVE MARK to create a project or TYPE LIVE.TXT for help. A: holds SYSTEM, the volume for the first chapters. CD ? lists the volumes; CD NAME puts one on the drive you are on and CD A:NAME on A: (CD A:ASM, CD A:BASIC, CD A:MON3 or CD A:GAMES), and CD A:SYSTEM brings this one back. Every A: volume has the shell, SHELL.COM, which STARTUP.CMD starts and EXIT leaves, TED, VDP.SVC and GLCD.SVC. The 20 x 4 LCD is the console until STARTUP.CMD loads a display: VDP.SVC where there is a VDP, else GLCD.SVC where there is a GLCD; CON LCD, CON GLCD and CON VDP change it. B: (WORK) is your work disk: type B:, copy an example and its includes there (COPY A:SAMPLE.ASM B:, then COPY A:DIGTONE.INC B:) and build and run it there; programs come from A:. C: and D: are spare drives: CD C:NAME or CD D:NAME puts a volume on one. At A:SYSTEM>, TAS SAMPLE then SAMPLE builds and runs a first program, BAZC TIMES then TIMES one in BASIC, and TED SAMPLE.ASM or TED TIMES.BAS reads one. On GAMES, CAVERNS plays the adventure (TYPE CAVERNS.TXT for instructions), BOUNCE plays a game on the VDP (tap W/A/S/D or the arrow keys, Q to quit; where VDP.SVC is not loaded, type VDP.SVC first). On BASIC, BAZC CAVERNS and BAZC BOUNCE rebuild them. On ASM, TAS DEMO then DEMO shows the hardware (TED DEMO.ASM to read it). On MON3, TAS M3DEMO DEMO.BIN builds the demo for 5000h. TAS HELLO3 HELLO3.BIN builds the LCD example and TAS SNAKE9 SNAKE9.BIN rebuilds Snake9. MON3.SVC then MRUN runs a MON-3 BIN or HEX file under MON3.SVC. Pending block writes get priority at OS calls and key waits. Acknowledged data stays in RAM for retry if its card write fails. Follow the program’s normal Save workflow and resolve write errors; browser saving is separate. Power off (Power cycle on the page) gives the card's own drives again.",
   "profile": "tecos",
   "drives": 4,
   "volumes": [
@@ -142,8 +142,8 @@
           "name": "LIVE.SVC",
           "url": "files/LIVE.SVC",
           "drive": "SYSTEM",
-          "bytes": 829,
-          "sha256": "ccff6ae099345266bb65ce45b78d9673bf37615cb731cdb44513bfce0e6eac00"
+          "bytes": 608,
+          "sha256": "5ee56e0f837cc56859b9c31b1ca14959d084674ba37674d6b5c100d8d6e685a0"
         }
       ]
     },
@@ -156,8 +156,8 @@
           "name": "LIVEDBG.SVC",
           "url": "files/LIVEDBG.SVC",
           "drive": "SYSTEM",
-          "bytes": 12612,
-          "sha256": "07e7a580a4de5b4f4592d99010c41a07be19e9620bcc041e78e81e2177659f22"
+          "bytes": 12778,
+          "sha256": "9ef4fcf078e09ae636e64faa9a8db9c83b06533d9ea725dac32a31ac546dddea"
         }
       ]
     },
@@ -170,8 +170,64 @@
           "name": "LIVEED.SVC",
           "url": "files/LIVEED.SVC",
           "drive": "SYSTEM",
-          "bytes": 13044,
-          "sha256": "fb62ff0e65091b02fe2c82d60cbb04163b96a6b91e2aa051dee0d193279b795f"
+          "bytes": 7993,
+          "sha256": "53ba1da6f0f5aec421b907ac9c589d28b82fc8e62a497b547a75f2a05bfc6133"
+        }
+      ]
+    },
+    {
+      "id": "system-liveov1-svc",
+      "name": "LIVEOV1.SVC",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVEOV1.SVC",
+          "url": "files/LIVEOV1.SVC",
+          "drive": "SYSTEM",
+          "bytes": 3678,
+          "sha256": "504b214c661c549a2f5977a34fd4fe6c9985dbb6b28ef71429e1ca712211e91f"
+        }
+      ]
+    },
+    {
+      "id": "system-liveov2-svc",
+      "name": "LIVEOV2.SVC",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVEOV2.SVC",
+          "url": "files/LIVEOV2.SVC",
+          "drive": "SYSTEM",
+          "bytes": 3706,
+          "sha256": "e0cbcf791a26a8a936e0859403cfe9a7a63ef41216d4957111fdc44b66e55411"
+        }
+      ]
+    },
+    {
+      "id": "system-liveov3-svc",
+      "name": "LIVEOV3.SVC",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVEOV3.SVC",
+          "url": "files/LIVEOV3.SVC",
+          "drive": "SYSTEM",
+          "bytes": 2373,
+          "sha256": "7b39dbd47fcf3470dcb3ad912335b4cc381dc00b20ad923799ac351db9b8cbdc"
+        }
+      ]
+    },
+    {
+      "id": "system-liveov4-svc",
+      "name": "LIVEOV4.SVC",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVEOV4.SVC",
+          "url": "files/LIVEOV4.SVC",
+          "drive": "SYSTEM",
+          "bytes": 3131,
+          "sha256": "8a2a2ee629218fbd338f779646c00a3a181501911ef1e3fcb5034781bcc2498b"
         }
       ]
     },
@@ -184,22 +240,36 @@
           "name": "LIVEDSK.SVC",
           "url": "files/LIVEDSK.SVC",
           "drive": "SYSTEM",
-          "bytes": 11375,
-          "sha256": "5d1f9a1433938c6548608adbb616e454b801a58dc84ed1979cadaec9861e02d0"
+          "bytes": 12454,
+          "sha256": "9ac465bb1318fcdb931a65288c912253c0f260932cb994da7da50901ae62d0ae"
         }
       ]
     },
     {
-      "id": "system-livedbg-hlp",
-      "name": "LIVEDBG.HLP",
+      "id": "system-livesav-svc",
+      "name": "LIVESAV.SVC",
       "description": "LIVE HELLO on SYSTEM. F1 opens help.",
       "files": [
         {
-          "name": "LIVEDBG.HLP",
-          "url": "files/LIVEDBG.HLP",
+          "name": "LIVESAV.SVC",
+          "url": "files/LIVESAV.SVC",
           "drive": "SYSTEM",
-          "bytes": 6528,
-          "sha256": "caee4eca67ba34876c0de7fa9d82525b2e8c9adfd92fc8643c518b30e4cd8efe"
+          "bytes": 7194,
+          "sha256": "b65365bafad77f1693b087199a6d9394d0d301c4de843efcba960d43080beadc"
+        }
+      ]
+    },
+    {
+      "id": "system-live-hlp",
+      "name": "LIVE.HLP",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVE.HLP",
+          "url": "files/LIVE.HLP",
+          "drive": "SYSTEM",
+          "bytes": 6656,
+          "sha256": "73a37ceaca6bc903335c23d59f2663017c3a8dc3c066264b387adc6040af7a03"
         }
       ]
     },
@@ -464,8 +534,8 @@
           "name": "LIVE.SVC",
           "url": "files/LIVE.SVC",
           "drive": "ASM",
-          "bytes": 829,
-          "sha256": "ccff6ae099345266bb65ce45b78d9673bf37615cb731cdb44513bfce0e6eac00"
+          "bytes": 608,
+          "sha256": "5ee56e0f837cc56859b9c31b1ca14959d084674ba37674d6b5c100d8d6e685a0"
         }
       ]
     },
@@ -478,8 +548,8 @@
           "name": "LIVEDBG.SVC",
           "url": "files/LIVEDBG.SVC",
           "drive": "ASM",
-          "bytes": 12612,
-          "sha256": "07e7a580a4de5b4f4592d99010c41a07be19e9620bcc041e78e81e2177659f22"
+          "bytes": 12778,
+          "sha256": "9ef4fcf078e09ae636e64faa9a8db9c83b06533d9ea725dac32a31ac546dddea"
         }
       ]
     },
@@ -492,8 +562,64 @@
           "name": "LIVEED.SVC",
           "url": "files/LIVEED.SVC",
           "drive": "ASM",
-          "bytes": 13044,
-          "sha256": "fb62ff0e65091b02fe2c82d60cbb04163b96a6b91e2aa051dee0d193279b795f"
+          "bytes": 7993,
+          "sha256": "53ba1da6f0f5aec421b907ac9c589d28b82fc8e62a497b547a75f2a05bfc6133"
+        }
+      ]
+    },
+    {
+      "id": "asm-liveov1-svc",
+      "name": "LIVEOV1.SVC",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVEOV1.SVC",
+          "url": "files/LIVEOV1.SVC",
+          "drive": "ASM",
+          "bytes": 3678,
+          "sha256": "504b214c661c549a2f5977a34fd4fe6c9985dbb6b28ef71429e1ca712211e91f"
+        }
+      ]
+    },
+    {
+      "id": "asm-liveov2-svc",
+      "name": "LIVEOV2.SVC",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVEOV2.SVC",
+          "url": "files/LIVEOV2.SVC",
+          "drive": "ASM",
+          "bytes": 3706,
+          "sha256": "e0cbcf791a26a8a936e0859403cfe9a7a63ef41216d4957111fdc44b66e55411"
+        }
+      ]
+    },
+    {
+      "id": "asm-liveov3-svc",
+      "name": "LIVEOV3.SVC",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVEOV3.SVC",
+          "url": "files/LIVEOV3.SVC",
+          "drive": "ASM",
+          "bytes": 2373,
+          "sha256": "7b39dbd47fcf3470dcb3ad912335b4cc381dc00b20ad923799ac351db9b8cbdc"
+        }
+      ]
+    },
+    {
+      "id": "asm-liveov4-svc",
+      "name": "LIVEOV4.SVC",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVEOV4.SVC",
+          "url": "files/LIVEOV4.SVC",
+          "drive": "ASM",
+          "bytes": 3131,
+          "sha256": "8a2a2ee629218fbd338f779646c00a3a181501911ef1e3fcb5034781bcc2498b"
         }
       ]
     },
@@ -506,22 +632,36 @@
           "name": "LIVEDSK.SVC",
           "url": "files/LIVEDSK.SVC",
           "drive": "ASM",
-          "bytes": 11375,
-          "sha256": "5d1f9a1433938c6548608adbb616e454b801a58dc84ed1979cadaec9861e02d0"
+          "bytes": 12454,
+          "sha256": "9ac465bb1318fcdb931a65288c912253c0f260932cb994da7da50901ae62d0ae"
         }
       ]
     },
     {
-      "id": "asm-livedbg-hlp",
-      "name": "LIVEDBG.HLP",
+      "id": "asm-livesav-svc",
+      "name": "LIVESAV.SVC",
       "description": "LIVE HELLO on SYSTEM. F1 opens help.",
       "files": [
         {
-          "name": "LIVEDBG.HLP",
-          "url": "files/LIVEDBG.HLP",
+          "name": "LIVESAV.SVC",
+          "url": "files/LIVESAV.SVC",
           "drive": "ASM",
-          "bytes": 6528,
-          "sha256": "caee4eca67ba34876c0de7fa9d82525b2e8c9adfd92fc8643c518b30e4cd8efe"
+          "bytes": 7194,
+          "sha256": "b65365bafad77f1693b087199a6d9394d0d301c4de843efcba960d43080beadc"
+        }
+      ]
+    },
+    {
+      "id": "asm-live-hlp",
+      "name": "LIVE.HLP",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVE.HLP",
+          "url": "files/LIVE.HLP",
+          "drive": "ASM",
+          "bytes": 6656,
+          "sha256": "73a37ceaca6bc903335c23d59f2663017c3a8dc3c066264b387adc6040af7a03"
         }
       ]
     },
@@ -730,8 +870,8 @@
           "name": "LIVE.SVC",
           "url": "files/LIVE.SVC",
           "drive": "BASIC",
-          "bytes": 829,
-          "sha256": "ccff6ae099345266bb65ce45b78d9673bf37615cb731cdb44513bfce0e6eac00"
+          "bytes": 608,
+          "sha256": "5ee56e0f837cc56859b9c31b1ca14959d084674ba37674d6b5c100d8d6e685a0"
         }
       ]
     },
@@ -744,8 +884,8 @@
           "name": "LIVEDBG.SVC",
           "url": "files/LIVEDBG.SVC",
           "drive": "BASIC",
-          "bytes": 12612,
-          "sha256": "07e7a580a4de5b4f4592d99010c41a07be19e9620bcc041e78e81e2177659f22"
+          "bytes": 12778,
+          "sha256": "9ef4fcf078e09ae636e64faa9a8db9c83b06533d9ea725dac32a31ac546dddea"
         }
       ]
     },
@@ -758,8 +898,64 @@
           "name": "LIVEED.SVC",
           "url": "files/LIVEED.SVC",
           "drive": "BASIC",
-          "bytes": 13044,
-          "sha256": "fb62ff0e65091b02fe2c82d60cbb04163b96a6b91e2aa051dee0d193279b795f"
+          "bytes": 7993,
+          "sha256": "53ba1da6f0f5aec421b907ac9c589d28b82fc8e62a497b547a75f2a05bfc6133"
+        }
+      ]
+    },
+    {
+      "id": "basic-liveov1-svc",
+      "name": "LIVEOV1.SVC",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVEOV1.SVC",
+          "url": "files/LIVEOV1.SVC",
+          "drive": "BASIC",
+          "bytes": 3678,
+          "sha256": "504b214c661c549a2f5977a34fd4fe6c9985dbb6b28ef71429e1ca712211e91f"
+        }
+      ]
+    },
+    {
+      "id": "basic-liveov2-svc",
+      "name": "LIVEOV2.SVC",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVEOV2.SVC",
+          "url": "files/LIVEOV2.SVC",
+          "drive": "BASIC",
+          "bytes": 3706,
+          "sha256": "e0cbcf791a26a8a936e0859403cfe9a7a63ef41216d4957111fdc44b66e55411"
+        }
+      ]
+    },
+    {
+      "id": "basic-liveov3-svc",
+      "name": "LIVEOV3.SVC",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVEOV3.SVC",
+          "url": "files/LIVEOV3.SVC",
+          "drive": "BASIC",
+          "bytes": 2373,
+          "sha256": "7b39dbd47fcf3470dcb3ad912335b4cc381dc00b20ad923799ac351db9b8cbdc"
+        }
+      ]
+    },
+    {
+      "id": "basic-liveov4-svc",
+      "name": "LIVEOV4.SVC",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVEOV4.SVC",
+          "url": "files/LIVEOV4.SVC",
+          "drive": "BASIC",
+          "bytes": 3131,
+          "sha256": "8a2a2ee629218fbd338f779646c00a3a181501911ef1e3fcb5034781bcc2498b"
         }
       ]
     },
@@ -772,22 +968,36 @@
           "name": "LIVEDSK.SVC",
           "url": "files/LIVEDSK.SVC",
           "drive": "BASIC",
-          "bytes": 11375,
-          "sha256": "5d1f9a1433938c6548608adbb616e454b801a58dc84ed1979cadaec9861e02d0"
+          "bytes": 12454,
+          "sha256": "9ac465bb1318fcdb931a65288c912253c0f260932cb994da7da50901ae62d0ae"
         }
       ]
     },
     {
-      "id": "basic-livedbg-hlp",
-      "name": "LIVEDBG.HLP",
+      "id": "basic-livesav-svc",
+      "name": "LIVESAV.SVC",
       "description": "LIVE HELLO on SYSTEM. F1 opens help.",
       "files": [
         {
-          "name": "LIVEDBG.HLP",
-          "url": "files/LIVEDBG.HLP",
+          "name": "LIVESAV.SVC",
+          "url": "files/LIVESAV.SVC",
           "drive": "BASIC",
-          "bytes": 6528,
-          "sha256": "caee4eca67ba34876c0de7fa9d82525b2e8c9adfd92fc8643c518b30e4cd8efe"
+          "bytes": 7194,
+          "sha256": "b65365bafad77f1693b087199a6d9394d0d301c4de843efcba960d43080beadc"
+        }
+      ]
+    },
+    {
+      "id": "basic-live-hlp",
+      "name": "LIVE.HLP",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVE.HLP",
+          "url": "files/LIVE.HLP",
+          "drive": "BASIC",
+          "bytes": 6656,
+          "sha256": "73a37ceaca6bc903335c23d59f2663017c3a8dc3c066264b387adc6040af7a03"
         }
       ]
     },
@@ -1024,8 +1234,8 @@
           "name": "LIVE.SVC",
           "url": "files/LIVE.SVC",
           "drive": "MON3",
-          "bytes": 829,
-          "sha256": "ccff6ae099345266bb65ce45b78d9673bf37615cb731cdb44513bfce0e6eac00"
+          "bytes": 608,
+          "sha256": "5ee56e0f837cc56859b9c31b1ca14959d084674ba37674d6b5c100d8d6e685a0"
         }
       ]
     },
@@ -1038,8 +1248,8 @@
           "name": "LIVEDBG.SVC",
           "url": "files/LIVEDBG.SVC",
           "drive": "MON3",
-          "bytes": 12612,
-          "sha256": "07e7a580a4de5b4f4592d99010c41a07be19e9620bcc041e78e81e2177659f22"
+          "bytes": 12778,
+          "sha256": "9ef4fcf078e09ae636e64faa9a8db9c83b06533d9ea725dac32a31ac546dddea"
         }
       ]
     },
@@ -1052,8 +1262,64 @@
           "name": "LIVEED.SVC",
           "url": "files/LIVEED.SVC",
           "drive": "MON3",
-          "bytes": 13044,
-          "sha256": "fb62ff0e65091b02fe2c82d60cbb04163b96a6b91e2aa051dee0d193279b795f"
+          "bytes": 7993,
+          "sha256": "53ba1da6f0f5aec421b907ac9c589d28b82fc8e62a497b547a75f2a05bfc6133"
+        }
+      ]
+    },
+    {
+      "id": "mon3-liveov1-svc",
+      "name": "LIVEOV1.SVC",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVEOV1.SVC",
+          "url": "files/LIVEOV1.SVC",
+          "drive": "MON3",
+          "bytes": 3678,
+          "sha256": "504b214c661c549a2f5977a34fd4fe6c9985dbb6b28ef71429e1ca712211e91f"
+        }
+      ]
+    },
+    {
+      "id": "mon3-liveov2-svc",
+      "name": "LIVEOV2.SVC",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVEOV2.SVC",
+          "url": "files/LIVEOV2.SVC",
+          "drive": "MON3",
+          "bytes": 3706,
+          "sha256": "e0cbcf791a26a8a936e0859403cfe9a7a63ef41216d4957111fdc44b66e55411"
+        }
+      ]
+    },
+    {
+      "id": "mon3-liveov3-svc",
+      "name": "LIVEOV3.SVC",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVEOV3.SVC",
+          "url": "files/LIVEOV3.SVC",
+          "drive": "MON3",
+          "bytes": 2373,
+          "sha256": "7b39dbd47fcf3470dcb3ad912335b4cc381dc00b20ad923799ac351db9b8cbdc"
+        }
+      ]
+    },
+    {
+      "id": "mon3-liveov4-svc",
+      "name": "LIVEOV4.SVC",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVEOV4.SVC",
+          "url": "files/LIVEOV4.SVC",
+          "drive": "MON3",
+          "bytes": 3131,
+          "sha256": "8a2a2ee629218fbd338f779646c00a3a181501911ef1e3fcb5034781bcc2498b"
         }
       ]
     },
@@ -1066,22 +1332,36 @@
           "name": "LIVEDSK.SVC",
           "url": "files/LIVEDSK.SVC",
           "drive": "MON3",
-          "bytes": 11375,
-          "sha256": "5d1f9a1433938c6548608adbb616e454b801a58dc84ed1979cadaec9861e02d0"
+          "bytes": 12454,
+          "sha256": "9ac465bb1318fcdb931a65288c912253c0f260932cb994da7da50901ae62d0ae"
         }
       ]
     },
     {
-      "id": "mon3-livedbg-hlp",
-      "name": "LIVEDBG.HLP",
+      "id": "mon3-livesav-svc",
+      "name": "LIVESAV.SVC",
       "description": "LIVE HELLO on SYSTEM. F1 opens help.",
       "files": [
         {
-          "name": "LIVEDBG.HLP",
-          "url": "files/LIVEDBG.HLP",
+          "name": "LIVESAV.SVC",
+          "url": "files/LIVESAV.SVC",
           "drive": "MON3",
-          "bytes": 6528,
-          "sha256": "caee4eca67ba34876c0de7fa9d82525b2e8c9adfd92fc8643c518b30e4cd8efe"
+          "bytes": 7194,
+          "sha256": "b65365bafad77f1693b087199a6d9394d0d301c4de843efcba960d43080beadc"
+        }
+      ]
+    },
+    {
+      "id": "mon3-live-hlp",
+      "name": "LIVE.HLP",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVE.HLP",
+          "url": "files/LIVE.HLP",
+          "drive": "MON3",
+          "bytes": 6656,
+          "sha256": "73a37ceaca6bc903335c23d59f2663017c3a8dc3c066264b387adc6040af7a03"
         }
       ]
     },
@@ -1276,8 +1556,8 @@
           "name": "LIVE.SVC",
           "url": "files/LIVE.SVC",
           "drive": "GAMES",
-          "bytes": 829,
-          "sha256": "ccff6ae099345266bb65ce45b78d9673bf37615cb731cdb44513bfce0e6eac00"
+          "bytes": 608,
+          "sha256": "5ee56e0f837cc56859b9c31b1ca14959d084674ba37674d6b5c100d8d6e685a0"
         }
       ]
     },
@@ -1290,8 +1570,8 @@
           "name": "LIVEDBG.SVC",
           "url": "files/LIVEDBG.SVC",
           "drive": "GAMES",
-          "bytes": 12612,
-          "sha256": "07e7a580a4de5b4f4592d99010c41a07be19e9620bcc041e78e81e2177659f22"
+          "bytes": 12778,
+          "sha256": "9ef4fcf078e09ae636e64faa9a8db9c83b06533d9ea725dac32a31ac546dddea"
         }
       ]
     },
@@ -1304,8 +1584,64 @@
           "name": "LIVEED.SVC",
           "url": "files/LIVEED.SVC",
           "drive": "GAMES",
-          "bytes": 13044,
-          "sha256": "fb62ff0e65091b02fe2c82d60cbb04163b96a6b91e2aa051dee0d193279b795f"
+          "bytes": 7993,
+          "sha256": "53ba1da6f0f5aec421b907ac9c589d28b82fc8e62a497b547a75f2a05bfc6133"
+        }
+      ]
+    },
+    {
+      "id": "games-liveov1-svc",
+      "name": "LIVEOV1.SVC",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVEOV1.SVC",
+          "url": "files/LIVEOV1.SVC",
+          "drive": "GAMES",
+          "bytes": 3678,
+          "sha256": "504b214c661c549a2f5977a34fd4fe6c9985dbb6b28ef71429e1ca712211e91f"
+        }
+      ]
+    },
+    {
+      "id": "games-liveov2-svc",
+      "name": "LIVEOV2.SVC",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVEOV2.SVC",
+          "url": "files/LIVEOV2.SVC",
+          "drive": "GAMES",
+          "bytes": 3706,
+          "sha256": "e0cbcf791a26a8a936e0859403cfe9a7a63ef41216d4957111fdc44b66e55411"
+        }
+      ]
+    },
+    {
+      "id": "games-liveov3-svc",
+      "name": "LIVEOV3.SVC",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVEOV3.SVC",
+          "url": "files/LIVEOV3.SVC",
+          "drive": "GAMES",
+          "bytes": 2373,
+          "sha256": "7b39dbd47fcf3470dcb3ad912335b4cc381dc00b20ad923799ac351db9b8cbdc"
+        }
+      ]
+    },
+    {
+      "id": "games-liveov4-svc",
+      "name": "LIVEOV4.SVC",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVEOV4.SVC",
+          "url": "files/LIVEOV4.SVC",
+          "drive": "GAMES",
+          "bytes": 3131,
+          "sha256": "8a2a2ee629218fbd338f779646c00a3a181501911ef1e3fcb5034781bcc2498b"
         }
       ]
     },
@@ -1318,22 +1654,36 @@
           "name": "LIVEDSK.SVC",
           "url": "files/LIVEDSK.SVC",
           "drive": "GAMES",
-          "bytes": 11375,
-          "sha256": "5d1f9a1433938c6548608adbb616e454b801a58dc84ed1979cadaec9861e02d0"
+          "bytes": 12454,
+          "sha256": "9ac465bb1318fcdb931a65288c912253c0f260932cb994da7da50901ae62d0ae"
         }
       ]
     },
     {
-      "id": "games-livedbg-hlp",
-      "name": "LIVEDBG.HLP",
+      "id": "games-livesav-svc",
+      "name": "LIVESAV.SVC",
       "description": "LIVE HELLO on SYSTEM. F1 opens help.",
       "files": [
         {
-          "name": "LIVEDBG.HLP",
-          "url": "files/LIVEDBG.HLP",
+          "name": "LIVESAV.SVC",
+          "url": "files/LIVESAV.SVC",
           "drive": "GAMES",
-          "bytes": 6528,
-          "sha256": "caee4eca67ba34876c0de7fa9d82525b2e8c9adfd92fc8643c518b30e4cd8efe"
+          "bytes": 7194,
+          "sha256": "b65365bafad77f1693b087199a6d9394d0d301c4de843efcba960d43080beadc"
+        }
+      ]
+    },
+    {
+      "id": "games-live-hlp",
+      "name": "LIVE.HLP",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVE.HLP",
+          "url": "files/LIVE.HLP",
+          "drive": "GAMES",
+          "bytes": 6656,
+          "sha256": "73a37ceaca6bc903335c23d59f2663017c3a8dc3c066264b387adc6040af7a03"
         }
       ]
     },
