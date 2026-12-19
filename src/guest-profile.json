@@ -1,7 +1,7 @@
 {
-  "rom": "4cbc61495a1bb971628c6145a9b434966ea908d1dc28a72ec5f47e49b20d4ee3",
-  "d8": "ba847f3fec925f3058e53b430e9a3d7cf3dd81540c488eaec5a14091918375a1",
-  "symbolMap": "36de8245bda4f8062cb9c971ab34e029009f03b9139ecd82d5dd64a0e181a68c",
+  "rom": "f54f1296f7ea70463170115326736596ceb2126d7933adc5d035fe435a190661",
+  "d8": "5b21d8cbf881270e07430e957587a9d4ebe58ef72dbca43d38615d1575aa3fad",
+  "symbolMap": "c51e2faf5a527f0abd1594c8abb35328773a069b43f01754fa1fd994fcac76ce",
   "memoryProfile": {
     "ram96": false,
     "windowRam": true,
@@ -17,7 +17,7 @@
     {
       "symbol": "COLD",
       "offset": 13,
-      "bytes": "3e0121000011010001ff0075edb0324000cd74c62138ba1139ba01c7053600edb03100bfcd01c92156c3cdadcacd78c53100bfcda4d0c40ed0cd"
+      "bytes": "3e0121000011010001ff0075edb0324000cd65c62138ba1139ba01c7053600edb03100bfcdf2c82156c3cd9ecacd78c53100bfcd95d0c4ffcfcd"
     },
     {
       "symbol": "MEMINIT",
@@ -27,52 +27,52 @@
     {
       "symbol": "BENTRY",
       "offset": 0,
-      "bytes": "ed7370be3100bf21ece5e5ed5373becd4efa"
+      "bytes": "ed7370be3100bf216be5e5ed5373becda9f9"
     },
     {
       "symbol": "RETWORD",
       "offset": 0,
-      "bytes": "cd8cfa7d44ed7b70bec9"
+      "bytes": "cde7f97d44ed7b70bec9"
     },
     {
       "symbol": "SVCDSP",
       "offset": 0,
-      "bytes": "79fe11caebf4fe12ca09e3fe15282e3aa6bfb720113aa7bfb7200bcd"
+      "bytes": "79fe11ca6af4fe12ca88e2fe15282e3aa6bfb720113aa7bfb7200bcd"
     },
     {
       "symbol": "HKBENTER",
       "offset": 0,
-      "bytes": "f53aa6bfb7201d3aa7bfb72017f1cd4efae322a9bfe1e322e7bc210dfbe3e52aa9bfe3c9f1c9"
+      "bytes": "f53aa6bfb7201d3aa7bfb72017f1cda9f9e322a9bfe1e322e7bc2168fae3e52aa9bfe3c9f1c9"
     },
     {
       "symbol": "HKAPIRET",
       "offset": 0,
-      "bytes": "cd8cfae52ae7bce3c9"
+      "bytes": "cde7f9e52ae7bce3c9"
     },
     {
       "symbol": "HKWORK",
       "offset": 0,
-      "bytes": "ed73a9bf31e5bfc5d5e5dde5fde5f53e0132a7bfcdc5c8f1b7c4f1f9cdf6c8cddafaaf32a7bffde1dde1e1d1c1ed7ba9bff1c9"
+      "bytes": "ed73a9bf31e5bfc5d5e5dde5fde5f53e0132a7bfcdb6c8f1b7c44cf9cde7c8cd35faaf32a7bffde1dde1e1d1c1ed7ba9bff1c9"
     },
     {
       "symbol": "HKNOTICE",
       "offset": 0,
-      "bytes": "3a72be3cc83aa8bfb7c83aa3bfb728103aa8bf3dc03e0232a8bf2118c4c3adca3aa8bf3d213ac42803212ac4af32a8bfc3adca"
+      "bytes": "3a72be3cc83aa8bfb7c83aa3bfb728103aa8bf3dc03e0232a8bf2118c4c39eca3aa8bf3d213ac42803212ac4af32a8bfc39eca"
     },
     {
       "symbol": "BCONIN",
       "offset": 0,
-      "bytes": "cdb3f8cd1fc9cd85cf3ae5bfb720173a0bbc0f3033cd1fcf"
+      "bytes": "cd0ef8cd10c9cd76cf3ae5bfb720173a0bbc0f3033cd10cf"
     },
     {
       "symbol": "CINMX",
       "offset": 0,
-      "bytes": "cd1bcb28fbcd26caf5cd2ccff1c9"
+      "bytes": "cd0ccb28fbcd17caf5cd1dcff1c9"
     },
     {
       "symbol": "CINLP",
       "offset": 0,
-      "bytes": "db00db030738f9cd57cae67f28f2c9"
+      "bytes": "db00db030738f9cd48cae67f28f2c9"
     },
     {
       "symbol": "CCPRKEY",
