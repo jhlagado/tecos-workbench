@@ -63,7 +63,7 @@ function nestedLayoutCard(image) {
     mount: v.label === 'SYSTEM' ? 'A' : v.label === 'WORK' ? 'B' : '-', readOnly: v.readOnly })), { drives: 4 });
   const target = parseContainer(result);
   for (let i = 0; i < source.volumes.length; i++) volumePayload(result, target.volumes[i]).set(volumePayload(image, source.volumes[i]));
-  assert.equal(target.volumes.find(v => v.label === 'GAMES').drive, null);
+  assert.equal(target.volumes.find(v => v.label === 'BASIC').drive, null);
   assert.ok(!target.volumes.some(v => v.drive === 'D')); return result;
 }
 

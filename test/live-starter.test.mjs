@@ -13,20 +13,26 @@ function volume(image, label) {
 
 const lines = fs => Buffer.from(fs.read("STARTUP.CMD")).toString("latin1").split("\x1a")[0].trim().split("\r\n");
 
-test("the page builds the pinned Tecos image with LIVE and the transient shell", async () => {
+// The tidy starter card (KD-527): one core on every boot volume, each
+// volume's own files beside it, and WORK empty.
+const CORE = ["STARTUP.CMD", "SHELL.COM", "VDP.SVC", "GLCD.SVC", "MON3.SVC", "MRUN.COM", "TAS.COM", "TED.COM", "TC.COM",
+  "LIVE.SVC", "LIVEED.SVC", "LIVEDBG.SVC", "LIVEDSK.SVC", "LIVEDBG.HLP", "LIVEX.COM"];
+const OWN = {
+  SYSTEM: ["SAMPLE.ASM", "DIGTONE.INC", "HELLO.COM", "HELLO.TBG"],
+  ASM: ["SAMPLE.ASM", "DIGTONE.INC", "DEMO.ASM", "RTC.INC", "LIFE.ASM", "HELLO3.ASM", "M3DEMO.ASM", "SNAKE9.ASM"],
+  BASIC: ["BAZ.COM", "BAZC.COM", "BAZC.RTL", "TIMES.BAS", "LIFE.BAS", "BOUNCE.BAS", "CAVERNS.BAS", "CAVERNS.TXT"],
+};
+
+test("the page builds the pinned Tecos image: four volumes, one core with LIVE and the transient shell on each boot volume", async () => {
   const image = await card();
   const pinned = readFileSync(new URL("../tec-os/dist/starter.img", import.meta.url));
   assert.ok(pinned.equals(image), "the page and Tecos build the same disk");
-  for (const label of ["SYSTEM", "ASM", "BASIC", "MON3", "GAMES"]) {
+  assert.deepEqual(parseContainer(image).volumes.map(v => v.label), ["SYSTEM", "WORK", "ASM", "BASIC"]);
+  for (const [label, own] of Object.entries(OWN)) {
     const fs = volume(image, label);
-    const files = new Set(fs.list({ user: 0 }).map(f => f.name));
-    for (const name of ["SHELL.COM", "LIVE.SVC", "LIVEED.SVC", "LIVEDBG.SVC", "LIVEDSK.SVC", "LIVEDBG.HLP"]) {
-      assert.ok(files.has(name), label + " needs " + name);
-    }
-    for (const name of files) assert.doesNotMatch(name, /^(SHELL\.SVC|TBUG\..*|TEA\..*)$/);
+    const files = fs.list({ user: 0 }).map(f => f.name).sort();
+    assert.deepEqual(files, [...CORE, ...own].sort(), label + "'s files");
     assert.deepEqual(lines(fs), ["SHELL.COM", "VDP.SVC", "GLCD.SVC"]);
-    if (label === "SYSTEM") assert.ok(files.has("HELLO.COM") && files.has("HELLO.TBG") && files.has("LIVE.TXT"));
-    if (label === "ASM") assert.ok(files.has("LIVEX.COM"));
   }
   assert.deepEqual(volume(image, "WORK").list(), []);
 });

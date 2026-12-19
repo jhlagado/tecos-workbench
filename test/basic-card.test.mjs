@@ -23,9 +23,8 @@
 // builds DEMO.COM and DEMO runs it
 // until a key; and DEL erases a file
 // as ERA does. A card whose SHELL.COM
-// was taken off, which keeps today's
-// MON3.SVC and so isn't upgraded,
-// boots to the ROM's bare prompt,
+// was taken off boots to the ROM's
+// bare prompt,
 // A:SYSTEM>, which
 // refuses file commands and still
 // handles chains.
@@ -195,14 +194,14 @@ test("in the page's machine, DEL erases a file, as ERA does", { timeout: 300_000
   const image = await card();
   const m = power(image, "vdp", 40);
   m.runUntilChecked(() => m.ready() && m.screen().some((l) => l.trimEnd() === "A:SYSTEM>"), LIMIT, "the prompt");
-  assert.ok(names(image).includes("TIMES.BAS") && names(image).includes("SAMPLE.ASM"));
+  assert.ok(names(image).includes("SAMPLE.ASM") && names(image).includes("DIGTONE.INC"));
   let mark = m.output.length;
-  keys(m, "del times.bas\r", "DEL", () => m.ready() && /A:SYSTEM>$/.test(m.text(mark)));
-  assert.equal(m.text(mark), "del times.bas\r\r\nA:SYSTEM>", "DEL says nothing, as ERA");
+  keys(m, "del sample.asm\r", "DEL", () => m.ready() && /A:SYSTEM>$/.test(m.text(mark)));
+  assert.equal(m.text(mark), "del sample.asm\r\r\nA:SYSTEM>", "DEL says nothing, as ERA");
   mark = m.output.length;
-  keys(m, "dir times.bas\r", "DIR", () => m.ready() && /A:SYSTEM>$/.test(m.text(mark)));
-  assert.match(m.text(mark), /\b0 files, /, "DIR finds no TIMES.BAS: 0 files");
-  assert.ok(names(image).includes("SAMPLE.ASM"), "the other files stay");
+  keys(m, "dir sample.asm\r", "DIR", () => m.ready() && /A:SYSTEM>$/.test(m.text(mark)));
+  assert.match(m.text(mark), /\b0 files, /, "DIR finds no SAMPLE.ASM: 0 files");
+  assert.ok(names(image).includes("DIGTONE.INC"), "the other files stay");
   assert.deepEqual(m.violations, []);
 });
 
@@ -215,9 +214,9 @@ test("in the page's machine, a card whose SHELL.COM was taken off boots to the R
   m.runUntilChecked(() => m.ready() && m.screen().some((l) => l.trimEnd() === "A:SYSTEM>"), LIMIT, "the prompt");
   assert.equal(Buffer.from(driveA(image).read("STARTUP.CMD", { text: true })).toString("latin1"), "CON VDP 40\n", "the page's startup file, with no SHELL.COM line");
   let mark = m.output.length;
-  keys(m, "del times.bas\r", "DEL", () => m.ready() && /A:SYSTEM>$/.test(m.text(mark)));
+  keys(m, "del sample.asm\r", "DEL", () => m.ready() && /A:SYSTEM>$/.test(m.text(mark)));
   assert.match(m.text(mark), /DEL\?/, "DEL is refused");
-  assert.ok(names(image).includes("TIMES.BAS"), "TIMES.BAS stays");
+  assert.ok(names(image).includes("SAMPLE.ASM"), "SAMPLE.ASM stays");
   mark = m.output.length;
   keys(m, "dir!echo READY\r", "DIR!ECHO", () => m.ready() && /A:SYSTEM>$/.test(m.text(mark)));
   assert.match(m.text(mark), /DIR\?/, "DIR needs the shell");

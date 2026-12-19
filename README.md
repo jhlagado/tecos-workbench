@@ -28,8 +28,6 @@ through its files.
 
 ## The TEC-1G
 
-The starter card includes Tutankhamen's Snake and the standalone `MON3.SVC`.
-Running the MON-3 examples from Tecos needs a compatible runner.
 The machine has one keyboard, as the TEC-1G has one matrix: while the machine
 has focus, keys go to the matrix keyboard whichever display was clicked, and a
 chip on the Emulator page says where keys go. The serial terminal and the phone
@@ -39,8 +37,7 @@ sends as `ESC [ 5 ~`, `ESC [ 6 ~`, `ESC [ H` and `ESC [ F`; Shift with an arrow
 is `ESC [ 1 ; 2` and the arrow's letter, and Shift with Tab is back-tab,
 `ESC [ Z`. Option (Alt) with a letter is Ctrl with it, for the Ctrl keys macOS
 keeps for itself. On the matrix, Ctrl with a letter is that letter's key held
-with Ctrl, as on the board, so `^C` breaks and TED's `^C` copies. To rebuild
-the game, run `TAS SNAKE9 SNAKE9.BIN` from the Tecos prompt.
+with Ctrl, as on the board, so `^C` breaks and TED's `^C` copies.
 
 The emulated board has the 20 by 4 LCD and both displays, the GLCD and the
 VDP. The one Tecos's console is on takes the main spot, and the others sit
@@ -70,28 +67,34 @@ Esc from the listing to return to Debug. S saves both HELLO.COM and
 HELLO.TBG. Keep them together when you move a project. Q quits.
 See [Workbench with LIVE](docs/live-starters.md) for help and export.
 
-Use `CD ?` to list volumes. SYSTEM starts on A: and WORK on B:.
-`CD A:SYSTEM` returns to SYSTEM. All five boot volumes have LIVE,
-the shell and both display drivers. WORK starts empty.
+The starter card has four volumes. Use `CD ?` to list them. SYSTEM
+starts on A: and WORK on B:, and `CD A:ASM` or `CD A:BASIC` puts another
+on A:. `CD A:SYSTEM` returns to SYSTEM. SYSTEM, ASM and BASIC each have
+the same core: the shell, both display drivers, TAS, TED, TC, LIVE,
+LIVEX, `MON3.SVC` and MRUN. WORK starts empty. The card holds sources,
+not programs built from them: each example is built on the card.
 
-
-After `CD A:ASM`, `TAS DEMO` then `DEMO` build and run the
-hardware demo, and `TED DEMO.ASM` reads it; `TAS SAMPLE` and `SAMPLE` build
-and run a first program. After `CD A:BASIC`, `BAZC TIMES` and `TIMES` build one in BASIC, and `BAZC
-BOUNCE` and `BOUNCE` a sprite game on the VDP: tap W, A, S and D or the
-arrow keys to steer, Q to quit. BAZC shows a spinner while it compiles. In
-`TED TIMES.BAS`, F5 runs it under BAZ and comes back to TED; F9 builds it.
-GAMES has `CAVERNS` and `BOUNCE` ready to run. Build the source-only MON-3
-example with `TAS HELLO3 HELLO3.BIN`, or use `TAS HELLO3 HELLO3.HEX` for
-Intel HEX. Install `MON3.SVC` at the Tecos prompt before using a compatible
-runner. The service and its client interface live in
+On SYSTEM and on ASM, `TAS SAMPLE` and `SAMPLE` build and run a first
+program. After `CD A:ASM`, `TAS DEMO` then `DEMO` build and run the
+hardware demo, and `TED DEMO.ASM` reads it. `TAS LIFE` then `LIFE` runs
+the Game of Life in assembly. `TAS SNAKE9 SNAKE9.BIN` builds Tutankhamen's
+Snake, and `MON3.SVC` then `MRUN SNAKE9.BIN` plays it on the 8 × 8 LEDs.
+`TAS HELLO3 HELLO3.BIN` builds the MON-3 LCD example, or
+`TAS HELLO3 HELLO3.HEX` as Intel HEX, and MRUN runs either under
+`MON3.SVC`. The service and its client interface live in
 [tecos-mon3](https://github.com/jhlagado/tecos-mon3).
+
+After `CD A:BASIC`, `BAZC TIMES` and `TIMES` build a first program in
+BASIC, and `BAZC BOUNCE` and `BOUNCE` a sprite game on the VDP: tap W, A,
+S and D or the arrow keys to steer, Q to quit. BAZC shows a spinner while
+it compiles. In `TED TIMES.BAS`, F5 runs it under BAZ and comes back to
+TED. F9 builds it.
 
 ## BASIC Caverns
 
 Select the VDP at **80 columns**, type `CD A:BASIC`, then `BAZC CAVERNS` to compile the supplied
 source, then `CAVERNS` to play. The 35,968-byte executable is created on your
-BASIC volume. GAMES has a ready-to-play copy. `TYPE CAVERNS.TXT` gives instructions and
+BASIC volume. `TYPE CAVERNS.TXT` gives instructions and
 `TED CAVERNS.BAS` opens the author-refined BASIC source. The matching BAZC
 compiler/runtime pair is on the card.
 The game includes its selected runtime rather than loading BAZC.RTL separately.
@@ -102,18 +105,25 @@ The listing uses ten-step line numbers, uppercase keywords and lowercase
 variables, leaving room for reader experiments. The assembly Caverns80
 comparison remains development-only.
 
-A starter card made before an update keeps its files: New starter card makes
-one with the refreshed files, and Export image keeps a copy of the old one.
 The firmware tests include a complete quest, a 54-room tour and the exact TED
 copy/edit/save/build/run/reopen exercise; these are emulator results.
 Physical-board and author gameplay review remain separate.
 
-Older cards retain their files and shell choice when changing displays.
-A card that started at the bare prompt still does so. File commands such
-as `DIR /W` and `CLS` need the current shell. Export a backup and use
-**New starter card** to get the current programs in a separate card.
-Workbench, LIVE and Preview each keep their own library.
+## Keeping a card current
 
+Each power-on brings a saved card's programs and services up to the
+starter card the site serves. Every `.COM`, `.SVC`, `.HLP` and `.RTL` file
+the starter card ships is written onto each volume that ships it, where the
+card lacks it or holds other bytes. Sources, text files, `STARTUP.CMD`,
+LIVE's HELLO project, files marked read-only and files of your own stay as
+they are. If the starter card can't be fetched, the card boots with its own
+programs, the serial terminal says why and the next power-on tries again.
+
+A card keeps its shell choice when the display changes, and a card that
+started at the bare prompt still does so. Workbench, LIVE and Preview each
+keep their own library and serve their own starter card.
+
+## Running a card
 
 Starting a card in the emulator saves it as a new version, and what Tecos
 writes is saved into that version every few seconds, so the version from

@@ -134,14 +134,14 @@ caseTest('actual warm escape retains the error episode; explicit host reset star
 
 caseTest('actual hardware selection retains outer return ownership through its nested BDOS operation', async register => {
   const image = new Uint8Array(readFileSync(new URL('../tec-os/dist/starter.img', import.meta.url)));
-  const games = parseContainer(image).volumes.find(v => v.label === 'GAMES'); assert.ok(games);
-  const p = nestedProgram(games.index), f = await fixture({ fixtureProgram: p, measureStack: true, cardTransform: nestedLayoutCard }); register(f);
+  const basic = parseContainer(image).volumes.find(v => v.label === 'BASIC'); assert.ok(basic);
+  const p = nestedProgram(basic.index), f = await fixture({ fixtureProgram: p, measureStack: true, cardTransform: nestedLayoutCard }); register(f);
   assert.equal(f.m.cpu.hardware.memory[s.DRVIDX + 2], 0); assert.equal(f.m.cpu.hardware.memory[s.DRVIDX + 3], 0);
   f.m.enqueueInput('OBSPROBE\r', 'serial'); at(f, p.afterWrite, 'guest write before nested hardware call');
   const entry = queuedRecord(f, p), original = f.image.slice(), mark = f.observations.length; f.resetTracking();
   at(f, p.afterNested, 'nested hardware selection actual return');
   assert.equal(f.m.cpu.cpu.a, 0); assert.equal(current(f, p.afterNested, 0).sample.kind, 'hardware or BIOS return');
-  assert.equal(f.m.cpu.hardware.memory[s.DRVIDX + 3], games.index + 1);
+  assert.equal(f.m.cpu.hardware.memory[s.DRVIDX + 3], basic.index + 1);
   assert.ok(f.nestedEntries.some(row => row.fn === 37 && row.depth === 1 && !row.busy && row.apiReturn === p.afterNested));
   assert.ok(f.nestedEntries.some(row => row.fn === 25 && row.depth === 1 && !row.busy && row.apiReturn === p.afterNested));
   assert.ok(f.maxDepth >= 2); assert.equal(f.observations.slice(mark).filter(row => row.kind === 'BDOS return').length, 0);

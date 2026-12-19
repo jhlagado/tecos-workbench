@@ -10,6 +10,7 @@ import { legacyMon3 } from './lib/legacy-mon3.mjs';
 import { fromTecos } from './lib/root.mjs';
 import { parseContainer, findVolume, volumePayload } from '../tec-os/tools/lib/container.mjs';
 import { CpmVolume } from '../tec-os/tools/lib/cpmfs.mjs';
+import { assembleProgram } from '../tec-os/tools/lib/assemble.mjs';
 const { chromium } = fromTecos('playwright');
 const sha = b => createHash('sha256').update(b).digest('hex');
 const source = readFileSync(new URL('../tec-os/programs/SNAKE9.ASM', import.meta.url), 'utf8');
@@ -72,7 +73,11 @@ async function evidence(page, name, record) {
 }
 
 test('Snake9 settings render inverse labels and refresh unchanged custom codes', { timeout: 120000 }, async t => {
-  const { page, errors } = await fixture(t, await card(recipeOn('MON3')));
+  // The card holds Snake9's source alone: its BIN is built here, as TAS SNAKE9 SNAKE9.BIN builds it on the card.
+  const image = await card(recipeOn('ASM')), a = findVolume(parseContainer(image), 'A');
+  const snake = (await assembleProgram(new URL('../tec-os/programs/SNAKE9.ASM', import.meta.url).pathname, { base: 0x4000 })).bytes;
+  new CpmVolume(volumePayload(image, a), a.g, { readOnly: false }).write('SNAKE9.BIN', snake);
+  const { page, errors } = await fixture(t, image);
   await load(page, 'SNAKE9.BIN');
   await page.waitForFunction(() => document.querySelector('[data-testid=lcd]').textContent.includes("Tutankhamen's Snake"));
   for (const label of ['A small snake fled', 'Keypad:', '7segs:', 'Speed:']) {

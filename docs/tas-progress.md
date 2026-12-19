@@ -37,7 +37,7 @@ download was denied with HTTP 403.
 `test/tas-progress.test.mjs` reads TAS back from the built card and observes
 96 ordered spinner frames during each actual Snake9 assembly invocation.
 `TAS SNAKE9.ASM` selects COM output and correctly refuses origin 4000H;
-`TAS SNAKE9.ASM SNAKE9.BIN` succeeds and reproduces the shipped BIN records.
+`TAS SNAKE9.ASM SNAKE9.BIN` succeeds and reproduces the published Snake9 binary.
 The parser defaults an omitted source type to ASM and output type to COM.
 
 These changes are published on task branches. The live Pages deployment

@@ -47,7 +47,7 @@ test("the Emulator page keeps changes it couldn't save, says so, and saves them 
   await prompt(page);
   await page.waitForFunction(() => document.querySelector("[data-testid=saving]")?.textContent === "Saved");
   const tries = await page.evaluate(() => ((window.failSaves = true), window.saveTries));
-  await type(page, "del times.bas\n");
+  await type(page, "del sample.asm\n");
   await page.waitForFunction(() => document.querySelector("[data-testid=saving]").textContent === "Not saved", null, { timeout: 30_000 });
   await page.waitForFunction(() => /^The card isn't saved in this browser/.test(document.querySelector("[role=alert]")?.textContent ?? ""), null, { timeout: 30_000 });
   await page.waitForFunction((n) => window.saveTries >= n + 3, tries, { timeout: 30_000 });
@@ -57,7 +57,7 @@ test("the Emulator page keeps changes it couldn't save, says so, and saves them 
   await page.waitForFunction(() => document.querySelector("[data-testid=saving]").textContent === "Saved", null, { timeout: 30_000 });
   const image = await storedImage(page, id);
   const v = findVolume(parseContainer(image), "A");
-  assert.equal(new CpmVolume(volumePayload(image, v), v.g).find("TIMES.BAS"), undefined, "DEL's change saved once storage worked");
+  assert.equal(new CpmVolume(volumePayload(image, v), v.g).find("SAMPLE.ASM"), undefined, "DEL's change saved once storage worked");
   assert.deepEqual(errors, []);
   await context.close();
 });

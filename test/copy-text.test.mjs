@@ -73,12 +73,12 @@ test("an LF .z80 file uploaded to the running card with the default setting open
   await context.close();
 });
 
-test("Download in the default setting gives TIMES.BAS back as LF text and MON3.SVC byte for byte", { timeout: 180_000 }, async (t) => {
+test("Download in the default setting gives SAMPLE.ASM back as LF text and MON3.SVC byte for byte", { timeout: 180_000 }, async (t) => {
   const { context, page, errors, id } = await start(t, "#/cards");
   await cardPage(page, id);
   assert.equal(await page.getByLabel("Copy as").inputValue(), "auto", "the default is text or binary, by file");
-  const times = await downloadFile(page, "TIMES.BAS");
-  assert.deepEqual(times, readFileSync(resolve(ROOT, "tec-os/programs/TIMES.BAS")), "TIMES.BAS as its LF source, with no CR and no ^Z");
+  const sample = await downloadFile(page, "SAMPLE.ASM");
+  assert.deepEqual(sample, readFileSync(resolve(ROOT, "tec-os/programs/SAMPLE.ASM")), "SAMPLE.ASM as its LF source, with no CR and no ^Z");
   const binary = await downloadFile(page, "MON3.SVC");
   const pinned = readFileSync(resolve(ROOT, "tec-os/dist/files/MON3.SVC"));
   assert.deepEqual(binary.subarray(0, pinned.length), pinned, "MON3.SVC byte for byte");

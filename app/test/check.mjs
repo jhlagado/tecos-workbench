@@ -304,7 +304,7 @@ try {
     expect(await page.title(), "Arcade · Tecos Workbench", "title");
     expect((await current()).join("|"), "Arcade", "current page");
     const volumes = await role("region", "Volumes").locator("button").allTextContents();
-    expect(volumes.map((v) => v.split("2 MiB")[0]).join("|"), "A: SYSTEM|B: WORK|ASM|BASIC|MON3|GAMES", "volumes");
+    expect(volumes.map((v) => v.split("2 MiB")[0]).join("|"), "A: SYSTEM|B: WORK|ASM|BASIC", "volumes");
     await role("region", "Files").getByRole("heading", { name: /^SYSTEM/ }).waitFor();
     const system = await files();
     for (const name of ["SHELL.COM", "STARTUP.CMD", "TAS.COM", "LIVE.SVC", "HELLO.COM", "HELLO.TBG"]) expect(system.includes(name), true, name);
@@ -312,9 +312,9 @@ try {
   });
 
   await check("choosing a volume shows its files", async () => {
-    await role("region", "Volumes").getByRole("button", { name: /^GAMES/ }).click();
-    await role("region", "Files").getByRole("heading", { name: /^GAMES/ }).waitFor();
-    expect((await files()).includes("CAVERNS.COM"), true, "CAVERNS.COM");
+    await role("region", "Volumes").getByRole("button", { name: /^BASIC/ }).click();
+    await role("region", "Files").getByRole("heading", { name: /^BASIC/ }).waitFor();
+    expect((await files()).includes("CAVERNS.BAS"), true, "CAVERNS.BAS");
   });
 
   await check("a file downloads with its bytes as Tecos built them", async () => {
@@ -471,12 +471,12 @@ try {
     await role("link", "Emulator").first().click();
     await heading("Emulator").waitFor();
     await onScreen(/A:SYSTEM>\s*$/);
-    await command("CD C:GAMES");
+    await command("CD C:BASIC");
     await onScreen(/A:SYSTEM>\s*$/);
-    await page.waitForFunction(() => document.querySelector("[data-testid=drives]").textContent.includes("C: GAMES"));
+    await page.waitForFunction(() => document.querySelector("[data-testid=drives]").textContent.includes("C: BASIC"));
     await role("link", "Files").click();
     await heading("Arcade").waitFor();
-    await role("region", "Volumes").getByRole("button", { name: /^C: GAMES/ }).waitFor();
+    await role("region", "Volumes").getByRole("button", { name: /^C: BASIC/ }).waitFor();
   });
 
   await check("a file added to the running card goes on at Tecos's prompt, and the machine resets", async () => {
@@ -494,7 +494,7 @@ try {
 
   await check("Power cycle gives the card's own drives again", async () => {
     await role("button", "Power cycle").click();
-    await page.waitForFunction(() => !document.querySelector("[data-testid=drives]").textContent.includes("GAMES"), null, { timeout: 30000 });
+    await page.waitForFunction(() => !document.querySelector("[data-testid=drives]").textContent.includes("C: BASIC"), null, { timeout: 30000 });
     await onScreen(/A:SYSTEM>/, 60000);
   });
 
