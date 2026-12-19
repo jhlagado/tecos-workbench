@@ -15,6 +15,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { createRequire } from "node:module";
 import { LEAN_CHROMIUM } from "../../test/lib/root.mjs";
 import { isPrompt, untilLcd } from "../../test/lib/lcd.mjs";
+import { untilGlcd } from "../../test/lib/glcd.mjs";
 
 // Playwright comes from the machine (NODE_PATH), not from this package.
 const { chromium } = createRequire(import.meta.url)("playwright");
@@ -163,6 +164,9 @@ try {
       expect(await paneOpen(fresh, "vdp"), "true", "the VDP's pane");
       expect(await paneOpen(fresh, "glcd"), "false", "the GLCD's pane");
       expect(await paneOpen(fresh, "lcd"), "true", "the LCD's pane");
+      expect(await fresh.getByTestId("vdp").isVisible(), true, "the VDP is shown");
+      expect(await fresh.getByTestId("lcd").isVisible(), true, "the LCD is shown");
+      expect(await fresh.getByTestId("glcd").isVisible(), false, "the GLCD is folded away");
     } finally {
       await fresh.close();
     }
@@ -182,6 +186,9 @@ try {
       const list = phone.getByRole("list", { name: "Cards", exact: true });
       await list.getByRole("link", { name: /^Starter card/ }).waitFor({ timeout: 20000 });
       expect(await phone.locator("table").first().isVisible(), false, "table hidden");
+      await navs.nth(1).getByRole("link", { name: "Emulator", exact: true }).click();
+      await phone.getByRole("heading", { name: "Emulator", exact: true }).waitFor();
+      expect(await phone.evaluate(() => location.hash), "#/emulator", "the bottom bar's Emulator");
     } finally {
       await phone.close();
     }
@@ -659,25 +666,31 @@ try {
     await onScreen(/A:SYSTEM>\s*$/, 60000);
   });
 
-  await check("the next start follows the console: after CON LCD a power cycle starts on the LCD, and after CON VDP on the VDP", async () => {
-    await page.getByTestId("vdp").click();
-    await command("con lcd");
-    await consoleOn(page, "lcd");
-    await lcdPrompt(page);
-    // The old machine's prompt is still on the LCD until the new one starts.
-    const before = await powerOns();
-    await role("button", "Power cycle").click();
-    await page.waitForFunction(
-      (n) => document.querySelector("pre[aria-label^='Serial terminal']").textContent.split("[power on]").length - 1 > n,
-      before,
-      { timeout: 30000 },
-    );
-    await consoleOn(page, "lcd");
-    await lcdPrompt(page, 60000);
-    await page.getByTestId("lcd").click();
-    await command("con vdp");
-    await consoleOn(page, "vdp");
-    await onScreen(/A:SYSTEM>\s*$/, 60000);
+  await check("the next start follows the console: after CON LCD, CON GLCD or CON VDP a power cycle starts on that display", async () => {
+    // Tecos's prompt on each display, read from that display.
+    const promptOn = {
+      lcd: () => lcdPrompt(page, 60000),
+      glcd: () => untilGlcd(page, (lines) => isPrompt(lines.at(-1)?.trimEnd()), "Tecos's prompt on the GLCD"),
+      vdp: () => onScreen(/A:SYSTEM>\s*$/, 60000),
+    };
+    let on = "vdp";
+    for (const display of ["lcd", "glcd", "vdp"]) {
+      await page.getByTestId(on).click();
+      await command(`con ${display}`);
+      await consoleOn(page, display);
+      await promptOn[display]();
+      // The old machine's prompt stays on the display until the new one starts.
+      const before = await powerOns();
+      await role("button", "Power cycle").click();
+      await page.waitForFunction(
+        (n) => document.querySelector("pre[aria-label^='Serial terminal']").textContent.split("[power on]").length - 1 > n,
+        before,
+        { timeout: 30000 },
+      );
+      await consoleOn(page, display);
+      await promptOn[display]();
+      on = display;
+    }
   });
 
   await check("Change card powers off, puts the other card in and powers on", async () => {
@@ -688,6 +701,54 @@ try {
     await page.goto(`${base}#/cards/${arcade}`);
     await heading("Arcade").waitFor();
     expect(await page.getByTestId("in-emulator").count(), 0, "Arcade is free again");
+  });
+
+  await check("a card that can't be saved asks before it goes: Export image hands over its bytes, Keep it in keeps it, and Discard unsaved changes lets it go", async () => {
+    // Storage refuses every write from here, as a full or broken one does.
+    await page.evaluate(() => {
+      globalThis.realPut = IDBObjectStore.prototype.put;
+      IDBObjectStore.prototype.put = () => {
+        throw new DOMException("The quota has been exceeded.", "QuotaExceededError");
+      };
+    });
+    try {
+      await role("link", "Emulator").first().click();
+      await heading("Emulator").waitFor();
+      await page.getByTestId("vdp").click();
+      await command("COPY A:STARTUP.CMD B:KEPT.CMD");
+      await onScreen(/A:SYSTEM>\s*$/);
+      await page.waitForFunction(() => document.querySelector("[data-testid=saving]").textContent === "Not saved", null, { timeout: 15000 });
+      await role("button", "Change card").click();
+      await role("menuitem", "Arcade").click();
+      const dialog = page.getByRole("dialog");
+      await dialog.getByRole("heading", { name: "Arcade 2 isn't saved" }).waitFor();
+      const file = await download(() => dialog.getByRole("button", { name: "Export image", exact: true }).click());
+      expect(readFileSync(await file.path()).length, 9 * 1_048_576, "exported bytes");
+      await sleep(500);
+      expect(await page.locator("[data-sonner-toast]").filter({ hasText: "Export failed" }).count(), 0, "an export whose bookkeeping failed isn't a failed export");
+      await dialog.getByRole("button", { name: "Keep it in", exact: true }).click();
+      await dialog.waitFor({ state: "detached" });
+      expect(await emulatorCard(), "Emulator: Arcade 2, running", "kept in");
+      await role("button", "Change card").click();
+      await role("menuitem", "Power off and take the card out").click();
+      await dialog.getByRole("button", { name: "Discard unsaved changes", exact: true }).click();
+      await page.waitForFunction(() => document.querySelector("[data-testid=emulator-card]").textContent === "Emulator: no card", null, { timeout: 15000 });
+      expect(await page.locator("pre[aria-label^='Serial terminal']").textContent().then((t) => t.includes("[power off: unsaved changes discarded]")), true, "serial says so");
+      // Storage works again, and the card goes back in as the library kept it.
+      await page.evaluate(() => {
+        IDBObjectStore.prototype.put = globalThis.realPut;
+      });
+      await role("button", "Put in the card used last").click();
+      await page.waitForFunction(() => document.querySelector("[data-testid=emulator-card]").textContent === "Emulator: Arcade 2, running", null, { timeout: 30000 });
+      await onScreen(/A:SYSTEM>\s*$/, 60000);
+      await command("DIR B:");
+      await onScreen(/free on B:WORK\s+A:SYSTEM>\s*$/);
+      expect((await screen()).includes("KEPT.CMD"), false, "the discarded change is gone");
+    } finally {
+      await page.evaluate(() => {
+        IDBObjectStore.prototype.put = globalThis.realPut;
+      });
+    }
   });
 
   await check("Power off takes the card out", async () => {
