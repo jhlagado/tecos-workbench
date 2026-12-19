@@ -80,11 +80,14 @@ function observeTransactions() {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchSpeed, { once: true });
   else watchSpeed();
   setTimeout(() => { if (!document.querySelector('[data-testid=speed]')) p.rateObserverError = 'speed element missing'; }, 30_000);
+  // Each readwrite transaction counts the card images it stores: a save
+  // stores one, while Export image's record of use stores none.
+  const ids = new WeakMap();
   const transact = IDBDatabase.prototype.transaction;
   IDBDatabase.prototype.transaction = function (...args) {
     const tx = transact.apply(this, args);
     if (!p.armed || args[1] !== 'readwrite') return tx;
-    const id = p.starts.length; p.starts.push({ id, ...status() });
+    const id = p.starts.length; p.starts.push({ id, images: 0, ...status() }); ids.set(tx, id);
     tx.addEventListener('complete', () => p.completions.push({ id, ...status() }));
     tx.addEventListener('abort', () => p.aborts.push({ id, ...status(), error: tx.error?.message ?? null }));
     tx.addEventListener('error', () => p.errors.push({ id, ...status(), error: tx.error?.message ?? null }));
@@ -106,6 +109,8 @@ function observeTransactions() {
   IDBObjectStore.prototype.put = function (...args) {
     const request = put.apply(this, args);
     if (p.armed && this.name === 'cards') request.addEventListener('success', () => p.putSuccesses++);
+    const id = ids.get(this.transaction);
+    if (p.armed && this.name === 'versions' && id !== undefined) request.addEventListener('success', () => p.starts[id].images++);
     return request;
   };
 }
@@ -242,11 +247,17 @@ export async function pausedSave(t) {
     assert.equal(held.guest, pendingText); assert.equal(held.pause, 'Run'); assert.match(held.browser, /^Saving/);
     assert.equal(held.probe.completions.length, 0); assert.deepEqual(held.probe.aborts, []); assert.deepEqual(held.probe.errors, []); assert.equal(held.probe.keepError, null);
     const pending = await downloadImage(page); evidence.image('pending', pending); sameCard(pending, predicted, 'pending card');
+    // Export image above also marked the card used, a transaction queued
+    // behind the held save that can complete in the same moment. Wait for the
+    // held save's own completion.
     await page.evaluate(() => { window.saveProbe.hold = false; });
-    await page.waitForFunction(() => window.saveProbe.completions.length === 1 && document.querySelector('[data-testid=saving]').textContent === 'Saved');
+    await page.waitForFunction(() => window.saveProbe.completions.some(done => done.id === 0) && document.querySelector('[data-testid=saving]').textContent === 'Saved');
     const completed = await evidence.phase('native transaction completed');
     assert.equal(completed.pause, 'Run'); assert.equal(completed.guest, pendingText);
-    assert.equal(completed.probe.completions[0].guest, pendingText); assert.equal(completed.probe.completions[0].pause, 'Run');
+    assert.equal(completed.probe.starts[0].images, 1, 'the held transaction stored the card image');
+    assert.ok(completed.probe.starts.slice(1).every(start => start.images === 0), 'later transactions store no image');
+    const save = completed.probe.completions.find(done => done.id === 0);
+    assert.equal(save.guest, pendingText); assert.equal(save.pause, 'Run');
     assert.deepEqual(completed.probe.aborts, []); assert.deepEqual(completed.probe.errors, []); assert.equal(completed.probe.keepError, null);
     await finalBytes(f, predicted); evidence.pass();
   } finally { await evidence.finish(); }
