@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { parseContainer, findVolume, volumePayload } from '../tec-os/tools/lib/container.mjs';
 import { CpmVolume } from '../tec-os/tools/lib/cpmfs.mjs';
 import { fixture, sha, s, puritySnapshot, ordinaryInput, nestedLayoutCard } from './lib/guest-probe.mjs';
-import { failureProgram, metadataProgram, nestedProgram, customInputProgram, queueOf, refuseWrites } from './lib/guest-errors.mjs';
+import { FILLED, failureProgram, metadataProgram, nestedProgram, customInputProgram, queueOf, refuseWrites } from './lib/guest-errors.mjs';
 const physical = (f, name) => f.m.cpu.hardware.memory[s[name]];
 const word = (f, at) => f.m.cpu.hardware.memory[at] | f.m.cpu.hardware.memory[at + 1] << 8;
 const volume = f => { const v = findVolume(parseContainer(f.image), 'A'); return new CpmVolume(volumePayload(f.image, v), v.g); };
@@ -64,22 +64,23 @@ function normalInput(f) {
   const owner = ordinaryInput(f); phase(f, 'new owned ordinary input', { owner });
   assert.ok(owner); assert.equal(current(f, f.m.pc).sample.kind, 'default input'); return owner;
 }
-function predictedCard(original, entry, records = 1) { const predicted = original.slice(); predicted.set(payload(records), entry.block * 512); return predicted; }
+function predictedCard(original, entry, records = FILLED) { const predicted = original.slice(); predicted.set(payload(records), entry.block * 512); return predicted; }
 
 async function failedData(p, options, register) {
   const f = await fixture({ fixtureProgram: p, measureStack: !!options.measureStack, board: options.board ?? 'serial' }); register(f);
   assert.equal(ordinaryInput(f)?.route, 'serial', 'the declared command action uses the actual initial serial route');
-  f.m.enqueueInput('OBSPROBE\r', 'serial'); at(f, p.afterWrite, 'genuine first WRITE acknowledgement');
-  const entry = queuedRecord(f, p); current(f, p.afterWrite, 1);
+  f.m.enqueueInput('OBSPROBE\r', 'serial'); at(f, p.afterWrite, 'genuine WRITE acknowledgements filling the line');
+  const entry = queuedRecord(f, p, FILLED); current(f, p.afterWrite, 1);
   const oldCard = f.image.slice(), serialMark = f.m.serial.length, outputMark = f.m.output.length; let refusing = true;
+  // The callback's further record starts the next block of the allocation.
   const attempts = refuseWrites(f, (block, bytes) => {
-    assert.equal(block, entry.block, 'only the already acknowledged data block is attempted');
-    assert.ok(Buffer.compare(bytes, payload(1)) === 0 || Buffer.compare(bytes, payload(2)) === 0);
+    assert.ok(block === entry.block || block === entry.block + 1, 'only acknowledged data blocks are attempted');
+    assert.equal(Buffer.compare(bytes, payload(block === entry.block ? FILLED : 1)), 0);
     return refusing;
   });
   at(f, p.afterSilent, 'silent failed maintenance return');
   assert.equal(physical(f, 'ERRMODE'), 255); assert.equal(physical(f, 'HKERR'), 1);
-  assert.deepEqual(queueOf(f)[0].payload, payload(1)); assert.deepEqual(f.image, oldCard);
+  assert.deepEqual(queueOf(f)[0].payload, payload(FILLED)); assert.deepEqual(f.image, oldCard);
   assert.deepEqual(f.m.serial.slice(serialMark), []); assert.deepEqual(f.m.output.slice(outputMark), []);
   assert.ok(attempts.length > 0 && attempts.every(a => a.refused));
   assert.equal(current(f, p.afterSilent, 1).error, true); assert.equal(f.observer.status().resolvedPending, false);
@@ -124,7 +125,7 @@ caseTest('actual warm escape retains the error episode; explicit host reset star
   const epoch = f.observer.epoch; normalInput(f);
   assert.equal(f.observer.epoch, epoch); assert.equal(f.observer.status().error, true);
   const retained = queueOf(f); assert.equal(retained.length, 1); assert.equal(retained[0].id, entry.id);
-  assert.equal(retained[0].block, entry.block); assert.deepEqual(retained[0].payload, payload(1));
+  assert.equal(retained[0].block, entry.block); assert.deepEqual(retained[0].payload, payload(FILLED));
   current(f, f.m.pc, 1); assert.deepEqual(f.image, oldCard);
   f.observer.reset(); f.m.reset(); normalInput(f);
   assert.equal(f.observer.epoch, epoch + 1); assert.equal(f.observer.status().error, false); assert.equal(physical(f, 'HKCNT'), 0); assert.deepEqual(queueOf(f), []);
@@ -144,7 +145,7 @@ caseTest('actual hardware selection retains outer return ownership through its n
   assert.ok(f.nestedEntries.some(row => row.fn === 37 && row.depth === 1 && !row.busy && row.apiReturn === p.afterNested));
   assert.ok(f.nestedEntries.some(row => row.fn === 25 && row.depth === 1 && !row.busy && row.apiReturn === p.afterNested));
   assert.ok(f.maxDepth >= 2); assert.equal(f.observations.slice(mark).filter(row => row.kind === 'BDOS return').length, 0);
-  assert.deepEqual(f.image, predictedCard(original, entry));
+  assert.deepEqual(f.image, predictedCard(original, entry, 1));
 });
 
 caseTest('actual status-only and custom-hook waits cannot become default-input observations', async register => {
@@ -171,13 +172,13 @@ for (const callback of ['write-error', 'escape']) caseTest(`actual CRT reporter 
   phase(f, 'old pending resolution before callback'); const mark = f.observations.length;
   if (callback === 'write-error') {
     refuse(); at(f, p.callbackWriteReturned, 'callback second WRITE returns before close');
-    assert.equal(f.m.cpu.cpu.a, 0); assert.equal(f.m.cpu.hardware.memory[p.fcb + 32], 2);
+    assert.equal(f.m.cpu.cpu.a, 0); assert.equal(f.m.cpu.hardware.memory[p.fcb + 32], FILLED + 1);
     assert.equal(physical(f, 'HKBUSY'), 1); assert.equal(physical(f, 'HKDEP'), 1);
-    const second = queueOf(f); assert.equal(second.length, 1); assert.equal(second[0].block, entry.block); assert.deepEqual(second[0].payload, payload(2));
+    const second = queueOf(f); assert.equal(second.length, 1); assert.equal(second[0].block, entry.block + 1); assert.deepEqual(second[0].payload, payload(1));
     assert.deepEqual(f.image, predictedCard(oldCard, entry));
     at(f, p.afterRecovery, 'normal reporter return with newly failed callback data');
-    assert.equal(f.m.cpu.hardware.memory[p.fcb + 32], 2); assert.equal(f.m.cpu.hardware.memory[p.callbackStatus], 255);
-    assert.deepEqual(queueOf(f).find(q => q.block === entry.block).payload, payload(2));
+    assert.equal(f.m.cpu.hardware.memory[p.fcb + 32], FILLED + 1); assert.equal(f.m.cpu.hardware.memory[p.callbackStatus], 255);
+    assert.deepEqual(queueOf(f).find(q => q.block === entry.block + 1).payload, payload(1));
     assert.deepEqual(f.image, predictedCard(oldCard, entry));
     assert.equal(physical(f, 'HKERR'), 1); assert.equal(current(f, p.afterRecovery, 1).error, true);
     assert.equal(f.observer.status().resolvedPending, false);

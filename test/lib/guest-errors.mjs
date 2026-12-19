@@ -68,9 +68,15 @@ function memoryDriver(c) {
   c.label('memoryWrite'); c.emit(0x0e, 0); c.address(0xcd, 'cell'); c.emit(0xeb, 0x21, s.LINEBUF & 255, s.LINEBUF >> 8, 0x01, 40, 0, 0xed, 0xb0, 0xc9);
 }
 
+// Four records fill the data block's cache line. A line still filling is
+// held from maintenance, so only a full one is attempted at the next entry.
+export const FILLED = 4;
+
 export function failureProgram({ warm = false, callback = null } = {}) {
   const c = new Code(); c.mode(255); c.de('fcb'); c.bdos(22); c.label('afterMake');
-  c.de('data'); c.bdos(26); c.de('fcb'); c.bdos(21); c.label('afterWrite');
+  c.de('data'); c.bdos(26);
+  for (let i = 0; i < FILLED; i++) { c.de('fcb'); c.bdos(21); }
+  c.label('afterWrite');
   c.info(); c.label('afterSilent');
   if (warm) c.emit(0xc3, 0, 0);
   else {
@@ -112,9 +118,12 @@ export function queueOf(f) {
   assert.ok(m.banks.every(bytes => bytes.length === 0x4000));
   assert.equal(memory[s.LATCHV], m.sysCtrl); assert.equal(memory[s.SDXB], 0);
   const count = memory[s.HKCNT]; assert.ok(count <= 30);
-  assert.ok(memory[s.HKERR] <= 2 && memory[s.CANY] <= 1 && memory[s.CPEND] <= 30);
+  // CANY is 1 for data held behind, or the line a sequential write is
+  // still filling plus 2, which stays queued while it is held.
+  assert.ok(memory[s.HKERR] <= 2 && memory[s.CANY] <= 31 && memory[s.CPEND] <= 30);
   const ids = Array.from({ length: count }, (_, i) => memory[s.HKQ + i]);
   assert.ok(ids.every(id => id < 30)); assert.equal(new Set(ids).size, count);
+  if (memory[s.CANY] > 1) assert.ok(ids.includes(memory[s.CANY] - 2), 'the held line is queued');
   const dirty = Array.from(bank.subarray(s.CDIRTY - 0x8000, s.CDIRTY - 0x8000 + 30));
   assert.ok(dirty.every(value => value === 0 || value === 1));
   assert.deepEqual(dirty.flatMap((value, id) => value ? [id] : []), [...ids].sort((a, b) => a - b));

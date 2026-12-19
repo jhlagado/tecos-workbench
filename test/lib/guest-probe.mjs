@@ -49,8 +49,10 @@ function ordinaryInput(f) {
   if (!table && sp === s.CSTKTOP - 2 && buffer === s.CMDBUF) kind = 'bare command input';
   // SHELL.COM at 0100h sets its own SP and calls BDOS 10 with DE=LBUF.
   // Check the entire loaded program, the return site and both operands.
-  if (!table && memory[s.STPOS] === 0x83 && back === 0x155 &&
-      sp === shell.readUInt16LE(0x0d) - 2 && buffer === shell.readUInt16LE(0x4b) &&
+  // STPOS: startup tried, the shell selected and at its prompt; bits 2-3
+  // count its loads and vary.
+  if (!table && (memory[s.STPOS] & 0x83) === 0x83 && back === 0x154 &&
+      sp === shell.readUInt16LE(0x0d) - 2 && buffer === shell.readUInt16LE(0x4a) &&
       shell.equals(memory.subarray(0x100, 0x100 + shell.length))) kind = 'shell command input';
   return kind ? { kind, route, sp, back, buffer, pc: m.pc, cycles: m.cycles } : null;
 }
@@ -79,7 +81,8 @@ async function fixture({ board = 'serial', fixtureProgram = null, observe = true
   checkGuestProfile(); assert.equal(binding.supported, true);
   assert.equal(sha(shell), pins.files['SHELL.COM']);
   assert.equal(shell[0x0c], 0x31, 'LD SP,STKTOP');
-  assert.equal(shell[0x4a], 0x11, 'LD DE,LBUF');
+  assert.equal(shell[0x49], 0x11, 'LD DE,LBUF');
+  assert.deepEqual([...shell.subarray(0x4f, 0x54)], [0x0e, 10, 0xcd, 5, 0], 'BDOS 10 returning to 0154h');
   Machine.font = fontBytes(`${ROOT}/tec-os`);
   let image = new Uint8Array(readFileSync(new URL('../../tec-os/dist/starter.img', import.meta.url)));
   if (cardTransform) image = cardTransform(image);
@@ -88,11 +91,14 @@ async function fixture({ board = 'serial', fixtureProgram = null, observe = true
   const prepared = prepareCard(image, 'tms', board === 'matrix' ? '40' : '80'); assert.equal(prepared.problem, null);
   // The CRT board has the matrix and so the LCD, which would hold the console;
   // it starts on serial, as its guest then installs a CRT driver of its own.
+  // That driver lives in the TPA, so the board keeps the ROM's bare prompt:
+  // SHELL.COM, loaded at warm boot, would overwrite it.
   if (board === 'crt') {
     const a = findVolume(parseContainer(image), 'A'), fs = new CpmVolume(volumePayload(image, a), a.g);
     const startup = Buffer.from(fs.read('STARTUP.CMD')).toString('latin1').split('\x1a')[0];
-    assert.match(startup, /^CON VDP 80\r$/m);
-    fs.write('STARTUP.CMD', Buffer.from(`${startup.replace(/^CON VDP 80\r$/m, 'CON TTY\r')}\x1a`, 'latin1'));
+    assert.match(startup, /^CON VDP 80\r$/m); assert.match(startup, /^SHELL\.COM\r\n/m);
+    const lines = startup.replace(/^CON VDP 80\r$/m, 'CON TTY\r').replace(/^SHELL\.COM\r\n/m, '');
+    fs.write('STARTUP.CMD', Buffer.from(`${lines}\x1a`, 'latin1'));
   }
   const bootVolume = findVolume(parseContainer(image), 'A');
   const actualShell = new CpmVolume(volumePayload(image, bootVolume), bootVolume.g).read('SHELL.COM');
