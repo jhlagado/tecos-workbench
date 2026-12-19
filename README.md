@@ -230,7 +230,7 @@ and the verified `full-suite.json` aggregate; otherwise a temporary directory
 is created. Missing, changed, incomplete, failed or skipped evidence refuses
 qualification.
 
-Browser save and stored-card scenarios have individual entry files so each
-scenario has its own process lifetime. Shared helpers register no tests.
-Stored-card setup reuses its seed tab for a fresh application document after
-the native storage transaction completes.
+Browser save scenarios have individual entry files so each scenario has its
+own process lifetime. Shared helpers register no tests. Save setup reuses its
+seed tab for a fresh application document after the native storage
+transaction completes.
