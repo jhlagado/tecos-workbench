@@ -55,7 +55,8 @@ const state = {
   console: null, // The display Tecos's console is on: "lcd", "glcd" or "vdp".
   consoleSeen: null, // The display read last, and since when: { display, since }.
   prepareProblem: null, // Why the card in now couldn't be prepared, as shown.
-  refused: null, // { message, discard }: why the card in now stays in, its changes unsaved, and the request again without them.
+  refused: null, // { message, run, discard }: why RUN stays in, its changes unsaved, and the request again without them.
+  saved: null, // The running card's bytes as the library last stored them.
   machine: null,
   observer: null,
   starter: null, // { key, card }: the starter card this site serves, built once for each recipe.
@@ -73,7 +74,7 @@ const state = {
   mhz: null,
   speedWindow: 0, // Counts the one-second windows the speed is measured over, so each measurement can be told apart.
   started: false,
-  choosing: 0, // Cards to run still being chosen: the card used last, or a new starter card.
+  choice: 0, // The request still choosing the card used last, or a new starter card, while no later request has come.
   asked: 0, // Requests to change what is in the emulator, counted, so a choice made late gives way.
 };
 
@@ -142,7 +143,7 @@ function compute() {
     liveDrives: drives.live,
     editable: editable(),
     reader: readingSerial(state.machine),
-    power: state.machine ? "on" : state.lifecyclePending || state.choosing ? "starting" : "off",
+    power: state.machine ? "on" : state.lifecyclePending || (state.choice && state.choice === state.asked) ? "starting" : "off",
     running: state.running,
     mhz: state.mhz,
     speedWindow: state.speedWindow,
@@ -183,17 +184,16 @@ function problem(text) {
 // ---- Machine lifecycle
 
 const persistence = new Persistence({
-  write: (image) => {
+  write: async (image) => {
     const run = state.run;
     if (!run) throw new Error("no card in the emulator");
-    return saveRun(run.id, run.version, image);
+    await saveRun(run.id, run.version, image);
+    // Persistence hands the write its own copy, which nothing changes after.
+    if (state.run === run) state.saved = image;
   },
   changed: () => {
     // The card kept in for want of a save may go once its changes are saved.
-    if (state.refused && libraryHasCard()) {
-      if (state.problem === state.refused.message) state.problem = null;
-      state.refused = null;
-    }
+    if (state.refused && savedLast()) clearRefusal();
     publish();
   },
 });
@@ -329,66 +329,99 @@ async function powerOnNow(options) {
   render(machine);
 }
 
-/** Why the running card can't be let go: its last changes aren't saved. */
-class Unsaved extends Error {}
+/** Why the running card can't be let go: its last changes aren't saved. RUN is the run refused. */
+class Unsaved extends Error {
+  constructor(message, run) {
+    super(message);
+    this.run = run;
+  }
+}
+
+/** Whether the last save that completed holds the running card's last change. */
+const savedLast = () => persistence.matches(persistence.completed);
+
+function sameBytes(a, b) {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i += 1) if (a[i] !== b[i]) return false;
+  return true;
+}
 
 /**
  * Whether the library holds the running card's bytes: they are the last save
- * that completed. A failed write of bytes that never became the card's, such
- * as a refused upload, leaves them held.
+ * that completed, or the same bytes as it, as after a write of what was there
+ * already. A failed write of bytes that never became the card's, such as a
+ * refused upload, leaves them held.
  */
-const libraryHasCard = () => persistence.matches(persistence.completed);
+const libraryHasCard = () => savedLast() || Boolean(state.saved && state.card && sameBytes(state.saved, state.card));
 
 /** Say why the card stays in, and keep the request to make again without its changes. */
 function refuse(error, discard) {
-  state.refused = { message: error.message, discard };
+  state.refused = { message: error.message, run: error.run, discard };
   problem(error.message);
+}
+
+/** Stop asking about a refusal, and stop saying it. */
+function clearRefusal() {
+  if (!state.refused) return;
+  if (state.problem === state.refused.message) state.problem = null;
+  state.refused = null;
 }
 
 /**
  * Save what the machine has written, then let the card go. A card whose
  * changes can't be saved stays in, running, and the page says why: letting
- * it go would lose them. It goes once a save succeeds, or when DISCARD says
- * to let it go without them.
+ * it go would lose them. It goes once a save succeeds, or when DISCARD, the
+ * run in the emulator, is to go without them.
  */
-async function powerOffNow(discard = false) {
-  if (state.run) {
+async function powerOffNow(discard = null) {
+  const run = state.run;
+  if (run) {
     await persistence.autosave();
-    if (!libraryHasCard() && !discard) {
-      throw new Unsaved(`${state.run.name} isn't saved in this browser (${persistence.status().failure ?? "its last changes are still to save"}), so it stays in the emulator until it is. Export image keeps a copy.`);
+    if (discard !== run && !libraryHasCard()) {
+      throw new Unsaved(`${run.name} isn't saved in this browser (${persistence.status().failure ?? "its last changes are still to save"}), so it stays in the emulator until it is. Export image keeps a copy.`, run);
     }
   }
-  const lost = discard && state.run && !libraryHasCard();
+  const lost = Boolean(run) && discard === run && !libraryHasCard();
   state.machine = null;
   state.observer = null;
   state.machineGeneration++;
-  if (state.run) {
-    endRun(state.run.id);
+  if (run) {
+    endRun(run.id);
     appendSerial(lost ? "\n[power off: unsaved changes discarded]\n" : "\n[power off]\n");
   }
-  if (state.refused) {
-    if (state.problem === state.refused.message) state.problem = null;
-    state.refused = null;
-  }
+  clearRefusal();
   state.run = null;
   state.card = null;
+  state.saved = null;
   state.volumes = [];
   state.drives = null;
   persistence.adopt(null);
 }
 
 /**
- * Power off, put card ID in, or the card used last, and power on. DISCARD
- * lets the card in now go even with changes the library doesn't have. The
- * card used last is chosen outside the lifecycle turns, so a starter card
- * still downloading on a first visit holds nothing up, and a request made
- * meanwhile goes ahead of it.
+ * Whether a request to let DISCARD go without its changes has outlived it:
+ * another card, or another run of the same card, is in the emulator now.
+ * Such a request does nothing.
  */
-export function insert(id = null, { discard = false } = {}) {
+function outlived(discard) {
+  if (!discard || discard === state.run) return false;
+  if (state.refused?.run === discard) clearRefusal();
+  return true;
+}
+
+/**
+ * Power off, put card ID in, or the card used last, and power on. DISCARD,
+ * a run, lets that run go even with changes the library doesn't have, and
+ * makes the request nothing once another run is in. The card used last is
+ * chosen outside the lifecycle turns, so a starter card still downloading on
+ * a first visit holds nothing up, and a request made meanwhile goes ahead of
+ * it.
+ */
+export function insert(id = null, { discard = null } = {}) {
   state.started = true;
   const ask = ++state.asked;
   if (id) return insertNow(id, discard);
-  state.choosing++;
+  state.choice = ask;
   publish();
   return cardToRun()
     .then(
@@ -398,7 +431,7 @@ export function insert(id = null, { discard = false } = {}) {
       },
     )
     .finally(() => {
-      state.choosing--;
+      if (state.choice === ask) state.choice = 0;
       publish();
     });
 }
@@ -406,6 +439,7 @@ export function insert(id = null, { discard = false } = {}) {
 function insertNow(id, discard) {
   const options = { width: state.width, display: state.display };
   return lifecycle(async () => {
+    if (outlived(discard)) return;
     await powerOffNow(discard);
     // A card that can't be read or isn't a Tecos card is refused before its
     // run begins, so it gains no version and stays as it was.
@@ -414,6 +448,8 @@ function insertNow(id, discard) {
     try {
       state.run = { id, version: run.version, name: run.name };
       state.card = run.image;
+      // The bytes the library holds, for telling a write of the same bytes from a change.
+      state.saved = run.image.slice();
       state.volumes = parseContainer(run.image).volumes.map((v) => ({ index: v.index, label: v.label, drive: v.drive }));
       persistence.adopt(state.card, { stored: true });
       state.problem = null;
@@ -423,6 +459,7 @@ function insertNow(id, discard) {
       state.machine = null;
       state.run = null;
       state.card = null;
+      state.saved = null;
       state.volumes = [];
       persistence.adopt(null);
       endRun(id);
@@ -430,22 +467,37 @@ function insertNow(id, discard) {
     }
     startLoop();
   }).catch((error) =>
-    error instanceof Unsaved ? refuse(error, () => insert(id, { discard: true })) : problem(`The card couldn't be started: ${error.message}`),
+    error instanceof Unsaved ? refuse(error, () => insert(id, { discard: error.run })) : problem(`The card couldn't be started: ${error.message}`),
   );
 }
 
-/** Power off and let the card go back to the library; DISCARD lets it go without unsaved changes. */
-export function powerOff({ discard = false } = {}) {
+/** Power off and let the card go back to the library; DISCARD, a run, lets that run go without unsaved changes. */
+export function powerOff({ discard = null } = {}) {
   state.asked++;
-  return lifecycle(() => powerOffNow(discard)).catch((error) =>
-    error instanceof Unsaved ? refuse(error, () => powerOff({ discard: true })) : problem(`Power off failed: ${error.message}`),
+  return lifecycle(async () => {
+    if (outlived(discard)) return;
+    await powerOffNow(discard);
+  }).catch((error) =>
+    error instanceof Unsaved ? refuse(error, () => powerOff({ discard: error.run })) : problem(`Power off failed: ${error.message}`),
   );
 }
 
-/** Make the refused Change card or Power off again, losing the card's unsaved changes. */
+/**
+ * Make the refused Change card or Power off again, losing the unsaved changes
+ * of the run it was refused for. The page stops asking at once, so it is made
+ * once, and it does nothing if that run has gone.
+ */
 export function discardUnsaved() {
-  const again = state.refused?.discard;
-  return again ? again() : Promise.resolve();
+  const refused = state.refused;
+  if (!refused?.discard) return Promise.resolve();
+  if (refused.run !== state.run) {
+    clearRefusal();
+    publish();
+    return Promise.resolve();
+  }
+  state.refused = { ...refused, discard: null };
+  publish();
+  return refused.discard();
 }
 
 /** Keep the card in after a refusal: the page stops asking, and still says why. */

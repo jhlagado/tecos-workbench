@@ -698,6 +698,98 @@ test("a card used last that can't be chosen says why, when nothing was asked for
   assert.equal(h.emulator.snapshot().problem, "The card couldn't be started: the starter card's files took longer than 15 seconds to download");
 });
 
+test("a Discard is for the run it was refused for: once another card is in, it does nothing, and only one is made", async () => {
+  let fail = true;
+  let held = null;
+  const h = await running({
+    save: async () => {
+      if (held) await held.promise;
+      if (fail) throw new Error("quota exceeded");
+    },
+  });
+  fs(h.state.card).write("MINE.TXT", Uint8Array.of(65));
+  h.persistence.dirty();
+  await h.autosave();
+  await h.emulator.powerOff();
+  assert.ok(h.emulator.snapshot().refused, "Power off on a asks");
+
+  // Run b while a's save is retried, then Discard on a's dialog, twice.
+  fail = false;
+  held = gate();
+  const runB = h.emulator.insert("b");
+  await tick();
+  const discards = [h.emulator.discardUnsaved(), h.emulator.discardUnsaved()];
+  const asking = h.emulator.snapshot().refused;
+  held.release();
+  held = null;
+  await Promise.all([runB, ...discards]);
+  assert.ok(fs(h.store.saves.at(-1).image).find("MINE.TXT"), "a's save succeeded");
+  assert.equal(h.state.run?.id, "b", "b stays in");
+  assert.equal(h.emulator.snapshot().power, "on");
+  assert.equal(h.store.running, "b");
+  assert.doesNotMatch(h.state.serialText, /discarded/);
+  assert.equal(h.emulator.snapshot().problem, null);
+  assert.equal(asking, null, "the dialog closed at the first click");
+});
+
+test("a Discard clicked after its card has gone closes the dialog and does nothing", async () => {
+  let fail = true;
+  const h = await running({
+    save: async () => {
+      if (fail) throw new Error("quota exceeded");
+    },
+  });
+  fs(h.state.card).write("MINE.TXT", Uint8Array.of(65));
+  h.persistence.dirty();
+  await h.autosave();
+  await h.emulator.insert("b");
+  assert.ok(h.emulator.snapshot().refused);
+  h.emulator.keepCard();
+  fail = false;
+  await h.autosave();
+  await h.emulator.insert("b");
+  assert.equal(h.state.run.id, "b");
+  // A refusal of a, still shown, whose run has gone: Discard closes it.
+  h.state.refused = { message: "Card a isn't saved", run: { id: "a" }, discard: () => assert.fail("not made") };
+  await h.emulator.discardUnsaved();
+  assert.equal(h.state.refused, null);
+  assert.equal(h.state.run.id, "b");
+});
+
+test("a guest write of the bytes already there doesn't keep the card in when storage refuses it", async () => {
+  let fail = false;
+  const h = await running({
+    save: async () => {
+      if (fail) throw new Error("quota exceeded");
+    },
+  });
+  fail = true;
+  h.state.card[0] = h.state.card[0];
+  h.persistence.dirty();
+  await h.autosave();
+  assert.equal(h.emulator.snapshot().saving, "Not saved", "the write failed");
+  await h.emulator.powerOff();
+  assert.equal(h.emulator.snapshot().card, null, "powered off");
+  assert.equal(h.emulator.snapshot().refused, null);
+  assert.match(h.state.serialText, /\[power off\]/);
+  assert.doesNotMatch(h.state.serialText, /discarded/);
+});
+
+test("a card put in and powered off while the card used last is still being chosen leaves the emulator idle at once", async () => {
+  const chosen = gate();
+  const store = stubLibrary({ a: card(), b: card() });
+  store.cardToRun = () => chosen.promise;
+  const h = await emulatorHarness({ store });
+  const first = h.emulator.insert();
+  await h.emulator.insert("b");
+  await h.emulator.powerOff();
+  assert.equal(h.emulator.snapshot().power, "off", "idle, so the page offers the card used last");
+  assert.equal(h.emulator.snapshot().card, null);
+  chosen.release({ id: "a" });
+  await first;
+  assert.equal(h.emulator.snapshot().power, "off", "the late choice gave way");
+});
+
 test("a change made during an autosave is saved after it, so the library ends with the change", async () => {
   const held = gate();
   const h = await running({
