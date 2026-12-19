@@ -16,6 +16,8 @@ import { createRequire } from "node:module";
 import { LEAN_CHROMIUM } from "../../test/lib/root.mjs";
 import { isPrompt, untilLcd } from "../../test/lib/lcd.mjs";
 import { untilGlcd } from "../../test/lib/glcd.mjs";
+import { findVolume, parseContainer, volumePayload } from "../../tec-os/tools/lib/container.mjs";
+import { CpmVolume } from "../../tec-os/tools/lib/cpmfs.mjs";
 
 // Playwright comes from the machine (NODE_PATH), not from this package.
 const { chromium } = createRequire(import.meta.url)("playwright");
@@ -571,6 +573,8 @@ try {
 
   await check("a file added to the running card goes on at Tecos's prompt, and the machine resets", async () => {
     await role("region", "Volumes").getByRole("button", { name: /^B: WORK/ }).click();
+    // Upload… takes files once Tecos waits at its prompt, as a visitor sees it.
+    await page.waitForFunction(() => [...document.querySelectorAll("button")].some((b) => b.textContent === "Upload…" && !b.disabled), null, { timeout: 30000 });
     await page.getByTestId("upload-chooser").setInputFiles({ name: "note.txt", mimeType: "text/plain", buffer: Buffer.from("hello\n") });
     await toast("NOTE.TXT added to WORK");
     await role("region", "Files").getByText("NOTE.TXT", { exact: true }).waitFor();
@@ -723,7 +727,15 @@ try {
       const dialog = page.getByRole("dialog");
       await dialog.getByRole("heading", { name: "Arcade 2 isn't saved" }).waitFor();
       const file = await download(() => dialog.getByRole("button", { name: "Export image", exact: true }).click());
-      expect(readFileSync(await file.path()).length, 9 * 1_048_576, "exported bytes");
+      // The export is the card as it is now: the copy the library refused is on it.
+      const image = new Uint8Array(readFileSync(await file.path()));
+      const info = parseContainer(image);
+      const volume = (drive) => {
+        const v = findVolume(info, drive);
+        return new CpmVolume(volumePayload(image, v), v.g);
+      };
+      expect(image.length, 9 * 1_048_576, "exported bytes");
+      expect(Buffer.from(volume("B").read("KEPT.CMD")).equals(Buffer.from(volume("A").read("STARTUP.CMD"))), true, "KEPT.CMD, as copied");
       await sleep(500);
       expect(await page.locator("[data-sonner-toast]").filter({ hasText: "Export failed" }).count(), 0, "an export whose bookkeeping failed isn't a failed export");
       await dialog.getByRole("button", { name: "Keep it in", exact: true }).click();
