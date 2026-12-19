@@ -319,7 +319,7 @@ test("on CRT: HELLO3 takes the page's 1 then Esc, and EXIT reaches A>", { timeou
 });
 
 test("under CON TTY from STARTUP.CMD, at MON3> before anything is typed, a screen key is let go and EXIT on serial reaches A>", { timeout: 300_000 }, async () => {
-  const m = power(await startupCard("SHELL.SVC", "VDP.SVC", "CON TTY", "MON3.SVC"), "vdp", 40);
+  const m = power(await startupCard("SHELL.COM", "VDP.SVC", "CON TTY", "MON3.SVC"), "vdp", 40);
   runPage(m, () => /(?<!:)MON3>$/.test(m.text()), "MON3> from STARTUP.CMD");
   assert.ok(!m.videoConsole(), "CON: is TTY:");
   const down = watchKeys(m);
@@ -332,7 +332,7 @@ test("under CON TTY from STARTUP.CMD, at MON3> before anything is typed, a scree
 });
 
 test("with STARTUP.CMD ending in CON TTY, a screen key at the first prompt is let go and DIR behind it runs", { timeout: 300_000 }, async () => {
-  const m = power(await startupCard("SHELL.SVC", "VDP.SVC", "CON TTY"), "vdp", 40);
+  const m = power(await startupCard("SHELL.COM", "VDP.SVC", "CON TTY"), "vdp", 40);
   runPage(m, () => m.ready(), "the first prompt");
   assert.ok(!m.videoConsole(), "CON: is TTY:");
   const down = watchKeys(m);
@@ -354,14 +354,14 @@ for (const [name, board] of STARTING) test(`on the ${name} board, keys typed whi
   const m = power(image, board, 40);
   m.enqueueInput("DIR\r", "matrix");
   assert.deepEqual(fates(m, 200_000_000), ["read", "read", "read", "read"], "every key read by Tecos");
-  listing(m, () => /SHELL\.SVC +\d+\r\n/.test(m.text()));
-  const shell = Math.ceil(a.read("SHELL.SVC").length / 128) * 128;
-  assert.match(m.text(), /A:MON3>DIR\r\r\n\r\nF0000\.TXT {8}128\r\nVDP\.SVC +896\r\n/, "DIR typed whole");
-  assert.match(m.text(), new RegExp(`SHELL\\.SVC +${shell}\\r\\n`));
+  listing(m, () => /A:MON3>DIR\r[\s\S]*\r\nA:MON3>$/.test(m.text()));
+  const shell = Math.ceil(a.read("SHELL.COM").length / 128) * 128;
+  assert.match(m.text(), new RegExp(`A:MON3>DIR\\r\\r\\n\\r\\nF0000\\.TXT {8}128\\r\\nSHELL\\.COM +${shell}\\r\\nVDP\\.SVC +896\\r\\n`), "DIR typed whole");
+  assert.match(m.text(), /\r\nF0059\.TXT {8}128\r\n/, "the whole listing");
 });
 
 test("under CON TTY from STARTUP.CMD, while DEMO polls for a key, a screen key is let go after the startup bound and a serial space behind it stops DEMO", { timeout: 300_000 }, async () => {
-  const image = await startupCard("SHELL.SVC", "CON TTY", "DEMO");
+  const image = await startupCard("SHELL.COM", "CON TTY", "DEMO");
   driveA(image).write("DEMO.COM", new Uint8Array(readFileSync(resolve(ROOT, "tec-os/dist/DEMO.COM"))));
   const m = power(image, "vdp", 40);
   runPage(m, () => /Press any key to stop\./.test(m.text()), "DEMO from STARTUP.CMD");
