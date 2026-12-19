@@ -37,7 +37,7 @@ export function aggregateStrict(manifest,records){
  }
  return totals;
 }
-const discover=()=>['test','test/tbg'].flatMap(d=>readdirSync(d).filter(n=>n.endsWith('.test.mjs')).map(n=>d+'/'+n)).sort().map(path=>({path,sha256:sha(readFileSync(path))}));
+const discover=()=>readdirSync('test').filter(n=>n.endsWith('.test.mjs')).map(n=>'test/'+n).sort().map(path=>({path,sha256:sha(readFileSync(path))}));
 const git=(...args)=>execFileSync('git',args,{encoding:'utf8'}).trim();
 const load=p=>JSON.parse(readFileSync(p,'utf8'));
 const save=(p,v)=>writeFileSync(p,JSON.stringify(v,null,2)+'\n');

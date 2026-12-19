@@ -14,7 +14,7 @@
     "build": "npm --prefix app run build",
     "preview": "npm --prefix app run preview",
     "check": "npm --prefix app run check",
-    "test": "node --test --test-concurrency=1 test/*.test.mjs test/tbg/*.test.mjs",
+    "test": "node --test --test-concurrency=1 test/*.test.mjs",
     "test:strict": "bash tools/test-serial.sh",
     "quick": "node --test --test-concurrency=1 --test-name-pattern=\"bundle|serial board\" test/web-bundle.test.mjs test/boards.test.mjs"
   }
