@@ -16,6 +16,9 @@ const sha = b => createHash('sha256').update(b).digest('hex');
 const source = readFileSync(new URL('../tec-os/programs/SNAKE9.ASM', import.meta.url), 'utf8');
 const font = new Map([...source.matchAll(/^\s*DB\s+"(.)",((?:\$[0-9A-F]{2},?){8})\s*$/gm)].map(m => [m[1], [...m[2].matchAll(/\$([0-9A-F]{2})/g)].map(v => parseInt(v[1], 16))]));
 const inverse = name => [...name].map(c => font.get(c).map(v => v ^ 31));
+// Snake9's BIN as TAS SNAKE9 SNAKE9.BIN builds it from the card's source.
+let snakeBin = null;
+const assembledSnake = async () => (snakeBin ??= (await assembleProgram(new URL('../tec-os/programs/SNAKE9.ASM', import.meta.url).pathname, { base: 0x4000 })).bytes);
 async function fixture(t, image) {
   web(); const server = await serve(), url = `http://127.0.0.1:${server.address().port}/`;
   const browser = await chromium.launch({ headless: true });
@@ -69,14 +72,13 @@ async function evidence(page, name, record) {
   if (!dir) return;
   mkdirSync(dir, { recursive: true });
   await page.getByTestId('lcd').screenshot({ path: join(dir, `${name}.png`) });
-  writeFileSync(join(dir, `${name}.json`), JSON.stringify({ ...record, scope: 'Actual guest through MON3 and real page keyboard, no guest-memory shortcuts.', build: JSON.parse(readFileSync(join(DIST, 'build.json'), 'utf8')), snakeSourceSha256: sha(source), shippedSnakeBinSha256: sha(readFileSync(join(DIST, 'starter/files/SNAKE9.BIN'))) }, null, 2) + '\n');
+  writeFileSync(join(dir, `${name}.json`), JSON.stringify({ ...record, scope: 'Actual guest through MON3 and real page keyboard, no guest-memory shortcuts.', build: JSON.parse(readFileSync(join(DIST, 'build.json'), 'utf8')), snakeSourceSha256: sha(source), assembledSnakeBinSha256: sha(await assembledSnake()) }, null, 2) + '\n');
 }
 
 test('Snake9 settings render inverse labels and refresh unchanged custom codes', { timeout: 120000 }, async t => {
   // The card holds Snake9's source alone: its BIN is built here, as TAS SNAKE9 SNAKE9.BIN builds it on the card.
   const image = await card(recipeOn('ASM')), a = findVolume(parseContainer(image), 'A');
-  const snake = (await assembleProgram(new URL('../tec-os/programs/SNAKE9.ASM', import.meta.url).pathname, { base: 0x4000 })).bytes;
-  new CpmVolume(volumePayload(image, a), a.g, { readOnly: false }).write('SNAKE9.BIN', snake);
+  new CpmVolume(volumePayload(image, a), a.g, { readOnly: false }).write('SNAKE9.BIN', await assembledSnake());
   const { page, errors } = await fixture(t, image);
   await load(page, 'SNAKE9.BIN');
   await page.waitForFunction(() => document.querySelector('[data-testid=lcd]').textContent.includes("Tutankhamen's Snake"));

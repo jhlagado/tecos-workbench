@@ -42,8 +42,10 @@ test('the bundled card TAS turns progress during Snake9 COM refusal and BIN asse
   assert.ok(!drive().list().some(f => f.name === 'SNAKE9.BIN'), 'the card ships no BIN');
   assert.match(invoke('TAS SNAKE9.ASM SNAKE9.BIN'), /SNAKE9.BIN written/);
   const built = Buffer.from(drive().read('SNAKE9.BIN'));
-  assert.deepEqual(built.subarray(0, snake.length), snake, 'the BIN built on the card is the published game');
-  assert.ok(built.length - snake.length < 128, 'then only its last record\'s padding');
+  // The published game, then 00h to the end of its last 128-byte record.
+  const padded = Buffer.alloc(Math.ceil(snake.length / 128) * 128);
+  snake.copy(padded);
+  assert.deepEqual(built, padded, 'the BIN built on the card is the published game, with its last record padded with 00h');
   assert.deepEqual(m.violations, []);
 });
 
