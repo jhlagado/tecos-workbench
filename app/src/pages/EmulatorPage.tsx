@@ -21,9 +21,9 @@ import "@/emulator/emulator.css";
 
 
 /**
- * The three displays, made once: the LCD stays on the front panel, and the
- * GLCD and the VDP move between the main spot and the side spot. A canvas
- * keeps its context and drawing when it moves, so none is rebuilt.
+ * The three displays, made once: the LCD heads the right column, and the
+ * GLCD and the VDP change places in the left. A canvas keeps its context and
+ * drawing when it moves, so none is rebuilt.
  */
 function makeDisplays() {
   const vdp = document.createElement("canvas");

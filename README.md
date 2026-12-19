@@ -40,21 +40,19 @@ keeps for itself. On the matrix, Ctrl with a letter is that letter's key held
 with Ctrl, as on the board, so `^C` breaks and TED's `^C` copies.
 
 The emulated board has the 20 by 4 LCD and both displays, the GLCD and the
-VDP. The one Tecos's console is on takes the main spot, and the others sit
-beside it. `CON LCD`, `CON GLCD` and `CON VDP` at the prompt move the console,
-and the displays change places with it; `CON GLCD` and `CON VDP` load their
-display service from A: when it isn't loaded. The **Starts on** selector
-chooses the display Tecos starts on. A first visit starts on the LCD, whose
-console is in the ROM, so the card's `STARTUP.CMD` needs no display line;
-starting on the GLCD adds a `CON GLCD` line, and starting on the VDP a
-`CON VDP` line with the width from **Columns**. The GLCD has a pale blue-grey look of
-the emulator's own (the board's is yellow-green), and its dots change slowly,
-as an LCD's do, so text fades in and leaves a brief ghost as it scrolls.
+VDP, each in a pane of its own. The LCD heads the right column, above the
+front panel and serial. The GLCD and the VDP share the left column, the one
+used last on top. `CON LCD`, `CON GLCD` and `CON VDP` at the prompt move the
+console, and the display it moves to opens its pane and comes to the top.
+`CON GLCD` and `CON VDP` load their display service from A: when it isn't
+loaded. The next power-on starts where the console last was, and the page sets
+the display line in the card's `STARTUP.CMD` to match. A first visit starts on
+the VDP. The GLCD has a pale blue-grey look of the emulator's own (the board's
+is yellow-green), and its dots change slowly, as an LCD's do, so text fades in
+and leaves a brief ghost as it scrolls.
 
-New sessions use 40 columns. Saved 32, 40 or 80-column preferences are
-retained. The **Columns** selector provides all three choices. Changing
-Columns or Starts on restarts the machine and restores the card's default drives
-and startup. Missing, invalid or unavailable saved preferences use 40 columns.
+The VDP starts at 40 columns. `CON VDP 32`, `CON VDP 40` and `CON VDP 80` set
+its width, and the next power-on keeps it.
 
 The Tecos ROM (ABI 6.8) runs `STARTUP.CMD`, scripts and command chains.
 On a new starter, `SHELL.COM` provides the prompt and file commands.
@@ -169,10 +167,10 @@ file or promise crash-proof storage. The emulator never advances a paused
 guest to inspect or flush it.
 
 If disk state cannot be rebuilt, `Disk reset failed` / `Enter retries` waits
-for Enter before normal commands resume. Reset, Power cycle, Change card, a
-change to the running card's files and a change of Columns or Starts on restart
-the machine and discard writes still in its RAM cache and unclosed application
-work. Check and resolve disk errors before restarting.
+for Enter before normal commands resume. Reset, Power cycle, Change card and a
+change to the running card's files restart the machine and discard writes
+still in its RAM cache and unclosed application work. Check and resolve disk
+errors before restarting.
 
 ## Building and testing
 

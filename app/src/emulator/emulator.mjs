@@ -46,9 +46,9 @@ function localStorageSet(key, value) {
 }
 
 const savedWidth = localStorageGet(`${PREFIX}.width`);
-// The display Tecos starts on: the LCD, whose console is the ROM's, unless
-// the GLCD or the VDP was chosen. The board has all three. A choice saved as
-// "tms", the VDP's earlier name here, is the VDP.
+// The display Tecos starts on: where the console last was, and the VDP on a
+// first visit. The board has all three. A choice saved as "tms", the VDP's
+// earlier name here, is the VDP.
 const storedDisplay = localStorageGet(`${PREFIX}.display`);
 const savedDisplay = storedDisplay === "tms" ? "vdp" : storedDisplay;
 const state = {
@@ -309,7 +309,7 @@ async function powerOnNow(options) {
   state.machine = machine;
   state.observer = new GuestCacheObserver(machine, loaded.cacheBinding, memoryProfile, image);
   state.width = options.width;
-  // The main spot stays where it was until the new start settles on a display.
+  // The console stays where it was until the new start settles on a display.
   state.console ??= state.display;
   state.consoleSeen = null;
   state.display = options.display;
@@ -454,9 +454,8 @@ export function reset() {
 /**
  * The page follows the console once Tecos has held it on one display for
  * STEADY ms while waiting for input, so a start doesn't flash through the
- * displays its STARTUP.CMD passes. Starts on follows it too: where CON or a
- * card's own STARTUP.CMD puts the console is where the selector says it is,
- * and where the next start goes.
+ * displays its STARTUP.CMD passes. The next start follows it too: where CON or
+ * a card's own STARTUP.CMD puts the console is where the next start goes.
  */
 const STEADY = 300;
 function followConsole(shown, now, m) {
