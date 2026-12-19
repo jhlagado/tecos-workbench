@@ -114,8 +114,8 @@
           "name": "TC.COM",
           "url": "files/TC.COM",
           "drive": "SYSTEM",
-          "bytes": 10312,
-          "sha256": "c379a90f056a84fe529d381900dbd32ff5993c6653a53daab61b28620f419a1e"
+          "bytes": 10421,
+          "sha256": "89b99920a548c694d7e89d2226cce34fd280ef5f4a0e9588fdd55c523121ef58"
         }
       ]
     },
@@ -436,8 +436,8 @@
           "name": "TC.COM",
           "url": "files/TC.COM",
           "drive": "ASM",
-          "bytes": 10312,
-          "sha256": "c379a90f056a84fe529d381900dbd32ff5993c6653a53daab61b28620f419a1e"
+          "bytes": 10421,
+          "sha256": "89b99920a548c694d7e89d2226cce34fd280ef5f4a0e9588fdd55c523121ef58"
         }
       ]
     },
@@ -702,8 +702,8 @@
           "name": "TC.COM",
           "url": "files/TC.COM",
           "drive": "BASIC",
-          "bytes": 10312,
-          "sha256": "c379a90f056a84fe529d381900dbd32ff5993c6653a53daab61b28620f419a1e"
+          "bytes": 10421,
+          "sha256": "89b99920a548c694d7e89d2226cce34fd280ef5f4a0e9588fdd55c523121ef58"
         }
       ]
     },
@@ -996,8 +996,8 @@
           "name": "TC.COM",
           "url": "files/TC.COM",
           "drive": "MON3",
-          "bytes": 10312,
-          "sha256": "c379a90f056a84fe529d381900dbd32ff5993c6653a53daab61b28620f419a1e"
+          "bytes": 10421,
+          "sha256": "89b99920a548c694d7e89d2226cce34fd280ef5f4a0e9588fdd55c523121ef58"
         }
       ]
     },
@@ -1248,8 +1248,8 @@
           "name": "TC.COM",
           "url": "files/TC.COM",
           "drive": "GAMES",
-          "bytes": 10312,
-          "sha256": "c379a90f056a84fe529d381900dbd32ff5993c6653a53daab61b28620f419a1e"
+          "bytes": 10421,
+          "sha256": "89b99920a548c694d7e89d2226cce34fd280ef5f4a0e9588fdd55c523121ef58"
         }
       ]
     },
