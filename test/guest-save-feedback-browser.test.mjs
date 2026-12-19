@@ -89,7 +89,7 @@ test('a paused guest has pending data while its already stored card remains save
     assert.equal(await page.evaluate(() => globalThis.tecos.guest()), expectedPending);
     assert.equal(await page.getByTestId('saving').textContent(), 'Saved');
     await page.getByTestId('help').click();
-    const recovery = page.getByRole('menu').getByText('Shell gone?');
+    const recovery = page.getByRole('menu').getByText(/Type SHELL\.COM to return/);
     assert.equal(await recovery.isVisible(), true);
     assert.match(await recovery.textContent(), /CD A:SYSTEM/);
     facts.push({ phase: 'visible recovery', commands: await recovery.textContent() });
