@@ -11,7 +11,17 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useCards } from "@/cards/store";
+import { attempt } from "@/cards/commands";
+import { exportCard, useCards } from "@/cards/store";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import * as emulator from "@/emulator/emulator.mjs";
 import { useEmulator } from "@/emulator/useEmulator";
 import { useTitle } from "@/shell/Shell";
@@ -124,6 +134,38 @@ function displayOrder(shown: Display | null): Display[] {
     }
   }
   return order;
+}
+
+/**
+ * Asked when Change card or Power off left CARD in because its changes aren't
+ * saved: export it first, keep it in, or let it go without them.
+ */
+function UnsavedDialog({ card, why }: { card: { id: string; name: string }; why: string }) {
+  return (
+    <Dialog open onOpenChange={(next) => !next && emulator.keepCard()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{card.name} isn't saved</DialogTitle>
+          <DialogDescription>{why}</DialogDescription>
+        </DialogHeader>
+        <p className="text-sm">
+          Export image saves the card as it is now to a file. Discard unsaved changes lets the card go without the
+          changes made since its last save, which are lost: the library keeps the card as it was then.
+        </p>
+        <DialogFooter>
+          <Button variant="outline" onClick={() => void attempt("Export", () => exportCard(card.id))}>
+            Export image
+          </Button>
+          <DialogClose asChild>
+            <Button variant="outline">Keep it in</Button>
+          </DialogClose>
+          <Button variant="destructive" onClick={() => void emulator.discardUnsaved()}>
+            Discard unsaved changes
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
 }
 
 // The TEC-1G running Tecos: its screens, front panel and serial console, and
@@ -382,6 +424,9 @@ export function EmulatorPage() {
         <p role="alert" className="text-destructive px-4 pt-3 text-sm">
           {now.problem ?? now.saveFailure}
         </p>
+      )}
+      {now.refused && now.card && (
+        <UnsavedDialog card={now.card} why={now.refused} />
       )}
       {!now.card && now.power === "off" && (
         <div className="flex items-center gap-2 px-4 pt-3 text-sm">

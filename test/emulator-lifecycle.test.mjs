@@ -613,6 +613,91 @@ test("a card whose changes can't be saved stays in on Change card and Power off,
   assert.equal(h.emulator.snapshot().problem, null, "a saved card powers off with nothing to say");
 });
 
+test("a card that can never be saved can be exported, kept in, or let go: Discard unsaved changes makes the refused Change card or Power off without its changes", async () => {
+  const h = await running({
+    save: async () => {
+      throw new Error("storage is broken");
+    },
+  });
+  fs(h.state.card).write("MINE.TXT", Uint8Array.of(65));
+  h.persistence.dirty();
+  await h.autosave();
+
+  await h.emulator.insert("b");
+  assert.equal(h.state.run.id, "a", "refused");
+  assert.match(h.emulator.snapshot().refused, /^Card a isn't saved in this browser \(storage is broken\)/, "the page asks");
+  // Export takes the bytes the library doesn't have.
+  assert.ok(fs(h.store.runningImage()).find("MINE.TXT"));
+  h.emulator.keepCard();
+  assert.equal(h.emulator.snapshot().refused, null, "kept in: the page stops asking");
+  assert.match(h.emulator.snapshot().problem, /^Card a isn't saved/, "and still says why");
+  await h.emulator.discardUnsaved();
+  assert.equal(h.state.run.id, "a", "a kept card isn't discarded later");
+
+  await h.emulator.insert("b");
+  assert.ok(h.emulator.snapshot().refused, "asked again");
+  await h.emulator.discardUnsaved();
+  assert.equal(h.state.run.id, "b", "Change card went ahead");
+  assert.equal(h.store.running, "b");
+  assert.match(h.state.serialText, /\[power off: unsaved changes discarded\]/);
+  assert.equal(h.emulator.snapshot().refused, null);
+  assert.equal(h.emulator.snapshot().problem, null);
+  assert.ok(!h.store.saves.some((save) => fs(save.image).find("MINE.TXT")), "the change is lost, as the page said");
+
+  fs(h.state.card).write("MORE.TXT", Uint8Array.of(66));
+  h.persistence.dirty();
+  await h.emulator.powerOff();
+  assert.equal(h.state.run.id, "b", "Power off refused");
+  await h.emulator.discardUnsaved();
+  assert.equal(h.emulator.snapshot().card, null, "and made without the changes");
+  assert.equal(h.store.running, null);
+});
+
+test("an upload that fails before it changes the card doesn't keep the card in: the library holds every byte the machine has", async () => {
+  let fail = false;
+  const h = await running({
+    save: async () => {
+      if (fail) throw new Error("quota exceeded");
+    },
+  });
+  fail = true;
+  await assert.rejects(h.emulator.editCard(withFile("BIG.DAT")), /quota exceeded/);
+  assert.ok(!fs(h.state.card).find("BIG.DAT"), "the card is as it was");
+  await h.emulator.powerOff();
+  assert.equal(h.emulator.snapshot().card, null, "powered off");
+  assert.equal(h.emulator.snapshot().refused, null);
+  assert.equal(h.emulator.snapshot().problem, null);
+  assert.match(h.state.serialText, /\[power off\]/);
+});
+
+test("the card used last is chosen outside the lifecycle turns: while a first visit's starter card downloads, a card asked for goes in, and the late choice gives way", async () => {
+  const chosen = gate();
+  const store = stubLibrary({ a: card(), b: card() });
+  store.cardToRun = () => chosen.promise;
+  const h = await emulatorHarness({ store });
+  const first = h.emulator.insert();
+  await tick();
+  assert.equal(h.emulator.snapshot().power, "starting", "the page says a card is on its way");
+  assert.equal(h.internals.state.lifecyclePending, 0, "nothing waits behind the download");
+  await h.emulator.insert("b");
+  assert.equal(h.internals.state.run.id, "b", "the card asked for went in");
+  chosen.release({ id: "a" });
+  await first;
+  assert.equal(h.internals.state.run.id, "b", "the late choice gave way");
+  assert.equal(h.emulator.snapshot().power, "on");
+});
+
+test("a card used last that can't be chosen says why, when nothing was asked for meanwhile", async () => {
+  const store = stubLibrary({ a: card() });
+  store.cardToRun = async () => {
+    throw new Error("the starter card's files took longer than 15 seconds to download");
+  };
+  const h = await emulatorHarness({ store });
+  await h.emulator.insert();
+  assert.equal(h.emulator.snapshot().power, "off");
+  assert.equal(h.emulator.snapshot().problem, "The card couldn't be started: the starter card's files took longer than 15 seconds to download");
+});
+
 test("a change made during an autosave is saved after it, so the library ends with the change", async () => {
   const held = gate();
   const h = await running({

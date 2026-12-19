@@ -123,6 +123,9 @@ export function blankCard() {
   ]);
 }
 
+/** How long a starter card's recipe and files may take to download before the build gives up. */
+export const STARTER_MS = 15_000;
+
 async function starterFetch(path: string, signal?: AbortSignal) {
   const response = await fetch(`starter/${path}`, { cache: "no-cache", signal });
   if (!response.ok) throw new Error(`starter/${path}: ${response.status}`);

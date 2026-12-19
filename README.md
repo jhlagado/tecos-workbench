@@ -116,9 +116,11 @@ card lacks it or holds other bytes. A writable program of your own with
 one of those names, on a volume that ships it, is replaced too: your own
 build of `TED.COM` on ASM, say. Mark it read-only to keep it. Sources, text
 files, `STARTUP.CMD`, LIVE's HELLO project, files marked read-only and
-files with other names stay as they are. If the starter card can't be fetched within 15 seconds, the card
-boots with its own programs, the serial terminal says why and the next
-power-on tries again.
+files with other names stay as they are. If the starter card can't be
+fetched within 15 seconds, the card boots with its own programs, the serial
+terminal says why and the next power-on tries again. On a first visit the
+same deadline applies to the visit's own starter card, and a card put in
+meanwhile goes in at once.
 
 A card keeps its shell choice when the display changes, and a card that
 started at the bare prompt still does so. Workbench, LIVE and Preview each
@@ -133,8 +135,9 @@ Files added or deleted on its Card page go on the card only while Tecos waits
 at its prompt: the change is saved, then the machine resets, as a reset clears
 Tecos's block cache. Change card powers off, puts the other card in and powers
 on, as on the board. A card whose changes can't be saved stays in, running,
-and the page says why: Change card and Power off wait until a save succeeds,
-and Export image keeps a copy meanwhile.
+and the page asks what to do: Export image saves the card as it is to a
+file, Keep it in leaves it running until a save succeeds, and Discard unsaved
+changes lets it go without the changes since its last save, which are lost.
 
 ## Saving
 

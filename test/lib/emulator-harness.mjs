@@ -27,7 +27,8 @@ const STUBS = {
     export const provideRunningImage = (...a) => h().store.provideRunningImage(...a);
     export const readImage = (...a) => h().store.readImage(...a);
     export const saveRun = (...a) => h().store.saveRun(...a);`,
-  "@/tecos/card": `export const starterCard = (...a) => globalThis.__harness.starterCard(...a);
+  "@/tecos/card": `export const STARTER_MS = 15000;
+    export const starterCard = (...a) => globalThis.__harness.starterCard(...a);
     export const starterRecipe = (...a) => globalThis.__harness.starterRecipe(...a);`,
   "@tecos/host/machine.mjs": `export class Machine { constructor(options) { return globalThis.__harness.createMachine(options); } }
     export const symbolsFromD8 = (d8) => new Map(d8.symbols.map((s) => [s.name, s.address]));`,

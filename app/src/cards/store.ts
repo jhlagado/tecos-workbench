@@ -1,6 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 
-import { blankCard, cardFromFile, starterCard } from "@/tecos/card";
+import { blankCard, cardFromFile, STARTER_MS, starterCard } from "@/tecos/card";
 import * as db from "./db";
 import type { CardRecord, Origin } from "./db";
 
@@ -22,6 +22,9 @@ type Library = {
 
 let library: Library = { status: "loading", cards: [], problem: null, running: null };
 let loading: Promise<void> | null = null;
+// The first visit's starter card, kept if it couldn't be made, so the card to
+// run says why.
+let firstStarter: Promise<Card> | null = null;
 const listeners = new Set<() => void>();
 
 function set(next: Partial<Library>) {
@@ -53,7 +56,10 @@ async function load() {
     set({ status: "ready", cards });
     if (cards.length === 0 && !(await db.getMeta("started"))) {
       await db.setMeta("started", Date.now());
-      await newStarterCard();
+      firstStarter = newStarterCard();
+      await firstStarter;
+      // Made, it is in the library: only a failure waits for the card to run.
+      firstStarter = null;
     }
   } catch (e) {
     set({ status: library.status === "loading" ? "failed" : library.status, problem: message(e) });
@@ -97,8 +103,16 @@ export const useMakingStarter = () =>
 
 export async function newStarterCard() {
   setMaking(1);
+  // A download that stalls is given up, so the build ends and says why.
+  const signal = AbortSignal.timeout(STARTER_MS);
   try {
-    return await addCard("Starter card", "starter", await starterCard());
+    let image: Uint8Array;
+    try {
+      image = await starterCard(undefined, signal);
+    } catch (e) {
+      throw signal.aborted ? new Error(`the starter card's files took longer than ${STARTER_MS / 1000} seconds to download`) : e;
+    }
+    return await addCard("Starter card", "starter", image);
   } finally {
     setMaking(-1);
   }
@@ -209,11 +223,18 @@ export function endRun(id: string) {
   if (library.running === id) set({ running: null });
 }
 
-/** The card the emulator would start with: the one used last, or a new starter card. */
+/**
+ * The card the emulator would start with: the one used last, or a new starter
+ * card. On a first visit that is the visit's own starter card, or why it
+ * couldn't be made, rather than a second build at once.
+ */
 export async function cardToRun() {
   await (loading ??= load());
   const last = [...library.cards].sort((a, b) => b.lastUsed - a.lastUsed)[0];
-  return last ?? (await newStarterCard());
+  if (last) return last;
+  const first = firstStarter;
+  firstStarter = null;
+  return await (first ?? newStarterCard());
 }
 
 // The emulator's bytes for the card it runs, which can be ahead of the last
@@ -229,7 +250,13 @@ export async function exportCard(id: string) {
   const card = find(id);
   const image = (library.running === id && runningImage?.()) || (await readImage(id));
   download(new Blob([image as Uint8Array<ArrayBuffer>], { type: "application/octet-stream" }), `${fileName(card.name)}.img`);
-  await touchCard(id);
+  // The file is handed over: the last-used time is bookkeeping, and its
+  // failure doesn't make the export one.
+  try {
+    await touchCard(id);
+  } catch (e) {
+    console.warn(`Export: ${card.name}'s last-used time wasn't kept: ${message(e)}`);
+  }
 }
 
 export function download(blob: Blob, name: string) {

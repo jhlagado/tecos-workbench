@@ -21,6 +21,8 @@ export type Snapshot = {
   guest: string;
   saving: string;
   saveFailure: string | null;
+  /** Why Change card or Power off left the card in, while the page asks whether to discard its unsaved changes. */
+  refused: string | null;
   problem: string | null;
 };
 
@@ -42,8 +44,10 @@ export function snapshot(): Snapshot;
 export function attach(elements: Elements): void;
 export function detach(): void;
 export function start(): void;
-export function insert(id?: string | null): Promise<void>;
-export function powerOff(): Promise<void>;
+export function insert(id?: string | null, options?: { discard?: boolean }): Promise<void>;
+export function powerOff(options?: { discard?: boolean }): Promise<void>;
+export function discardUnsaved(): Promise<void>;
+export function keepCard(): void;
 export function editCard(change: (image: Uint8Array) => Uint8Array): Promise<void>;
 export function powerCycle(): Promise<void>;
 export function reset(): Promise<void>;
