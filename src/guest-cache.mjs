@@ -86,7 +86,9 @@ export class GuestCacheObserver {
     const m = this.machine, s = this.symbols;
     if (!this.classic() || this.n('HKBUSY') !== busy || this.n('HKDEP') !== depth || !isByteArray(this.image)) return null;
     const count = this.n('HKCNT'), error = this.n('HKERR');
-    if (count > 30 || error > 2 || this.n('CANY') > 1 || this.n('CPEND') > 30) return null;
+    // CANY is 0, 1, or the held line + 2 while a sequential write fills it.
+    const any = this.n('CANY');
+    if (count > 30 || error > 2 || any > 31 || this.n('CPEND') > 30) return null;
     const ids = new Set(), blocks = new Set(), bank = m.banks[0];
     for (let i = 0; i < count; i++) {
       const id = this.physical(s.HKQ + i);
@@ -98,6 +100,7 @@ export class GuestCacheObserver {
       if (!Number.isSafeInteger(block) || (block + 1) * 512 > this.image.length || blocks.has(block)) return null;
       blocks.add(block);
     }
+    if (any > 1 && !ids.has(any - 2)) return null;
     for (let id = 0; id < 30; id++) {
       const dirty = bank[s.CDIRTY - 0x8000 + id];
       if (dirty > 1 || !!dirty !== ids.has(id)) return null;
