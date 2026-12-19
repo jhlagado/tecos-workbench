@@ -24,7 +24,7 @@ try {
 } catch {
   // Free, as it should be.
 }
-const server = spawn(process.execPath, [`${root}node_modules/vite/bin/vite.js`, "preview", "--port", String(port), "--strictPort"], {
+const server = spawn(process.execPath, [`${root}node_modules/vite/bin/vite.js`, "preview", "--host", "127.0.0.1", "--port", String(port), "--strictPort"], {
   cwd: root,
   stdio: "ignore",
 });
