@@ -7,6 +7,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { card, web } from "./lib/page.mjs";
 import { fromTecos } from "./lib/root.mjs";
+import { untilGlcd } from "./lib/glcd.mjs";
 import { isPrompt, untilLcd } from "./lib/lcd.mjs";
 import { open, serve, LIBRARY } from "./lib/serve.mjs";
 import { parseContainer, findVolume, volumePayload } from "../tec-os/tools/lib/container.mjs";
@@ -35,7 +36,9 @@ test("a card without GLCD.SVC starts on the GLCD as asked, and the next start fo
 
   const glcd = await open(browser, url, image, "glcd", "40");
   await consoleOn(glcd.page, "glcd");
-  await glcd.page.waitForFunction(() => document.querySelector("[data-testid=serial]").textContent.includes("GLCD.SVC"), null, { timeout: 30_000 });
+  // GLCD.SVC is back on the card and Tecos's prompt is on the GLCD, with nothing to report.
+  await untilGlcd(glcd.page, (lines) => isPrompt(lines.at(-1)?.trimEnd()), "the prompt on the GLCD");
+  assert.equal(await glcd.page.getByTestId("serial").textContent(), "\n[power on]\n");
   assert.equal(await stored(glcd.page, "display"), "glcd");
   assert.equal(await topLeft(glcd.page), "glcd-spot", "the GLCD at the top of the left column");
   assert.deepEqual(glcd.errors, []);
@@ -54,6 +57,8 @@ test("a card without GLCD.SVC starts on the GLCD as asked, and the next start fo
   assert.equal(JSON.parse(await stored(lcd.page, "panes")).vdp, true, "the VDP's pane open");
 
   await lcd.page.getByRole("button", { name: "Power cycle", exact: true }).click();
+  // The prompt to wait for is the new machine's: the old one's stays on the screen until it starts.
+  await lcd.page.waitForFunction(() => document.querySelector("[data-testid=serial]").textContent.split("[power on]").length === 3, null, { timeout: 30_000 });
   await consoleOn(lcd.page, "vdp");
   await vdpPrompt(lcd.page);
   // 50 letters after the prompt fit on one row at 80 columns, and wrap at 40.
