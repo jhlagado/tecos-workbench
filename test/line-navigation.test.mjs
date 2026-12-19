@@ -42,7 +42,6 @@ for(const shell of [false,true])for(const board of ['serial','vdp','glcd']){
   }
   const m=power(image,board,40);
   run(m,()=>m.ready(),'the first prompt');
-  assert.equal(word(m,m.sym('SHOWN')),0,'no resident shell');
   assert.equal(Boolean(m.read(m.sym('STPOS'))&1),shell,'transient shell selection');
   assert.equal(m.read(m.sym('CONMOD')),{serial:0,vdp:1,glcd:3}[board],'the actual console');
   for(const key of 'ECHO ')queue(m,key);

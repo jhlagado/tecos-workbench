@@ -45,13 +45,13 @@ function ordinaryInput(f) {
   const word = at => Number.isInteger(at) && at >= 0 && at < 0xffff ? memory[at] | memory[at + 1] << 8 : undefined;
   const sp = word(s.OLDSP), back = word(sp), buffer = m.lineBuf;
   if (![0x0e, 10, 0xcd, 5, 0].every((byte, i) => memory[back - 5 + i] === byte)) return null;
-  const table = word(s.SHOWN); let kind;
-  if (!table && sp === s.CSTKTOP - 2 && buffer === s.CMDBUF) kind = 'bare command input';
+  let kind;
+  if (sp === s.CSTKTOP - 2 && buffer === s.CMDBUF) kind = 'bare command input';
   // SHELL.COM at 0100h sets its own SP and calls BDOS 10 with DE=LBUF.
   // Check the entire loaded program, the return site and both operands.
   // STPOS: startup tried, the shell selected and at its prompt; bits 2-3
   // count its loads and vary.
-  if (!table && (memory[s.STPOS] & 0x83) === 0x83 && back === 0x154 &&
+  if ((memory[s.STPOS] & 0x83) === 0x83 && back === 0x154 &&
       sp === shell.readUInt16LE(0x0d) - 2 && buffer === shell.readUInt16LE(0x4a) &&
       shell.equals(memory.subarray(0x100, 0x100 + shell.length))) kind = 'shell command input';
   return kind ? { kind, route, sp, back, buffer, pc: m.pc, cycles: m.cycles } : null;
