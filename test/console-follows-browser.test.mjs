@@ -1,7 +1,6 @@
-// The next start follows Tecos's console. A card made before GLCD.SVC
-// (STARTUP.CMD SHELL.SVC then VDP.SVC, no GLCD.SVC) asked to start on the GLCD
-// gets GLCD.SVC from the starter card and starts there, with the GLCD at the
-// top of the left column. On the LCD, CON VDP 80 moves the console and the
+// The next start follows Tecos's console. A card that lost GLCD.SVC, asked
+// to start on the GLCD, gets GLCD.SVC back from the starter card at power-on
+// and starts there, with the GLCD at the top of the left column. On the LCD, CON VDP 80 moves the console and the
 // VDP's width, the VDP comes to the top, and a power cycle comes back on the
 // VDP at 80 columns.
 import { test } from "node:test";
@@ -13,12 +12,10 @@ import { open, serve, LIBRARY } from "./lib/serve.mjs";
 import { parseContainer, findVolume, volumePayload } from "../tec-os/tools/lib/container.mjs";
 import { CpmVolume } from "../tec-os/tools/lib/cpmfs.mjs";
 
-async function oldCard() {
+async function withoutGlcd() {
   const image = await card();
   const v = findVolume(parseContainer(image), "A");
-  const fs = new CpmVolume(volumePayload(image, v), v.g);
-  fs.erase("GLCD.SVC");
-  fs.write("STARTUP.CMD", Buffer.from("SHELL.SVC\r\nVDP.SVC\r\n\x1a", "latin1"));
+  new CpmVolume(volumePayload(image, v), v.g).erase("GLCD.SVC");
   return image;
 }
 
@@ -27,9 +24,9 @@ const stored = (page, key) => page.evaluate((k) => localStorage.getItem(k), `${L
 const topLeft = (page) => page.evaluate(() => document.querySelector("[data-testid=glcd-spot], [data-testid=vdp-spot]").dataset.testid);
 const vdpPrompt = (page) => page.waitForFunction(() => globalThis.tecos.screen().some((l) => /^A:SYSTEM>\s*$/.test(l)), null, { timeout: 60_000 });
 
-test("an old card starts on the GLCD as asked, and the next start follows CON VDP 80", { timeout: 180_000 }, async (t) => {
+test("a card without GLCD.SVC starts on the GLCD as asked, and the next start follows CON VDP 80", { timeout: 180_000 }, async (t) => {
   web();
-  const image = await oldCard();
+  const image = await withoutGlcd();
   const server = await serve();
   t.after(() => server.close());
   const browser = await fromTecos("playwright").chromium.launch();
