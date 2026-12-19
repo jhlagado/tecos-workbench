@@ -114,10 +114,13 @@ Physical-board and author gameplay review remain separate.
 Each power-on brings a saved card's programs and services up to the
 starter card the site serves. Every `.COM`, `.SVC`, `.HLP` and `.RTL` file
 the starter card ships is written onto each volume that ships it, where the
-card lacks it or holds other bytes. Sources, text files, `STARTUP.CMD`,
-LIVE's HELLO project, files marked read-only and files of your own stay as
-they are. If the starter card can't be fetched, the card boots with its own
-programs, the serial terminal says why and the next power-on tries again.
+card lacks it or holds other bytes. A writable program of your own with
+one of those names, on a volume that ships it, is replaced too: your own
+build of `TED.COM` on ASM, say. Mark it read-only to keep it. Sources, text
+files, `STARTUP.CMD`, LIVE's HELLO project, files marked read-only and
+files with other names stay as they are. If the starter card can't be fetched within 15 seconds, the card
+boots with its own programs, the serial terminal says why and the next
+power-on tries again.
 
 A card keeps its shell choice when the display changes, and a card that
 started at the bare prompt still does so. Workbench, LIVE and Preview each
@@ -131,7 +134,9 @@ before the run is kept. While a card is in the emulator it can't be deleted.
 Files added or deleted on its Card page go on the card only while Tecos waits
 at its prompt: the change is saved, then the machine resets, as a reset clears
 Tecos's block cache. Change card powers off, puts the other card in and powers
-on, as on the board.
+on, as on the board. A card whose changes can't be saved stays in, running,
+and the page says why: Change card and Power off wait until a save succeeds,
+and Export image keeps a copy meanwhile.
 
 ## Saving
 

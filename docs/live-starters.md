@@ -3,8 +3,9 @@
 Choose **New starter card** to get LIVE on Workbench, Preview or the
 separate LIVE page. Each edition keeps its own library. Each power-on
 brings a saved card's programs and services up to the edition's starter
-card and leaves its sources, its HELLO project and your own files as
-they are. Export a backup before moving projects. Changing displays can
+card. A writable program named like a shipped one, on a volume that
+ships it, is replaced, and one marked read-only is kept. Sources, the
+HELLO project and files with other names stay as they are. Export a backup before moving projects. Changing displays can
 update STARTUP.CMD.
 
 Type `LIVE HELLO` on SYSTEM or `LIVE GREET` to create a project.

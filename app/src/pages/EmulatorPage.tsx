@@ -360,7 +360,7 @@ export function EmulatorPage() {
                 <li><strong>Debug &gt;</strong> · Tab changes view. Space sets a breakpoint. F7 steps over calls. F8 steps into them. F10 restarts. P follows the PC. F5 runs to the selection or continues.</li>
                 <li><strong>Edit</strong> · Tab and Shift+Tab cycle completions. Ctrl+L toggles addresses. Ctrl+F opens Find.</li>
                 <li><strong>Debug</strong> · C opens Code, N Names, M Memory and T Text. F opens Find. Use Up and Down to choose a match, Enter to go there or Esc to cancel. F1 opens help.</li>
-                <li>Power on brings a saved card's programs up to date. Its sources and your own files stay as they are.</li>
+                <li>Power on brings a saved card's programs up to date. A program named like one the starter card ships, on a volume that ships it, is replaced unless it is marked read-only. Sources and other files stay as they are.</li>
                 <li>Click a display, then type. On a phone, tap it.</li>
                 <li>
                   <code>CON LCD</code>, <code>CON GLCD</code> and <code>CON VDP</code> move the console.{" "}
