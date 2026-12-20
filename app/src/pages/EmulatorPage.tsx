@@ -526,10 +526,13 @@ export function EmulatorPage() {
                       variant="outline"
                       size="sm"
                       className="h-10 min-w-0 justify-start gap-1 px-2"
+                      aria-label={`${face} ${label}`}
                       onClick={(e) => {
-                        const touch = e.detail > 0 && commanderTouch.current;
-                        emulator.commanderKey(key, face === "Ctrl+Enter", touch);
-                        if (!touch) giveKeys();
+                        const pointer = e.detail > 0;
+                        const touch = pointer && commanderTouch.current;
+                        const textEntry = touch && ["F2", "F4", "F8", "Enter"].includes(key);
+                        emulator.commanderKey(key, key === "Enter", textEntry);
+                        if (pointer && !touch) giveKeys();
                       }}
                     >
                       <kbd className="rounded border bg-muted px-1 font-mono text-[10px] text-muted-foreground">{face}</kbd>

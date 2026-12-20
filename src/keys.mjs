@@ -103,6 +103,7 @@ export const MATRIX_ARROWS = { ArrowUp: "\x03", ArrowDown: "\x04", ArrowLeft: "\
  */
 const MATRIX_KEY = { ArrowUp: 3, ArrowDown: 4, ArrowLeft: 5, ArrowRight: 6, PageUp: 3, PageDown: 4, Home: 5, End: 6 };
 const SHIFT = 0, CTRL = 1, FN = 2;
+const RETURN_KEY = 10;
 
 /**
  * Ctrl with a letter is that letter's key
@@ -240,6 +241,10 @@ export function pumpKeys(m, hold = HOLD_CYCLES, startupHold = STARTUP_CYCLES) {
     return;
   }
   const matrix = head.via === "matrix";
+  if (matrix && head.down && !head.up && !head.stale && head.key === RETURN_KEY && head.mod === CTRL && taker(m, head)) {
+    // Commander reads Ctrl after taking the carriage return from the ROM.
+    head.releaseAt ??= m.cycles + SEEN_CYCLES;
+  }
   // A key the page's user still holds stays down, whoever reads it:
   // Ctrl+Esc held while a program runs, or a key held in TBUG.
   if (matrix && head.down && !head.up && head.held) return;

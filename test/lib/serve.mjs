@@ -76,8 +76,8 @@ export const ALL_OPEN = { lcd: true, glcd: true, vdp: true, panel: true, serial:
  * SERVERSEED takes the card from the server's /planted.img rather than from a
  * route in the browser.
  */
-export async function open(browser, url, image, display, width, { setup, reuseSetupPage = false, serverSeed = false, route = "#/emulator" } = {}) {
-  const context = await browser.newContext();
+export async function open(browser, url, image, display, width, { setup, reuseSetupPage = false, serverSeed = false, route = "#/emulator", contextOptions } = {}) {
+  const context = await browser.newContext(contextOptions);
   const plantedUrl = `${url}planted.img`;
   const plant = (r) => r.fulfill({ status: 200, body: Buffer.from(image.buffer, image.byteOffset, image.byteLength) });
   if (!serverSeed) await context.route(plantedUrl, plant);
