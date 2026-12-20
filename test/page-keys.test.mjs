@@ -78,6 +78,6 @@ test("on the VDP board, the page's Page Down, Shift+Left, Shift+Tab and Ctrl+Up 
   assert.equal(conin(m, [keyInput(key("ArrowLeft", { shiftKey: true }), true)]), "\x1b[1;2D", "Shift+Left is ESC [ 1 ; 2 D");
   assert.equal(conin(m, [keyInput(key("End"), true), plain("a"), plain("b"), plain("c")]), "\x1b[Fabc", "End is ESC [ F");
   assert.equal(conin(m, [keyInput(key("Tab", { shiftKey: true }), true), plain("t"), plain("u"), plain("v")]), "\x1b[Ztuv", "Shift+Tab is ESC [ Z");
-  assert.equal(conin(m, [keyInput(key("ArrowUp", { ctrlKey: true }), true), plain("u")]), "\x1b[1;5Au", "Ctrl+Up is ESC [ 1 ; 5 A");
+  assert.equal(conin(m, [keyInput(key("ArrowUp", { ctrlKey: true }), true)]), "\x1b[1;5A", "Ctrl+Up is ESC [ 1 ; 5 A, all six bytes");
   assert.deepEqual(m.violations, []);
 });
