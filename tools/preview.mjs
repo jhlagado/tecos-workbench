@@ -17,7 +17,7 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { cpSync, existsSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { basename, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -55,9 +55,12 @@ const tecos = git(TECOS, "rev-parse", "HEAD");
 console.log(`Tecos ${tecos}: ${git(TECOS, "log", "-1", "--format=%s")}`);
 
 // The programs from other repositories: what this checkout has already, then
-// whatever Tecos at REF pins that isn't there.
+// whatever Tecos at REF pins that isn't there. The .git-* clones stay behind:
+// their packs are read-only, so a second copy over them fails, and the
+// refresh below fetches what it needs.
 const inputs = resolve(ROOT, "tec-os", ".inputs");
-if (existsSync(inputs)) cpSync(inputs, resolve(TECOS, ".inputs"), { recursive: true });
+const files = (src) => !basename(src).startsWith(".git-");
+if (existsSync(inputs)) cpSync(inputs, resolve(TECOS, ".inputs"), { recursive: true, filter: files });
 
 // Build Tecos. tools/tecos.mjs builds, then checks against pins.json, which
 // can't match yet: that refusal is expected, any other failure isn't.
