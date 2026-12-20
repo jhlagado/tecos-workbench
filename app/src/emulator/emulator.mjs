@@ -1028,6 +1028,16 @@ function matrixKey(e) {
   return { key: combo.row * 8 + combo.col, mod };
 }
 
+/** Send a Commander key exactly as a physical matrix chord. */
+export function commanderKey(key, ctrlKey = false, touch = false) {
+  if (!view || !state.machine || state.lifecyclePending) return;
+  const chord = matrixKey({ key, ctrlKey });
+  if (!chord || chord.key === undefined) return;
+  if (phone.ctrl) setCtrl(false);
+  state.machine.enqueueKey(chord.key, chord.mod);
+  if (touch) phoneFocus(view.el.lcd, "matrix");
+}
+
 /** Whether keys go to the TEC-1G: focus on the machine, or on nothing. */
 export function machineHasKeys(target = document.activeElement) {
   if (!view) return false;

@@ -168,6 +168,12 @@ function UnsavedDialog({ card, why }: { card: { id: string; name: string }; why:
   );
 }
 
+const COMMANDER_KEYS = [
+  ["F1", "Help"], ["F2", "Rename"], ["F3", "View"], ["F4", "Edit"],
+  ["F5", "Copy"], ["F6", "Move"], ["F7", "Volumes"], ["F8", "Delete"],
+  ["F10", "Quit"], [" ", "Mark", "Space"], ["Enter", "Command", "Ctrl+Enter"],
+] as const;
+
 // The TEC-1G running Tecos: its screens, front panel and serial console, and
 // the controls the Viewer has. The machine lives in emulator.mjs and keeps
 // running when this page isn't shown; the page attaches its elements to it.
@@ -189,6 +195,7 @@ export function EmulatorPage() {
   const now = useEmulator();
   const cards = useCards();
   const [keys, setKeys] = useState(true);
+  const commanderTouch = useRef(false);
   // A first visit's one hint, gone at the first key the TEC-1G gets.
   const [hint, setHint] = useState(() => {
     try {
@@ -502,6 +509,36 @@ export function EmulatorPage() {
               )}
               <div ref={lcdSpot} data-testid="lcd-spot" />
             </div>
+            {power && (
+              <details className="mt-2 rounded-md border text-sm">
+                <summary className="cursor-pointer px-3 py-2 font-medium">Commander keys</summary>
+                <div
+                  className="grid grid-cols-2 gap-1 p-2 pt-0 sm:grid-cols-3"
+                  role="group"
+                  aria-label="Tec Commander key strip"
+                  onPointerDown={(e) => { commanderTouch.current = e.pointerType === "touch"; }}
+                  onMouseDown={(e) => e.preventDefault()}
+                >
+                  {COMMANDER_KEYS.map(([key, label, face = key]) => (
+                    <Button
+                      key={key}
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-10 min-w-0 justify-start gap-1 px-2"
+                      onClick={(e) => {
+                        const touch = e.detail > 0 && commanderTouch.current;
+                        emulator.commanderKey(key, face === "Ctrl+Enter", touch);
+                        if (!touch) giveKeys();
+                      }}
+                    >
+                      <kbd className="rounded border bg-muted px-1 font-mono text-[10px] text-muted-foreground">{face}</kbd>
+                      <span>{label}</span>
+                    </Button>
+                  ))}
+                </div>
+              </details>
+            )}
           </PaneBox>
           <PaneBox {...pane("panel", "Front panel")} className="order-4">
             <section className="board flex flex-col gap-3 rounded-lg p-3" aria-label="TEC-1G front panel">
