@@ -148,8 +148,8 @@
           "name": "TC.COM",
           "url": "files/TC.COM",
           "drive": "SYSTEM",
-          "bytes": 11144,
-          "sha256": "db4030fb535b787c88a175d9fef6d72e9cd4191fc8736cc4f379f64c996f50d1"
+          "bytes": 11152,
+          "sha256": "996b502b7b172f80531fa5cfe3f45cf7fcad012d88bcc0204b35081052275488"
         }
       ]
     },
@@ -484,8 +484,8 @@
           "name": "TC.COM",
           "url": "files/TC.COM",
           "drive": "ASM",
-          "bytes": 11144,
-          "sha256": "db4030fb535b787c88a175d9fef6d72e9cd4191fc8736cc4f379f64c996f50d1"
+          "bytes": 11152,
+          "sha256": "996b502b7b172f80531fa5cfe3f45cf7fcad012d88bcc0204b35081052275488"
         }
       ]
     },
@@ -876,8 +876,8 @@
           "name": "TC.COM",
           "url": "files/TC.COM",
           "drive": "BASIC",
-          "bytes": 11144,
-          "sha256": "db4030fb535b787c88a175d9fef6d72e9cd4191fc8736cc4f379f64c996f50d1"
+          "bytes": 11152,
+          "sha256": "996b502b7b172f80531fa5cfe3f45cf7fcad012d88bcc0204b35081052275488"
         }
       ]
     },
