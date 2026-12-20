@@ -244,6 +244,7 @@ export function pumpKeys(m, hold = HOLD_CYCLES, startupHold = STARTUP_CYCLES) {
   if (matrix && head.down && !head.up && !head.stale && head.key === RETURN_KEY && head.mod === CTRL && taker(m, head)) {
     // Commander reads Ctrl after taking the carriage return from the ROM.
     head.releaseAt ??= m.cycles + SEEN_CYCLES;
+    if (m.cycles < head.releaseAt) return;
   }
   // A key the page's user still holds stays down, whoever reads it:
   // Ctrl+Esc held while a program runs, or a key held in TBUG.

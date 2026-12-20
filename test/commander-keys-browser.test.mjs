@@ -50,5 +50,6 @@ test("the Commander strip opens help and the command line and sends F10 to the g
   await page.waitForFunction(() => !document.querySelector('[data-testid="lcd"]').textContent.includes("Enter yes  Esc no"));
   await keys.getByRole("button", { name: "F10 Quit" }).click();
   await waitForLcd("A:SYSTEM>");
+  assert.equal(await page.locator("[data-console]").evaluate((machine) => document.activeElement === machine), true);
   assert.deepEqual(errors, []);
 });
