@@ -18,19 +18,19 @@ test("the Commander strip opens help and the command line and sends F10 to the g
   const waitForLcd = (text) => page.waitForFunction((s) => document.querySelector('[data-testid="lcd"]').textContent.includes(s), text);
   await waitForLcd("A:SYSTEM>");
   await lcd.click();
-  await page.keyboard.type("teco\n");
+  await page.keyboard.type("cmdr\n");
   await waitForLcd("→A:SYSTEM     B:WORK");
   await waitForLcd("STARTUP.CMD");
 
   await page.getByText("Commander keys", { exact: true }).click();
-  const keys = page.getByRole("group", { name: "Tec Commander key strip" });
+  const keys = page.getByRole("group", { name: "Commander key strip" });
   const help = keys.getByRole("button", { name: "F1 Help" });
   await help.press("Enter");
   await waitForLcd("F3 View");
   assert.equal(await help.evaluate((button) => document.activeElement === button), true);
   await lcd.click();
   await page.keyboard.press("ArrowDown");
-  await waitForLcd("F7 Volume picker");
+  await waitForLcd("F10 Exit");
   await page.keyboard.press("Escape");
   await waitForLcd("→A:SYSTEM     B:WORK");
   await waitForLcd("STARTUP.CMD");

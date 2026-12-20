@@ -147,7 +147,7 @@ export function keyText(e) {
   if (e.key === "Escape") return "\x1b";
   if (e.key === "Tab") return e.shiftKey && !e.ctrlKey ? BACKTAB : "\t";
   if (e.key === "Delete") return "\x7f";
-  if (ARROWS[e.key]) return e.shiftKey ? `\x1b[1;2${ARROWS[e.key]}` : `\x1b[${ARROWS[e.key]}`;
+  if (ARROWS[e.key]) return e.shiftKey ? `\x1b[1;2${ARROWS[e.key]}` : e.ctrlKey ? `\x1b[1;5${ARROWS[e.key]}` : `\x1b[${ARROWS[e.key]}`;
   if (PAGE_KEYS[e.key]) return PAGE_KEYS[e.key];
   if (e.key.length !== 1) return null;
   if (e.ctrlKey) {
@@ -163,8 +163,8 @@ export function keyText(e) {
  * matrix an arrow is the matrix's arrow
  * key, and any other single key a
  * matrix key; the rest goes by serial.
- * Shift with an arrow or Tab, and the page
- * keys, are a matrix key held with a modifier,
+ * Shift or Ctrl with an arrow, Shift with Tab,
+ * and the page keys, are a matrix key held with a modifier,
  * KEY with MOD, which no character names.
  */
 export function keyInput(e, matrix) {
@@ -177,6 +177,7 @@ export function keyInput(e, matrix) {
   if (matrix && Object.hasOwn(FN_CHARS, text)) return held(FN_CHARS[text], FN);
   if (matrix && text === BACKTAB) return held(TAB_KEY, SHIFT);
   if (matrix && MATRIX_ARROWS[e.key] && e.shiftKey) return held(MATRIX_KEY[e.key], SHIFT);
+  if (matrix && MATRIX_ARROWS[e.key] && e.ctrlKey) return held(MATRIX_KEY[e.key], CTRL);
   if (matrix && MATRIX_ARROWS[e.key]) text = MATRIX_ARROWS[e.key];
   return { text, via: matrix && text.length === 1 ? "matrix" : "serial" };
 }

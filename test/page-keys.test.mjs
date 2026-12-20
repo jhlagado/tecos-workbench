@@ -32,6 +32,13 @@ test("Shift with an arrow is ESC [ 1 ; 2 and its letter by serial, and Shift wit
   }
 });
 
+test("Ctrl with an arrow is ESC [ 1 ; 5 and its letter by serial, and Ctrl with the arrow key on the matrix", () => {
+  for (const [k, letter, arrow] of [["ArrowUp", "A", 3], ["ArrowDown", "B", 4], ["ArrowLeft", "D", 5], ["ArrowRight", "C", 6]]) {
+    assert.deepEqual(keyInput(key(k, { ctrlKey: true }), false), { text: `\x1b[1;5${letter}`, via: "serial" }, `Ctrl+${k} by serial`);
+    assert.deepEqual(keyInput(key(k, { ctrlKey: true }), true), { text: `\x1b[1;5${letter}`, via: "matrix", key: arrow, mod: 1 }, `Ctrl+${k} on the matrix`);
+  }
+});
+
 test("Shift with Tab is xterm's back-tab, ESC [ Z, by serial, and Shift with key 9 on the matrix; Tab alone and with Ctrl stays 09h", () => {
   assert.deepEqual(keyInput(key("Tab", { shiftKey: true }), false), { text: "\x1b[Z", via: "serial" }, "Shift+Tab by serial");
   assert.deepEqual(keyInput(key("Tab", { shiftKey: true }), true), { text: "\x1b[Z", via: "matrix", key: 9, mod: 0 }, "Shift+Tab on the matrix");
@@ -63,7 +70,7 @@ function conin(m, inputs) {
   return String.fromCharCode(...Array.from({ length: 6 }, (_, i) => m.read(0x300 + i)));
 }
 
-test("on the VDP board, the page's Page Down, Shift+Left and Shift+Tab reach a program as Tecos sends them", { timeout: 600_000 }, async () => {
+test("on the VDP board, the page's Page Down, Shift+Left, Shift+Tab and Ctrl+Up reach a program as Tecos sends them", { timeout: 600_000 }, async () => {
   const m = power(await card(), "vdp", 40);
   m.runUntil(() => m.ready(), 300_000_000, "the first prompt");
   const plain = (c) => keyInput(key(c), true);
@@ -71,5 +78,6 @@ test("on the VDP board, the page's Page Down, Shift+Left and Shift+Tab reach a p
   assert.equal(conin(m, [keyInput(key("ArrowLeft", { shiftKey: true }), true)]), "\x1b[1;2D", "Shift+Left is ESC [ 1 ; 2 D");
   assert.equal(conin(m, [keyInput(key("End"), true), plain("a"), plain("b"), plain("c")]), "\x1b[Fabc", "End is ESC [ F");
   assert.equal(conin(m, [keyInput(key("Tab", { shiftKey: true }), true), plain("t"), plain("u"), plain("v")]), "\x1b[Ztuv", "Shift+Tab is ESC [ Z");
+  assert.equal(conin(m, [keyInput(key("ArrowUp", { ctrlKey: true }), true), plain("u")]), "\x1b[1;5Au", "Ctrl+Up is ESC [ 1 ; 5 A");
   assert.deepEqual(m.violations, []);
 });

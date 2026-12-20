@@ -12,7 +12,7 @@ import { fromTecos } from "./lib/root.mjs";
 import { open, serve } from "./lib/serve.mjs";
 import { emulatorPage, go, prompt, serial } from "./lib/workbench.mjs";
 
-const STALLED = "/starter/files/TECO.COM";
+const STALLED = "/starter/files/CMDR.COM";
 const DEADLINE = 15_000;
 const cardIs = (page, text, timeout = 60_000) =>
   page.waitForFunction((t) => document.querySelector("[data-testid=emulator-card]")?.textContent === t, text, { timeout });

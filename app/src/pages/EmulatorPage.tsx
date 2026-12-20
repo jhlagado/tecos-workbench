@@ -515,7 +515,7 @@ export function EmulatorPage() {
                 <div
                   className="grid grid-cols-2 gap-1 p-2 pt-0 sm:grid-cols-3"
                   role="group"
-                  aria-label="Tec Commander key strip"
+                  aria-label="Commander key strip"
                   onPointerDown={(e) => { commanderTouch.current = e.pointerType === "touch"; }}
                   onMouseDown={(e) => e.preventDefault()}
                 >
