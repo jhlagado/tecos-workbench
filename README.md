@@ -87,20 +87,20 @@ Snake, and `MON3.SVC` then `MRUN SNAKE9.BIN` plays it on the 8 × 8 LEDs.
 `MON3.SVC`. The service and its client interface live in
 [tecos-mon3](https://github.com/jhlagado/tecos-mon3).
 
-After `CD A:BASIC`, `BAZC TIMES` and `TIMES` build a first program in
-BASIC, and `BAZC BOUNCE` and `BOUNCE` a sprite game on the VDP: tap W, A,
-S and D or the arrow keys to steer, Q to quit. BAZC shows a spinner while
-it compiles. In `TED TIMES.BAS`, F5 runs it under BAZ and comes back to
-TED. F9 builds it.
+After `CD A:BASIC`, `BASE TIMES` opens the first BASIC program in the
+editor. Ctrl-R runs it, and Ctrl-B saves and compiles it and returns to
+the editor. From the shell, `BASEC TIMES` and `TIMES` build and run it,
+and `BASEC BOUNCE` and `BOUNCE` build a sprite game on the VDP: tap W, A,
+S and D or the arrow keys to steer, Q to quit.
 
 ## BASIC Caverns
 
-Select the VDP at **80 columns**, type `CD A:BASIC`, then `BAZC CAVERNS` to compile the supplied
-source, then `CAVERNS` to play. The 35,968-byte executable is created on your
+Select the VDP at **80 columns**, type `CD A:BASIC`, then `BASEC CAVERNS` to compile the supplied
+source, then `CAVERNS` to play. The 35,328-byte executable is created on your
 BASIC volume. `TYPE CAVERNS.TXT` gives instructions and
-`TED CAVERNS.BAS` opens the author-refined BASIC source. The matching BAZC
-compiler/runtime pair is on the card.
-The game includes its selected runtime rather than loading BAZC.RTL separately.
+`TED CAVERNS.BAS` opens the author-refined BASIC source. The BASEC
+compiler and its runtime are on the card.
+The game includes its selected runtime rather than loading BASEC.RTL separately.
 QUIT followed by N returns to the shell. Returning home banks treasures and
 shows the score while permitting more exploration. Developer checkpoints are
 separate from the distributed game. There is no in-game SAVE command.
@@ -214,8 +214,8 @@ Tecos's README describes, and Tecos checks the runner against its pins.
 - `npm run tecos` builds Tecos's ROM and media in the submodule and stops, naming the cause, if the submodule has changes or what
   it made differs from `pins.json`. That includes the ROM, the card's files and the starter recipe, which is pinned in full by its
   canonical digest. It runs Tecos's `npm run inputs` first, which takes the inputs Tecos's `test/inputs.json` pins, among them
-  the LIVE modules and matching `TAS.COM` from the pinned Workbench release, `TED.COM` from TED, `BAZC.COM`, `BAZC.RTL`, `BAZ.COM` and `BOUNCE.BAS` from Baza and MON-3's ROM and sources,
-  each from its variable there (`TAS_COM`, `BAZC_COM` and the rest) when set, else `tec-os/.inputs/`, else a pinned sibling checkout
+  the LIVE modules and matching `TAS.COM` from the pinned Workbench release, `TED.COM` from TED, `BASE.COM`, `BASEC.COM` and `BASEC.RTL` from BASEC, `BOUNCE.BAS` from Baza and MON-3's ROM and sources,
+  each from its variable there (`TAS_COM`, `BASEC_COM` and the rest) when set, else `tec-os/.inputs/`, else a pinned sibling checkout
   beside `tec-os/`, as Tecos's README says, else fetches it, and refuses any that differs from its pin. To supply the files
   without fetching them, put them in `tec-os/.inputs/` or name them in those variables.
 - `npm run build` builds the application into `app/dist/`. It stops, naming

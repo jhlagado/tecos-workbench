@@ -5,7 +5,8 @@
 // npm run inputs in tec-os checks the
 // pinned inputs that tec-os's
 // test/inputs.json lists: from
-// TAS, TED, Baza, LIVE and MON-3's
+// TAS, TED, BASEC, Baza, LIVE and
+// MON-3's
 // sources.
 // Each comes from its variable when
 // set, else tec-os/.inputs/, else a
@@ -14,7 +15,8 @@
 // A build needs read access to
 // jhlagado/tecos and to the inputs'
 // repositories, jhlagado/tas,
-// jhlagado/ted, jhlagado/baz,
+// jhlagado/ted, jhlagado/basec,
+// jhlagado/baz,
 // jhlagado/tecos-workbench,
 // jhlagado/tecos-mon3 and
 // jhlagado/debug80-tec1g-mon3, at the
