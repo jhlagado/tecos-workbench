@@ -1,8 +1,9 @@
 // Build and run SAMPLE
 // at the prompt on VDP, width 80.
 // Edit its greeting in TED, then build
-// with F9 and run with F5, Fn+9 and
-// Fn+5 on the matrix. Check the edited
+// with F9, taking the offered root at
+// its Build: prompt, and run with F5,
+// Fn+9 and Fn+5 on the matrix. Check the edited
 // output in the emulator.
 
 import { test } from "node:test";
@@ -106,7 +107,9 @@ test("the page's card builds and runs SAMPLE at the prompt, and again from TED w
   assert.ok(screen().includes(edited), `the edited line:\n${screen().join("\n")}`);
   let mark = m.output.length;
   fn(m, 9);
-  keys(m, "", "F9's build", () => /TED\r\n/.test(m.text(mark)) && /SAMPLE\.ASM/.test(screen()[23]));
+  // The first build asks for its root, offering the file being edited.
+  keys(m, "", "the Build: prompt", () => /Build:/.test(screen()[23]));
+  keys(m, "\r", "F9's build", () => /TED\r\n/.test(m.text(mark)) && /SAMPLE\.ASM/.test(screen()[23]));
   assert.match(m.text(mark), /SAMPLE\.COM written/);
   mark = m.output.length;
   fn(m, 5);
