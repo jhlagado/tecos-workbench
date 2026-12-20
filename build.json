@@ -1,30 +1,31 @@
 {
   "format": "tecos-workbench-build-v1",
   "workbench": {
-    "commit": "3e5928cedd4d2d5916f6f2b43e37fb087d45b0ae",
+    "commit": "da6dc0fa5cb09e50e33aec30ef35c5132b65a1b2",
     "clean": true
   },
   "tecos": {
-    "commit": "4f96622fa2ded2a71c023799922fd4dd7fbdb5ec",
+    "commit": "5e3936ca9fff0489bc4345cc358f1d2da7866ebc",
     "clean": true
   },
   "live": "ba2e3ba7a42bd109382729cd7383be60509fd657",
   "files": {
     "FONT-NOTICES.txt": "577c3e97edcf1d7e183f4b668ec93a3125c90a414a6203fb3194ba6a6c612b41",
     "apple-touch-icon.png": "f51a160628599eb74ce8ab2a9e52f0a6f55cf038dc676e4f17aaac73860a4558",
-    "assets/index-D--Y3ynp.js": "f33c5f0c9a32204382177eea2e173276e319b7e52ebacbbf445febcb2d42cc20",
+    "assets/index-XQryjUfn.js": "0a26636d489ee79ede787ca6f60f74bcaa4dddfccc8a5c7636d0e9fe5ed55ce6",
     "assets/index-yZqxaJrG.css": "3e50583620abb33258565f3324320d108170f7066990b76778fac883963dc4b5",
     "favicon.ico": "e2d694095b941357b0fef993109f7d4b33aea42ef04f5cf8c2c6b78a02581e49",
     "favicon.svg": "5d25785e0003d79b41f327fe2d5189b8e476664902fa927b736edfa828aa51aa",
-    "index.html": "157f7af733a2826279108b47c7be8ad28dcb77a167a174e2213f81c219bc0848",
-    "roms/tecos.rom": "f54f1296f7ea70463170115326736596ceb2126d7933adc5d035fe435a190661",
-    "roms/tecos.symbols.json": "b1f4da1b08b54879f27e38af6d09f94a3e60d484c806f69cf5ff82a69a532abd",
-    "starter/files/BAZ.COM": "060378fee22b720ccd43ef9a59f21e7b80817507737373f09997bf7e9c2f21cb",
-    "starter/files/BAZC.COM": "c5ef29e74d3f62f8b35ad1a28a0233704b880fbe0ba5eaedd53eacb323b89bba",
-    "starter/files/BAZC.RTL": "7de32f7bad4d15c3f1a732d100a47c164dc7fdd4c2d9e190c953d92a42c3aa2b",
+    "index.html": "94d0248e3b5671a693e019457bfa196eea57a8489b09318e46c9e425e25be572",
+    "roms/tecos.rom": "afeeecf75ddd8d8047d1d9442f7660d3e4b816b35b63bfbb8a6af348cdb0f10f",
+    "roms/tecos.symbols.json": "900bd681f1e9bfee47b9cf1a73c0ecd7f331d4587d83f3044585e623f73a1790",
+    "starter/files/BASE.COM": "899f467885f2913fea1186313f545a9851d2f8cf71a4dcfcbbc426607a79ef65",
+    "starter/files/BASEC.COM": "7cbe6066f9370892d062e6ea4bd4f618dae9a16b0654b4fbdf9bb8714452c8d7",
+    "starter/files/BASEC.RTL": "7de32f7bad4d15c3f1a732d100a47c164dc7fdd4c2d9e190c953d92a42c3aa2b",
     "starter/files/BOUNCE.BAS": "2c18a65ffa82eef01e8b99d864db5a167e7d80775d793646efc2342ddcb95730",
     "starter/files/CAVERNS.BAS": "c508d80c02f39df13a57341f76eadd45d68487cc73dc93c7a6ef03d909a9e1fe",
-    "starter/files/CAVERNS.TXT": "0a67a20be50761128e03cd7971cfcd4f55660933a2fbbe2119af65b69de4bbd5",
+    "starter/files/CAVERNS.TXT": "c3e7f990900e5850c449eca6fccf9e5aa3704924e0d86833fb7d6a6da7b18e85",
+    "starter/files/CMDR.COM": "b500d63b13adfaa30ac41a5d738ac085154047a21f4faec6579f4b56f4dc7792",
     "starter/files/DEMO.ASM": "b438b5a7d5fbc730fa63e96e56449d965258a6069384d0568981a334f5f19a34",
     "starter/files/DIGTONE.INC": "0117f23c95fb344ebd386a65bae8d6eb0bbed55aa9c05a207f0d48e9d43c9a05",
     "starter/files/GLCD.SVC": "5272bc9dd5d1e4bad56c75a733220ac9c4433d2d867e990083600e959c6d613e",
@@ -47,11 +48,10 @@
     "starter/files/SHELL.COM": "3fce6a8db2493c6a987cfbc1df098f9a067b3df9046cc6b8b2bd8fb7d1b8cc13",
     "starter/files/SNAKE9.ASM": "9528ea653fc615f1975a31489b427fc17f9217e033ab8448a64f3d9d9801d887",
     "starter/files/STARTUP.CMD": "018c14bb70b66d09c9ec09a56a19c0d64cbe55f1876e9407668831e24169632e",
-    "starter/files/TAS.COM": "5609b6d3b6008bfe4c9e49f8b0364420c256480dff323725c1793172feb26330",
-    "starter/files/TECO.COM": "282154aff94941203a89aa8906bf340930894a15eb28b9178a561f7594892865",
-    "starter/files/TED.COM": "b33aded0305948bd852df39d34a46435b2f76166836f011ededc26fe9c32020a",
-    "starter/files/TIMES.BAS": "ae26e9662fb93f583d5bd8f844a298c1adc724d211929a38a57b54013bb5972b",
+    "starter/files/TAS.COM": "8af450458c96e0d28940d70fba9f0cf6baf245e6d798a7c8dea250b22cc42ff5",
+    "starter/files/TED.COM": "3bb888ad8d564cb5e786f983b45c6e4a485ffc0b2904727292fdeab31c0b9534",
+    "starter/files/TIMES.BAS": "a30333eda9f585758508e78e70835daf0a7097a5e3e5213c8ff61d4ac0fbe0c1",
     "starter/files/VDP.SVC": "02cca0d751f2852cb61098da7504fa265b49c72d4796fb1f9ab16367cfcc1380",
-    "starter/recipe.json": "362f7e406996d89fea34e8f214d212792f8bbc0a7e4d3ca463a3d5ed0617bc49"
+    "starter/recipe.json": "6bb613c85c022dd66cb5ef6b81f60fdd7dff49ae62812af96bb4ec95205084cc"
   }
 }

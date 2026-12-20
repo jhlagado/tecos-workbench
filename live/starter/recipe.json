@@ -1,9 +1,9 @@
 {
   "schema": "tecos-file-recipe-v1",
   "id": "starter",
-  "revision": "49",
+  "revision": "51",
   "name": "Tecos starter",
-  "instruction": "Type LIVE HELLO to edit and debug the example or LIVE GREET to create a project. F1 in LIVE opens its help. A: holds SYSTEM, the volume for the first chapters. CD ? lists the volumes; CD NAME puts one on the drive you are on and CD A:NAME on A: (CD A:ASM or CD A:BASIC), and CD A:SYSTEM brings this one back. Every A: volume has the shell, SHELL.COM, which STARTUP.CMD starts and EXIT leaves, TAS, TED, TECO, LIVE, MON3.SVC and MRUN, VDP.SVC and GLCD.SVC. The 20 x 4 LCD is the console until STARTUP.CMD loads a display: VDP.SVC where there is a VDP, else GLCD.SVC where there is a GLCD; CON LCD, CON GLCD and CON VDP change it. B: (WORK) is your work disk: type B:, copy an example and its includes there (COPY A:SAMPLE.ASM B:, then COPY A:DIGTONE.INC B:) and build and run it there; programs come from A:. C: and D: are spare drives: CD C:NAME or CD D:NAME puts a volume on one. At A:SYSTEM>, TAS SAMPLE then SAMPLE builds and runs a first program, and TED SAMPLE.ASM reads it. On ASM, TAS DEMO then DEMO shows the hardware (TED DEMO.ASM to read it), and TAS LIFE then LIFE runs Life in assembly. TAS SNAKE9 SNAKE9.BIN builds Snake9, and MON3.SVC then MRUN SNAKE9.BIN plays it on the 8x8 matrix. TAS HELLO3 HELLO3.BIN builds the LCD example and TAS M3DEMO DEMO.BIN the demo for 5000h; MRUN runs a MON-3 BIN or HEX file under MON3.SVC. On BASIC, BAZC TIMES then TIMES builds and runs a first program in BASIC, and TED TIMES.BAS reads it. BAZC CAVERNS then CAVERNS builds and plays the adventure (TYPE CAVERNS.TXT for instructions), and BAZC BOUNCE then BOUNCE a game on the VDP (tap W/A/S/D or the arrow keys, Q to quit; where VDP.SVC is not loaded, type VDP.SVC first). Pending block writes get priority at OS calls and key waits. Acknowledged data stays in RAM for retry if its card write fails. Follow the program’s normal Save workflow and resolve write errors; browser saving is separate. Power off (Power cycle on the page) gives the card's own drives again.",
+  "instruction": "Type LIVE HELLO to edit and debug the example or LIVE GREET to create a project. F1 in LIVE opens its help. A: holds SYSTEM, the volume for the first chapters. CD ? lists the volumes; CD NAME puts one on the drive you are on and CD A:NAME on A: (CD A:ASM or CD A:BASIC), and CD A:SYSTEM brings this one back. Every A: volume has the shell, SHELL.COM, which STARTUP.CMD starts and EXIT leaves, TAS, TED, CMDR, LIVE, MON3.SVC and MRUN, VDP.SVC and GLCD.SVC. The 20 x 4 LCD is the console until STARTUP.CMD loads a display: VDP.SVC where there is a VDP, else GLCD.SVC where there is a GLCD; CON LCD, CON GLCD and CON VDP change it. B: (WORK) is your work disk: type B:, copy an example and its includes there (COPY A:SAMPLE.ASM B:, then COPY A:DIGTONE.INC B:) and build and run it there; programs come from A:. C: and D: are spare drives: CD C:NAME or CD D:NAME puts a volume on one. At A:SYSTEM>, TAS SAMPLE then SAMPLE builds and runs a first program, and TED SAMPLE.ASM reads it. On ASM, TAS DEMO then DEMO shows the hardware (TED DEMO.ASM to read it), and TAS LIFE then LIFE runs Life in assembly. TAS SNAKE9 SNAKE9.BIN builds Snake9, and MON3.SVC then MRUN SNAKE9.BIN plays it on the 8x8 matrix. TAS HELLO3 HELLO3.BIN builds the LCD example and TAS M3DEMO DEMO.BIN the demo for 5000h; MRUN runs a MON-3 BIN or HEX file under MON3.SVC. On BASIC, BASE TIMES opens the editor. Ctrl-R runs the listing. Ctrl-B saves and builds it and returns to the editor at any source error. Ctrl-Q quits. BASEC TIMES then TIMES builds and runs it from the shell. BASEC CAVERNS then CAVERNS builds and plays the adventure (TYPE CAVERNS.TXT for instructions), and BASEC BOUNCE then BOUNCE a game on the VDP (tap W/A/S/D or the arrow keys, Q to quit; where VDP.SVC is not loaded, type VDP.SVC first). Pending block writes get priority at OS calls and key waits. Acknowledged data stays in RAM for retry if its card write fails. Follow the program’s normal Save workflow and resolve write errors; browser saving is separate. Power off (Power cycle on the page) gives the card's own drives again.",
   "profile": "tecos",
   "drives": 4,
   "volumes": [
@@ -120,36 +120,36 @@
           "name": "TAS.COM",
           "url": "files/TAS.COM",
           "drive": "SYSTEM",
-          "bytes": 13260,
-          "sha256": "5609b6d3b6008bfe4c9e49f8b0364420c256480dff323725c1793172feb26330"
+          "bytes": 13005,
+          "sha256": "8af450458c96e0d28940d70fba9f0cf6baf245e6d798a7c8dea250b22cc42ff5"
         }
       ]
     },
     {
       "id": "system-ted-com",
       "name": "TED.COM",
-      "description": "TED, the editor: TED NAME.ASM or NAME.BAS, ^S save, ^Q quit, ^T B build, ^T R run",
+      "description": "TED, the editor: TED NAME, F9 builds with TAS, F5 builds and runs, ^S save, ^Q quit",
       "files": [
         {
           "name": "TED.COM",
           "url": "files/TED.COM",
           "drive": "SYSTEM",
-          "bytes": 14441,
-          "sha256": "b33aded0305948bd852df39d34a46435b2f76166836f011ededc26fe9c32020a"
+          "bytes": 13324,
+          "sha256": "3bb888ad8d564cb5e786f983b45c6e4a485ffc0b2904727292fdeab31c0b9534"
         }
       ]
     },
     {
-      "id": "system-teco-com",
-      "name": "TECO.COM",
-      "description": "Tec Commander: two file panels with copy, move, rename, edit and run",
+      "id": "system-cmdr-com",
+      "name": "CMDR.COM",
+      "description": "Commander: two file panels with copy, move, rename, edit and run",
       "files": [
         {
-          "name": "TECO.COM",
-          "url": "files/TECO.COM",
+          "name": "CMDR.COM",
+          "url": "files/CMDR.COM",
           "drive": "SYSTEM",
-          "bytes": 11306,
-          "sha256": "282154aff94941203a89aa8906bf340930894a15eb28b9178a561f7594892865"
+          "bytes": 12071,
+          "sha256": "b500d63b13adfaa30ac41a5d738ac085154047a21f4faec6579f4b56f4dc7792"
         }
       ]
     },
@@ -386,36 +386,36 @@
           "name": "TAS.COM",
           "url": "files/TAS.COM",
           "drive": "ASM",
-          "bytes": 13260,
-          "sha256": "5609b6d3b6008bfe4c9e49f8b0364420c256480dff323725c1793172feb26330"
+          "bytes": 13005,
+          "sha256": "8af450458c96e0d28940d70fba9f0cf6baf245e6d798a7c8dea250b22cc42ff5"
         }
       ]
     },
     {
       "id": "asm-ted-com",
       "name": "TED.COM",
-      "description": "TED, the editor: TED NAME.ASM or NAME.BAS, ^S save, ^Q quit, ^T B build, ^T R run",
+      "description": "TED, the editor: TED NAME, F9 builds with TAS, F5 builds and runs, ^S save, ^Q quit",
       "files": [
         {
           "name": "TED.COM",
           "url": "files/TED.COM",
           "drive": "ASM",
-          "bytes": 14441,
-          "sha256": "b33aded0305948bd852df39d34a46435b2f76166836f011ededc26fe9c32020a"
+          "bytes": 13324,
+          "sha256": "3bb888ad8d564cb5e786f983b45c6e4a485ffc0b2904727292fdeab31c0b9534"
         }
       ]
     },
     {
-      "id": "asm-teco-com",
-      "name": "TECO.COM",
-      "description": "Tec Commander: two file panels with copy, move, rename, edit and run",
+      "id": "asm-cmdr-com",
+      "name": "CMDR.COM",
+      "description": "Commander: two file panels with copy, move, rename, edit and run",
       "files": [
         {
-          "name": "TECO.COM",
-          "url": "files/TECO.COM",
+          "name": "CMDR.COM",
+          "url": "files/CMDR.COM",
           "drive": "ASM",
-          "bytes": 11306,
-          "sha256": "282154aff94941203a89aa8906bf340930894a15eb28b9178a561f7594892865"
+          "bytes": 12071,
+          "sha256": "b500d63b13adfaa30ac41a5d738ac085154047a21f4faec6579f4b56f4dc7792"
         }
       ]
     },
@@ -708,36 +708,36 @@
           "name": "TAS.COM",
           "url": "files/TAS.COM",
           "drive": "BASIC",
-          "bytes": 13260,
-          "sha256": "5609b6d3b6008bfe4c9e49f8b0364420c256480dff323725c1793172feb26330"
+          "bytes": 13005,
+          "sha256": "8af450458c96e0d28940d70fba9f0cf6baf245e6d798a7c8dea250b22cc42ff5"
         }
       ]
     },
     {
       "id": "basic-ted-com",
       "name": "TED.COM",
-      "description": "TED, the editor: TED NAME.ASM or NAME.BAS, ^S save, ^Q quit, ^T B build, ^T R run",
+      "description": "TED, the editor: TED NAME, F9 builds with TAS, F5 builds and runs, ^S save, ^Q quit",
       "files": [
         {
           "name": "TED.COM",
           "url": "files/TED.COM",
           "drive": "BASIC",
-          "bytes": 14441,
-          "sha256": "b33aded0305948bd852df39d34a46435b2f76166836f011ededc26fe9c32020a"
+          "bytes": 13324,
+          "sha256": "3bb888ad8d564cb5e786f983b45c6e4a485ffc0b2904727292fdeab31c0b9534"
         }
       ]
     },
     {
-      "id": "basic-teco-com",
-      "name": "TECO.COM",
-      "description": "Tec Commander: two file panels with copy, move, rename, edit and run",
+      "id": "basic-cmdr-com",
+      "name": "CMDR.COM",
+      "description": "Commander: two file panels with copy, move, rename, edit and run",
       "files": [
         {
-          "name": "TECO.COM",
-          "url": "files/TECO.COM",
+          "name": "CMDR.COM",
+          "url": "files/CMDR.COM",
           "drive": "BASIC",
-          "bytes": 11306,
-          "sha256": "282154aff94941203a89aa8906bf340930894a15eb28b9178a561f7594892865"
+          "bytes": 12071,
+          "sha256": "b500d63b13adfaa30ac41a5d738ac085154047a21f4faec6579f4b56f4dc7792"
         }
       ]
     },
@@ -826,41 +826,41 @@
       ]
     },
     {
-      "id": "basic-baz-com",
-      "name": "BAZ.COM",
-      "description": "BAZ, the BASIC interpreter, a preview: BAZ NAME.BAS runs it; a statement it doesn't run yet stops with NOT IMPLEMENTED",
+      "id": "basic-base-com",
+      "name": "BASE.COM",
+      "description": "BASE NAME opens a BASIC listing. Ctrl-R runs it and Ctrl-B saves and compiles it",
       "files": [
         {
-          "name": "BAZ.COM",
-          "url": "files/BAZ.COM",
+          "name": "BASE.COM",
+          "url": "files/BASE.COM",
           "drive": "BASIC",
-          "bytes": 23296,
-          "sha256": "060378fee22b720ccd43ef9a59f21e7b80817507737373f09997bf7e9c2f21cb"
+          "bytes": 20480,
+          "sha256": "899f467885f2913fea1186313f545a9851d2f8cf71a4dcfcbbc426607a79ef65"
         }
       ]
     },
     {
-      "id": "basic-bazc-com",
-      "name": "BAZC.COM",
-      "description": "BAZC, the BASIC compiler: BAZC NAME, NAME.BAS to NAME.COM",
+      "id": "basic-basec-com",
+      "name": "BASEC.COM",
+      "description": "BASEC, the BASIC compiler: BASEC NAME, NAME.BAS to NAME.COM",
       "files": [
         {
-          "name": "BAZC.COM",
-          "url": "files/BAZC.COM",
+          "name": "BASEC.COM",
+          "url": "files/BASEC.COM",
           "drive": "BASIC",
-          "bytes": 18048,
-          "sha256": "c5ef29e74d3f62f8b35ad1a28a0233704b880fbe0ba5eaedd53eacb323b89bba"
+          "bytes": 28672,
+          "sha256": "7cbe6066f9370892d062e6ea4bd4f618dae9a16b0654b4fbdf9bb8714452c8d7"
         }
       ]
     },
     {
-      "id": "basic-bazc-rtl",
-      "name": "BAZC.RTL",
-      "description": "BAZC's runtime library, which it copies into each program",
+      "id": "basic-basec-rtl",
+      "name": "BASEC.RTL",
+      "description": "BASEC links the routines each program needs from this library",
       "files": [
         {
-          "name": "BAZC.RTL",
-          "url": "files/BAZC.RTL",
+          "name": "BASEC.RTL",
+          "url": "files/BASEC.RTL",
           "drive": "BASIC",
           "bytes": 13824,
           "sha256": "7de32f7bad4d15c3f1a732d100a47c164dc7fdd4c2d9e190c953d92a42c3aa2b"
@@ -870,21 +870,21 @@
     {
       "id": "basic-times-bas",
       "name": "TIMES.BAS",
-      "description": "a first BASIC program: BAZC TIMES, then TIMES",
+      "description": "a first BASIC program: BASEC TIMES, then TIMES",
       "files": [
         {
           "name": "TIMES.BAS",
           "url": "files/TIMES.BAS",
           "drive": "BASIC",
-          "bytes": 625,
-          "sha256": "ae26e9662fb93f583d5bd8f844a298c1adc724d211929a38a57b54013bb5972b"
+          "bytes": 626,
+          "sha256": "a30333eda9f585758508e78e70835daf0a7097a5e3e5213c8ff61d4ac0fbe0c1"
         }
       ]
     },
     {
       "id": "basic-life-bas",
       "name": "LIFE.BAS",
-      "description": "Conway's Game of Life on the VDP, 32 x 24 cells, four to a tile: BAZC LIFE, then LIFE, or BAZ LIFE to interpret it; R starts a new field, Q quits",
+      "description": "Conway's Game of Life on the VDP, 32 x 24 cells, four to a tile: BASEC LIFE, then LIFE, or BASE LIFE and Ctrl-R to interpret it; R starts a new field, Q quits",
       "files": [
         {
           "name": "LIFE.BAS",
@@ -898,7 +898,7 @@
     {
       "id": "basic-bounce-bas",
       "name": "BOUNCE.BAS",
-      "description": "a BASIC game with sprites on the VDP: BAZC BOUNCE, then BOUNCE; W/A/S/D or the arrow keys steer, Q quits",
+      "description": "a BASIC game with sprites on the VDP: BASEC BOUNCE, then BOUNCE; W/A/S/D or the arrow keys steer, Q quits",
       "files": [
         {
           "name": "BOUNCE.BAS",
@@ -912,7 +912,7 @@
     {
       "id": "basic-caverns-bas",
       "name": "CAVERNS.BAS",
-      "description": "Caverns source for BAZC: BAZC CAVERNS rebuilds the adventure; TED CAVERNS.BAS reads it",
+      "description": "Caverns source for BASEC: BASEC CAVERNS rebuilds the adventure; TED CAVERNS.BAS reads it",
       "files": [
         {
           "name": "CAVERNS.BAS",
@@ -926,14 +926,14 @@
     {
       "id": "basic-caverns-txt",
       "name": "CAVERNS.TXT",
-      "description": "Playing Caverns and rebuilding it with BAZC",
+      "description": "Playing Caverns and rebuilding it with BASEC",
       "files": [
         {
           "name": "CAVERNS.TXT",
           "url": "files/CAVERNS.TXT",
           "drive": "BASIC",
-          "bytes": 4764,
-          "sha256": "0a67a20be50761128e03cd7971cfcd4f55660933a2fbbe2119af65b69de4bbd5"
+          "bytes": 4766,
+          "sha256": "c3e7f990900e5850c449eca6fccf9e5aa3704924e0d86833fb7d6a6da7b18e85"
         }
       ]
     }
