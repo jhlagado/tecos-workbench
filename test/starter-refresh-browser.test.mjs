@@ -1,7 +1,7 @@
 // A saved card powered on in Chromium gets the starter card's current
-// programs and services: an older TC.COM on every volume that ships it is
-// replaced and a missing LIVEX.COM comes back, while the user's own files, an
-// edited source and LIVE's HELLO project stay as they were. The page builds
+// programs and services: TECO.COM is installed or updated and a missing
+// LIVEX.COM comes back. TC.COM is retired. The user's own files, an edited
+// source and LIVE's HELLO project stay as they were. The page builds
 // the starter card from its own starter/ and saves the refreshed card. When
 // the starter card can't be had, the card boots with its own programs and the
 // serial terminal says why. Run npm run tecos first.
@@ -22,15 +22,17 @@ const volume = (image, label) => {
 const text = (s) => Buffer.from(s.replace(/\n/g, "\r\n") + "\x1a", "latin1");
 const PROGRAMS = ["SYSTEM", "ASM", "BASIC"];
 
-/** The starter card as a user left it: an older TC.COM everywhere, BASIC's LIVEX.COM gone and their own changes on SYSTEM. */
+/** SYSTEM still has TC.COM, ASM and BASIC have older TECO.COM builds, and BASIC lacks LIVEX.COM. */
 async function savedCard() {
   const starter = await card();
   const image = starter.slice();
-  const tc = volume(starter, "SYSTEM").read("TC.COM");
+  const tc = volume(starter, "SYSTEM").read("TECO.COM");
   const older = tc.slice(0, tc.length - 1024);
-  for (const label of PROGRAMS) volume(image, label).write("TC.COM", older);
+  for (const label of ["ASM", "BASIC"]) volume(image, label).write("TECO.COM", older);
   volume(image, "BASIC").erase("LIVEX.COM");
   const system = volume(image, "SYSTEM");
+  system.erase("TECO.COM");
+  system.write("TC.COM", older);
   system.write("SAMPLE.ASM", Buffer.concat([Buffer.from("; my change\r\n", "latin1"), Buffer.from(system.read("SAMPLE.ASM"))]));
   const sample = system.read("SAMPLE.ASM");
   system.write("HELLO.COM", Uint8Array.of(0xc9));
@@ -58,9 +60,10 @@ test("power-on brings a saved card's programs up to the starter card's and keeps
   await prompt(page);
   await saved(page);
   const stored = await storedImage(page, id);
-  for (const label of PROGRAMS) assert.deepEqual(volume(stored, label).read("TC.COM"), tc, `${label}:TC.COM is the starter card's`);
+  for (const label of PROGRAMS) assert.deepEqual(volume(stored, label).read("TECO.COM"), tc, `${label}:TECO.COM is the starter card's`);
   assert.deepEqual(volume(stored, "BASIC").read("LIVEX.COM"), volume(starter, "BASIC").read("LIVEX.COM"), "BASIC:LIVEX.COM is back");
   const system = volume(stored, "SYSTEM");
+  assert.equal(system.find("TC.COM"), undefined, "the earlier executable was retired");
   assert.deepEqual(system.read("SAMPLE.ASM"), sample, "the edited source stays");
   assert.deepEqual(system.read("HELLO.COM").slice(0, 1), Uint8Array.of(0xc9), "LIVE's HELLO project stays");
   assert.ok(system.find("MINE.COM"), "the user's program stays");
@@ -80,7 +83,10 @@ test("a card whose starter card can't be fetched boots with its own programs, an
   assert.match(await serial(page), /starter\/recipe\.json: 503/, "the reason");
   await saved(page);
   const stored = await storedImage(page, id);
-  for (const label of PROGRAMS) assert.deepEqual(volume(stored, label).read("TC.COM"), older, `${label}:TC.COM is the card's own`);
+  const system = volume(stored, "SYSTEM");
+  assert.deepEqual(system.read("TC.COM"), older, "the earlier executable stays");
+  assert.equal(system.find("TECO.COM"), undefined, "there was no update on SYSTEM");
+  for (const label of ["ASM", "BASIC"]) assert.deepEqual(volume(stored, label).read("TECO.COM"), older, `${label}:TECO.COM is the card's own`);
   assert.equal(volume(stored, "BASIC").find("LIVEX.COM"), undefined);
   assert.deepEqual(errors, []);
   await context.close();

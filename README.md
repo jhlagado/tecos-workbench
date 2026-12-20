@@ -39,9 +39,10 @@ is `ESC [ 1 ; 2` and the arrow's letter, and Shift with Tab is back-tab,
 keeps for itself. On the matrix, Ctrl with a letter is that letter's key held
 with Ctrl, as on the board, so `^C` breaks and TED's `^C` copies.
 
-Open **Commander keys** below the LCD to use Tec Commander's labelled
-function keys with a mouse or touch screen. **Command** sends Ctrl+Enter
-and **Mark** sends Space. The keys go to the TEC-1G matrix.
+Type `TECO` at the LCD prompt to open Tec Commander. Open **Commander
+keys** below the LCD to use its labelled function keys with a mouse or
+touch screen. **Command** sends Ctrl+Enter and **Mark** sends Space.
+The keys go to the TEC-1G matrix.
 
 The emulated board has the 20 by 4 LCD and both displays, the GLCD and the
 VDP, each in a pane of its own. The LCD heads the right column, above the

@@ -201,18 +201,18 @@ test("a preparation that changes the card publishes the prepared bytes to the ma
     starterCard: async () => starter,
     prepareCard: (bytes, _display, _width, given) => {
       assert.equal(given, starter);
-      fs(bytes).write("TC.COM", Uint8Array.of(0xc9, 2));
+      fs(bytes).write("TECO.COM", Uint8Array.of(0xc9, 2));
       return { changed: true, problem: null, note: null };
     },
   });
   const image = h.state.card;
   assert.equal(h.state.machine.options.sdImage, image, "the machine runs the card's own image");
-  assert.deepEqual(fs(image).read("TC.COM").subarray(0, 2), Uint8Array.of(0xc9, 2), "holding the refreshed bytes");
+  assert.deepEqual(fs(image).read("TECO.COM").subarray(0, 2), Uint8Array.of(0xc9, 2), "holding the refreshed bytes");
   assert.equal(h.persistence.status().saved, false, "a change to save");
   await h.autosave();
   const saved = h.store.saves.at(-1);
   assert.equal(saved.id, "a");
-  assert.deepEqual(fs(saved.image).read("TC.COM").subarray(0, 2), Uint8Array.of(0xc9, 2), "the save has the refreshed bytes");
+  assert.deepEqual(fs(saved.image).read("TECO.COM").subarray(0, 2), Uint8Array.of(0xc9, 2), "the save has the refreshed bytes");
   assert.equal(h.persistence.status().saved, true);
 });
 

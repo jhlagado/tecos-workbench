@@ -18,7 +18,7 @@ test("the Commander strip opens help and the command line and sends F10 to the g
   const waitForLcd = (text) => page.waitForFunction((s) => document.querySelector('[data-testid="lcd"]').textContent.includes(s), text);
   await waitForLcd("A:SYSTEM>");
   await lcd.click();
-  await page.keyboard.type("tc\n");
+  await page.keyboard.type("teco\n");
   await waitForLcd("→A:SYSTEM     B:WORK");
   await waitForLcd("STARTUP.CMD");
 
