@@ -1,11 +1,11 @@
 {
   "format": "tecos-workbench-build-v1",
   "workbench": {
-    "commit": "41186017d519c69377aa8eaeadc74891e52144bb",
+    "commit": "0612ced7e3cff7e1704749051337fc230272cf65",
     "clean": true
   },
   "tecos": {
-    "commit": "6d1d6637ca2bf924c4aa7993fad8b5ed71a1fb73",
+    "commit": "19a0fab264c5c78986457ffb2e237bd028aa1e44",
     "clean": true
   },
   "live": "131369875cc111f8d08da6c55869499e6ad7a57e",
@@ -16,10 +16,10 @@
     "assets/index-yZqxaJrG.css": "3e50583620abb33258565f3324320d108170f7066990b76778fac883963dc4b5",
     "favicon.ico": "e2d694095b941357b0fef993109f7d4b33aea42ef04f5cf8c2c6b78a02581e49",
     "favicon.svg": "5d25785e0003d79b41f327fe2d5189b8e476664902fa927b736edfa828aa51aa",
-    "index.html": "314a2945fd843ff2d8316f88830284811f6ceb47205c4805ed961041c221277e",
+    "index.html": "c4f04a199f0f8f812a26998274b6925a475d3522d837d5401813bb2a30053d85",
     "roms/tecos.rom": "df6e7c62754555b05f557fdcd85630fb6ed77c19f282d38a4d9d851875ef92a2",
     "roms/tecos.symbols.json": "f9b9d8a618737cc25440b014ab791d4a4c382d453c4fbe3a8cdaba9a368c2688",
-    "starter/files/BASE.COM": "eab9f86b92c7cd0fa6b26cc25318af052bc87d870a363fcf861a81231573b7ec",
+    "starter/files/BASE.COM": "7fc4d515044701b258afa6f07c89208641f819831c5b1430c52a2ad554b31f31",
     "starter/files/BASEC.COM": "7cbe6066f9370892d062e6ea4bd4f618dae9a16b0654b4fbdf9bb8714452c8d7",
     "starter/files/BASEC.RTL": "7de32f7bad4d15c3f1a732d100a47c164dc7fdd4c2d9e190c953d92a42c3aa2b",
     "starter/files/BOUNCE.BAS": "2c18a65ffa82eef01e8b99d864db5a167e7d80775d793646efc2342ddcb95730",
@@ -57,6 +57,6 @@
     "starter/files/TED.COM": "05c0d709ec20ec197974d3fb7eb797fe27ba85abc56fad48d5109e6eb35531f5",
     "starter/files/TIMES.BAS": "a30333eda9f585758508e78e70835daf0a7097a5e3e5213c8ff61d4ac0fbe0c1",
     "starter/files/VDP.SVC": "02cca0d751f2852cb61098da7504fa265b49c72d4796fb1f9ab16367cfcc1380",
-    "starter/recipe.json": "cdf166cef93ad982f71c31efed559b419a944484c1e9637904ccdb5e205f69b6"
+    "starter/recipe.json": "a4a79194e4d02bebbfc0cea600de54f54b48cfa22ecfd46ee8976c35ac95b340"
   }
 }
