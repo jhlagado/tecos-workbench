@@ -65,7 +65,7 @@ Try `DIR` or `DIR /W` to list files. Programs can use the shell's memory
 while they run. When they finish, Tecos reloads the shell. Type `EXIT`
 for the recovery prompt and `SHELL.COM` to restart the shell.
 
-Type `LIVE HELLO` on SYSTEM to open the example. Press E to edit and
+Type `LIVE HELLO` on A:SYSTEM and watch the LCD. Allow about 20 seconds. Press E to edit and
 Esc from the listing to return to Debug. S saves both HELLO.COM and
 HELLO.TBG. Keep them together when you move a project. Q quits.
 See [Workbench with LIVE](docs/live-starters.md) for help and export.
@@ -120,7 +120,7 @@ the starter card ships is written onto each volume that ships it, where the
 card lacks it or holds other bytes. A writable program of your own with
 one of those names, on a volume that ships it, is replaced too: your own
 build of `TED.COM` on ASM, say. Mark it read-only to keep it. Sources, text
-files, `STARTUP.CMD`, LIVE's HELLO project, files marked read-only and
+files, `STARTUP.CMD`, edited HELLO projects, files marked read-only and
 files with other names stay as they are. If the starter card can't be
 fetched within 15 seconds, the card boots with its own programs, the serial
 terminal says why and the next power-on tries again. On a first visit the
@@ -193,8 +193,8 @@ the runtime, esbuild and Playwright from `tec-os/node_modules`, which
 `npm run tecos` installs.
 
 The build needs the pinned Tecos submodule and the inputs recorded in
-`tec-os/test/inputs.json`. These include the LIVE files from the earlier
-Workbench publication at `0e00c61`. Supply local inputs in `tec-os/.inputs/`
+`tec-os/test/inputs.json`. These include the LIVE files from
+tecos-live at `40c389f`. Supply local inputs in `tec-os/.inputs/`
 if the repositories are unavailable.
 
 ```
@@ -214,7 +214,7 @@ Tecos's README describes, and Tecos checks the runner against its pins.
 - `npm run tecos` builds Tecos's ROM and media in the submodule and stops, naming the cause, if the submodule has changes or what
   it made differs from `pins.json`. That includes the ROM, the card's files and the starter recipe, which is pinned in full by its
   canonical digest. It runs Tecos's `npm run inputs` first, which takes the inputs Tecos's `test/inputs.json` pins, among them
-  the LIVE modules and matching `TAS.COM` from the pinned Workbench release, `TED.COM` from TED, `BASE.COM`, `BASEC.COM` and `BASEC.RTL` from BASEC, `BOUNCE.BAS` from Baza and MON-3's ROM and sources,
+  the trial modules from tecos-live and the TBG4 `TAS.COM` from TAS, `TED.COM` from TED, `BASE.COM`, `BASEC.COM` and `BASEC.RTL` from BASEC, `BOUNCE.BAS` from Baza and MON-3's ROM and sources,
   each from its variable there (`TAS_COM`, `BASEC_COM` and the rest) when set, else `tec-os/.inputs/`, else a pinned sibling checkout
   beside `tec-os/`, as Tecos's README says, else fetches it, and refuses any that differs from its pin. To supply the files
   without fetching them, put them in `tec-os/.inputs/` or name them in those variables.

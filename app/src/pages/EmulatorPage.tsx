@@ -403,9 +403,12 @@ export function EmulatorPage() {
               }}
             >
               <ul className="flex flex-col gap-2">
-                <li>Type <code>LIVE HELLO</code> for the example or <code>LIVE GREET</code> to create GREET.
-                  In Code press E to edit. Enter accepts a line. Esc cancels a draft or returns from the listing. In Debug press S to save. Wait for Saved COM+TBG. L reloads from disk. Q offers to save unsaved changes. Copy HELLO.COM and HELLO.TBG together.
+                <li>On A:SYSTEM type <code>LIVE HELLO</code> and watch the LCD. Allow about 20 seconds.
+                  Press E to edit. Use Up or Down to commit a change, Esc to return to Debug and S to save.
+                  Wait for “Project saved”. Keep HELLO.COM and HELLO.TBG together.
                   On SYSTEM, <code>LIVEX HELLO</code> writes HELLO.ASM.</li>
+                <li>This trial supports same-length edits in programs without DB. It cannot create projects.
+                  Rebuild older projects from source with <code>TAS</code> for TBG4.</li>
                 <li><strong>Debug &gt;</strong> · Tab changes view. Space sets a breakpoint. F7 steps over calls. F8 steps into them. F10 restarts. P follows the PC. F5 runs to the selection or continues.</li>
                 <li><strong>Edit</strong> · Tab and Shift+Tab cycle completions. Ctrl+L toggles addresses. Ctrl+F opens Find.</li>
                 <li><strong>Debug</strong> · C opens Code, N Names, M Memory and T Text. F opens Find. Use Up and Down to choose a match, Enter to go there or Esc to cancel. F1 opens help.</li>
@@ -504,7 +507,7 @@ export function EmulatorPage() {
               )}
               {hint && power && (
                 <p data-testid="hint" className="rounded bg-white/90 px-2 py-1 text-sm text-black">
-                  On a new starter click a display, type <code>LIVE HELLO</code> and press Enter. E edits. Esc returns from the listing. S saves both files in Debug.
+                  On A:SYSTEM type <code>LIVE HELLO</code> and press Enter. Watch the LCD. E edits, Esc returns to Debug and S saves both files.
                 </p>
               )}
               <div ref={lcdSpot} data-testid="lcd-spot" />

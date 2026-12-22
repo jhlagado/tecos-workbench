@@ -4,17 +4,27 @@ Choose **New starter card** to get LIVE on Workbench, Preview or the
 separate LIVE page. Each edition keeps its own library. Each power-on
 brings a saved card's programs and services up to the edition's starter
 card. A writable program named like a shipped one, on a volume that
-ships it, is replaced, and one marked read-only is kept. Sources, the
-HELLO project and files with other names stay as they are. Export a backup before moving projects. Changing displays can
-update STARTUP.CMD.
+ships it, is replaced, and one marked read-only is kept. The card updates TAS and LIVE together on each volume.
+Only an untouched, writable HELLO example gets the new companion.
+Export a backup and rebuild older projects from source with TAS.
+Changing displays can update STARTUP.CMD.
 
-Type `LIVE HELLO` on SYSTEM or `LIVE GREET` to create a project.
-Press E to edit, Enter to accept a line and Esc to return from the
-listing. In Debug press S and wait for Saved COM+TBG. Copy both files
-together. F1 gives help for the current task.
+On A:SYSTEM, type `LIVE HELLO`. Watch the LCD and allow about 20 seconds.
+Press F8 to step, E to edit and Enter to start changing a line. Use Up
+or Down to commit it. Press Esc to return to Debug, then S and wait
+for “Project saved”. Copy both files together. F1 opens help.
+
+This trial reads TBG4. Run `TAS SAMPLE` then `LIVE SAMPLE` to open
+a program assembled on the card. Keep A: current. Creating a project
+in LIVE fails. Most changes outside same-length replacements and all
+edits in projects containing DB are refused. A 13 KiB project can
+take about 99 seconds to open. LIVE uses 76 pages against a target
+of 75. The trial has emulator testing only. Review fixes are pending.
+Back up projects before experimenting, especially before keeping
+data changed by a running program.
 
 SYSTEM, ASM and BASIC share one core: LIVE and LIVEX, both display
-drivers, SHELL.COM, TAS, TED, TC, MON3.SVC and MRUN.
+drivers, SHELL.COM, TAS, TED, CMDR, MON3.SVC and MRUN.
 The shell starts automatically. Type `DIR /W` for a wide listing, `EXIT`
 to leave the shell and `SHELL.COM` to restart it. LIVE runs from either
 prompt. Changing display keeps the saved shell choice, including a bare
@@ -29,8 +39,8 @@ each is built on the card. WORK starts empty.
 ## Building the three editions
 
 Run `npm run tecos` at the repository root. This builds the pinned ROM
-and starter together. Tecos pins the LIVE ba2e3ba files from the public
-Workbench release 0e00c61. Workbench verifies the ROM, recipe and every
+and starter together. Tecos pins the LIVE trial at 40c389f
+and card TAS at 34da17c. Workbench verifies the ROM, recipe and every
 file against pins.json and serves the Tecos distribution directly.
 Use `node tools/tecos.mjs --check` to check an existing distribution.
 
