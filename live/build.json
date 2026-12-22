@@ -1,11 +1,11 @@
 {
   "format": "tecos-workbench-build-v1",
   "workbench": {
-    "commit": "93a3b203ed792680ab9910545ae08d4bf073b4a8",
+    "commit": "8dcf86b9793f884b29ada98d2f37f94cc38d8407",
     "clean": true
   },
   "tecos": {
-    "commit": "d42554a2217fe997c7dd894678f6dcc831b17bc9",
+    "commit": "2c5c4ba60a5db54278b2a1afe2254781bd575026",
     "clean": true
   },
   "live": "ba2e3ba7a42bd109382729cd7383be60509fd657",
@@ -16,12 +16,13 @@
     "assets/index-yZqxaJrG.css": "3e50583620abb33258565f3324320d108170f7066990b76778fac883963dc4b5",
     "favicon.ico": "e2d694095b941357b0fef993109f7d4b33aea42ef04f5cf8c2c6b78a02581e49",
     "favicon.svg": "5d25785e0003d79b41f327fe2d5189b8e476664902fa927b736edfa828aa51aa",
-    "index.html": "cf6c1d124aad75f7c914bbfc72e4659268de4d0e7a9f8bbdc8d9c34102a0323e",
+    "index.html": "65fa7a0238e6005768adbee73531455c9b76eeb3afe387e6f5dc4d8d23153a07",
     "roms/tecos.rom": "df6e7c62754555b05f557fdcd85630fb6ed77c19f282d38a4d9d851875ef92a2",
     "roms/tecos.symbols.json": "f9b9d8a618737cc25440b014ab791d4a4c382d453c4fbe3a8cdaba9a368c2688",
     "starter/files/BASE.COM": "899f467885f2913fea1186313f545a9851d2f8cf71a4dcfcbbc426607a79ef65",
     "starter/files/BASEC.COM": "7cbe6066f9370892d062e6ea4bd4f618dae9a16b0654b4fbdf9bb8714452c8d7",
     "starter/files/BASEC.RTL": "7de32f7bad4d15c3f1a732d100a47c164dc7fdd4c2d9e190c953d92a42c3aa2b",
+    "starter/files/BASET.COM": "cf0bfc5b81080e11bb64b6de27f2a5e52f50fa30dd3a621fa507671be9701272",
     "starter/files/BOUNCE.BAS": "2c18a65ffa82eef01e8b99d864db5a167e7d80775d793646efc2342ddcb95730",
     "starter/files/CAVERNS.BAS": "c508d80c02f39df13a57341f76eadd45d68487cc73dc93c7a6ef03d909a9e1fe",
     "starter/files/CAVERNS.TXT": "c3e7f990900e5850c449eca6fccf9e5aa3704924e0d86833fb7d6a6da7b18e85",
@@ -52,6 +53,6 @@
     "starter/files/TED.COM": "3bb888ad8d564cb5e786f983b45c6e4a485ffc0b2904727292fdeab31c0b9534",
     "starter/files/TIMES.BAS": "a30333eda9f585758508e78e70835daf0a7097a5e3e5213c8ff61d4ac0fbe0c1",
     "starter/files/VDP.SVC": "02cca0d751f2852cb61098da7504fa265b49c72d4796fb1f9ab16367cfcc1380",
-    "starter/recipe.json": "6bb613c85c022dd66cb5ef6b81f60fdd7dff49ae62812af96bb4ec95205084cc"
+    "starter/recipe.json": "63457ef89c237294c2a582ed3ad59535371c1bae262002686d7924b7b2428e6a"
   }
 }
