@@ -1,11 +1,11 @@
 {
   "format": "tecos-workbench-build-v1",
   "workbench": {
-    "commit": "70686831635142c8e8592028ded2c9d926744f9e",
+    "commit": "41186017d519c69377aa8eaeadc74891e52144bb",
     "clean": true
   },
   "tecos": {
-    "commit": "5384325336497c279149be0099667d58388b501c",
+    "commit": "6d1d6637ca2bf924c4aa7993fad8b5ed71a1fb73",
     "clean": true
   },
   "live": "131369875cc111f8d08da6c55869499e6ad7a57e",
@@ -16,10 +16,10 @@
     "assets/index-yZqxaJrG.css": "3e50583620abb33258565f3324320d108170f7066990b76778fac883963dc4b5",
     "favicon.ico": "e2d694095b941357b0fef993109f7d4b33aea42ef04f5cf8c2c6b78a02581e49",
     "favicon.svg": "5d25785e0003d79b41f327fe2d5189b8e476664902fa927b736edfa828aa51aa",
-    "index.html": "0eda2ac819d90a4ac96de6a5de051c3babdc83f2533f599ac4d4869d46a91d8c",
+    "index.html": "314a2945fd843ff2d8316f88830284811f6ceb47205c4805ed961041c221277e",
     "roms/tecos.rom": "df6e7c62754555b05f557fdcd85630fb6ed77c19f282d38a4d9d851875ef92a2",
     "roms/tecos.symbols.json": "f9b9d8a618737cc25440b014ab791d4a4c382d453c4fbe3a8cdaba9a368c2688",
-    "starter/files/BASE.COM": "ef43882bad291dd8fb403d1c2e28b25692bf1c9815a94e68ba9c226784b608d4",
+    "starter/files/BASE.COM": "eab9f86b92c7cd0fa6b26cc25318af052bc87d870a363fcf861a81231573b7ec",
     "starter/files/BASEC.COM": "7cbe6066f9370892d062e6ea4bd4f618dae9a16b0654b4fbdf9bb8714452c8d7",
     "starter/files/BASEC.RTL": "7de32f7bad4d15c3f1a732d100a47c164dc7fdd4c2d9e190c953d92a42c3aa2b",
     "starter/files/BOUNCE.BAS": "2c18a65ffa82eef01e8b99d864db5a167e7d80775d793646efc2342ddcb95730",
@@ -57,6 +57,6 @@
     "starter/files/TED.COM": "05c0d709ec20ec197974d3fb7eb797fe27ba85abc56fad48d5109e6eb35531f5",
     "starter/files/TIMES.BAS": "a30333eda9f585758508e78e70835daf0a7097a5e3e5213c8ff61d4ac0fbe0c1",
     "starter/files/VDP.SVC": "02cca0d751f2852cb61098da7504fa265b49c72d4796fb1f9ab16367cfcc1380",
-    "starter/recipe.json": "dd73505973a23b56da7373d6bc1e83ce52cee7595bccc00a07f5eb95f638a6cd"
+    "starter/recipe.json": "cdf166cef93ad982f71c31efed559b419a944484c1e9637904ccdb5e205f69b6"
   }
 }
