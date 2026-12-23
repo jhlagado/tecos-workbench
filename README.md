@@ -81,9 +81,9 @@ On SYSTEM and on ASM, `TAS SAMPLE` and `SAMPLE` build and run a first
 program. After `CD A:ASM`, `TAS DEMO` then `DEMO` build and run the
 hardware demo, and `TED DEMO.ASM` reads it. `TAS LIFE` then `LIFE` runs
 the Game of Life in assembly. An `.MN3` file is a MON-3 program, which runs by
-its full name from any drive once `MON3.SVC` is loaded. `TAS SNAKE9 SNAKE9.MN3`
-then `SNAKE9.MN3` plays Tutankhamen's Snake on the 8 × 8 LEDs, and
-`TAS HELLO3 HELLO3.MN3` then `HELLO3.MN3` runs the MON-3 LCD example. The service
+its name from any drive once `MON3.SVC` is loaded. `TAS SNAKE9 SNAKE9.MN3`
+then `SNAKE9` plays Tutankhamen's Snake on the 8 × 8 LEDs, and
+`TAS HELLO3 HELLO3.MN3` then `HELLO3` runs the MON-3 LCD example. The service
 is in Tecos, under
 [services/mon3](https://github.com/jhlagado/tecos/tree/main/services/mon3).
 
