@@ -1,11 +1,11 @@
 {
   "format": "tecos-workbench-build-v1",
   "workbench": {
-    "commit": "f56e5d32b917cf14713b96d1b791e7082ed8669d",
+    "commit": "49f1eec224c4fed9033ad636e14a423dc045a9db",
     "clean": true
   },
   "tecos": {
-    "commit": "6a7297f667162e90f8fabad28abb7f731c4f2a01",
+    "commit": "763efd42394fbd7f4ae5668e730eac547a23bfb9",
     "clean": true
   },
   "live": "131369875cc111f8d08da6c55869499e6ad7a57e",
@@ -16,10 +16,10 @@
     "assets/index-yZqxaJrG.css": "3e50583620abb33258565f3324320d108170f7066990b76778fac883963dc4b5",
     "favicon.ico": "e2d694095b941357b0fef993109f7d4b33aea42ef04f5cf8c2c6b78a02581e49",
     "favicon.svg": "5d25785e0003d79b41f327fe2d5189b8e476664902fa927b736edfa828aa51aa",
-    "index.html": "2fb9a85a84fc2650b935cbe9eb3c3f0e3b647bb6ad6ad40d5bf80ed329f31bbb",
+    "index.html": "350e765f867cc33fb3f07e2d90b89a3980667840ebbca91b32e276000cca806c",
     "roms/tecos.rom": "f7c7a09a1397020bf084fc95b66383ce54236d3d0566b1b33f6fdb5473ff1698",
     "roms/tecos.symbols.json": "52e351ddbf1e0bfa67777824535c9864b7ef7b0097dda19d2ca33034496dd51d",
-    "starter/files/BASE.COM": "7a1f38b9f06c35afd7cb3801a033147d32df983165c876dec2231e1d7282a565",
+    "starter/files/BASE.COM": "f13a98001b6d4c4df608583e903d2acbf797b5c42ec37928a83c5c08c1131150",
     "starter/files/BASEC.COM": "7cbe6066f9370892d062e6ea4bd4f618dae9a16b0654b4fbdf9bb8714452c8d7",
     "starter/files/BASEC.RTL": "7de32f7bad4d15c3f1a732d100a47c164dc7fdd4c2d9e190c953d92a42c3aa2b",
     "starter/files/BOUNCE.BAS": "2c18a65ffa82eef01e8b99d864db5a167e7d80775d793646efc2342ddcb95730",
@@ -56,6 +56,6 @@
     "starter/files/TED.COM": "211da4880363fa401fd873cbc60d41857cd330872f84078f0401a8c39d146aa6",
     "starter/files/TIMES.BAS": "a30333eda9f585758508e78e70835daf0a7097a5e3e5213c8ff61d4ac0fbe0c1",
     "starter/files/VDP.SVC": "02cca0d751f2852cb61098da7504fa265b49c72d4796fb1f9ab16367cfcc1380",
-    "starter/recipe.json": "6e9642973926c4ff9637fbb98ef5999b2e01a44fdadb279779ed251f478c754e"
+    "starter/recipe.json": "1537e7108a10efdfd4cf8a6c423c5ff1b4313ec52a660dd38c36f0060282e59e"
   }
 }
