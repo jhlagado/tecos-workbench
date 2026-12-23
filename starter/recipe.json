@@ -1,7 +1,7 @@
 {
   "schema": "tecos-file-recipe-v1",
   "id": "starter",
-  "revision": "74",
+  "revision": "75",
   "name": "Tecos starter",
   "instruction": "Run LIVE HELLO from A:SYSTEM and watch the LCD. Rebuild older TBG files from source with TAS. Creating projects in LIVE is unavailable in this trial. F1 in LIVE opens its help. A: holds SYSTEM, the volume for the first chapters. CD ? lists the volumes; CD NAME puts one on the drive you are on and CD A:NAME on A: (CD A:ASM or CD A:BASIC), and CD A:SYSTEM brings this one back. Every A: volume has the shell, SHELL.COM, which STARTUP.CMD starts and EXIT leaves, TAS, TED, CMDR, LIVE, MON3.SVC and MRUN, VDP.SVC and GLCD.SVC. The 20 x 4 LCD is the console until STARTUP.CMD loads a display: VDP.SVC where there is a VDP, else GLCD.SVC where there is a GLCD; CON LCD, CON GLCD and CON VDP change it. B: (WORK) is your work disk: type B:, copy an example and its includes there (COPY A:SAMPLE.ASM B:, then COPY A:DIGTONE.INC B:) and build and run it there; programs come from A:. C: and D: are spare drives: CD C:NAME or CD D:NAME puts a volume on one. At A:SYSTEM>, TAS SAMPLE then SAMPLE builds and runs a first program, and TED SAMPLE.ASM reads it. On ASM, TAS DEMO then DEMO shows the hardware (TED DEMO.ASM to read it), and TAS LIFE then LIFE runs Life in assembly. TAS SNAKE9 SNAKE9.BIN builds Snake9, and MON3.SVC then MRUN SNAKE9.BIN plays it on the 8x8 matrix. TAS HELLO3 HELLO3.BIN builds the LCD example and TAS M3DEMO DEMO.BIN the demo for 5000h; MRUN runs a MON-3 BIN or HEX file under MON3.SVC. On BASIC, BASE TIMES opens the editor. Ctrl-R runs the listing. Ctrl-B saves and builds it and returns to the editor at any source error. Ctrl-Q quits. BASEC TIMES then TIMES builds and runs it from the shell. BASE CAVERNS opens the adventure. Press Ctrl-R to play. Keep BASE.COM on the same drive while BASE is running. BASEC CAVERNS then CAVERNS builds and plays the adventure (TYPE CAVERNS.TXT for instructions), and BASEC BOUNCE then BOUNCE a game on the VDP (tap W/A/S/D or the arrow keys, Q to quit; where VDP.SVC is not loaded, type VDP.SVC first). Pending block writes get priority at OS calls and key waits. Acknowledged data stays in RAM for retry if its card write fails. Follow the program’s normal Save workflow and resolve write errors; browser saving is separate. Power off (Power cycle on the page) gives the card's own drives again.",
   "profile": "tecos",
@@ -148,8 +148,8 @@
           "name": "CMDR.COM",
           "url": "files/CMDR.COM",
           "drive": "SYSTEM",
-          "bytes": 12068,
-          "sha256": "7084b8a5a27765e91cb1e40f4f98eadebc3e0d9ae25e9e902722971a2895c980"
+          "bytes": 12075,
+          "sha256": "7828125abcba57e19cb848f734457213b35749e1143018387a5d07e4577db6b1"
         }
       ]
     },
@@ -484,8 +484,8 @@
           "name": "CMDR.COM",
           "url": "files/CMDR.COM",
           "drive": "ASM",
-          "bytes": 12068,
-          "sha256": "7084b8a5a27765e91cb1e40f4f98eadebc3e0d9ae25e9e902722971a2895c980"
+          "bytes": 12075,
+          "sha256": "7828125abcba57e19cb848f734457213b35749e1143018387a5d07e4577db6b1"
         }
       ]
     },
@@ -876,8 +876,8 @@
           "name": "CMDR.COM",
           "url": "files/CMDR.COM",
           "drive": "BASIC",
-          "bytes": 12068,
-          "sha256": "7084b8a5a27765e91cb1e40f4f98eadebc3e0d9ae25e9e902722971a2895c980"
+          "bytes": 12075,
+          "sha256": "7828125abcba57e19cb848f734457213b35749e1143018387a5d07e4577db6b1"
         }
       ]
     },
@@ -1044,8 +1044,8 @@
           "name": "BASE.COM",
           "url": "files/BASE.COM",
           "drive": "BASIC",
-          "bytes": 25262,
-          "sha256": "7fc4d515044701b258afa6f07c89208641f819831c5b1430c52a2ad554b31f31"
+          "bytes": 24561,
+          "sha256": "a897765d07296fabb806b15b6b2ad9f65d50946b1bea471e2be4f1b2b5c2dc75"
         }
       ]
     },
