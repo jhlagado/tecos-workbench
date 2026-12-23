@@ -1,9 +1,9 @@
 {
   "schema": "tecos-file-recipe-v1",
   "id": "starter",
-  "revision": "89",
+  "revision": "90",
   "name": "Tecos starter",
-  "instruction": "Run LIVE HELLO from A:SYSTEM and watch the LCD. Rebuild older TBG files from source with TAS. Creating projects in LIVE is unavailable in this trial. F1 in LIVE opens its help. A: holds SYSTEM, the volume for the first chapters. CD ? lists the volumes; CD NAME puts one on the drive you are on and CD A:NAME on A: (CD A:ASM or CD A:BASIC), and CD A:SYSTEM brings this one back. Every A: volume has the shell, SHELL.COM, which STARTUP.CMD starts and EXIT leaves, TAS, TED, CMDR, LIVE, MON3.SVC, VDP.SVC and GLCD.SVC. The 20 x 4 LCD is the console until STARTUP.CMD loads a display: VDP.SVC where there is a VDP, else GLCD.SVC where there is a GLCD; CON LCD, CON GLCD and CON VDP change it. B: (WORK) is your work disk: type B:, copy an example and its includes there (COPY A:SAMPLE.ASM B:, then COPY A:DIGTONE.INC B:) and build and run it there; programs come from A:. C: and D: are spare drives: CD C:NAME or CD D:NAME puts a volume on one. At A:SYSTEM>, TAS SAMPLE then SAMPLE builds and runs a first program, and TED SAMPLE.ASM reads it. On ASM, TAS DEMO then DEMO shows the hardware (TED DEMO.ASM to read it), and TAS LIFE then LIFE runs Life in assembly. MON3.SVC loads the MON-3 service, and a .MN3 program then runs from any drive by its name. TAS SNAKE9 SNAKE9.MN3 then SNAKE9 plays Snake9 on the 8x8 matrix, and TAS HELLO3 HELLO3.MN3 then HELLO3 shows the LCD and digits. On BASIC, BASE TIMES opens the editor. Ctrl-R runs the listing. Ctrl-B saves and builds it and returns to the editor at any source error. Ctrl-Q quits. BASEC TIMES then TIMES builds and runs it from the shell. BASE CAVERNS opens the adventure. Press Ctrl-R to play. Keep BASE.COM on the same drive while BASE is running. BASEC CAVERNS then CAVERNS builds and plays the adventure (TYPE CAVERNS.TXT for instructions), and BASEC BOUNCE then BOUNCE a game on the VDP (tap W/A/S/D or the arrow keys, Q to quit; where VDP.SVC is not loaded, type VDP.SVC first). Pending block writes get priority at OS calls and key waits. Acknowledged data stays in RAM for retry if its card write fails. Follow the program’s normal Save workflow and resolve write errors; browser saving is separate. Power off (Power cycle on the page) gives the card's own drives again.",
+  "instruction": "Run LIVE HELLO from A:SYSTEM and watch the LCD. Rebuild older TBG files from source with TAS. LIVE GREET creates a project called GREET. In a new project, add lines at the end: LIVE refuses one between two others with Edit not supported. F1 in LIVE opens its help. A: holds SYSTEM, the volume for the first chapters. CD ? lists the volumes; CD NAME puts one on the drive you are on and CD A:NAME on A: (CD A:ASM or CD A:BASIC), and CD A:SYSTEM brings this one back. Every A: volume has the shell, SHELL.COM, which STARTUP.CMD starts and EXIT leaves, TAS, TED, CMDR, LIVE, MON3.SVC, VDP.SVC and GLCD.SVC. The 20 x 4 LCD is the console until STARTUP.CMD loads a display: VDP.SVC where there is a VDP, else GLCD.SVC where there is a GLCD; CON LCD, CON GLCD and CON VDP change it. B: (WORK) is your work disk: type B:, copy an example and its includes there (COPY A:SAMPLE.ASM B:, then COPY A:DIGTONE.INC B:) and build and run it there; programs come from A:. C: and D: are spare drives: CD C:NAME or CD D:NAME puts a volume on one. At A:SYSTEM>, TAS SAMPLE then SAMPLE builds and runs a first program, and TED SAMPLE.ASM reads it. On ASM, TAS DEMO then DEMO shows the hardware (TED DEMO.ASM to read it), and TAS LIFE then LIFE runs Life in assembly. MON3.SVC loads the MON-3 service, and a .MN3 program then runs from any drive by its name. TAS SNAKE9 SNAKE9.MN3 then SNAKE9 plays Snake9 on the 8x8 matrix, and TAS HELLO3 HELLO3.MN3 then HELLO3 shows the LCD and digits. On BASIC, BASE TIMES opens the editor. Ctrl-R runs the listing. Ctrl-B saves and builds it and returns to the editor at any source error. Ctrl-Q quits. BASEC TIMES then TIMES builds and runs it from the shell. BASE CAVERNS opens the adventure. Press Ctrl-R to play. Keep BASE.COM on the same drive while BASE is running. BASEC CAVERNS then CAVERNS builds and plays the adventure (TYPE CAVERNS.TXT for instructions), and BASEC BOUNCE then BOUNCE a game on the VDP (tap W/A/S/D or the arrow keys, Q to quit; where VDP.SVC is not loaded, type VDP.SVC first). Pending block writes get priority at OS calls and key waits. Acknowledged data stays in RAM for retry if its card write fails. Follow the program’s normal Save workflow and resolve write errors; browser saving is separate. Power off (Power cycle on the page) gives the card's own drives again.",
   "profile": "tecos",
   "drives": 4,
   "volumes": [
@@ -148,8 +148,8 @@
           "name": "LIVE.SVC",
           "url": "files/LIVE.SVC",
           "drive": "SYSTEM",
-          "bytes": 627,
-          "sha256": "4006b5adce91e189d181073f29ec29a19bd57d43486c4b127ab07b8062506c1f"
+          "bytes": 659,
+          "sha256": "8eefb87c906de1d793e2c3aa85ef857ad9b9df6e369dcac199b47e6c792a1c9a"
         }
       ]
     },
@@ -162,8 +162,8 @@
           "name": "LIVEED.SVC",
           "url": "files/LIVEED.SVC",
           "drive": "SYSTEM",
-          "bytes": 9306,
-          "sha256": "16a9fcec18c0c9e17332197508af17e9c04d5d4d5efe8fcd7997a435db329b07"
+          "bytes": 8473,
+          "sha256": "fd416f6d83d22950d353f53d24291f37a6377ec967ba7e495fbfd488501316e2"
         }
       ]
     },
@@ -176,8 +176,8 @@
           "name": "LIVEOV1.SVC",
           "url": "files/LIVEOV1.SVC",
           "drive": "SYSTEM",
-          "bytes": 3862,
-          "sha256": "c4cfe4242d9f5b8aaf077b14069d8dde953d482db123160929f4e88ba9a0f215"
+          "bytes": 3773,
+          "sha256": "5527ef1a79855fbb8cad78a7739be6cc7d3e9938d9180c5a04f439992183bccc"
         }
       ]
     },
@@ -190,8 +190,8 @@
           "name": "LIVEOV2.SVC",
           "url": "files/LIVEOV2.SVC",
           "drive": "SYSTEM",
-          "bytes": 3465,
-          "sha256": "21b6c7cd91b057dce6d4feb37a9d4c6a6526dcd397b3e602f7736abe4388d1f8"
+          "bytes": 3641,
+          "sha256": "5a0c5c598d6a544e65af0d6f4c3513dd86d11fdc28e7bc549bd4a6cb6020f6b3"
         }
       ]
     },
@@ -204,8 +204,22 @@
           "name": "LIVEOV3.SVC",
           "url": "files/LIVEOV3.SVC",
           "drive": "SYSTEM",
-          "bytes": 3826,
-          "sha256": "c84a15fb2ffb55c305706cc34aa679503b4f6ba78eeb8139cfd0a8c3db34d6f6"
+          "bytes": 3825,
+          "sha256": "e35f4911f1f0930f318f684edc5689210665d3b5e8adc8a667d4abeabbc14a52"
+        }
+      ]
+    },
+    {
+      "id": "system-liveov4-svc",
+      "name": "LIVEOV4.SVC",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVEOV4.SVC",
+          "url": "files/LIVEOV4.SVC",
+          "drive": "SYSTEM",
+          "bytes": 814,
+          "sha256": "72caf83d97a286fa3d04003893b69e190fbe761943f60caa90d60fbceddeb375"
         }
       ]
     },
@@ -218,8 +232,8 @@
           "name": "LIVEDBG.SVC",
           "url": "files/LIVEDBG.SVC",
           "drive": "SYSTEM",
-          "bytes": 13724,
-          "sha256": "2c754e1e3b4d0a3dcc2ff640426ea6c3fe49a6f365abffe67e158770f9624ff2"
+          "bytes": 13717,
+          "sha256": "f3aa076cbe409c9698088319d2978c9b6580ee880dac2425d316866b5657188e"
         }
       ]
     },
@@ -233,7 +247,7 @@
           "url": "files/LIVEIDX.SVC",
           "drive": "SYSTEM",
           "bytes": 384,
-          "sha256": "08d6be7af93fb830ddcfca241739bde0bd8d99846933f1cbff0543c1c0897a26"
+          "sha256": "237f1ddac411a2b33320831ed8ed98991be478e0cf365783b6ccede9b7a9b32e"
         }
       ]
     },
@@ -246,8 +260,8 @@
           "name": "LIVEDSK.SVC",
           "url": "files/LIVEDSK.SVC",
           "drive": "SYSTEM",
-          "bytes": 13225,
-          "sha256": "62d821f094e358da3953f3401839beb900376f21cfbab2807b01ce38b8ea1df1"
+          "bytes": 9943,
+          "sha256": "d92286377c01eaf432d9808caa067957ccb122b16b9045906eccce2187459cc1"
         }
       ]
     },
@@ -260,8 +274,8 @@
           "name": "LIVESAV.SVC",
           "url": "files/LIVESAV.SVC",
           "drive": "SYSTEM",
-          "bytes": 7491,
-          "sha256": "8433d3a552acce6b19f4a15e5311dd05cbaa657415c0e098dfd3d6cf03bfb086"
+          "bytes": 9496,
+          "sha256": "8139e0c5b63bf6f96b1eb7791ae696621a2ecff3aba3652f8f0094662ffecb52"
         }
       ]
     },
@@ -470,8 +484,8 @@
           "name": "LIVE.SVC",
           "url": "files/LIVE.SVC",
           "drive": "ASM",
-          "bytes": 627,
-          "sha256": "4006b5adce91e189d181073f29ec29a19bd57d43486c4b127ab07b8062506c1f"
+          "bytes": 659,
+          "sha256": "8eefb87c906de1d793e2c3aa85ef857ad9b9df6e369dcac199b47e6c792a1c9a"
         }
       ]
     },
@@ -484,8 +498,8 @@
           "name": "LIVEED.SVC",
           "url": "files/LIVEED.SVC",
           "drive": "ASM",
-          "bytes": 9306,
-          "sha256": "16a9fcec18c0c9e17332197508af17e9c04d5d4d5efe8fcd7997a435db329b07"
+          "bytes": 8473,
+          "sha256": "fd416f6d83d22950d353f53d24291f37a6377ec967ba7e495fbfd488501316e2"
         }
       ]
     },
@@ -498,8 +512,8 @@
           "name": "LIVEOV1.SVC",
           "url": "files/LIVEOV1.SVC",
           "drive": "ASM",
-          "bytes": 3862,
-          "sha256": "c4cfe4242d9f5b8aaf077b14069d8dde953d482db123160929f4e88ba9a0f215"
+          "bytes": 3773,
+          "sha256": "5527ef1a79855fbb8cad78a7739be6cc7d3e9938d9180c5a04f439992183bccc"
         }
       ]
     },
@@ -512,8 +526,8 @@
           "name": "LIVEOV2.SVC",
           "url": "files/LIVEOV2.SVC",
           "drive": "ASM",
-          "bytes": 3465,
-          "sha256": "21b6c7cd91b057dce6d4feb37a9d4c6a6526dcd397b3e602f7736abe4388d1f8"
+          "bytes": 3641,
+          "sha256": "5a0c5c598d6a544e65af0d6f4c3513dd86d11fdc28e7bc549bd4a6cb6020f6b3"
         }
       ]
     },
@@ -526,8 +540,22 @@
           "name": "LIVEOV3.SVC",
           "url": "files/LIVEOV3.SVC",
           "drive": "ASM",
-          "bytes": 3826,
-          "sha256": "c84a15fb2ffb55c305706cc34aa679503b4f6ba78eeb8139cfd0a8c3db34d6f6"
+          "bytes": 3825,
+          "sha256": "e35f4911f1f0930f318f684edc5689210665d3b5e8adc8a667d4abeabbc14a52"
+        }
+      ]
+    },
+    {
+      "id": "asm-liveov4-svc",
+      "name": "LIVEOV4.SVC",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVEOV4.SVC",
+          "url": "files/LIVEOV4.SVC",
+          "drive": "ASM",
+          "bytes": 814,
+          "sha256": "72caf83d97a286fa3d04003893b69e190fbe761943f60caa90d60fbceddeb375"
         }
       ]
     },
@@ -540,8 +568,8 @@
           "name": "LIVEDBG.SVC",
           "url": "files/LIVEDBG.SVC",
           "drive": "ASM",
-          "bytes": 13724,
-          "sha256": "2c754e1e3b4d0a3dcc2ff640426ea6c3fe49a6f365abffe67e158770f9624ff2"
+          "bytes": 13717,
+          "sha256": "f3aa076cbe409c9698088319d2978c9b6580ee880dac2425d316866b5657188e"
         }
       ]
     },
@@ -555,7 +583,7 @@
           "url": "files/LIVEIDX.SVC",
           "drive": "ASM",
           "bytes": 384,
-          "sha256": "08d6be7af93fb830ddcfca241739bde0bd8d99846933f1cbff0543c1c0897a26"
+          "sha256": "237f1ddac411a2b33320831ed8ed98991be478e0cf365783b6ccede9b7a9b32e"
         }
       ]
     },
@@ -568,8 +596,8 @@
           "name": "LIVEDSK.SVC",
           "url": "files/LIVEDSK.SVC",
           "drive": "ASM",
-          "bytes": 13225,
-          "sha256": "62d821f094e358da3953f3401839beb900376f21cfbab2807b01ce38b8ea1df1"
+          "bytes": 9943,
+          "sha256": "d92286377c01eaf432d9808caa067957ccb122b16b9045906eccce2187459cc1"
         }
       ]
     },
@@ -582,8 +610,8 @@
           "name": "LIVESAV.SVC",
           "url": "files/LIVESAV.SVC",
           "drive": "ASM",
-          "bytes": 7491,
-          "sha256": "8433d3a552acce6b19f4a15e5311dd05cbaa657415c0e098dfd3d6cf03bfb086"
+          "bytes": 9496,
+          "sha256": "8139e0c5b63bf6f96b1eb7791ae696621a2ecff3aba3652f8f0094662ffecb52"
         }
       ]
     },
@@ -848,8 +876,8 @@
           "name": "LIVE.SVC",
           "url": "files/LIVE.SVC",
           "drive": "BASIC",
-          "bytes": 627,
-          "sha256": "4006b5adce91e189d181073f29ec29a19bd57d43486c4b127ab07b8062506c1f"
+          "bytes": 659,
+          "sha256": "8eefb87c906de1d793e2c3aa85ef857ad9b9df6e369dcac199b47e6c792a1c9a"
         }
       ]
     },
@@ -862,8 +890,8 @@
           "name": "LIVEED.SVC",
           "url": "files/LIVEED.SVC",
           "drive": "BASIC",
-          "bytes": 9306,
-          "sha256": "16a9fcec18c0c9e17332197508af17e9c04d5d4d5efe8fcd7997a435db329b07"
+          "bytes": 8473,
+          "sha256": "fd416f6d83d22950d353f53d24291f37a6377ec967ba7e495fbfd488501316e2"
         }
       ]
     },
@@ -876,8 +904,8 @@
           "name": "LIVEOV1.SVC",
           "url": "files/LIVEOV1.SVC",
           "drive": "BASIC",
-          "bytes": 3862,
-          "sha256": "c4cfe4242d9f5b8aaf077b14069d8dde953d482db123160929f4e88ba9a0f215"
+          "bytes": 3773,
+          "sha256": "5527ef1a79855fbb8cad78a7739be6cc7d3e9938d9180c5a04f439992183bccc"
         }
       ]
     },
@@ -890,8 +918,8 @@
           "name": "LIVEOV2.SVC",
           "url": "files/LIVEOV2.SVC",
           "drive": "BASIC",
-          "bytes": 3465,
-          "sha256": "21b6c7cd91b057dce6d4feb37a9d4c6a6526dcd397b3e602f7736abe4388d1f8"
+          "bytes": 3641,
+          "sha256": "5a0c5c598d6a544e65af0d6f4c3513dd86d11fdc28e7bc549bd4a6cb6020f6b3"
         }
       ]
     },
@@ -904,8 +932,22 @@
           "name": "LIVEOV3.SVC",
           "url": "files/LIVEOV3.SVC",
           "drive": "BASIC",
-          "bytes": 3826,
-          "sha256": "c84a15fb2ffb55c305706cc34aa679503b4f6ba78eeb8139cfd0a8c3db34d6f6"
+          "bytes": 3825,
+          "sha256": "e35f4911f1f0930f318f684edc5689210665d3b5e8adc8a667d4abeabbc14a52"
+        }
+      ]
+    },
+    {
+      "id": "basic-liveov4-svc",
+      "name": "LIVEOV4.SVC",
+      "description": "LIVE HELLO on SYSTEM. F1 opens help.",
+      "files": [
+        {
+          "name": "LIVEOV4.SVC",
+          "url": "files/LIVEOV4.SVC",
+          "drive": "BASIC",
+          "bytes": 814,
+          "sha256": "72caf83d97a286fa3d04003893b69e190fbe761943f60caa90d60fbceddeb375"
         }
       ]
     },
@@ -918,8 +960,8 @@
           "name": "LIVEDBG.SVC",
           "url": "files/LIVEDBG.SVC",
           "drive": "BASIC",
-          "bytes": 13724,
-          "sha256": "2c754e1e3b4d0a3dcc2ff640426ea6c3fe49a6f365abffe67e158770f9624ff2"
+          "bytes": 13717,
+          "sha256": "f3aa076cbe409c9698088319d2978c9b6580ee880dac2425d316866b5657188e"
         }
       ]
     },
@@ -933,7 +975,7 @@
           "url": "files/LIVEIDX.SVC",
           "drive": "BASIC",
           "bytes": 384,
-          "sha256": "08d6be7af93fb830ddcfca241739bde0bd8d99846933f1cbff0543c1c0897a26"
+          "sha256": "237f1ddac411a2b33320831ed8ed98991be478e0cf365783b6ccede9b7a9b32e"
         }
       ]
     },
@@ -946,8 +988,8 @@
           "name": "LIVEDSK.SVC",
           "url": "files/LIVEDSK.SVC",
           "drive": "BASIC",
-          "bytes": 13225,
-          "sha256": "62d821f094e358da3953f3401839beb900376f21cfbab2807b01ce38b8ea1df1"
+          "bytes": 9943,
+          "sha256": "d92286377c01eaf432d9808caa067957ccb122b16b9045906eccce2187459cc1"
         }
       ]
     },
@@ -960,8 +1002,8 @@
           "name": "LIVESAV.SVC",
           "url": "files/LIVESAV.SVC",
           "drive": "BASIC",
-          "bytes": 7491,
-          "sha256": "8433d3a552acce6b19f4a15e5311dd05cbaa657415c0e098dfd3d6cf03bfb086"
+          "bytes": 9496,
+          "sha256": "8139e0c5b63bf6f96b1eb7791ae696621a2ecff3aba3652f8f0094662ffecb52"
         }
       ]
     },
