@@ -1,24 +1,24 @@
 {
   "format": "tecos-workbench-build-v1",
   "workbench": {
-    "commit": "fe7b4953cb803adfc47578d34311092c03676e33",
+    "commit": "8bacfa7caf7aeb12a83b3086a6022a02de37cea3",
     "clean": true
   },
   "tecos": {
-    "commit": "08bd4a5793e83e9381022db8088dfcc65f35c95e",
+    "commit": "e4863572eda9b98880653101d77cde642782317d",
     "clean": true
   },
   "live": "131369875cc111f8d08da6c55869499e6ad7a57e",
   "files": {
     "FONT-NOTICES.txt": "577c3e97edcf1d7e183f4b668ec93a3125c90a414a6203fb3194ba6a6c612b41",
     "apple-touch-icon.png": "f51a160628599eb74ce8ab2a9e52f0a6f55cf038dc676e4f17aaac73860a4558",
-    "assets/index-HyR8bKee.js": "fab8534ee1eed49e37acc2dfd685fbdd994fd50c3192a30a1f761c9a0d6265c0",
+    "assets/index-CE45vGFS.js": "08c82af9953d82d2b1a1a14b0b705e6e099faf783b13475e05623e179f1e7aa3",
     "assets/index-yZqxaJrG.css": "3e50583620abb33258565f3324320d108170f7066990b76778fac883963dc4b5",
     "favicon.ico": "e2d694095b941357b0fef993109f7d4b33aea42ef04f5cf8c2c6b78a02581e49",
     "favicon.svg": "5d25785e0003d79b41f327fe2d5189b8e476664902fa927b736edfa828aa51aa",
-    "index.html": "89e78842d4da547a8b186a0ddcb838f0bc3c688cf224a267f4c5928824fb07b7",
-    "roms/tecos.rom": "716c38394cb0ff3917ef6400f04aa2f488da3c8ebbb9ec9fb59eaa8d88a8704c",
-    "roms/tecos.symbols.json": "4fc886f66e49b245a04922ab1375381893a253791ae8728fe2756c5252b15077",
+    "index.html": "edd1000b376e5f811382df4657a6e53ba4e2dd26b06fe385af0e152b293b1cb8",
+    "roms/tecos.rom": "f7c7a09a1397020bf084fc95b66383ce54236d3d0566b1b33f6fdb5473ff1698",
+    "roms/tecos.symbols.json": "52e351ddbf1e0bfa67777824535c9864b7ef7b0097dda19d2ca33034496dd51d",
     "starter/files/BASE.COM": "a897765d07296fabb806b15b6b2ad9f65d50946b1bea471e2be4f1b2b5c2dc75",
     "starter/files/BASEC.COM": "7cbe6066f9370892d062e6ea4bd4f618dae9a16b0654b4fbdf9bb8714452c8d7",
     "starter/files/BASEC.RTL": "7de32f7bad4d15c3f1a732d100a47c164dc7fdd4c2d9e190c953d92a42c3aa2b",
@@ -31,7 +31,7 @@
     "starter/files/GLCD.SVC": "5272bc9dd5d1e4bad56c75a733220ac9c4433d2d867e990083600e959c6d613e",
     "starter/files/HELLO.COM": "d6fc457c8cb3de2bfbcd3c7159dbfcaf5a705b45ec3e7b02c4c229dca5997f00",
     "starter/files/HELLO.TBG": "607edc7eccc3b1e6336db2043e32e1b190c920b35416296a28e408a02d4a2cd4",
-    "starter/files/HELLO3.ASM": "ccc8e8921d965d933269a183c289e475ba8e4d2065524e092a518bd83ca3170c",
+    "starter/files/HELLO3.ASM": "c5b509aef04deea57bfec452e2a56c7d48b72d5a75d1520f553bcc72f78a2f19",
     "starter/files/LIFE.ASM": "877468fa5d0643314fb11ffa0c6f48595aeba5527acde233349faa67ae25bbe1",
     "starter/files/LIFE.BAS": "586c7c586130dd2c5f5c2cb3682ceec2f86aa1f75375094f5d27bf9d13a53520",
     "starter/files/LIVE.HLP": "1052ca19cc35707aa846340a116b02f0b72906e84c1e85d3332d34adead2eee8",
@@ -45,7 +45,7 @@
     "starter/files/LIVEOV3.SVC": "c84a15fb2ffb55c305706cc34aa679503b4f6ba78eeb8139cfd0a8c3db34d6f6",
     "starter/files/LIVESAV.SVC": "8433d3a552acce6b19f4a15e5311dd05cbaa657415c0e098dfd3d6cf03bfb086",
     "starter/files/LIVEX.COM": "e3e4aca17a1326242b69a617c1b4f5f0d8266903368bcc30f2a921d414aa892c",
-    "starter/files/M3DEMO.ASM": "bcb48b5948fa38e3abc67741769dbf65d20ffe635ed35b296c12b4ed8ffe932d",
+    "starter/files/M3DEMO.ASM": "e743cb44fa365f0dfa3b3f1d98c2fa8b1dc1bfcbbf91903d5bf5cc9af6e1ead7",
     "starter/files/MON3.SVC": "9368be525c91208cfe20364a4bd4e848082cd61d606ad69c796e951ed65f0058",
     "starter/files/RTC.INC": "5f14b656af6e0f69819e0488a3e1cebc577aa65a721944deefa9dd6e300d9ed7",
     "starter/files/SAMPLE.ASM": "32568d80d1ac97ef18ea8bbbdc0c88f01b2d397996b0aeeef2b3900f2c0c21e9",
@@ -56,6 +56,6 @@
     "starter/files/TED.COM": "211da4880363fa401fd873cbc60d41857cd330872f84078f0401a8c39d146aa6",
     "starter/files/TIMES.BAS": "a30333eda9f585758508e78e70835daf0a7097a5e3e5213c8ff61d4ac0fbe0c1",
     "starter/files/VDP.SVC": "02cca0d751f2852cb61098da7504fa265b49c72d4796fb1f9ab16367cfcc1380",
-    "starter/recipe.json": "406eec50fe8db7722ee623498aa990c9980c0c3a90e2a87ee5fccb6912313d70"
+    "starter/recipe.json": "611c75d3a5bf2573139517e8e0f3079c874731f5aa995646c0c43de4fbcba9b9"
   }
 }
