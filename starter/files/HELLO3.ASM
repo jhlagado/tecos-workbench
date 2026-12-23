@@ -1,22 +1,11 @@
-; HELLO3: a small MON-3 program that
-; shows it is alive. It loads and runs
-; at 4000h, as MON-3 programs do.
+; TAS HELLO3 HELLO3.MN3
+; Install MON3.SVC, then run HELLO3.MN3.
+; The left four digits count in hex.
+; The right two show the last key.
+; AD or Esc returns to Tecos.
 
-; On Tecos, TAS HELLO3 HELLO3.BIN
-; builds it; MON3.SVC installs the
-; service, and MRUN HELLO3.BIN runs it.
-
-; It writes four lines to the LCD and
-; beeps, through MON-3's RST 10h calls.
-; Then it counts in hex on the six
-; digits, using RST 20h to scan them.
-; Any key beeps and shows its code on
-; the right two digits. AD, or Esc on
-; the matrix keyboard, returns to
-; Tecos.
-
-; MON-3's RST 10h calls: C picks one.
-
+DIGITS    EQU   10
+KEYS      EQU   16
 BEEP      EQU   3
 TOSEG     EQU   4
 LCDSTR    EQU   13
@@ -28,85 +17,88 @@ SCANS     EQU   40
 
   ORG $4000
 
-START:
+start:
   ld b,LCDCLR    ; clear the LCD
   ld c,LCDCMD
   rst $10
-  ld hl,LINES    ; four lines, each
+  ld hl,Lines    ; four lines, each
                  ; with its address
 
-LINE:
+.line:
   ld b,(hl)      ; the row's LCD
   inc hl         ; address, 0 ends
   inc b
   dec b
-  jr z,SHOWN
+  jr z,.shown
   ld c,LCDCMD
   rst $10        ; move to that row
   ld c,LCDSTR
   rst $10        ; HL ends past the
-  jr LINE        ; text's zero
+  jr .line        ; text's zero
 
-SHOWN:
+.shown:
   ld c,BEEP
   rst $10
   ld hl,0
-  ld (COUNT),hl
+  ld (Count),hl
   xor a
-  ld (KEY),a
+  ld (Key),a
 
-TICK:
-  ld de,SEGS     ; the count, high
-  ld a,(COUNT+1) ; byte first, then
+.tick:
+  ld de,Segs     ; the count, high
+  ld a,(Count+1) ; byte first, then
   ld c,TOSEG     ; the last key, as
   rst $10        ; six digit codes
-  ld a,(COUNT)
+  ld a,(Count)
   ld c,TOSEG
   rst $10
-  ld a,(KEY)
+  ld a,(Key)
   ld c,TOSEG
   rst $10
   ld b,SCANS     ; show it for a
                  ; while
 
-SCAN:
+.scan:
   push bc
-  ld de,SEGS
-  rst $20        ; scan the digits
-  pop bc         ; and the keys
-  jr nz,NOKEY    ; no key down
-  jr nc,NOKEY    ; still held
+  ld de,Segs
+  ld c,DIGITS    ; scan six digits
+  rst $10
+  ld c,KEYS      ; Z and C on new key
+  rst $10
+  pop bc         ; keep key flags
+  jr nz,.noKey    ; no key down
+  jr nc,.noKey    ; still held
   cp KEYAD
-  ret z          ; AD: back to MON-3
-  ld (KEY),a
+  ret z          ; AD: back to Tecos
+  ld (Key),a
   push bc
   ld c,BEEP
   rst $10
   pop bc
 
-NOKEY:
-  djnz SCAN
-  ld hl,(COUNT)  ; count on
+.noKey:
+  djnz .scan
+  ld hl,(Count)  ; count on
   inc hl
-  ld (COUNT),hl
-  jr TICK
+  ld (Count),hl
+  jr .tick
 
 ; Each line: its LCD address, then
 ; its text, then a zero. A zero
 ; address ends the list.
 
-LINES:
+Lines:
   DB $80
   DB "MON-3 ON TECOS",0
   DB $C0
   DB "LCD BY RST 10H",0
   DB $94
-  DB "DIGITS BY RST 20H",0
+  DB "DIGITS BY RST 10H",0
   DB $D4
   DB "KEY BEEPS, AD QUITS",0
   DB 0
 
-COUNT:    DW    0
-KEY:      DB    0
-SEGS:     DS    6
+Count:    DW    0
+Key:      DB    0
+Segs:     DS    6
 

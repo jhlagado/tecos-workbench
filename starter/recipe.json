@@ -1,9 +1,9 @@
 {
   "schema": "tecos-file-recipe-v1",
   "id": "starter",
-  "revision": "83",
+  "revision": "84",
   "name": "Tecos starter",
-  "instruction": "Run LIVE HELLO from A:SYSTEM and watch the LCD. Rebuild older TBG files from source with TAS. Creating projects in LIVE is unavailable in this trial. F1 in LIVE opens its help. A: holds SYSTEM, the volume for the first chapters. CD ? lists the volumes; CD NAME puts one on the drive you are on and CD A:NAME on A: (CD A:ASM or CD A:BASIC), and CD A:SYSTEM brings this one back. Every A: volume has the shell, SHELL.COM, which STARTUP.CMD starts and EXIT leaves, TAS, TED, CMDR, LIVE, MON3.SVC and MRUN, VDP.SVC and GLCD.SVC. The 20 x 4 LCD is the console until STARTUP.CMD loads a display: VDP.SVC where there is a VDP, else GLCD.SVC where there is a GLCD; CON LCD, CON GLCD and CON VDP change it. B: (WORK) is your work disk: type B:, copy an example and its includes there (COPY A:SAMPLE.ASM B:, then COPY A:DIGTONE.INC B:) and build and run it there; programs come from A:. C: and D: are spare drives: CD C:NAME or CD D:NAME puts a volume on one. At A:SYSTEM>, TAS SAMPLE then SAMPLE builds and runs a first program, and TED SAMPLE.ASM reads it. On ASM, TAS DEMO then DEMO shows the hardware (TED DEMO.ASM to read it), and TAS LIFE then LIFE runs Life in assembly. TAS SNAKE9 SNAKE9.BIN builds Snake9, and MON3.SVC then MRUN SNAKE9.BIN plays it on the 8x8 matrix. TAS HELLO3 HELLO3.BIN builds the LCD example and TAS M3DEMO DEMO.BIN the demo for 5000h; MRUN runs a MON-3 BIN or HEX file under MON3.SVC. On BASIC, BASE TIMES opens the editor. Ctrl-R runs the listing. Ctrl-B saves and builds it and returns to the editor at any source error. Ctrl-Q quits. BASEC TIMES then TIMES builds and runs it from the shell. BASE CAVERNS opens the adventure. Press Ctrl-R to play. Keep BASE.COM on the same drive while BASE is running. BASEC CAVERNS then CAVERNS builds and plays the adventure (TYPE CAVERNS.TXT for instructions), and BASEC BOUNCE then BOUNCE a game on the VDP (tap W/A/S/D or the arrow keys, Q to quit; where VDP.SVC is not loaded, type VDP.SVC first). Pending block writes get priority at OS calls and key waits. Acknowledged data stays in RAM for retry if its card write fails. Follow the program’s normal Save workflow and resolve write errors; browser saving is separate. Power off (Power cycle on the page) gives the card's own drives again.",
+  "instruction": "Run LIVE HELLO from A:SYSTEM and watch the LCD. Rebuild older TBG files from source with TAS. Creating projects in LIVE is unavailable in this trial. F1 in LIVE opens its help. A: holds SYSTEM, the volume for the first chapters. CD ? lists the volumes; CD NAME puts one on the drive you are on and CD A:NAME on A: (CD A:ASM or CD A:BASIC), and CD A:SYSTEM brings this one back. Every A: volume has the shell, SHELL.COM, which STARTUP.CMD starts and EXIT leaves, TAS, TED, CMDR, LIVE, MON3.SVC, VDP.SVC and GLCD.SVC. The 20 x 4 LCD is the console until STARTUP.CMD loads a display: VDP.SVC where there is a VDP, else GLCD.SVC where there is a GLCD; CON LCD, CON GLCD and CON VDP change it. B: (WORK) is your work disk: type B:, copy an example and its includes there (COPY A:SAMPLE.ASM B:, then COPY A:DIGTONE.INC B:) and build and run it there; programs come from A:. C: and D: are spare drives: CD C:NAME or CD D:NAME puts a volume on one. At A:SYSTEM>, TAS SAMPLE then SAMPLE builds and runs a first program, and TED SAMPLE.ASM reads it. On ASM, TAS DEMO then DEMO shows the hardware (TED DEMO.ASM to read it), and TAS LIFE then LIFE runs Life in assembly. MON3.SVC loads the MON-3 service, and a .MN3 program then runs from any drive by its full name. TAS SNAKE9 SNAKE9.MN3 then SNAKE9.MN3 plays Snake9 on the 8x8 matrix, and TAS HELLO3 HELLO3.MN3 then HELLO3.MN3 shows the LCD and digits. On BASIC, BASE TIMES opens the editor. Ctrl-R runs the listing. Ctrl-B saves and builds it and returns to the editor at any source error. Ctrl-Q quits. BASEC TIMES then TIMES builds and runs it from the shell. BASE CAVERNS opens the adventure. Press Ctrl-R to play. Keep BASE.COM on the same drive while BASE is running. BASEC CAVERNS then CAVERNS builds and plays the adventure (TYPE CAVERNS.TXT for instructions), and BASEC BOUNCE then BOUNCE a game on the VDP (tap W/A/S/D or the arrow keys, Q to quit; where VDP.SVC is not loaded, type VDP.SVC first). Pending block writes get priority at OS calls and key waits. Acknowledged data stays in RAM for retry if its card write fails. Follow the program’s normal Save workflow and resolve write errors; browser saving is separate. Power off (Power cycle on the page) gives the card's own drives again.",
   "profile": "tecos",
   "drives": 4,
   "volumes": [
@@ -86,7 +86,7 @@
     {
       "id": "system-mon3-svc",
       "name": "MON3.SVC",
-      "description": "MON-3 compatibility service for MRUN",
+      "description": "MON-3 compatibility service: load it, then type a program's name with its type, as SNAKE9.MN3",
       "files": [
         {
           "name": "MON3.SVC",
@@ -94,20 +94,6 @@
           "drive": "SYSTEM",
           "bytes": 3093,
           "sha256": "9368be525c91208cfe20364a4bd4e848082cd61d606ad69c796e951ed65f0058"
-        }
-      ]
-    },
-    {
-      "id": "system-mrun-com",
-      "name": "MRUN.COM",
-      "description": "Run MON-3 BIN or Intel HEX files using the installed MON3.SVC",
-      "files": [
-        {
-          "name": "MRUN.COM",
-          "url": "files/MRUN.COM",
-          "drive": "SYSTEM",
-          "bytes": 630,
-          "sha256": "ac74f36b81f9a96d1e5840bb0042403394e812f335ba256250342243fb54a1ea"
         }
       ]
     },
@@ -422,7 +408,7 @@
     {
       "id": "asm-mon3-svc",
       "name": "MON3.SVC",
-      "description": "MON-3 compatibility service for MRUN",
+      "description": "MON-3 compatibility service: load it, then type a program's name with its type, as SNAKE9.MN3",
       "files": [
         {
           "name": "MON3.SVC",
@@ -430,20 +416,6 @@
           "drive": "ASM",
           "bytes": 3093,
           "sha256": "9368be525c91208cfe20364a4bd4e848082cd61d606ad69c796e951ed65f0058"
-        }
-      ]
-    },
-    {
-      "id": "asm-mrun-com",
-      "name": "MRUN.COM",
-      "description": "Run MON-3 BIN or Intel HEX files using the installed MON3.SVC",
-      "files": [
-        {
-          "name": "MRUN.COM",
-          "url": "files/MRUN.COM",
-          "drive": "ASM",
-          "bytes": 630,
-          "sha256": "ac74f36b81f9a96d1e5840bb0042403394e812f335ba256250342243fb54a1ea"
         }
       ]
     },
@@ -716,35 +688,35 @@
     {
       "id": "asm-hello3-asm",
       "name": "HELLO3.ASM",
-      "description": "HELLO3's source: TAS HELLO3 HELLO3.BIN builds it, TED HELLO3.ASM reads it",
+      "description": "HELLO3's source: TAS HELLO3 HELLO3.MN3 builds it, TED HELLO3.ASM reads it",
       "files": [
         {
           "name": "HELLO3.ASM",
           "url": "files/HELLO3.ASM",
           "drive": "ASM",
-          "bytes": 2166,
-          "sha256": "08e5d993162d869a82017fdd9aba201088417f154cc5821e0363b41860026ac8"
+          "bytes": 1904,
+          "sha256": "ccc8e8921d965d933269a183c289e475ba8e4d2065524e092a518bd83ca3170c"
         }
       ]
     },
     {
       "id": "asm-m3demo-asm",
       "name": "M3DEMO.ASM",
-      "description": "MON-3 LCD demo at 5000h",
+      "description": "MON-3 LCD demo's source: TAS M3DEMO M3DEMO.MN3 builds it",
       "files": [
         {
           "name": "M3DEMO.ASM",
           "url": "files/M3DEMO.ASM",
           "drive": "ASM",
-          "bytes": 313,
-          "sha256": "fc930e5757ce8321e624f84a1e8a088e0b074266d0a75b36dbcb845894277c77"
+          "bytes": 335,
+          "sha256": "bcb48b5948fa38e3abc67741769dbf65d20ffe635ed35b296c12b4ed8ffe932d"
         }
       ]
     },
     {
       "id": "asm-snake9-asm",
       "name": "SNAKE9.ASM",
-      "description": "Tutankhamen's Snake source: TAS SNAKE9 SNAKE9.BIN builds the game, MON3.SVC then MRUN SNAKE9.BIN plays it",
+      "description": "Tutankhamen's Snake source: TAS SNAKE9 SNAKE9.MN3 builds the game, MON3.SVC then SNAKE9.MN3 plays it",
       "files": [
         {
           "name": "SNAKE9.ASM",
@@ -814,7 +786,7 @@
     {
       "id": "basic-mon3-svc",
       "name": "MON3.SVC",
-      "description": "MON-3 compatibility service for MRUN",
+      "description": "MON-3 compatibility service: load it, then type a program's name with its type, as SNAKE9.MN3",
       "files": [
         {
           "name": "MON3.SVC",
@@ -822,20 +794,6 @@
           "drive": "BASIC",
           "bytes": 3093,
           "sha256": "9368be525c91208cfe20364a4bd4e848082cd61d606ad69c796e951ed65f0058"
-        }
-      ]
-    },
-    {
-      "id": "basic-mrun-com",
-      "name": "MRUN.COM",
-      "description": "Run MON-3 BIN or Intel HEX files using the installed MON3.SVC",
-      "files": [
-        {
-          "name": "MRUN.COM",
-          "url": "files/MRUN.COM",
-          "drive": "BASIC",
-          "bytes": 630,
-          "sha256": "ac74f36b81f9a96d1e5840bb0042403394e812f335ba256250342243fb54a1ea"
         }
       ]
     },
