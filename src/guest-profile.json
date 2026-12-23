@@ -1,7 +1,7 @@
 {
-  "rom": "5dd27b3076feb14c24802669f3f632d388f47ab21f87244ba02fe601e7d568f3",
-  "d8": "f99a94001f01f0faf125de0b275d3577844225a0a7011482362cfbcd3a3dfef0",
-  "symbolMap": "17f585bea48f1349df336e50278819b7668992b2cfcb45b2a2544155823eb202",
+  "rom": "dd8bccebc8b3cd6e1fd28f7a77c5ff6a5c97b06a9e9b460f8bd2b1fb9a8c8431",
+  "d8": "70221420ab1b0aea894c8f06129a2b6f0052cfd673957332e52c46eca0eb9abe",
+  "symbolMap": "159c1c96e7d994c6f9b3cc8dfe89974b1d3bbdaafa9dbf19a8d9e1b185408e63",
   "memoryProfile": {
     "ram96": false,
     "windowRam": true,
@@ -27,32 +27,32 @@
     {
       "symbol": "BENTRY",
       "offset": 0,
-      "bytes": "ed7371be3100bf217be5e5ed5374becde3f9"
+      "bytes": "ed7371be3100bf21cbe5e5ed5374becd33fa"
     },
     {
       "symbol": "RETWORD",
       "offset": 0,
-      "bytes": "cd21fa7d44ed7b71bec9"
+      "bytes": "cd71fa7d44ed7b71bec9"
     },
     {
       "symbol": "SVCDSP",
       "offset": 0,
-      "bytes": "79fe11ca50f4fe12ca98e2fe15282e3aa6bfb720113aa7bfb7200bcd"
+      "bytes": "79fe11caa0f4fe12cae8e2fe15282e3aa6bfb720113aa7bfb7200bcd"
     },
     {
       "symbol": "HKBENTER",
       "offset": 0,
-      "bytes": "f53aa6bfb7201d3aa7bfb72017f1cde3f9e322a9bfe1e322e8bc21a2fae3e52aa9bfe3c9f1c9"
+      "bytes": "f53aa6bfb7201d3aa7bfb72017f1cd33fae322a9bfe1e322e8bc21f2fae3e52aa9bfe3c9f1c9"
     },
     {
       "symbol": "HKAPIRET",
       "offset": 0,
-      "bytes": "cd21fae52ae8bce3c9"
+      "bytes": "cd71fae52ae8bce3c9"
     },
     {
       "symbol": "HKWORK",
       "offset": 0,
-      "bytes": "ed73a9bf31e5bfc5d5e5dde5fde5f53e0132a7bfcdc4c8f1b7c486f9cdf5c8cd6ffaaf32a7bffde1dde1e1d1c1ed7ba9bff1c9"
+      "bytes": "ed73a9bf31e5bfc5d5e5dde5fde5f53e0132a7bfcdc4c8f1b7c4d6f9cdf5c8cdbffaaf32a7bffde1dde1e1d1c1ed7ba9bff1c9"
     },
     {
       "symbol": "HKNOTICE",
@@ -62,7 +62,7 @@
     {
       "symbol": "BCONIN",
       "offset": 0,
-      "bytes": "cd48f8cd1ec9cd84cf3ae5bfb720173a0cbc0f3033cd1ecf"
+      "bytes": "cd98f8cd1ec9cd84cf3ae5bfb720173a0cbc0f3033cd1ecf"
     },
     {
       "symbol": "CINMX",
