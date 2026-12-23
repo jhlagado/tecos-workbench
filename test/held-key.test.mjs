@@ -4,7 +4,7 @@
 // behind it are not stuck. In the page's
 // machine, VDP at 40 columns: HELLO3
 // under MON3.SVC sees the page's Esc
-// and returns to MON3>, and EXIT, queued
+// and returns to the shell, and ECHO, queued
 // behind the Esc on the serial line,
 // reaches A>. At A> under CON TTY
 // nothing reads the matrix: a key from
@@ -21,7 +21,7 @@
 // the gap, and 1 then Esc ends it. On
 // CRT: MON3.SVC records the matrix keys
 // it reads as Tecos's scan does, so
-// HELLO3 takes 1 then Esc, and EXIT
+// HELLO3 takes 1 then Esc, and ECHO
 // reaches A>. On CRT:, on the GLCD
 // board, whose console is the ROM's
 // UC1: from the banner, and on the VDP
@@ -40,7 +40,7 @@
 // is over at the first console read
 // that waits: under CON TTY from
 // STARTUP.CMD a screen key is let go
-// at MON3> before anything is typed,
+// at a blocking guest console read,
 // and at the first prompt. While DEMO,
 // run from STARTUP.CMD under CON TTY,
 // polls for a key, the startup bound
@@ -158,7 +158,7 @@ test("under CON TTY the page lets a matrix key go, and a serial command behind i
   const mark = m.output.length;
   m.enqueueInput("\x1b", "matrix");
   m.enqueueInput("ECHO OK\r", "serial");
-  m.runUntil(() => (pumpKeys(m), !m.pending.length && m.ready() && /OK\r\n\r\nA:ASM>$/.test(m.text(mark))), LIMIT, "A> after Esc and ECHO OK");
+  m.runUntil(() => (pumpKeys(m), !m.pending.length && m.ready() && /\r\nOK\r\nA:ASM>$/.test(m.text(mark))), LIMIT, "A> after Esc and ECHO OK");
   const out = m.text(mark);
   assert.match(out, /ECHO OK\r/, "ECHO OK was sent");
   assert.equal(m.pending.length, 0, "nothing left in the queue");
@@ -308,14 +308,17 @@ test("on CRT: HELLO3 takes the page's 1 then Esc, and ECHO reaches A>", { timeou
   assert.equal(m.read(key), 1, "HELLO3 saw the 1");
   mark = m.output.length;
   m.enqueueInput("ECHO OK\r", "matrix");
-  m.runUntil(() => (pumpKeys(m), !m.pending.length && m.ready() && /OK\r\n\r\nA:ASM>$/.test(m.text(mark))), LIMIT, "A> after ECHO OK");
+  m.runUntil(() => (pumpKeys(m), !m.pending.length && m.ready() && /\r\nOK\r\nA:ASM>$/.test(m.text(mark))), LIMIT, "A> after ECHO OK");
   assert.equal(down.size, 0, "no matrix key held");
   assert.deepEqual(m.violations, []);
 });
 
-test("under CON TTY from STARTUP.CMD, at PAUSE before anything is typed, a screen key is let go and a serial key reaches A>", { timeout: 300_000 }, async () => {
-  const m = power(await startupCard("SHELL.COM", "VDP.SVC", "CON TTY", "PAUSE"), "vdp", 40);
-  runPage(m, () => /Press any key/i.test(m.text()), "PAUSE from STARTUP.CMD");
+test("under CON TTY from STARTUP.CMD, a blocking guest read lets a screen key go and a serial key reaches A>", { timeout: 300_000 }, async () => {
+  const image = await startupCard("SHELL.COM", "CON TTY", "WAITKEY");
+  // LD C,1 / CALL 0005h / RET: wait for a key through BDOS.
+  driveA(image).write("WAITKEY.COM", Uint8Array.of(0x0e, 1, 0xcd, 5, 0, 0xc9));
+  const m = power(image, "vdp", 40);
+  runPage(m, () => m.keyGate && !m.ready(), "WAITKEY blocking on console input");
   assert.ok(!m.videoConsole(), "CON: is TTY:");
   const down = watchKeys(m);
   const mark = m.output.length;
