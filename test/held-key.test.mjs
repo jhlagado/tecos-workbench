@@ -57,7 +57,6 @@ import { CpmVolume } from "../tec-os/tools/lib/cpmfs.mjs";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { HOLD_CYCLES, STARTUP_CYCLES, pumpKeys } from "../src/keys.mjs";
-import { legacyMon3 } from "./lib/legacy-mon3.mjs";
 import { ROOT } from "./lib/root.mjs";
 import { card, power, recipeOn } from "./lib/page.mjs";
 
@@ -78,7 +77,6 @@ function driveA(image) {
 /** The starter card, ASM on A:, with STARTUP.CMD holding LINES. */
 async function startupCard(...lines) {
   const image = await card(recipeOn("ASM"));
-  if (lines.includes("MON3.SVC")) await legacyMon3(image);
   driveA(image).write("STARTUP.CMD", Buffer.from(lines.map((l) => `${l}\r\n`).join("") + "\x1a", "latin1"));
   return image;
 }
@@ -138,33 +136,31 @@ function keyAddress(m) {
   throw new Error("no ld (KEY),a in HELLO3");
 }
 
-/** A machine at MON3> with HELLO3 running under CON TTY. */
+/** A machine running HELLO3.MN3 under CON TTY. */
 async function hello3() {
-  const m = power(await legacyMon3(await card(recipeOn("ASM"))), "vdp", 40);
+  const m = power(await card(recipeOn("ASM")), "vdp", 40);
   m.runUntilChecked(() => m.ready(), LIMIT, "the prompt");
   m.command("CON TTY");
   assert.ok(!m.videoConsole(), "CON: is TTY:");
-  assert.match(m.command("TAS HELLO3 HELLO3.BIN", { maxCycles: 3_000_000_000 }), /HELLO3\.BIN written/);
-  m.command("MON3.SVC", { prompt: /(?<!:)MON3>$/ });
-  m.command("LOAD HELLO3.BIN", { prompt: /(?<!:)MON3>$/ });
+  assert.match(m.command("TAS HELLO3 HELLO3.MN3", { maxCycles: 3_000_000_000 }), /HELLO3\.MN3 written/);
+  m.command("MON3.SVC");
   m.mark = m.output.length;
-  m.type("GO\r");
+  m.type("HELLO3\r");
   run(m, 20_000_000, () => {});
   const lcd = String.fromCharCode(...m.tec1g.state.lcdCtrl.lcd.slice(0, 20));
   assert.match(lcd, /^MON-3 ON TECOS/, "HELLO3's first LCD line");
   return m;
 }
 
-test("under CON TTY the page lets a matrix key go, and EXIT behind it reaches A>", { timeout: 300_000 }, async () => {
+test("under CON TTY the page lets a matrix key go, and a serial command behind it reaches A>", { timeout: 300_000 }, async () => {
   const m = await hello3();
   const down = watchKeys(m);
   const mark = m.output.length;
   m.enqueueInput("\x1b", "matrix");
-  m.enqueueInput("EXIT\r", "serial");
-  m.runUntil(() => (pumpKeys(m), m.ready() && /A:ASM>$/.test(m.text(mark))), LIMIT, "A> after Esc and EXIT");
+  m.enqueueInput("ECHO OK\r", "serial");
+  m.runUntil(() => (pumpKeys(m), !m.pending.length && m.ready() && /OK\r\n\r\nA:ASM>$/.test(m.text(mark))), LIMIT, "A> after Esc and ECHO OK");
   const out = m.text(mark);
-  assert.match(out, /MON3>/, "Esc ended HELLO3");
-  assert.match(out, /EXIT\r/, "EXIT was sent");
+  assert.match(out, /ECHO OK\r/, "ECHO OK was sent");
   assert.equal(m.pending.length, 0, "nothing left in the queue");
   assert.equal(down.size, 0, "no matrix key held");
   assert.deepEqual(m.violations, []);
@@ -246,7 +242,7 @@ test("under CON TTY HELLO3 counts both of two queued keys, and 1 then Esc ends i
   m = await hello3();
   const mark = m.output.length;
   m.enqueueInput("1\x1b", "matrix");
-  m.runUntil(() => (pumpKeys(m), /(?<!:)MON3>$/.test(m.text(mark))), LIMIT, "MON3> after 1 and Esc");
+  m.runUntil(() => (pumpKeys(m), m.ready() && /A:ASM>$/.test(m.text(mark))), LIMIT, "A> after 1 and Esc");
   assert.equal(m.read(keyAddress(m)), 1, "HELLO3 saw the 1 first");
 });
 
@@ -296,38 +292,39 @@ for (const [name, board, console] of STARTING) test(`on the ${name} board, keys 
   assert.ok(m.videoConsole(), `${console} is the console`);
 });
 
-test("on CRT: HELLO3 takes the page's 1 then Esc, and EXIT reaches A>", { timeout: 300_000 }, async () => {
-  const m = power(await legacyMon3(await card(recipeOn("ASM"))), "vdp", 40);
+test("on CRT: HELLO3 takes the page's 1 then Esc, and ECHO reaches A>", { timeout: 300_000 }, async () => {
+  const m = power(await card(recipeOn("ASM")), "vdp", 40);
   m.runUntilChecked(() => m.ready() && m.screen().some((l) => l.trimEnd() === "A:ASM>"), LIMIT, "the prompt");
   assert.ok(m.videoConsole(), "CON: is CRT:");
-  assert.match(m.command("TAS HELLO3 HELLO3.BIN", { maxCycles: 3_000_000_000 }), /HELLO3\.BIN written/);
-  m.command("MON3.SVC", { prompt: /(?<!:)MON3>$/ });
-  m.command("LOAD HELLO3.BIN", { prompt: /(?<!:)MON3>$/ });
-  m.type("GO\r");
+  assert.match(m.command("TAS HELLO3 HELLO3.MN3", { maxCycles: 3_000_000_000 }), /HELLO3\.MN3 written/);
+  m.command("MON3.SVC");
+  m.type("HELLO3\r");
   run(m, 20_000_000, () => {});
   const key = keyAddress(m);
   const down = watchKeys(m);
   let mark = m.output.length;
   m.enqueueInput("1\x1b", "matrix");
-  m.runUntil(() => (pumpKeys(m), !m.pending.length && /(?<!:)MON3>$/.test(m.text(mark))), LIMIT, "MON3> after 1 and Esc");
+  m.runUntil(() => (pumpKeys(m), !m.pending.length && m.ready() && /A:ASM>$/.test(m.text(mark))), LIMIT, "A> after 1 and Esc");
   assert.equal(m.read(key), 1, "HELLO3 saw the 1");
   mark = m.output.length;
-  m.enqueueInput("EXIT\r", "matrix");
-  m.runUntil(() => (pumpKeys(m), !m.pending.length && m.ready() && /A:ASM>$/.test(m.text(mark))), LIMIT, "A> after EXIT");
+  m.enqueueInput("ECHO OK\r", "matrix");
+  m.runUntil(() => (pumpKeys(m), !m.pending.length && m.ready() && /OK\r\n\r\nA:ASM>$/.test(m.text(mark))), LIMIT, "A> after ECHO OK");
   assert.equal(down.size, 0, "no matrix key held");
   assert.deepEqual(m.violations, []);
 });
 
-test("under CON TTY from STARTUP.CMD, at MON3> before anything is typed, a screen key is let go and EXIT on serial reaches A>", { timeout: 300_000 }, async () => {
-  const m = power(await startupCard("SHELL.COM", "VDP.SVC", "CON TTY", "MON3.SVC"), "vdp", 40);
-  runPage(m, () => /(?<!:)MON3>$/.test(m.text()), "MON3> from STARTUP.CMD");
+test("under CON TTY from STARTUP.CMD, at PAUSE before anything is typed, a screen key is let go and a serial key reaches A>", { timeout: 300_000 }, async () => {
+  const m = power(await startupCard("SHELL.COM", "VDP.SVC", "CON TTY", "PAUSE"), "vdp", 40);
+  runPage(m, () => /Press any key/i.test(m.text()), "PAUSE from STARTUP.CMD");
   assert.ok(!m.videoConsole(), "CON: is TTY:");
   const down = watchKeys(m);
   const mark = m.output.length;
+  const from = m.cycles;
   m.enqueueInput("x", "matrix");
-  m.enqueueInput("EXIT\r", "serial");
-  runPage(m, () => !m.pending.length && m.ready() && /A:ASM>$/.test(m.text(mark)), "A> after x and EXIT");
-  assert.match(m.text(mark), /EXIT\r/, "EXIT was sent");
+  const x = m.pending[0];
+  m.enqueueInput(" ", "serial");
+  runPage(m, () => !m.pending.length && m.ready() && /A:ASM>$/.test(m.text(mark)), "A> after x and space");
+  assert.ok(x.letGo - from < STARTUP_CYCLES, `x let go at ${x.letGo - from} cycles, without waiting for STARTUP_CYCLES`);
   assert.equal(down.size, 0, "no matrix key held");
 });
 

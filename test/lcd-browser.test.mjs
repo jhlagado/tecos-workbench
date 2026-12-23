@@ -6,7 +6,6 @@ import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { card, recipeOn, web, DIST } from './lib/assets.mjs';
 import { open, serve } from './lib/serve.mjs';
-import { legacyMon3 } from './lib/legacy-mon3.mjs';
 import { fromTecos } from './lib/root.mjs';
 import { parseContainer, findVolume, volumePayload } from '../tec-os/tools/lib/container.mjs';
 import { CpmVolume } from '../tec-os/tools/lib/cpmfs.mjs';
@@ -16,27 +15,25 @@ const sha = b => createHash('sha256').update(b).digest('hex');
 const source = readFileSync(new URL('../tec-os/programs/SNAKE9.ASM', import.meta.url), 'utf8');
 const font = new Map([...source.matchAll(/^\s*DB\s+"(.)",((?:\$[0-9A-F]{2},?){8})\s*$/gm)].map(m => [m[1], [...m[2].matchAll(/\$([0-9A-F]{2})/g)].map(v => parseInt(v[1], 16))]));
 const inverse = name => [...name].map(c => font.get(c).map(v => v ^ 31));
-// Snake9's BIN as TAS SNAKE9 SNAKE9.BIN builds it from the card's source.
+// Snake9's MN3 as TAS SNAKE9 SNAKE9.MN3 builds it from the card's source.
 let snakeBin = null;
 const assembledSnake = async () => (snakeBin ??= (await assembleProgram(new URL('../tec-os/programs/SNAKE9.ASM', import.meta.url).pathname, { base: 0x4000 })).bytes);
 async function fixture(t, image) {
   web(); const server = await serve(), url = `http://127.0.0.1:${server.address().port}/`;
   const browser = await chromium.launch({ headless: true });
   t.after(async () => { await browser.close(); await new Promise(ok => server.close(ok)); });
-  const opened = await open(browser, url, await legacyMon3(image), 'vdp', 40);
+  const opened = await open(browser, url, image, 'vdp', 40);
   t.after(() => opened.context.close());
   await opened.page.waitForFunction(() => globalThis.tecos?.screen().some(l => /^A:\w+>$/.test(l.trim())));
-  await opened.page.click('[data-testid=vdp]'); await opened.page.keyboard.type('mon3\n');
-  await opened.page.waitForFunction(() => globalThis.tecos?.screen().some(l => l.trim() === 'MON3>'));
+  await opened.page.click('[data-testid=vdp]'); await opened.page.keyboard.type('mon3.svc\n');
+  await opened.page.waitForFunction(() => {
+    const lines = globalThis.tecos?.screen().map(l => l.trimEnd()) ?? [];
+    return lines.some(l => l.toLowerCase().includes('mon3.svc')) && /^A:\w+>$/.test(lines.filter(l => l.trim()).at(-1)?.trim() ?? '');
+  });
   return opened;
 }
-async function load(page, name) {
-  await page.keyboard.type(`load ${name}\n`);
-  await page.waitForFunction(name => {
-    const lines = globalThis.tecos.screen().map(l => l.trimEnd());
-    return lines.some(l => l.toUpperCase().includes(`LOAD ${name}`)) && lines.filter(l => l.trim()).at(-1).trim() === 'MON3>';
-  }, name);
-  await page.keyboard.type('go\n');
+async function launch(page, name) {
+  await page.keyboard.type(`${name}\n`);
 }
 async function cells(page, row, column, count) {
   return page.evaluate(({ row, column, count }) => {
@@ -76,11 +73,11 @@ async function evidence(page, name, record) {
 }
 
 test('Snake9 settings render inverse labels and refresh unchanged custom codes', { timeout: 120000 }, async t => {
-  // The card holds Snake9's source alone: its BIN is built here, as TAS SNAKE9 SNAKE9.BIN builds it on the card.
+  // The card holds Snake9's source alone: its MN3 is built here, as TAS SNAKE9 SNAKE9.MN3 builds it on the card.
   const image = await card(recipeOn('ASM')), a = findVolume(parseContainer(image), 'A');
-  new CpmVolume(volumePayload(image, a), a.g, { readOnly: false }).write('SNAKE9.BIN', await assembledSnake());
+  new CpmVolume(volumePayload(image, a), a.g, { readOnly: false }).write('SNAKE9.MN3', await assembledSnake());
   const { page, errors } = await fixture(t, image);
-  await load(page, 'SNAKE9.BIN');
+  await launch(page, 'SNAKE9');
   await page.waitForFunction(() => document.querySelector('[data-testid=lcd]').textContent.includes("Tutankhamen's Snake"));
   for (const label of ['A small snake fled', 'Keypad:', '7segs:', 'Speed:']) {
     await page.keyboard.press('Enter');
@@ -116,9 +113,9 @@ function cursorProgram() {
 }
 test('LCD cursor block continues blinking after CPU pause and reset replaces its state', { timeout: 120000 }, async t => {
   const image = await card(), a = findVolume(parseContainer(image), 'A');
-  new CpmVolume(volumePayload(image, a), a.g, { readOnly: false }).write('LCDPROBE.BIN', cursorProgram());
+  new CpmVolume(volumePayload(image, a), a.g, { readOnly: false }).write('LCDPROBE.MN3', cursorProgram());
   const { page, errors } = await fixture(t, image);
-  await load(page, 'LCDPROBE.BIN');
+  await launch(page, 'LCDPROBE');
   await page.waitForFunction(() => document.querySelector('[data-testid=lcd]').textContent.startsWith('\ufffc'));
   await page.getByTestId('pause').click(); assert.equal(await page.getByTestId('pause').textContent(), 'Run');
   const phase = on => page.waitForFunction(on => {
