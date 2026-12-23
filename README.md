@@ -74,18 +74,18 @@ The starter card has four volumes. Use `CD ?` to list them. SYSTEM
 starts on A: and WORK on B:, and `CD A:ASM` or `CD A:BASIC` puts another
 on A:. `CD A:SYSTEM` returns to SYSTEM. SYSTEM, ASM and BASIC each have
 the same core: the shell, both display drivers, TAS, TED, TC, LIVE,
-LIVEX, `MON3.SVC` and MRUN. WORK starts empty. The card holds sources,
+LIVEX and `MON3.SVC`. WORK starts empty. The card holds sources,
 not programs built from them: each example is built on the card.
 
 On SYSTEM and on ASM, `TAS SAMPLE` and `SAMPLE` build and run a first
 program. After `CD A:ASM`, `TAS DEMO` then `DEMO` build and run the
 hardware demo, and `TED DEMO.ASM` reads it. `TAS LIFE` then `LIFE` runs
-the Game of Life in assembly. `TAS SNAKE9 SNAKE9.BIN` builds Tutankhamen's
-Snake, and `MON3.SVC` then `MRUN SNAKE9.BIN` plays it on the 8 × 8 LEDs.
-`TAS HELLO3 HELLO3.BIN` builds the MON-3 LCD example, or
-`TAS HELLO3 HELLO3.HEX` as Intel HEX, and MRUN runs either under
-`MON3.SVC`. The service and its client interface live in
-[tecos-mon3](https://github.com/jhlagado/tecos-mon3).
+the Game of Life in assembly. An `.MN3` file is a MON-3 program, which runs by
+its full name from any drive once `MON3.SVC` is loaded. `TAS SNAKE9 SNAKE9.MN3`
+then `SNAKE9.MN3` plays Tutankhamen's Snake on the 8 × 8 LEDs, and
+`TAS HELLO3 HELLO3.MN3` then `HELLO3.MN3` runs the MON-3 LCD example. The service
+is in Tecos, under
+[services/mon3](https://github.com/jhlagado/tecos/tree/main/services/mon3).
 
 After `CD A:BASIC`, `BASE TIMES` opens the first BASIC program in the
 editor. Ctrl-R runs it, and Ctrl-B saves and compiles it and returns to

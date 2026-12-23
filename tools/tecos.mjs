@@ -17,8 +17,7 @@
 // repositories, jhlagado/tas,
 // jhlagado/ted, jhlagado/basec,
 // jhlagado/baz,
-// jhlagado/tecos-live,
-// jhlagado/tecos-mon3 and
+// jhlagado/tecos-live and
 // jhlagado/debug80-tec1g-mon3, at the
 // commits test/inputs.json pins.
 // Without it, supply the files through

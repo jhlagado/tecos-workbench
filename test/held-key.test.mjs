@@ -185,7 +185,7 @@ test("at A> under CON TTY a matrix key is let go and DIR behind it runs; without
   m.enqueueInput("x", "matrix");
   m.enqueueInput("DIR\r", "serial");
   listing(m, () => !m.pending.length && m.ready() && /A:ASM>$/.test(m.text(mark)));
-  assert.match(m.text(mark), /\r\nHELLO3\.ASM {6}2176\r\n/, "DIR lists the card");
+  assert.match(m.text(mark), /\r\nHELLO3\.ASM {6}1920\r\n/, "DIR lists the card");
   assert.equal(down.size, 0, "no matrix key held");
 
   m = await ttyPrompt();
@@ -225,7 +225,7 @@ test("on CRT: the page's matrix keys reach Tecos as before", { timeout: 300_000 
   const mark = m.output.length;
   m.enqueueInput("dir\r", "matrix");
   listing(m, () => !m.pending.length && m.ready() && /A:ASM>$/.test(m.text(mark)));
-  assert.match(m.text(mark), /\r\nHELLO3\.ASM {6}2176\r\n/, "DIR lists the card");
+  assert.match(m.text(mark), /\r\nHELLO3\.ASM {6}1920\r\n/, "DIR lists the card");
   assert.equal(down.size, 0, "no matrix key held");
 });
 
@@ -340,7 +340,7 @@ test("with STARTUP.CMD ending in CON TTY, a screen key at the first prompt is le
   m.enqueueInput("x", "matrix");
   m.enqueueInput("DIR\r", "serial");
   listing(m, () => !m.pending.length && m.ready() && /A:ASM>$/.test(m.text(mark)));
-  assert.match(m.text(mark), /\r\nHELLO3\.ASM {6}2176\r\n/, "DIR lists the card");
+  assert.match(m.text(mark), /\r\nHELLO3\.ASM {6}1920\r\n/, "DIR lists the card");
   assert.equal(down.size, 0, "no matrix key held");
 });
 
