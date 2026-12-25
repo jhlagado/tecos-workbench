@@ -356,7 +356,7 @@ try {
     expect(file.suggestedFilename(), "Arcade.img", "file name");
     copyFileSync(await file.path(), exported);
     const bytes = readFileSync(exported);
-    expect(bytes.length, 9 * 1_048_576, "bytes");
+    expect(bytes.length, 12 * 1_048_576, "bytes");
     expect(bytes.subarray(0, 8).toString("latin1"), "TECOSVOL", "magic");
   });
 
@@ -734,7 +734,7 @@ try {
         const v = findVolume(info, drive);
         return new CpmVolume(volumePayload(image, v), v.g);
       };
-      expect(image.length, 9 * 1_048_576, "exported bytes");
+      expect(image.length, 12 * 1_048_576, "exported bytes");
       expect(Buffer.from(volume("B").read("KEPT.CMD")).equals(Buffer.from(volume("A").read("STARTUP.CMD"))), true, "KEPT.CMD, as copied");
       await sleep(500);
       expect(await page.locator("[data-sonner-toast]").filter({ hasText: "Export failed" }).count(), 0, "an export whose bookkeeping failed isn't a failed export");
