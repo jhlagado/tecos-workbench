@@ -34,7 +34,8 @@ SYSTEM carries HELLO and SAMPLE.ASM. On SYSTEM type `LIVEX HELLO` to
 export HELLO.ASM. ASM has the assembly and MON-3 examples as source.
 BASIC has the interpreter, compiler and runtime with the BASIC sources,
 Caverns among them. The card holds no program built from its sources:
-each is built on the card. WORK starts empty.
+each is built on the card. CMDR, TED and TAS hold the source of those
+three programs and no program. WORK starts empty.
 
 ## Building the three editions
 
@@ -47,5 +48,6 @@ Use `node tools/tecos.mjs --check` to check an existing distribution.
 Run `npm run build` with neither edition flag for the main site.
 Set only VITE_WORKBENCH_LIVE=1 for the separate LIVE library or only
 VITE_WORKBENCH_PREVIEW=1 for Preview. Save app/dist separately after
-each build. Check build.json, the three boot volumes and empty WORK.
+each build. Check build.json, the three boot volumes, the CMDR, TED and
+TAS source volumes and empty WORK.
 Keep CNAME and .nojekyll at the root.

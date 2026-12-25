@@ -79,8 +79,12 @@ not programs built from them: each example is built on the card.
 
 CMDR, TED and TAS hold the source of those three programs. `CD C:CMDR`
 then `C:` goes to one, `A:TED TC.ASM` edits a file, and `BUILD` makes
-`CMDR.COM` beside its source in about a minute and a half. `CMDR` then runs
-that copy. A:'s programs stay as they were.
+`CMDR.COM` and its debug record, `CMDR.TBG`, beside its source in one and a
+half to two and a quarter minutes. `CMDR` then runs that copy. A:'s programs
+stay as they were. Start the editor there as `A:TED`: a TED built on the
+volume and started by its name can't build there, and F9 ends with `build did
+not finish`. A card saved earlier has no CMDR, TED or TAS volume. A new
+starter card has them.
 
 On SYSTEM and on ASM, `TAS SAMPLE` and `SAMPLE` build and run a first
 program. After `CD A:ASM`, `TAS DEMO` then `DEMO` build and run the
@@ -192,8 +196,9 @@ errors before restarting.
 Tecos is a submodule at `tec-os/`, and its commit there is the pin. The
 Workbench imports Tecos's machine, card and recipe libraries from it and holds
 no copy of them. `pins.json` holds the SHA-256 of the ROM, of each file on the
-card, with a source volume's under the volume's name as in `TED/ABI.INC`, and of the starter recipe's canonical form, as Tecos's build at the pin
-gives them. The application's own dependencies are in `app/`; the tests take
+card, with a source volume's under the volume's name as in `TED/ABI.INC`, and
+of the starter recipe's canonical form, as Tecos's build at the pin gives
+them. The application's own dependencies are in `app/`; the tests take
 the runtime, esbuild and Playwright from `tec-os/node_modules`, which
 `npm run tecos` installs.
 
