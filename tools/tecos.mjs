@@ -41,10 +41,27 @@ const sha = (path) => createHash("sha256").update(readFileSync(path)).digest("he
 /**
  * Every file under DIR by its path, as in
  * pins.json: a source volume's files are
- * in a folder of its name.
+ * in a folder of its name. ODD says what
+ * else is there: an entry that is neither
+ * a file nor a folder, or a folder with
+ * no file in it.
  */
-export const cardFiles = (dir) => readdirSync(dir, { recursive: true, withFileTypes: true })
-  .filter((e) => e.isFile()).map((e) => relative(dir, resolve(e.parentPath, e.name))).sort();
+function listing(dir) {
+  const entries = readdirSync(dir, { recursive: true, withFileTypes: true })
+    .map((e) => ({ e, path: relative(dir, resolve(e.parentPath, e.name)) }));
+  const files = entries.filter(({ e }) => e.isFile()).map(({ path }) => path).sort();
+  const odd = entries.flatMap(({ e, path }) => e.isFile() ? []
+    : !e.isDirectory() ? [`${path} is neither a file nor a folder`]
+      : files.some((f) => f.startsWith(`${path}/`)) ? [] : [`${path} is a folder without files`]);
+  return { files, odd };
+}
+
+/** DIR's files by path. Anything else in it is refused. */
+export function cardFiles(dir) {
+  const { files, odd } = listing(dir);
+  if (odd.length) throw new Error(`${dir}: ${odd.join(", ")}`);
+  return files;
+}
 
 /**
  * List checkout, file and recipe faults.
@@ -63,7 +80,9 @@ export function problems() {
   if (untracked.length) found.push(`tec-os has untracked files:\n${untracked.join("\n")}`);
   const pins = JSON.parse(readFileSync(resolve(ROOT, "pins.json"), "utf8"));
   const files = resolve(TECOS, "dist/files");
-  for (const name of existsSync(files) ? cardFiles(files) : []) {
+  const there = existsSync(files) ? listing(files) : { files: [], odd: [] };
+  for (const what of there.odd) found.push(`tec-os/dist/files/${what}`);
+  for (const name of there.files) {
     if (!Object.hasOwn(pins.files, name)) found.push(`tec-os/dist/files/${name} is not named in pins.json`);
   }
   const rom = resolve(TECOS, "dist/tecos.rom");
@@ -113,6 +132,8 @@ export function problems() {
   }
   // A file may sit on several volumes, each by its label, once on each.
   const labels = new Set((Array.isArray(recipe.volumes) ? recipe.volumes : []).map((v) => v?.label));
+  // Volumes whose files are pinned in a folder of their own.
+  const folders = new Set(Object.keys(pins.files).filter((n) => n.includes("/")).map((n) => n.split("/")[0]));
   const declared = new Set();
   const placed = new Set();
   for (const component of recipe.components) {
@@ -125,11 +146,16 @@ export function problems() {
         fault("file declarations must have a name");
         continue;
       }
+      if (file.name.includes("/")) {
+        fault(`${file.name} has a / in its name`);
+        continue;
+      }
       const drive = file.drive ?? "A";
       // A source volume's file is pinned under
-      // the volume's name, any other by its own.
+      // the volume's name alone, any other by
+      // its own.
       const own = `${drive}/${file.name}`;
-      const name = Object.hasOwn(pins.files, own) ? own : file.name;
+      const name = folders.has(drive) ? own : file.name;
       if (!Object.hasOwn(pins.files, name)) {
         fault(`${name} is not named in pins.json`);
         continue;

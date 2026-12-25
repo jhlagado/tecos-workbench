@@ -1,7 +1,7 @@
 // The Workbench's build starts clean, and Tecos's precheck verifies the
 // starter recipe. Run npm run tecos before this test.
 
-import { mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -37,6 +37,8 @@ test("the firmware precheck verifies the starter recipe", { concurrency: false }
     ["wrong URL", (recipe) => { sample(recipe).url = "../SAMPLE.ASM"; }, /SAMPLE\.ASM URL must be files\/SAMPLE\.ASM/],
     ["a source volume's file under its bare name", (recipe) => { source(recipe).url = "files/ABI.INC"; }, /TED\/ABI\.INC URL must be files\/TED\/ABI\.INC/],
     ["another volume's file of the same name", (recipe) => { Object.assign(source(recipe), source(recipe, "CMDR"), { drive: "TED" }); }, /TED\/ABI\.INC URL must be files\/TED\/ABI\.INC[\s\S]*TED\/ABI\.INC recipe SHA-256/],
+    ["a / in a file's name", (recipe) => { Object.assign(source(recipe), { drive: "A", name: "TED/ABI.INC" }); }, /TED\/ABI\.INC has a \/ in its name/],
+    ["a bare name's pin on a source volume", (recipe) => { recipe.components[0].files.push({ ...sample(recipe), drive: "TED" }); }, /TED\/SAMPLE\.ASM is not named in pins/],
     ["wrong drive", (recipe) => { sample(recipe).drive = "B"; }, /SAMPLE\.ASM must be placed on drive A or a volume of the card, in user 0/],
     ["wrong user", (recipe) => { sample(recipe).user = 1; }, /SAMPLE\.ASM must be placed on drive A or a volume of the card, in user 0/],
     ["wrong schema", (recipe) => { recipe.schema = "unknown"; }, /unsupported schema/],
@@ -81,6 +83,23 @@ test("the firmware precheck verifies the starter recipe", { concurrency: false }
         assert.match(problems().join("\n"), diagnostic);
       });
     }
+    await t.test("a link or an empty folder among the card's files", () => {
+      writeFileSync(path, JSON.stringify(valid));
+      const files = resolve(ROOT, "tec-os/dist/files");
+      const link = resolve(files, "LINK.ASM");
+      const empty = resolve(files, "EMPTY");
+      try {
+        symlinkSync("SAMPLE.ASM", link);
+        mkdirSync(empty);
+        const found = problems().join("\n");
+        assert.match(found, /files\/LINK\.ASM is neither a file nor a folder/);
+        assert.match(found, /files\/EMPTY is a folder without files/);
+        assert.throws(() => cardFiles(files), /LINK\.ASM is neither a file nor a folder/);
+      } finally {
+        rmSync(link, { force: true });
+        rmSync(empty, { recursive: true, force: true });
+      }
+    });
     await t.test("missing recipe", () => {
       unlinkSync(path);
       assert.match(problems().join("\n"), /starter\.recipe\.json is missing/);
