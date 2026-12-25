@@ -15,7 +15,7 @@ const lines = fs => Buffer.from(fs.read("STARTUP.CMD")).toString("latin1").split
 
 // The tidy starter card (KD-527): one core on every boot volume, each
 // volume's own files beside it, and WORK empty.
-const CORE = ["STARTUP.CMD", "SHELL.COM", "VDP.SVC", "GLCD.SVC", "MON3.SVC", "TAS.COM", "TED.COM", "CMDR.COM",
+const CORE = ["STARTUP.CMD", "SHELL.COM", "HELP.COM", "VDP.SVC", "GLCD.SVC", "MON3.SVC", "TAS.COM", "TED.COM", "CMDR.COM",
   "LIVE.SVC", "LIVEED.SVC", "LIVEOV1.SVC", "LIVEOV2.SVC", "LIVEOV3.SVC", "LIVEOV4.SVC", "LIVEDBG.SVC",
   "LIVEIDX.SVC", "LIVEDSK.SVC", "LIVESAV.SVC", "LIVE.HLP", "LIVEX.COM"];
 const OWN = {
@@ -33,7 +33,7 @@ test("the page builds the pinned Tecos image: four volumes, one core with LIVE a
     const fs = volume(image, label);
     const files = fs.list({ user: 0 }).map(f => f.name).sort();
     assert.deepEqual(files, [...CORE, ...own].sort(), label + "'s files");
-    assert.deepEqual(lines(fs), ["SHELL.COM", "VDP.SVC", "GLCD.SVC"]);
+    assert.deepEqual(lines(fs), ["SHELL.COM", "VDP.SVC", "GLCD.SVC", "HELP /S"]);
   }
   assert.deepEqual(volume(image, "WORK").list(), []);
 });

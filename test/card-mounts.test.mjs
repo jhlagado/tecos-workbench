@@ -63,16 +63,16 @@ test("CD C:BASIC shows C: BASIC in the drives line and the volumes, and Power cy
 test("a reset with BASIC on A keeps BASIC and its own startup, whose VDP.SVC takes the console, and CD A:SYSTEM brings SYSTEM back", { timeout: 180_000 }, async (t) => {
   const { context, page, errors, id } = await start(t);
   // The LCD is Tecos's own console. A reset runs BASIC's own startup, not
-  // the one the page prepared on SYSTEM: SHELL.COM, VDP.SVC and GLCD.SVC.
+  // the one the page prepared on SYSTEM: SHELL.COM, VDP.SVC, GLCD.SVC and HELP /S.
   // On a board with both displays VDP.SVC takes the console from the LCD,
   // GLCD.SVC then gives way, and the page shows the VDP in the main spot.
-  // The startup is done when the shell prompt follows GLCD.SVC's echo there: a
+  // The startup is done when the shell prompt follows HELP /S's hint there: a
   // key typed before it is lost to the warm boot that ends the service's load.
   const startupDone = async (name) => {
     await page.waitForFunction(
       (n) => {
         const lines = globalThis.tecos.screen().filter((l) => l.trim());
-        return lines.at(-2)?.trimEnd() === `A:${n}>GLCD.SVC` && new RegExp(`^A:${n}>[ ?]*$`).test(lines.at(-1).trimEnd());
+        return lines.at(-2)?.trimEnd() === "Type HELP" && new RegExp(`^A:${n}>[ ?]*$`).test(lines.at(-1).trimEnd());
       },
       name,
       { timeout: 60_000 },
