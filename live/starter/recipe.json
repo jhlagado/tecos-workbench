@@ -1,7 +1,7 @@
 {
   "schema": "tecos-file-recipe-v1",
   "id": "starter",
-  "revision": "95",
+  "revision": "97",
   "name": "Tecos starter",
   "instruction": "Run LIVE HELLO from A:SYSTEM and watch the LCD. Rebuild older TBG files from source with TAS. LIVE GREET creates a project called GREET. In a new project, add lines at the end, each starting with a new label, such as TAIL: NOP. LIVE refuses other new lines with Edit not supported. If a program uses $ as an address, as in JP $, don't insert lines above it in LIVE: the saved program would use the wrong address with no error. Change the source with TED and rebuild it with TAS. F1 in LIVE opens its help. A: holds SYSTEM, the volume for the first chapters. CD ? lists the volumes; CD NAME puts one on the drive you are on and CD A:NAME on A: (CD A:ASM or CD A:BASIC), and CD A:SYSTEM brings this one back. Every A: volume has the shell, SHELL.COM, which STARTUP.CMD starts and EXIT leaves, TAS, TED, CMDR, LIVE, MON3.SVC, VDP.SVC and GLCD.SVC. The 20 x 4 LCD is the console until STARTUP.CMD loads a display: VDP.SVC where there is a VDP, else GLCD.SVC where there is a GLCD; CON LCD, CON GLCD and CON VDP change it. B: (WORK) is your work disk: type B:, copy an example and its includes there (COPY A:SAMPLE.ASM B:, then COPY A:DIGTONE.INC B:) and build and run it there; programs come from A:. C: and D: are spare drives: CD C:NAME or CD D:NAME puts a volume on one. At A:SYSTEM>, TAS SAMPLE then SAMPLE builds and runs a first program, and TED SAMPLE.ASM reads it. On ASM, TAS DEMO then DEMO shows the hardware (TED DEMO.ASM to read it), and TAS LIFE then LIFE runs Life in assembly. MON3.SVC loads the MON-3 service, and a .MN3 program then runs from any drive by its name. TAS SNAKE9 SNAKE9.MN3 then SNAKE9 plays Snake9 on the 8x8 matrix, and TAS HELLO3 HELLO3.MN3 then HELLO3 shows the LCD and digits. On BASIC, BASE TIMES opens the editor. Ctrl-R runs the listing. Ctrl-B saves and builds it and returns to the editor at any source error. Ctrl-Q quits. BASEC TIMES then TIMES builds and runs it from the shell. BASE CAVERNS opens the adventure. Press Ctrl-R to play. Keep BASE.COM on the same drive while BASE is running. BASEC CAVERNS then CAVERNS builds and plays the adventure (TYPE CAVERNS.TXT for instructions), and BASEC BOUNCE then BOUNCE a game on the VDP (tap W/A/S/D or the arrow keys, Q to quit; where VDP.SVC is not loaded, type VDP.SVC first). Pending block writes get priority at OS calls and key waits. Acknowledged data stays in RAM for retry if its card write fails. Follow the program’s normal Save workflow and resolve write errors; browser saving is separate. Power off (Power cycle on the page) gives the card's own drives again.",
   "profile": "tecos",
@@ -36,8 +36,8 @@
           "name": "STARTUP.CMD",
           "url": "files/STARTUP.CMD",
           "drive": "SYSTEM",
-          "bytes": 31,
-          "sha256": "018c14bb70b66d09c9ec09a56a19c0d64cbe55f1876e9407668831e24169632e"
+          "bytes": 40,
+          "sha256": "9f78ad5cf3b8b44ca23d7320e28de4df7c4ae1077a74187e7b2110670f384137"
         }
       ]
     },
@@ -52,6 +52,20 @@
           "drive": "SYSTEM",
           "bytes": 1981,
           "sha256": "3fce6a8db2493c6a987cfbc1df098f9a067b3df9046cc6b8b2bd8fb7d1b8cc13"
+        }
+      ]
+    },
+    {
+      "id": "system-help-com",
+      "name": "HELP.COM",
+      "description": "Shell quick help, paged on the active console",
+      "files": [
+        {
+          "name": "HELP.COM",
+          "url": "files/HELP.COM",
+          "drive": "SYSTEM",
+          "bytes": 262,
+          "sha256": "8981a90fb65ff2bbf2d8cc9dbf4a3566f36302bd92f2363c856382fe9abbc357"
         }
       ]
     },
@@ -120,8 +134,8 @@
           "name": "TED.COM",
           "url": "files/TED.COM",
           "drive": "SYSTEM",
-          "bytes": 13290,
-          "sha256": "211da4880363fa401fd873cbc60d41857cd330872f84078f0401a8c39d146aa6"
+          "bytes": 13353,
+          "sha256": "e5ef231a6b0798f37198b5ce9f563adb2a9252d7a4748a90cc18d7c03533d7cf"
         }
       ]
     },
@@ -372,8 +386,8 @@
           "name": "STARTUP.CMD",
           "url": "files/STARTUP.CMD",
           "drive": "ASM",
-          "bytes": 31,
-          "sha256": "018c14bb70b66d09c9ec09a56a19c0d64cbe55f1876e9407668831e24169632e"
+          "bytes": 40,
+          "sha256": "9f78ad5cf3b8b44ca23d7320e28de4df7c4ae1077a74187e7b2110670f384137"
         }
       ]
     },
@@ -388,6 +402,20 @@
           "drive": "ASM",
           "bytes": 1981,
           "sha256": "3fce6a8db2493c6a987cfbc1df098f9a067b3df9046cc6b8b2bd8fb7d1b8cc13"
+        }
+      ]
+    },
+    {
+      "id": "asm-help-com",
+      "name": "HELP.COM",
+      "description": "Shell quick help, paged on the active console",
+      "files": [
+        {
+          "name": "HELP.COM",
+          "url": "files/HELP.COM",
+          "drive": "ASM",
+          "bytes": 262,
+          "sha256": "8981a90fb65ff2bbf2d8cc9dbf4a3566f36302bd92f2363c856382fe9abbc357"
         }
       ]
     },
@@ -456,8 +484,8 @@
           "name": "TED.COM",
           "url": "files/TED.COM",
           "drive": "ASM",
-          "bytes": 13290,
-          "sha256": "211da4880363fa401fd873cbc60d41857cd330872f84078f0401a8c39d146aa6"
+          "bytes": 13353,
+          "sha256": "e5ef231a6b0798f37198b5ce9f563adb2a9252d7a4748a90cc18d7c03533d7cf"
         }
       ]
     },
@@ -764,8 +792,8 @@
           "name": "STARTUP.CMD",
           "url": "files/STARTUP.CMD",
           "drive": "BASIC",
-          "bytes": 31,
-          "sha256": "018c14bb70b66d09c9ec09a56a19c0d64cbe55f1876e9407668831e24169632e"
+          "bytes": 40,
+          "sha256": "9f78ad5cf3b8b44ca23d7320e28de4df7c4ae1077a74187e7b2110670f384137"
         }
       ]
     },
@@ -780,6 +808,20 @@
           "drive": "BASIC",
           "bytes": 1981,
           "sha256": "3fce6a8db2493c6a987cfbc1df098f9a067b3df9046cc6b8b2bd8fb7d1b8cc13"
+        }
+      ]
+    },
+    {
+      "id": "basic-help-com",
+      "name": "HELP.COM",
+      "description": "Shell quick help, paged on the active console",
+      "files": [
+        {
+          "name": "HELP.COM",
+          "url": "files/HELP.COM",
+          "drive": "BASIC",
+          "bytes": 262,
+          "sha256": "8981a90fb65ff2bbf2d8cc9dbf4a3566f36302bd92f2363c856382fe9abbc357"
         }
       ]
     },
@@ -848,8 +890,8 @@
           "name": "TED.COM",
           "url": "files/TED.COM",
           "drive": "BASIC",
-          "bytes": 13290,
-          "sha256": "211da4880363fa401fd873cbc60d41857cd330872f84078f0401a8c39d146aa6"
+          "bytes": 13353,
+          "sha256": "e5ef231a6b0798f37198b5ce9f563adb2a9252d7a4748a90cc18d7c03533d7cf"
         }
       ]
     },
@@ -1044,8 +1086,8 @@
           "name": "BASE.COM",
           "url": "files/BASE.COM",
           "drive": "BASIC",
-          "bytes": 24024,
-          "sha256": "b528459b63fb7f89d14525a65b28e74f5f15afa29d6d87b6e2d0c6b47a0c7c74"
+          "bytes": 24126,
+          "sha256": "af76d9a7562455b51f9c496f281be606b804d760cf0f642394a038a653bf8b76"
         }
       ]
     },
