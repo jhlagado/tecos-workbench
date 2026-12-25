@@ -158,7 +158,7 @@ export async function emulatorHarness(overrides = {}) {
     store: stubLibrary({}),
     createMachine: stubMachine,
     prepareCard: () => ({ changed: false, problem: null, note: null }),
-    starterRecipe: async () => null,
+    starterRecipe: async () => ({ volumes: [], components: [] }),
     starterCard: async () => null,
     setTimeout: (fn, ms) => setTimeout(fn, ms),
     clearTimeout: (id) => clearTimeout(id),

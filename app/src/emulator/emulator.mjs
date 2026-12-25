@@ -239,9 +239,21 @@ async function loadRom() {
   }
 }
 
+/** RECIPE with only the volumes the running card has, the ones a refresh can write to. */
+function forCard(recipe) {
+  const has = new Set(state.volumes.map((v) => v.label.toUpperCase()));
+  const lacks = new Set(recipe.volumes.map((v) => v.label).filter((label) => !has.has(label)));
+  return {
+    ...recipe,
+    volumes: recipe.volumes.filter((v) => !lacks.has(v.label)),
+    components: recipe.components.map((c) => ({ ...c, files: c.files.filter((f) => !lacks.has(f.drive)) })),
+  };
+}
+
 /**
- * The starter card this site serves, built once for each recipe, or null with
- * a note if it can't be had within STARTER_MS. Its recipe is fetched at every
+ * The starter card this site serves, with the volumes the running card has,
+ * built once for each recipe, or null with a note if it can't be had within
+ * STARTER_MS. It is null with no note if the two share no volume. Its recipe is fetched at every
  * power-on, so a page open across a release builds the new one. A build past
  * the deadline is abandoned: its downloads are aborted, and whatever it
  * finishes with is never kept or used.
@@ -257,9 +269,10 @@ async function currentStarter() {
     }, STARTER_MS);
   });
   const build = (async () => {
-    const recipe = await starterRecipe(abort.signal);
+    const recipe = forCard(await starterRecipe(abort.signal));
     const key = JSON.stringify(recipe);
-    return state.starter?.key === key ? state.starter : { key, card: await starterCard(recipe, abort.signal) };
+    if (state.starter?.key === key) return state.starter;
+    return { key, card: recipe.volumes.length ? await starterCard(recipe, abort.signal) : null };
   })();
   build.catch(() => {}); // A build that loses the race fails or finishes unheard.
   try {
