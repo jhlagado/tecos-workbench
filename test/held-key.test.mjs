@@ -355,8 +355,8 @@ for (const [name, board] of STARTING) test(`on the ${name} board, keys typed whi
   m.enqueueInput("DIR\r", "matrix");
   assert.deepEqual(fates(m, 200_000_000), ["read", "read", "read", "read"], "every key read by Tecos");
   listing(m, () => /A:ASM>DIR\r[\s\S]*\r\nA:ASM>$/.test(m.text()));
-  const shell = Math.ceil(a.read("SHELL.COM").length / 128) * 128;
-  assert.match(m.text(), new RegExp(`A:ASM>DIR\\r\\r\\n\\r\\nF0000\\.TXT {8}128\\r\\nSHELL\\.COM +${shell}\\r\\nVDP\\.SVC +896\\r\\n`), "DIR typed whole");
+  const size = (name) => Math.ceil(a.read(name).length / 128) * 128;
+  assert.match(m.text(), new RegExp(`A:ASM>DIR\\r\\r\\n\\r\\nF0000\\.TXT {8}128\\r\\nSHELL\\.COM +${size("SHELL.COM")}\\r\\nHELP\\.COM +${size("HELP.COM")}\\r\\nVDP\\.SVC +896\\r\\n`), "DIR typed whole");
   assert.match(m.text(), /\r\nF0059\.TXT {8}128\r\n/, "the whole listing");
 });
 
