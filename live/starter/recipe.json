@@ -1,9 +1,9 @@
 {
   "schema": "tecos-file-recipe-v1",
   "id": "starter",
-  "revision": "97",
+  "revision": "99",
   "name": "Tecos starter",
-  "instruction": "Run LIVE HELLO from A:SYSTEM and watch the LCD. Rebuild older TBG files from source with TAS. LIVE GREET creates a project called GREET. In a new project, add lines at the end, each starting with a new label, such as TAIL: NOP. LIVE refuses other new lines with Edit not supported. If a program uses $ as an address, as in JP $, don't insert lines above it in LIVE: the saved program would use the wrong address with no error. Change the source with TED and rebuild it with TAS. F1 in LIVE opens its help. A: holds SYSTEM, the volume for the first chapters. CD ? lists the volumes; CD NAME puts one on the drive you are on and CD A:NAME on A: (CD A:ASM or CD A:BASIC), and CD A:SYSTEM brings this one back. Every A: volume has the shell, SHELL.COM, which STARTUP.CMD starts and EXIT leaves, TAS, TED, CMDR, LIVE, MON3.SVC, VDP.SVC and GLCD.SVC. The 20 x 4 LCD is the console until STARTUP.CMD loads a display: VDP.SVC where there is a VDP, else GLCD.SVC where there is a GLCD; CON LCD, CON GLCD and CON VDP change it. B: (WORK) is your work disk: type B:, copy an example and its includes there (COPY A:SAMPLE.ASM B:, then COPY A:DIGTONE.INC B:) and build and run it there; programs come from A:. C: and D: are spare drives: CD C:NAME or CD D:NAME puts a volume on one. At A:SYSTEM>, TAS SAMPLE then SAMPLE builds and runs a first program, and TED SAMPLE.ASM reads it. On ASM, TAS DEMO then DEMO shows the hardware (TED DEMO.ASM to read it), and TAS LIFE then LIFE runs Life in assembly. MON3.SVC loads the MON-3 service, and a .MN3 program then runs from any drive by its name. TAS SNAKE9 SNAKE9.MN3 then SNAKE9 plays Snake9 on the 8x8 matrix, and TAS HELLO3 HELLO3.MN3 then HELLO3 shows the LCD and digits. On BASIC, BASE TIMES opens the editor. Ctrl-R runs the listing. Ctrl-B saves and builds it and returns to the editor at any source error. Ctrl-Q quits. BASEC TIMES then TIMES builds and runs it from the shell. BASE CAVERNS opens the adventure. Press Ctrl-R to play. Keep BASE.COM on the same drive while BASE is running. BASEC CAVERNS then CAVERNS builds and plays the adventure (TYPE CAVERNS.TXT for instructions), and BASEC BOUNCE then BOUNCE a game on the VDP (tap W/A/S/D or the arrow keys, Q to quit; where VDP.SVC is not loaded, type VDP.SVC first). Pending block writes get priority at OS calls and key waits. Acknowledged data stays in RAM for retry if its card write fails. Follow the program’s normal Save workflow and resolve write errors; browser saving is separate. Power off (Power cycle on the page) gives the card's own drives again.",
+  "instruction": "Run LIVE HELLO from A:SYSTEM and watch the LCD. Rebuild older TBG files from source with TAS. LIVE GREET creates a project called GREET. In a new project, add lines at the end, each starting with a new label, such as TAIL: NOP. LIVE refuses other new lines with Edit not supported. If a program uses $ as an address, as in JP $, don't insert lines above it in LIVE: the saved program would use the wrong address with no error. Change the source with TED and rebuild it with TAS. F1 in LIVE opens its help. A: holds SYSTEM, the volume for the first chapters. CD ? lists the volumes; CD NAME puts one on the drive you are on and CD A:NAME on A: (CD A:ASM or CD A:BASIC), and CD A:SYSTEM brings this one back. Every A: volume has the shell, SHELL.COM, which STARTUP.CMD starts and EXIT leaves, TAS, TED, CMDR, LIVE, MON3.SVC, VDP.SVC and GLCD.SVC. The 20 x 4 LCD is the console until STARTUP.CMD loads a display: VDP.SVC where there is a VDP, else GLCD.SVC where there is a GLCD; CON LCD, CON GLCD and CON VDP change it. B: (WORK) is your work disk: type B:, copy an example and its includes there (COPY A:SAMPLE.ASM B:, then COPY A:DIGTONE.INC B:) and build and run it there; programs come from A:. C: and D: are spare drives: CD C:NAME or CD D:NAME puts a volume on one. The CMDR, TED and TAS volumes hold the source of those three programs. Type CD C:CMDR, then C:, to go to one. A:TED TC.ASM edits a file, BUILD makes CMDR.COM on that volume, with its debug record TC.TBG, and CMDR runs it. A build takes one and a half to two and a quarter minutes. Start the editor there as A:TED: a TED built on the volume and started by its name can't build there, and F9 ends with build did not finish. The copy on A: stays as it was. A power cycle takes the volume off C:, with its files kept. A card saved earlier has no CMDR, TED or TAS volume: a new starter card has them. At A:SYSTEM>, TAS SAMPLE then SAMPLE builds and runs a first program, and TED SAMPLE.ASM reads it. On ASM, TAS DEMO then DEMO shows the hardware (TED DEMO.ASM to read it), and TAS LIFE then LIFE runs Life in assembly. MON3.SVC loads the MON-3 service, and a .MN3 program then runs from any drive by its name. TAS SNAKE9 SNAKE9.MN3 then SNAKE9 plays Snake9 on the 8x8 matrix, and TAS HELLO3 HELLO3.MN3 then HELLO3 shows the LCD and digits. On BASIC, BASE TIMES opens the editor. Ctrl-R runs the listing. Ctrl-B saves and builds it and returns to the editor at any source error. Ctrl-Q quits. BASEC TIMES then TIMES builds and runs it from the shell. BASE CAVERNS opens the adventure. Press Ctrl-R to play. Keep BASE.COM on the same drive while BASE is running. BASEC CAVERNS then CAVERNS builds and plays the adventure (TYPE CAVERNS.TXT for instructions), and BASEC BOUNCE then BOUNCE a game on the VDP (tap W/A/S/D or the arrow keys, Q to quit; where VDP.SVC is not loaded, type VDP.SVC first). Pending block writes get priority at OS calls and key waits. Acknowledged data stays in RAM for retry if its card write fails. Follow the program’s normal Save workflow and resolve write errors; browser saving is separate. Power off (Power cycle on the page) gives the card's own drives again.",
   "profile": "tecos",
   "drives": 4,
   "volumes": [
@@ -24,6 +24,18 @@
     {
       "geometry": "G2M",
       "label": "BASIC"
+    },
+    {
+      "geometry": "G1M",
+      "label": "CMDR"
+    },
+    {
+      "geometry": "G1M",
+      "label": "TED"
+    },
+    {
+      "geometry": "G1M",
+      "label": "TAS"
     }
   ],
   "components": [
@@ -64,8 +76,8 @@
           "name": "HELP.COM",
           "url": "files/HELP.COM",
           "drive": "SYSTEM",
-          "bytes": 262,
-          "sha256": "8981a90fb65ff2bbf2d8cc9dbf4a3566f36302bd92f2363c856382fe9abbc357"
+          "bytes": 342,
+          "sha256": "5a2792e255db18d5f50bbff66f60d814f0fb01a71fb076c8f04bb4c22c8481d2"
         }
       ]
     },
@@ -134,8 +146,8 @@
           "name": "TED.COM",
           "url": "files/TED.COM",
           "drive": "SYSTEM",
-          "bytes": 13353,
-          "sha256": "e5ef231a6b0798f37198b5ce9f563adb2a9252d7a4748a90cc18d7c03533d7cf"
+          "bytes": 13364,
+          "sha256": "625c34414831af50c914ce9c702704abb51117705289354c8fc206f44565ec66"
         }
       ]
     },
@@ -414,8 +426,8 @@
           "name": "HELP.COM",
           "url": "files/HELP.COM",
           "drive": "ASM",
-          "bytes": 262,
-          "sha256": "8981a90fb65ff2bbf2d8cc9dbf4a3566f36302bd92f2363c856382fe9abbc357"
+          "bytes": 342,
+          "sha256": "5a2792e255db18d5f50bbff66f60d814f0fb01a71fb076c8f04bb4c22c8481d2"
         }
       ]
     },
@@ -484,8 +496,8 @@
           "name": "TED.COM",
           "url": "files/TED.COM",
           "drive": "ASM",
-          "bytes": 13353,
-          "sha256": "e5ef231a6b0798f37198b5ce9f563adb2a9252d7a4748a90cc18d7c03533d7cf"
+          "bytes": 13364,
+          "sha256": "625c34414831af50c914ce9c702704abb51117705289354c8fc206f44565ec66"
         }
       ]
     },
@@ -820,8 +832,8 @@
           "name": "HELP.COM",
           "url": "files/HELP.COM",
           "drive": "BASIC",
-          "bytes": 262,
-          "sha256": "8981a90fb65ff2bbf2d8cc9dbf4a3566f36302bd92f2363c856382fe9abbc357"
+          "bytes": 342,
+          "sha256": "5a2792e255db18d5f50bbff66f60d814f0fb01a71fb076c8f04bb4c22c8481d2"
         }
       ]
     },
@@ -890,8 +902,8 @@
           "name": "TED.COM",
           "url": "files/TED.COM",
           "drive": "BASIC",
-          "bytes": 13353,
-          "sha256": "e5ef231a6b0798f37198b5ce9f563adb2a9252d7a4748a90cc18d7c03533d7cf"
+          "bytes": 13364,
+          "sha256": "625c34414831af50c914ce9c702704abb51117705289354c8fc206f44565ec66"
         }
       ]
     },
@@ -1186,6 +1198,1098 @@
           "drive": "BASIC",
           "bytes": 4766,
           "sha256": "c3e7f990900e5850c449eca6fccf9e5aa3704924e0d86833fb7d6a6da7b18e85"
+        }
+      ]
+    },
+    {
+      "id": "cmdr-tc-asm",
+      "name": "TC.ASM",
+      "description": "CMDR's source",
+      "files": [
+        {
+          "name": "TC.ASM",
+          "url": "files/CMDR/TC.ASM",
+          "drive": "CMDR",
+          "bytes": 25496,
+          "sha256": "79bbdebf93cdefe107bf9d70cec591c123cfd50d07ddf3092b57ff57738a51b5"
+        }
+      ]
+    },
+    {
+      "id": "cmdr-tcclip-asm",
+      "name": "TCCLIP.ASM",
+      "description": "CMDR's source",
+      "files": [
+        {
+          "name": "TCCLIP.ASM",
+          "url": "files/CMDR/TCCLIP.ASM",
+          "drive": "CMDR",
+          "bytes": 7562,
+          "sha256": "cb87b84f2f4cfd77b3d6c2044ada1016d2557482dc880ac5917e2ffa8304db9d"
+        }
+      ]
+    },
+    {
+      "id": "cmdr-tccopy-asm",
+      "name": "TCCOPY.ASM",
+      "description": "CMDR's source",
+      "files": [
+        {
+          "name": "TCCOPY.ASM",
+          "url": "files/CMDR/TCCOPY.ASM",
+          "drive": "CMDR",
+          "bytes": 18172,
+          "sha256": "bff696c5b50dfee5383954ec6dd3360d98f43b4c75efebccd0789da00c30a8fd"
+        }
+      ]
+    },
+    {
+      "id": "cmdr-tced-inc",
+      "name": "TCED.INC",
+      "description": "CMDR's source",
+      "files": [
+        {
+          "name": "TCED.INC",
+          "url": "files/CMDR/TCED.INC",
+          "drive": "CMDR",
+          "bytes": 18547,
+          "sha256": "b73d12fda7ea0325d5ed13bac31eef7bb05910b8486bd37673576cb1b6423810"
+        }
+      ]
+    },
+    {
+      "id": "cmdr-tcfind-asm",
+      "name": "TCFIND.ASM",
+      "description": "CMDR's source",
+      "files": [
+        {
+          "name": "TCFIND.ASM",
+          "url": "files/CMDR/TCFIND.ASM",
+          "drive": "CMDR",
+          "bytes": 3991,
+          "sha256": "98a059fd0d27ceeccd8531c78f81f696982c6653399db1693b4aeef030fd00f2"
+        }
+      ]
+    },
+    {
+      "id": "cmdr-tchelp-asm",
+      "name": "TCHELP.ASM",
+      "description": "CMDR's source",
+      "files": [
+        {
+          "name": "TCHELP.ASM",
+          "url": "files/CMDR/TCHELP.ASM",
+          "drive": "CMDR",
+          "bytes": 3978,
+          "sha256": "e75717bd40fd6d7530651561358ff52653065071a3a171850c9d0e6a3077c20f"
+        }
+      ]
+    },
+    {
+      "id": "cmdr-tcinfo-asm",
+      "name": "TCINFO.ASM",
+      "description": "CMDR's source",
+      "files": [
+        {
+          "name": "TCINFO.ASM",
+          "url": "files/CMDR/TCINFO.ASM",
+          "drive": "CMDR",
+          "bytes": 2429,
+          "sha256": "2845ab40e661997064c13eb9138d6cdf2240d784b78b82d2c04a53a9e0c37772"
+        }
+      ]
+    },
+    {
+      "id": "cmdr-tckey-asm",
+      "name": "TCKEY.ASM",
+      "description": "CMDR's source",
+      "files": [
+        {
+          "name": "TCKEY.ASM",
+          "url": "files/CMDR/TCKEY.ASM",
+          "drive": "CMDR",
+          "bytes": 2680,
+          "sha256": "20cf22d0d445808b9b3135ca7b1b3342d1c693b2e22936477b1241da7627b78c"
+        }
+      ]
+    },
+    {
+      "id": "cmdr-tcload-asm",
+      "name": "TCLOAD.ASM",
+      "description": "CMDR's source",
+      "files": [
+        {
+          "name": "TCLOAD.ASM",
+          "url": "files/CMDR/TCLOAD.ASM",
+          "drive": "CMDR",
+          "bytes": 8917,
+          "sha256": "a287388ead96a430af7a14a1f349cdc81a9406f3267ab4913cf6cf48b1680d37"
+        }
+      ]
+    },
+    {
+      "id": "cmdr-tcnew-asm",
+      "name": "TCNEW.ASM",
+      "description": "CMDR's source",
+      "files": [
+        {
+          "name": "TCNEW.ASM",
+          "url": "files/CMDR/TCNEW.ASM",
+          "drive": "CMDR",
+          "bytes": 5720,
+          "sha256": "954ed73b39417033c83224b872f1f6dcc16766bd7599bcbe7d55cdf49658ca20"
+        }
+      ]
+    },
+    {
+      "id": "cmdr-tcops-asm",
+      "name": "TCOPS.ASM",
+      "description": "CMDR's source",
+      "files": [
+        {
+          "name": "TCOPS.ASM",
+          "url": "files/CMDR/TCOPS.ASM",
+          "drive": "CMDR",
+          "bytes": 11175,
+          "sha256": "bea89a3c2b253d5b6b25709e7688b79ea2a2967c855b065a0646bdfda4a07e46"
+        }
+      ]
+    },
+    {
+      "id": "cmdr-tcrst-asm",
+      "name": "TCRST.ASM",
+      "description": "CMDR's source",
+      "files": [
+        {
+          "name": "TCRST.ASM",
+          "url": "files/CMDR/TCRST.ASM",
+          "drive": "CMDR",
+          "bytes": 1212,
+          "sha256": "7af5db7825d61528041c4ccb097a4c05af9f569bb680286ae0eee773b3d5cf92"
+        }
+      ]
+    },
+    {
+      "id": "cmdr-tcrun-asm",
+      "name": "TCRUN.ASM",
+      "description": "CMDR's source",
+      "files": [
+        {
+          "name": "TCRUN.ASM",
+          "url": "files/CMDR/TCRUN.ASM",
+          "drive": "CMDR",
+          "bytes": 7265,
+          "sha256": "d8fba77daf8719c2b40c9a5a0da52ff1df418062348281581d46cc159ed659c3"
+        }
+      ]
+    },
+    {
+      "id": "cmdr-tcsave-asm",
+      "name": "TCSAVE.ASM",
+      "description": "CMDR's source",
+      "files": [
+        {
+          "name": "TCSAVE.ASM",
+          "url": "files/CMDR/TCSAVE.ASM",
+          "drive": "CMDR",
+          "bytes": 11382,
+          "sha256": "c643e177077bb1aad9085c40cb994b0a141a83b8e32c0979cbb0a9a3bf883ed4"
+        }
+      ]
+    },
+    {
+      "id": "cmdr-tcscr-asm",
+      "name": "TCSCR.ASM",
+      "description": "CMDR's source",
+      "files": [
+        {
+          "name": "TCSCR.ASM",
+          "url": "files/CMDR/TCSCR.ASM",
+          "drive": "CMDR",
+          "bytes": 5484,
+          "sha256": "8a8b3c7ced7aee23ffc72d4baa6cb443b35266dcc232d2150c9975b2371ece0e"
+        }
+      ]
+    },
+    {
+      "id": "cmdr-tcsel-asm",
+      "name": "TCSEL.ASM",
+      "description": "CMDR's source",
+      "files": [
+        {
+          "name": "TCSEL.ASM",
+          "url": "files/CMDR/TCSEL.ASM",
+          "drive": "CMDR",
+          "bytes": 1626,
+          "sha256": "6655ceb3975da360599253734778ab2b5c555eb1065e547b100cdb222bdd24c0"
+        }
+      ]
+    },
+    {
+      "id": "cmdr-tctall-asm",
+      "name": "TCTALL.ASM",
+      "description": "CMDR's source",
+      "files": [
+        {
+          "name": "TCTALL.ASM",
+          "url": "files/CMDR/TCTALL.ASM",
+          "drive": "CMDR",
+          "bytes": 10567,
+          "sha256": "e421893e9ac49ecd9b753eeaa12098d2d41f3d85bdf51027169436be8c97bda7"
+        }
+      ]
+    },
+    {
+      "id": "cmdr-tcvol-asm",
+      "name": "TCVOL.ASM",
+      "description": "CMDR's source",
+      "files": [
+        {
+          "name": "TCVOL.ASM",
+          "url": "files/CMDR/TCVOL.ASM",
+          "drive": "CMDR",
+          "bytes": 7969,
+          "sha256": "60e5df6216222867daaa398e4bb4ec2bd45951be192389fe3a86774d944250ad"
+        }
+      ]
+    },
+    {
+      "id": "cmdr-tcws-inc",
+      "name": "TCWS.INC",
+      "description": "CMDR's source",
+      "files": [
+        {
+          "name": "TCWS.INC",
+          "url": "files/CMDR/TCWS.INC",
+          "drive": "CMDR",
+          "bytes": 5286,
+          "sha256": "c03bd330e7b11a7e7c4a4e794ea12efe966f7e9e857963aa50a90ce9c4da3012"
+        }
+      ]
+    },
+    {
+      "id": "cmdr-abi-inc",
+      "name": "ABI.INC",
+      "description": "CMDR's source",
+      "files": [
+        {
+          "name": "ABI.INC",
+          "url": "files/CMDR/ABI.INC",
+          "drive": "CMDR",
+          "bytes": 15530,
+          "sha256": "0af58ff397550a30abbeace70854f773a333196b7cbd57c705537a5a61f21ea5"
+        }
+      ]
+    },
+    {
+      "id": "cmdr-build-cmd",
+      "name": "BUILD.CMD",
+      "description": "BUILD on this volume makes CMDR.COM from its source",
+      "files": [
+        {
+          "name": "BUILD.CMD",
+          "url": "files/CMDR/BUILD.CMD",
+          "drive": "CMDR",
+          "bytes": 260,
+          "sha256": "23d0e79f3de24e735e8876d19ed1b03ab1292a773030686bcf81552f90256d40"
+        }
+      ]
+    },
+    {
+      "id": "ted-abi-inc",
+      "name": "ABI.INC",
+      "description": "TED's source",
+      "files": [
+        {
+          "name": "ABI.INC",
+          "url": "files/TED/ABI.INC",
+          "drive": "TED",
+          "bytes": 5134,
+          "sha256": "c355953668e67e680e3e6559d5443c5edf2ae9ae86b5778bb976dbbbb8c3a624"
+        }
+      ]
+    },
+    {
+      "id": "ted-bdos-asm",
+      "name": "BDOS.ASM",
+      "description": "TED's source",
+      "files": [
+        {
+          "name": "BDOS.ASM",
+          "url": "files/TED/BDOS.ASM",
+          "drive": "TED",
+          "bytes": 1105,
+          "sha256": "30b827d0f9ecc9631c3331d904fb213090bf1f4a1bf720a067644477ba4f38e6"
+        }
+      ]
+    },
+    {
+      "id": "ted-buffer-asm",
+      "name": "BUFFER.ASM",
+      "description": "TED's source",
+      "files": [
+        {
+          "name": "BUFFER.ASM",
+          "url": "files/TED/BUFFER.ASM",
+          "drive": "TED",
+          "bytes": 2948,
+          "sha256": "868c7d76631b57e1292270929e0b1e2cff09281e361ecaade5c750b45f4151af"
+        }
+      ]
+    },
+    {
+      "id": "ted-command-asm",
+      "name": "COMMAND.ASM",
+      "description": "TED's source",
+      "files": [
+        {
+          "name": "COMMAND.ASM",
+          "url": "files/TED/COMMAND.ASM",
+          "drive": "TED",
+          "bytes": 4658,
+          "sha256": "e350b01d023a4e378b2d9cbcf6cf814d949f214d5ccc37d7906108b1559c6ad9"
+        }
+      ]
+    },
+    {
+      "id": "ted-data-asm",
+      "name": "DATA.ASM",
+      "description": "TED's source",
+      "files": [
+        {
+          "name": "DATA.ASM",
+          "url": "files/TED/DATA.ASM",
+          "drive": "TED",
+          "bytes": 4910,
+          "sha256": "626b80fc4aca4f619815bb113bea76e575fd62f108147f5bb407abfe738375f0"
+        }
+      ]
+    },
+    {
+      "id": "ted-edits-asm",
+      "name": "EDITS.ASM",
+      "description": "TED's source",
+      "files": [
+        {
+          "name": "EDITS.ASM",
+          "url": "files/TED/EDITS.ASM",
+          "drive": "TED",
+          "bytes": 8707,
+          "sha256": "02bb2c99a3549d233407695dbcdbd7ebb71d9e4eaae59113a45cf64261d78f18"
+        }
+      ]
+    },
+    {
+      "id": "ted-layout-asm",
+      "name": "LAYOUT.ASM",
+      "description": "TED's source",
+      "files": [
+        {
+          "name": "LAYOUT.ASM",
+          "url": "files/TED/LAYOUT.ASM",
+          "drive": "TED",
+          "bytes": 21904,
+          "sha256": "73dd2769fdb96f2f98692b9c2303db89e29c787dd9a98b1e22d908ffbcce6b67"
+        }
+      ]
+    },
+    {
+      "id": "ted-load-asm",
+      "name": "LOAD.ASM",
+      "description": "TED's source",
+      "files": [
+        {
+          "name": "LOAD.ASM",
+          "url": "files/TED/LOAD.ASM",
+          "drive": "TED",
+          "bytes": 7233,
+          "sha256": "0829d3d38d076e42bd2f1690938ca2b2057775be20e99c509dbd0bd2dbef59e5"
+        }
+      ]
+    },
+    {
+      "id": "ted-main-asm",
+      "name": "MAIN.ASM",
+      "description": "TED's source",
+      "files": [
+        {
+          "name": "MAIN.ASM",
+          "url": "files/TED/MAIN.ASM",
+          "drive": "TED",
+          "bytes": 7615,
+          "sha256": "1594889d23b28fcfa28d038e680dbf16aaa5ba44df76ff74e8c1912794d162f4"
+        }
+      ]
+    },
+    {
+      "id": "ted-memory-asm",
+      "name": "MEMORY.ASM",
+      "description": "TED's source",
+      "files": [
+        {
+          "name": "MEMORY.ASM",
+          "url": "files/TED/MEMORY.ASM",
+          "drive": "TED",
+          "bytes": 4124,
+          "sha256": "7ded51826be1f1fba242119203d68e9d63d91ec057ec7206c87814c58194d2c6"
+        }
+      ]
+    },
+    {
+      "id": "ted-navigate-asm",
+      "name": "NAVIGATE.ASM",
+      "description": "TED's source",
+      "files": [
+        {
+          "name": "NAVIGATE.ASM",
+          "url": "files/TED/NAVIGATE.ASM",
+          "drive": "TED",
+          "bytes": 7630,
+          "sha256": "0c5fefae0b66d7da32f5abe9a786b25d733a1c267e067498a059c492092e540e"
+        }
+      ]
+    },
+    {
+      "id": "ted-pdoc-asm",
+      "name": "PDOC.ASM",
+      "description": "TED's source",
+      "files": [
+        {
+          "name": "PDOC.ASM",
+          "url": "files/TED/PDOC.ASM",
+          "drive": "TED",
+          "bytes": 20690,
+          "sha256": "6850c048fe177002d5a79893d784bff7061045a56cb45a81a6a1a96f913f1d95"
+        }
+      ]
+    },
+    {
+      "id": "ted-prjbuild-asm",
+      "name": "PRJBUILD.ASM",
+      "description": "TED's source",
+      "files": [
+        {
+          "name": "PRJBUILD.ASM",
+          "url": "files/TED/PRJBUILD.ASM",
+          "drive": "TED",
+          "bytes": 15544,
+          "sha256": "7ac7c2f562550e55ba0e2882dc82a5c392b6bc85e46709c92cdd17ec75fa3c97"
+        }
+      ]
+    },
+    {
+      "id": "ted-prjfiles-asm",
+      "name": "PRJFILES.ASM",
+      "description": "TED's source",
+      "files": [
+        {
+          "name": "PRJFILES.ASM",
+          "url": "files/TED/PRJFILES.ASM",
+          "drive": "TED",
+          "bytes": 13813,
+          "sha256": "87a97130b73bd044dc87fea1dabf84e21680652a026797089f519f512fc88f99"
+        }
+      ]
+    },
+    {
+      "id": "ted-project-asm",
+      "name": "PROJECT.ASM",
+      "description": "TED's source",
+      "files": [
+        {
+          "name": "PROJECT.ASM",
+          "url": "files/TED/PROJECT.ASM",
+          "drive": "TED",
+          "bytes": 114,
+          "sha256": "fded3f97fece24c3574d4a65878577dcd4b8c83af5ecc9e661bfb7969ee38ae6"
+        }
+      ]
+    },
+    {
+      "id": "ted-prologue-asm",
+      "name": "PROLOGUE.ASM",
+      "description": "TED's source",
+      "files": [
+        {
+          "name": "PROLOGUE.ASM",
+          "url": "files/TED/PROLOGUE.ASM",
+          "drive": "TED",
+          "bytes": 498,
+          "sha256": "22577b289c2b749eb917cc5034e82251e5dc9c69c1898ce48c8487374b467bd0"
+        }
+      ]
+    },
+    {
+      "id": "ted-ram-asm",
+      "name": "RAM.ASM",
+      "description": "TED's source",
+      "files": [
+        {
+          "name": "RAM.ASM",
+          "url": "files/TED/RAM.ASM",
+          "drive": "TED",
+          "bytes": 12524,
+          "sha256": "ce2e67f1c3ca8870dabf9e256e5aa080f4a38b0558d2f71ef7d5606f0946a0df"
+        }
+      ]
+    },
+    {
+      "id": "ted-replace-asm",
+      "name": "REPLACE.ASM",
+      "description": "TED's source",
+      "files": [
+        {
+          "name": "REPLACE.ASM",
+          "url": "files/TED/REPLACE.ASM",
+          "drive": "TED",
+          "bytes": 1368,
+          "sha256": "8d5444be1e660d7366401671792b107c9b2fc2f949f7663685315bbe789e6435"
+        }
+      ]
+    },
+    {
+      "id": "ted-rowmove-asm",
+      "name": "ROWMOVE.ASM",
+      "description": "TED's source",
+      "files": [
+        {
+          "name": "ROWMOVE.ASM",
+          "url": "files/TED/ROWMOVE.ASM",
+          "drive": "TED",
+          "bytes": 5893,
+          "sha256": "8a8d0fc8085a2f69270ff05309a44f1979b8f54447dbbf77269a6ce33c1f4ce2"
+        }
+      ]
+    },
+    {
+      "id": "ted-save-asm",
+      "name": "SAVE.ASM",
+      "description": "TED's source",
+      "files": [
+        {
+          "name": "SAVE.ASM",
+          "url": "files/TED/SAVE.ASM",
+          "drive": "TED",
+          "bytes": 6146,
+          "sha256": "1abfe4261fb961daccf14a2e83a2e75eba9c6aaba84c1f11a03ce2704c7ec76c"
+        }
+      ]
+    },
+    {
+      "id": "ted-screen-asm",
+      "name": "SCREEN.ASM",
+      "description": "TED's source",
+      "files": [
+        {
+          "name": "SCREEN.ASM",
+          "url": "files/TED/SCREEN.ASM",
+          "drive": "TED",
+          "bytes": 17942,
+          "sha256": "792d9fe38c75db7ded9c9cd258e62d3dc1ea43d56a754e77ab1ef25152c21e76"
+        }
+      ]
+    },
+    {
+      "id": "ted-search-asm",
+      "name": "SEARCH.ASM",
+      "description": "TED's source",
+      "files": [
+        {
+          "name": "SEARCH.ASM",
+          "url": "files/TED/SEARCH.ASM",
+          "drive": "TED",
+          "bytes": 7346,
+          "sha256": "9a0fdaf30ceafa3361905f520b6125e60cf70b879be95ede3761822476dc3dbe"
+        }
+      ]
+    },
+    {
+      "id": "ted-sel-asm",
+      "name": "SEL.ASM",
+      "description": "TED's source",
+      "files": [
+        {
+          "name": "SEL.ASM",
+          "url": "files/TED/SEL.ASM",
+          "drive": "TED",
+          "bytes": 8844,
+          "sha256": "037b78b87a52dc02637f1a2d9b437ffbe3414cc575ba789c02f7e93ddf69e47c"
+        }
+      ]
+    },
+    {
+      "id": "ted-session-asm",
+      "name": "SESSION.ASM",
+      "description": "TED's source",
+      "files": [
+        {
+          "name": "SESSION.ASM",
+          "url": "files/TED/SESSION.ASM",
+          "drive": "TED",
+          "bytes": 1322,
+          "sha256": "cec0705f134c994316bf2f869cadcf3684bbd657edd33f9f74b7a8b905ccbc71"
+        }
+      ]
+    },
+    {
+      "id": "ted-start-asm",
+      "name": "START.ASM",
+      "description": "TED's source",
+      "files": [
+        {
+          "name": "START.ASM",
+          "url": "files/TED/START.ASM",
+          "drive": "TED",
+          "bytes": 17100,
+          "sha256": "f06f872f3ebd7051610e79f1be8527435a1aa72f7939cab9d0f7fa715fd2e4ea"
+        }
+      ]
+    },
+    {
+      "id": "ted-startplc-asm",
+      "name": "STARTPLC.ASM",
+      "description": "TED's source",
+      "files": [
+        {
+          "name": "STARTPLC.ASM",
+          "url": "files/TED/STARTPLC.ASM",
+          "drive": "TED",
+          "bytes": 11157,
+          "sha256": "846038741c62c7c94a028f1ca6bc88a9e3756926cde8fccf5572de1952a3b6c0"
+        }
+      ]
+    },
+    {
+      "id": "ted-startprj-asm",
+      "name": "STARTPRJ.ASM",
+      "description": "TED's source",
+      "files": [
+        {
+          "name": "STARTPRJ.ASM",
+          "url": "files/TED/STARTPRJ.ASM",
+          "drive": "TED",
+          "bytes": 5651,
+          "sha256": "0a0fc49e866c413a6cfe7a34b25ace8b5fb4ce2fcb41420c8e6117d0dbe45015"
+        }
+      ]
+    },
+    {
+      "id": "ted-startses-asm",
+      "name": "STARTSES.ASM",
+      "description": "TED's source",
+      "files": [
+        {
+          "name": "STARTSES.ASM",
+          "url": "files/TED/STARTSES.ASM",
+          "drive": "TED",
+          "bytes": 6854,
+          "sha256": "b6608c0b3fd7d4facc2f8c8b8dd260045a52ae3c4adcc5fa34a37bd07eb5c98c"
+        }
+      ]
+    },
+    {
+      "id": "ted-ted-asm",
+      "name": "TED.ASM",
+      "description": "TED's source",
+      "files": [
+        {
+          "name": "TED.ASM",
+          "url": "files/TED/TED.ASM",
+          "drive": "TED",
+          "bytes": 922,
+          "sha256": "8b5b16556bab8d38d7283c42be8a5cc6ccb3341e4fab9f33a870c4127cb08bb8"
+        }
+      ]
+    },
+    {
+      "id": "ted-terminal-asm",
+      "name": "TERMINAL.ASM",
+      "description": "TED's source",
+      "files": [
+        {
+          "name": "TERMINAL.ASM",
+          "url": "files/TED/TERMINAL.ASM",
+          "drive": "TED",
+          "bytes": 18563,
+          "sha256": "a7f29d6dd5ca1c4b58bb44d8194de412262092853ce6fe4c00f1b28aa19a9227"
+        }
+      ]
+    },
+    {
+      "id": "ted-build-cmd",
+      "name": "BUILD.CMD",
+      "description": "BUILD on this volume makes TED.COM from its source",
+      "files": [
+        {
+          "name": "BUILD.CMD",
+          "url": "files/TED/BUILD.CMD",
+          "drive": "TED",
+          "bytes": 258,
+          "sha256": "f96fc520701b24759b589814e72fa935150bacff87dc79ef18782325bb74dbdd"
+        }
+      ]
+    },
+    {
+      "id": "tas-arith-asm",
+      "name": "ARITH.ASM",
+      "description": "TAS's source",
+      "files": [
+        {
+          "name": "ARITH.ASM",
+          "url": "files/TAS/ARITH.ASM",
+          "drive": "TAS",
+          "bytes": 10193,
+          "sha256": "04360407a3f5c5f572b8482b2084054af582c1c4c63e5dfb0cc1071632dc3a8f"
+        }
+      ]
+    },
+    {
+      "id": "tas-cond-asm",
+      "name": "COND.ASM",
+      "description": "TAS's source",
+      "files": [
+        {
+          "name": "COND.ASM",
+          "url": "files/TAS/COND.ASM",
+          "drive": "TAS",
+          "bytes": 7178,
+          "sha256": "7cb230a5f9be7ac5db1f2f4e17079a132cfc211131cfb282ea05e455b5da8151"
+        }
+      ]
+    },
+    {
+      "id": "tas-data-asm",
+      "name": "DATA.ASM",
+      "description": "TAS's source",
+      "files": [
+        {
+          "name": "DATA.ASM",
+          "url": "files/TAS/DATA.ASM",
+          "drive": "TAS",
+          "bytes": 9120,
+          "sha256": "9ead91faaf37327e046756afce9781d5c13a88523789cde6201ee639be53feb4"
+        }
+      ]
+    },
+    {
+      "id": "tas-debug-asm",
+      "name": "DEBUG.ASM",
+      "description": "TAS's source",
+      "files": [
+        {
+          "name": "DEBUG.ASM",
+          "url": "files/TAS/DEBUG.ASM",
+          "drive": "TAS",
+          "bytes": 7324,
+          "sha256": "7c81cf76490abd3742301a8f76263a9ea709b34797747559df72e408907c2eb8"
+        }
+      ]
+    },
+    {
+      "id": "tas-dirs-asm",
+      "name": "DIRS.ASM",
+      "description": "TAS's source",
+      "files": [
+        {
+          "name": "DIRS.ASM",
+          "url": "files/TAS/DIRS.ASM",
+          "drive": "TAS",
+          "bytes": 8480,
+          "sha256": "bf585f1b2153fc0731384ec394daaee53f6927998c3e66f998f649cfc1b424da"
+        }
+      ]
+    },
+    {
+      "id": "tas-drv-asm",
+      "name": "DRV.ASM",
+      "description": "TAS's source",
+      "files": [
+        {
+          "name": "DRV.ASM",
+          "url": "files/TAS/DRV.ASM",
+          "drive": "TAS",
+          "bytes": 7484,
+          "sha256": "a0e0cff612797ead17fa3c2a0c388df5efabb1b946ca9afb7d7b3d8f2fc38498"
+        }
+      ]
+    },
+    {
+      "id": "tas-encode-asm",
+      "name": "ENCODE.ASM",
+      "description": "TAS's source",
+      "files": [
+        {
+          "name": "ENCODE.ASM",
+          "url": "files/TAS/ENCODE.ASM",
+          "drive": "TAS",
+          "bytes": 16484,
+          "sha256": "2c8642967a497b6ade2c4f299de6e7dadba7260c41d076a16798d291d16bc277"
+        }
+      ]
+    },
+    {
+      "id": "tas-equs-asm",
+      "name": "EQUS.ASM",
+      "description": "TAS's source",
+      "files": [
+        {
+          "name": "EQUS.ASM",
+          "url": "files/TAS/EQUS.ASM",
+          "drive": "TAS",
+          "bytes": 8177,
+          "sha256": "7c7c24f1e6939aecacc2add18642ca9513722e72bcd03402acd2514aecf002ff"
+        }
+      ]
+    },
+    {
+      "id": "tas-err-asm",
+      "name": "ERR.ASM",
+      "description": "TAS's source",
+      "files": [
+        {
+          "name": "ERR.ASM",
+          "url": "files/TAS/ERR.ASM",
+          "drive": "TAS",
+          "bytes": 7724,
+          "sha256": "5453abff5cedf20450919668e9927125a860078e32cc0f5a0f4796a86c565c43"
+        }
+      ]
+    },
+    {
+      "id": "tas-expr-asm",
+      "name": "EXPR.ASM",
+      "description": "TAS's source",
+      "files": [
+        {
+          "name": "EXPR.ASM",
+          "url": "files/TAS/EXPR.ASM",
+          "drive": "TAS",
+          "bytes": 15948,
+          "sha256": "2542fbc64058947ed26287351657b674c90f590b7af450eebb75795da7188152"
+        }
+      ]
+    },
+    {
+      "id": "tas-fits-asm",
+      "name": "FITS.ASM",
+      "description": "TAS's source",
+      "files": [
+        {
+          "name": "FITS.ASM",
+          "url": "files/TAS/FITS.ASM",
+          "drive": "TAS",
+          "bytes": 7881,
+          "sha256": "69cdc2be1cabd7b37f92048e3b2e3bedac710ed77b0ded2796b9e5a27d8ab025"
+        }
+      ]
+    },
+    {
+      "id": "tas-hex-asm",
+      "name": "HEX.ASM",
+      "description": "TAS's source",
+      "files": [
+        {
+          "name": "HEX.ASM",
+          "url": "files/TAS/HEX.ASM",
+          "drive": "TAS",
+          "bytes": 4521,
+          "sha256": "14e7a29fce9606e948d257367616ec49ae4b163f7bacb6f1fb3b3f4b13025f30"
+        }
+      ]
+    },
+    {
+      "id": "tas-lex-asm",
+      "name": "LEX.ASM",
+      "description": "TAS's source",
+      "files": [
+        {
+          "name": "LEX.ASM",
+          "url": "files/TAS/LEX.ASM",
+          "drive": "TAS",
+          "bytes": 10143,
+          "sha256": "3b5f5d5c82895369943b498e4c2ce97f1ec0ac3bb08a672282ec61c4929702c6"
+        }
+      ]
+    },
+    {
+      "id": "tas-main-asm",
+      "name": "MAIN.ASM",
+      "description": "TAS's source",
+      "files": [
+        {
+          "name": "MAIN.ASM",
+          "url": "files/TAS/MAIN.ASM",
+          "drive": "TAS",
+          "bytes": 5378,
+          "sha256": "5cde178ac6bf907f788dac63016e2ceb962b3a44f35dee88fff92b5895e2544d"
+        }
+      ]
+    },
+    {
+      "id": "tas-msg-asm",
+      "name": "MSG.ASM",
+      "description": "TAS's source",
+      "files": [
+        {
+          "name": "MSG.ASM",
+          "url": "files/TAS/MSG.ASM",
+          "drive": "TAS",
+          "bytes": 5412,
+          "sha256": "f4562cb04df3060c590289b43c43f0c900fcefb29d23ef14be15fecfe63d432c"
+        }
+      ]
+    },
+    {
+      "id": "tas-operand-asm",
+      "name": "OPERAND.ASM",
+      "description": "TAS's source",
+      "files": [
+        {
+          "name": "OPERAND.ASM",
+          "url": "files/TAS/OPERAND.ASM",
+          "drive": "TAS",
+          "bytes": 8144,
+          "sha256": "8a04fe0d84455cc31a849af6957607742fe2d5f620b32db67cf9e4805d8ab0fc"
+        }
+      ]
+    },
+    {
+      "id": "tas-out-asm",
+      "name": "OUT.ASM",
+      "description": "TAS's source",
+      "files": [
+        {
+          "name": "OUT.ASM",
+          "url": "files/TAS/OUT.ASM",
+          "drive": "TAS",
+          "bytes": 9916,
+          "sha256": "5ad6b37491ae1f49bf61980fa42a339ba21d5996c063257a59526c6c682302a7"
+        }
+      ]
+    },
+    {
+      "id": "tas-src-asm",
+      "name": "SRC.ASM",
+      "description": "TAS's source",
+      "files": [
+        {
+          "name": "SRC.ASM",
+          "url": "files/TAS/SRC.ASM",
+          "drive": "TAS",
+          "bytes": 13654,
+          "sha256": "5ab90fa124a4cb4c2cf56bc58d491c9c46af258225df35e63fb460bd368567db"
+        }
+      ]
+    },
+    {
+      "id": "tas-stmt-asm",
+      "name": "STMT.ASM",
+      "description": "TAS's source",
+      "files": [
+        {
+          "name": "STMT.ASM",
+          "url": "files/TAS/STMT.ASM",
+          "drive": "TAS",
+          "bytes": 16611,
+          "sha256": "d91e8dcd6fdaa5a6e776491df0c0f51e410835fe7f301497253663c94f274ff2"
+        }
+      ]
+    },
+    {
+      "id": "tas-sym-asm",
+      "name": "SYM.ASM",
+      "description": "TAS's source",
+      "files": [
+        {
+          "name": "SYM.ASM",
+          "url": "files/TAS/SYM.ASM",
+          "drive": "TAS",
+          "bytes": 18608,
+          "sha256": "79f1bb5c3fb0fa97fa731bfb34717b236dec2c2454ec60db9ce2e417837fa4d8"
+        }
+      ]
+    },
+    {
+      "id": "tas-table-asm",
+      "name": "TABLE.ASM",
+      "description": "TAS's source",
+      "files": [
+        {
+          "name": "TABLE.ASM",
+          "url": "files/TAS/TABLE.ASM",
+          "drive": "TAS",
+          "bytes": 10199,
+          "sha256": "b4ac72bffed018515443d8e951cfb371545c6adb5fb8ef7657929b1b8251d0ae"
+        }
+      ]
+    },
+    {
+      "id": "tas-tas-asm",
+      "name": "TAS.ASM",
+      "description": "TAS's source",
+      "files": [
+        {
+          "name": "TAS.ASM",
+          "url": "files/TAS/TAS.ASM",
+          "drive": "TAS",
+          "bytes": 1432,
+          "sha256": "a5c75fb38fba49fa5319c8dea40f3f766fa8e1d19ba2b0ab82e52f6595d1029a"
+        }
+      ]
+    },
+    {
+      "id": "tas-tbg-asm",
+      "name": "TBG.ASM",
+      "description": "TAS's source",
+      "files": [
+        {
+          "name": "TBG.ASM",
+          "url": "files/TAS/TBG.ASM",
+          "drive": "TAS",
+          "bytes": 18600,
+          "sha256": "7dca73029c375e7059adf9f911dfb7a4f3b03000619b12c0b48c0410e9810325"
+        }
+      ]
+    },
+    {
+      "id": "tas-tbgfld-asm",
+      "name": "TBGFLD.ASM",
+      "description": "TAS's source",
+      "files": [
+        {
+          "name": "TBGFLD.ASM",
+          "url": "files/TAS/TBGFLD.ASM",
+          "drive": "TAS",
+          "bytes": 13803,
+          "sha256": "be1420a1bac673f38f01f0a22c69fd42c3cbb9dd08426e0e00f805d77bb2023b"
+        }
+      ]
+    },
+    {
+      "id": "tas-win-asm",
+      "name": "WIN.ASM",
+      "description": "TAS's source",
+      "files": [
+        {
+          "name": "WIN.ASM",
+          "url": "files/TAS/WIN.ASM",
+          "drive": "TAS",
+          "bytes": 14320,
+          "sha256": "ab2833b632c44f115ddf3d5cd77e20d9de0f28c9152a4a6c7088319297e4f2e3"
+        }
+      ]
+    },
+    {
+      "id": "tas-build-cmd",
+      "name": "BUILD.CMD",
+      "description": "BUILD on this volume makes TAS.COM from its source",
+      "files": [
+        {
+          "name": "BUILD.CMD",
+          "url": "files/TAS/BUILD.CMD",
+          "drive": "TAS",
+          "bytes": 258,
+          "sha256": "332caee4ab967f89d4624561ea8be066e192b1f4d21cfc4506f7878a065c5a6d"
         }
       ]
     }
