@@ -70,12 +70,17 @@ Esc from the listing to return to Debug. S saves both HELLO.COM and
 HELLO.TBG. Keep them together when you move a project. Q quits.
 See [Workbench with LIVE](docs/live-starters.md) for help and export.
 
-The starter card has four volumes. Use `CD ?` to list them. SYSTEM
+The starter card has seven volumes. Use `CD ?` to list them. SYSTEM
 starts on A: and WORK on B:, and `CD A:ASM` or `CD A:BASIC` puts another
 on A:. `CD A:SYSTEM` returns to SYSTEM. SYSTEM, ASM and BASIC each have
 the same core: the shell, both display drivers, TAS, TED, TC, LIVE,
 LIVEX and `MON3.SVC`. WORK starts empty. The card holds sources,
 not programs built from them: each example is built on the card.
+
+CMDR, TED and TAS hold the source of those three programs. `CD C:CMDR`
+then `C:` goes to one, `A:TED TC.ASM` edits a file, and `BUILD` makes
+`CMDR.COM` beside its source in about a minute and a half. `CMDR` then runs
+that copy. A:'s programs stay as they were.
 
 On SYSTEM and on ASM, `TAS SAMPLE` and `SAMPLE` build and run a first
 program. After `CD A:ASM`, `TAS DEMO` then `DEMO` build and run the
@@ -187,7 +192,7 @@ errors before restarting.
 Tecos is a submodule at `tec-os/`, and its commit there is the pin. The
 Workbench imports Tecos's machine, card and recipe libraries from it and holds
 no copy of them. `pins.json` holds the SHA-256 of the ROM, of each file on the
-card and of the starter recipe's canonical form, as Tecos's build at the pin
+card, with a source volume's under the volume's name as in `TED/ABI.INC`, and of the starter recipe's canonical form, as Tecos's build at the pin
 gives them. The application's own dependencies are in `app/`; the tests take
 the runtime, esbuild and Playwright from `tec-os/node_modules`, which
 `npm run tecos` installs.

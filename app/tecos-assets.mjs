@@ -25,6 +25,7 @@ import { fileURLToPath } from "node:url";
 
 import { checkGuestProfile } from "../tools/guest-profile.mjs";
 import { validateNotice } from "../tools/notices.mjs";
+import { cardFiles } from "../tools/tecos.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const tecos = resolve(root, "tec-os");
@@ -51,7 +52,7 @@ function assets() {
     ["roms/tecos.symbols.json", symbols],
     ["FONT-NOTICES.txt", () => notices().external],
   ]);
-  for (const name of readdirSync(resolve(dist, "files"))) files.set(`starter/files/${name}`, () => readFileSync(resolve(dist, "files", name)));
+  for (const name of cardFiles(resolve(dist, "files"))) files.set(`starter/files/${name}`, () => readFileSync(resolve(dist, "files", name)));
   return files;
 }
 

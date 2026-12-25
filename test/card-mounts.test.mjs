@@ -12,7 +12,8 @@ import { untilLcd } from "./lib/lcd.mjs";
 import { open, serve } from "./lib/serve.mjs";
 import { cardPage, chooseVolume, drives, emulatorPage, fileRow, prompt, serial, type, volumes, waitForDrives } from "./lib/workbench.mjs";
 
-const OWN = ["A: SYSTEM", "B: WORK", "ASM", "BASIC"];
+const SOURCE = ["CMDR", "TED", "TAS"];
+const OWN = ["A: SYSTEM", "B: WORK", "ASM", "BASIC", ...SOURCE];
 
 async function start(t) {
   web();
@@ -36,7 +37,7 @@ test("CD C:BASIC shows C: BASIC in the drives line and the volumes, and Power cy
   await waitForDrives(page, /C: BASIC/);
   assert.equal(await drives(page), "A: SYSTEM  B: WORK  C: BASIC", "BASIC on C:");
   await cardPage(page, id);
-  assert.deepEqual(await volumes(page), ["A: SYSTEM", "B: WORK", "ASM", "C: BASIC"]);
+  assert.deepEqual(await volumes(page), ["A: SYSTEM", "B: WORK", "ASM", "C: BASIC", ...SOURCE]);
   await chooseVolume(page, "BASIC");
   await fileRow(page, "CAVERNS.BAS").waitFor({ timeout: 60_000 });
   await chooseVolume(page, "SYSTEM");
@@ -63,16 +64,16 @@ test("CD C:BASIC shows C: BASIC in the drives line and the volumes, and Power cy
 test("a reset with BASIC on A keeps BASIC and its own startup, whose VDP.SVC takes the console, and CD A:SYSTEM brings SYSTEM back", { timeout: 180_000 }, async (t) => {
   const { context, page, errors, id } = await start(t);
   // The LCD is Tecos's own console. A reset runs BASIC's own startup, not
-  // the one the page prepared on SYSTEM: SHELL.COM, VDP.SVC and GLCD.SVC.
+  // the one the page prepared on SYSTEM: SHELL.COM, VDP.SVC, GLCD.SVC and HELP /S.
   // On a board with both displays VDP.SVC takes the console from the LCD,
   // GLCD.SVC then gives way, and the page shows the VDP in the main spot.
-  // The startup is done when the shell prompt follows GLCD.SVC's echo there: a
+  // The startup is done when the shell prompt follows HELP /S's hint there: a
   // key typed before it is lost to the warm boot that ends the service's load.
   const startupDone = async (name) => {
     await page.waitForFunction(
       (n) => {
         const lines = globalThis.tecos.screen().filter((l) => l.trim());
-        return lines.at(-2)?.trimEnd() === `A:${n}>GLCD.SVC` && new RegExp(`^A:${n}>[ ?]*$`).test(lines.at(-1).trimEnd());
+        return lines.at(-2)?.trimEnd() === "Type HELP" && new RegExp(`^A:${n}>[ ?]*$`).test(lines.at(-1).trimEnd());
       },
       name,
       { timeout: 60_000 },

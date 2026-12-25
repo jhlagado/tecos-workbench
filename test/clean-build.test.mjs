@@ -1,19 +1,19 @@
 // The Workbench's build starts clean, and Tecos's precheck verifies the
 // starter recipe. Run npm run tecos before this test.
 
-import { mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { ROOT } from "./lib/root.mjs";
 import { DIST, build } from "./lib/assets.mjs";
-import { problems } from "../tools/tecos.mjs";
+import { cardFiles, problems } from "../tools/tecos.mjs";
 
 test("the build starts clean: a file left in app/dist from an older build doesn't reach the page", { timeout: 300_000 }, () => {
   mkdirSync(resolve(DIST, "starter/files"), { recursive: true });
   writeFileSync(resolve(DIST, "starter/files/EDIT.COM"), Uint8Array.from([0xc9]));
   build();
-  assert.deepEqual(readdirSync(resolve(DIST, "starter/files")).sort(), readdirSync(resolve(ROOT, "tec-os/dist/files")).sort());
+  assert.deepEqual(cardFiles(resolve(DIST, "starter/files")), cardFiles(resolve(ROOT, "tec-os/dist/files")));
 });
 
 test("the firmware precheck verifies the starter recipe", { concurrency: false }, async (t) => {
@@ -22,6 +22,8 @@ test("the firmware precheck verifies the starter recipe", { concurrency: false }
   const valid = JSON.parse(original);
   const sample = (recipe) => recipe.components.flatMap((component) => component.files)
     .find((file) => file.name === "SAMPLE.ASM");
+  const source = (recipe, drive = "TED") => recipe.components.flatMap((component) => component.files)
+    .find((file) => file.name === "ABI.INC" && file.drive === drive);
   // SAMPLE.ASM as pinned and as built, so the cases don't name one pin's bytes.
   const sampleBytes = readFileSync(resolve(ROOT, "tec-os/dist/files/SAMPLE.ASM")).length;
   sample(valid).bytes = sampleBytes;
@@ -33,6 +35,8 @@ test("the firmware precheck verifies the starter recipe", { concurrency: false }
     ["missing name", (recipe) => { for (const c of recipe.components) c.files = c.files.filter((f) => f.name !== "SAMPLE.ASM"); }, /SAMPLE\.ASM is missing from the recipe/],
     ["extra name", (recipe) => { recipe.components[0].files.push({ ...sample(recipe), name: "EXTRA.COM" }); }, /EXTRA\.COM is not named in pins/],
     ["wrong URL", (recipe) => { sample(recipe).url = "../SAMPLE.ASM"; }, /SAMPLE\.ASM URL must be files\/SAMPLE\.ASM/],
+    ["a source volume's file under its bare name", (recipe) => { source(recipe).url = "files/ABI.INC"; }, /TED\/ABI\.INC URL must be files\/TED\/ABI\.INC/],
+    ["another volume's file of the same name", (recipe) => { Object.assign(source(recipe), source(recipe, "CMDR"), { drive: "TED" }); }, /TED\/ABI\.INC URL must be files\/TED\/ABI\.INC[\s\S]*TED\/ABI\.INC recipe SHA-256/],
     ["wrong drive", (recipe) => { sample(recipe).drive = "B"; }, /SAMPLE\.ASM must be placed on drive A or a volume of the card, in user 0/],
     ["wrong user", (recipe) => { sample(recipe).user = 1; }, /SAMPLE\.ASM must be placed on drive A or a volume of the card, in user 0/],
     ["wrong schema", (recipe) => { recipe.schema = "unknown"; }, /unsupported schema/],

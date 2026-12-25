@@ -289,7 +289,7 @@ try {
   await check("table: Size sorts by number, not text", async () => {
     await role("button", "Size").click();
     const sizes = await page.locator("tbody tr td:nth-child(3)").allTextContents();
-    expect(sizes.join("|"), "5 MiB|9 MiB|9 MiB", "ascending sizes");
+    expect(sizes.join("|"), "5 MiB|12 MiB|12 MiB", "ascending sizes");
   });
 
   await check("table: a row checkbox selects that row", async () => {
@@ -393,7 +393,7 @@ try {
     expect(await page.title(), "Arcade · Tecos Workbench", "title");
     expect((await current()).join("|"), "Arcade", "current page");
     const volumes = await role("region", "Volumes").locator("button").allTextContents();
-    expect(volumes.map((v) => v.split("2 MiB")[0]).join("|"), "A: SYSTEM|B: WORK|ASM|BASIC", "volumes");
+    expect(volumes.map((v) => v.split(/\d MiB/)[0]).join("|"), "A: SYSTEM|B: WORK|ASM|BASIC|CMDR|TED|TAS", "volumes");
     await role("region", "Files").getByRole("heading", { name: /^SYSTEM/ }).waitFor();
     const system = await files();
     for (const name of ["SHELL.COM", "STARTUP.CMD", "TAS.COM", "LIVE.SVC", "HELLO.COM", "HELLO.TBG"]) expect(system.includes(name), true, name);

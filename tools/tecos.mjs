@@ -31,12 +31,20 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const TECOS = resolve(ROOT, "tec-os");
 const sha = (path) => createHash("sha256").update(readFileSync(path)).digest("hex");
+
+/**
+ * Every file under DIR by its path, as in
+ * pins.json: a source volume's files are
+ * in a folder of its name.
+ */
+export const cardFiles = (dir) => readdirSync(dir, { recursive: true, withFileTypes: true })
+  .filter((e) => e.isFile()).map((e) => relative(dir, resolve(e.parentPath, e.name))).sort();
 
 /**
  * List checkout, file and recipe faults.
@@ -55,7 +63,7 @@ export function problems() {
   if (untracked.length) found.push(`tec-os has untracked files:\n${untracked.join("\n")}`);
   const pins = JSON.parse(readFileSync(resolve(ROOT, "pins.json"), "utf8"));
   const files = resolve(TECOS, "dist/files");
-  for (const name of existsSync(files) ? readdirSync(files) : []) {
+  for (const name of existsSync(files) ? cardFiles(files) : []) {
     if (!Object.hasOwn(pins.files, name)) found.push(`tec-os/dist/files/${name} is not named in pins.json`);
   }
   const rom = resolve(TECOS, "dist/tecos.rom");
@@ -117,12 +125,15 @@ export function problems() {
         fault("file declarations must have a name");
         continue;
       }
-      const name = file.name;
+      const drive = file.drive ?? "A";
+      // A source volume's file is pinned under
+      // the volume's name, any other by its own.
+      const own = `${drive}/${file.name}`;
+      const name = Object.hasOwn(pins.files, own) ? own : file.name;
       if (!Object.hasOwn(pins.files, name)) {
         fault(`${name} is not named in pins.json`);
         continue;
       }
-      const drive = file.drive ?? "A";
       if (placed.has(`${drive} ${name}`)) fault(`${name} is declared more than once on ${drive}`);
       placed.add(`${drive} ${name}`);
       declared.add(name);

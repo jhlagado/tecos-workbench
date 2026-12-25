@@ -16,9 +16,10 @@
 
 import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { cpSync, existsSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { basename, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { cardFiles } from "./tecos.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const WORK = resolve(ROOT, "..", "tecos-workbench-preview");
@@ -89,7 +90,7 @@ const dist = resolve(TECOS, "dist");
 const pins = JSON.parse(readFileSync(resolve(WORK, "pins.json"), "utf8"));
 pins.rom = sha(readFileSync(resolve(dist, "tecos.rom")));
 pins.recipe = report.match(/its canonical SHA-256 is ([0-9a-f]{64})/)?.[1] ?? pins.recipe;
-pins.files = Object.fromEntries(readdirSync(resolve(dist, "files")).sort().map((name) => [name, sha(readFileSync(resolve(dist, "files", name)))]));
+pins.files = Object.fromEntries(cardFiles(resolve(dist, "files")).map((name) => [name, sha(readFileSync(resolve(dist, "files", name)))]));
 writeFileSync(resolve(WORK, "pins.json"), `${JSON.stringify(pins, null, 2)}\n`);
 const commit = (message) => {
   git(WORK, "add", "-A", "pins.json", "tec-os", "src/guest-profile.json");

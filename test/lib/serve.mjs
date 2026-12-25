@@ -20,14 +20,19 @@ export const PLANTED = { id: "planted", name: "Planted card" };
  * the paths whose response sends its headers and a first byte and then never
  * finishes; server.closeAllConnections() ends them. server.stalled lists each
  * such request as { path, opened, closed }, in milliseconds since the epoch,
- * closed staying null until the browser gives the request up.
+ * closed staying null until the browser gives the request up. DELAY, if given,
+ * holds each response that many milliseconds. server.asked lists every path
+ * asked for.
  */
 export function serve(options = {}) {
-  const { directory = DIST, seedImage: seed = null, stall = () => false } = typeof options === "string" ? { directory: options } : options;
+  const { directory = DIST, seedImage: seed = null, stall = () => false, delay = 0 } = typeof options === "string" ? { directory: options } : options;
   let seedImage = seed;
   const stalled = [];
+  const asked = [];
   const server = createServer(async (req, res) => {
     const pathname = new URL(req.url, "http://x").pathname;
+    asked.push(pathname);
+    if (delay) await new Promise((ok) => setTimeout(ok, delay));
     if (stall(pathname)) {
       const request = { path: pathname, opened: Date.now(), closed: null };
       stalled.push(request);
@@ -61,6 +66,7 @@ export function serve(options = {}) {
     }
   });
   server.stalled = stalled;
+  server.asked = asked;
   return new Promise((ok) => server.listen(0, "127.0.0.1", () => ok(server)));
 }
 
