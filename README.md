@@ -79,7 +79,7 @@ not programs built from them: each example is built on the card.
 
 CMDR, TED and TAS hold the source of those three programs. `CD C:CMDR`
 then `C:` goes to one, `A:TED TC.ASM` edits a file, and `BUILD` makes
-`CMDR.COM` and its debug record, `CMDR.TBG`, beside its source in one and a
+`CMDR.COM` and its debug record, `TC.TBG`, beside its source in one and a
 half to two and a quarter minutes. `CMDR` then runs that copy. A:'s programs
 stay as they were. Start the editor there as `A:TED`: a TED built on the
 volume and started by its name can't build there, and F9 ends with `build did
