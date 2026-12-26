@@ -1,9 +1,9 @@
 {
   "schema": "tecos-file-recipe-v1",
   "id": "starter",
-  "revision": "101",
+  "revision": "102",
   "name": "Tecos starter",
-  "instruction": "Run LIVE HELLO from A:SYSTEM and watch the LCD. Rebuild older TBG files from source with TAS. LIVE GREET creates a project called GREET. In LIVE, E opens the Editor, where you can change, insert, move and delete lines, and S saves the source. LIVE refuses a line TAS could not build the same way and says why; change that line with TED and rebuild with TAS. Keep a copy of work that matters: this LIVE is a trial. F1 in LIVE opens its help. A: holds SYSTEM, the volume for the first chapters. CD ? lists the volumes; CD NAME puts one on the drive you are on and CD A:NAME on A: (CD A:ASM or CD A:BASIC), and CD A:SYSTEM brings this one back. Every A: volume has the shell, SHELL.COM, which STARTUP.CMD starts and EXIT leaves, TAS, TED, CMDR, LIVE, MON3.SVC, VDP.SVC and GLCD.SVC. The 20 x 4 LCD is the console until STARTUP.CMD loads a display: VDP.SVC where there is a VDP, else GLCD.SVC where there is a GLCD; CON LCD, CON GLCD and CON VDP change it. B: (WORK) is your work disk: type B:, copy an example and its includes there (COPY A:SAMPLE.ASM B:, then COPY A:DIGTONE.INC B:) and build and run it there; programs come from A:. C: and D: are spare drives: CD C:NAME or CD D:NAME puts a volume on one. The CMDR, TED and TAS volumes hold the source of those three programs. Type CD C:CMDR, then C:, to go to one. A:TED TC.ASM edits a file, BUILD makes CMDR.COM on that volume, with its debug record TC.TBG, and CMDR runs it. A build takes one and a half to two and a quarter minutes. Start the editor there as A:TED: a TED built on the volume and started by its name can't build there, and F9 ends with build did not finish. The copy on A: stays as it was. A power cycle takes the volume off C:, with its files kept. A card saved earlier has no CMDR, TED or TAS volume: a new starter card has them. At A:SYSTEM>, TAS SAMPLE then SAMPLE builds and runs a first program, and TED SAMPLE.ASM reads it. On ASM, TAS DEMO then DEMO shows the hardware (TED DEMO.ASM to read it), and TAS LIFE then LIFE runs Life in assembly. MON3.SVC loads the MON-3 service, and a .MN3 program then runs from any drive by its name. TAS SNAKE9 SNAKE9.MN3 then SNAKE9 plays Snake9 on the 8x8 matrix, and TAS HELLO3 HELLO3.MN3 then HELLO3 shows the LCD and digits. On BASIC, BASE TIMES opens the editor. Ctrl-R runs the listing. Ctrl-B saves and builds it and returns to the editor at any source error. Ctrl-Q quits. BASEC TIMES then TIMES builds and runs it from the shell. BASE CAVERNS opens the adventure. Press Ctrl-R to play. Keep BASE.COM on the same drive while BASE is running. BASEC CAVERNS then CAVERNS builds and plays the adventure (TYPE CAVERNS.TXT for instructions), and BASEC BOUNCE then BOUNCE a game on the VDP (tap W/A/S/D or the arrow keys, Q to quit; where VDP.SVC is not loaded, type VDP.SVC first). Pending block writes get priority at OS calls and key waits. Acknowledged data stays in RAM for retry if its card write fails. Follow the program’s normal Save workflow and resolve write errors; browser saving is separate. Power off (Power cycle on the page) gives the card's own drives again.",
+  "instruction": "Run LIVE HELLO from A:SYSTEM and watch the LCD. Rebuild older TBG files from source with TAS. LIVE GREET creates a project called GREET. In LIVE, E opens the Editor, where you can change, insert, move and delete lines, and S saves the source. LIVE refuses a line TAS could not build the same way and says why; change that line with TED and rebuild with TAS. Keep a copy of work that matters: this LIVE is a trial. F1 in LIVE opens its help. A: holds SYSTEM, the volume for the first chapters. CD ? lists the volumes; CD NAME puts one on the drive you are on and CD A:NAME on A: (CD A:ASM or CD A:BASIC), and CD A:SYSTEM brings this one back. Every A: volume has the shell, SHELL.COM, which STARTUP.CMD starts and EXIT leaves, TAS, TED, CMDR, LIVE, MON3.SVC, VDP.SVC and GLCD.SVC. The 20 x 4 LCD is the console until STARTUP.CMD loads a display: VDP.SVC where there is a VDP, else GLCD.SVC where there is a GLCD; CON LCD, CON GLCD and CON VDP change it. B: (WORK) is your work disk: type B:, copy an example and its includes there (COPY A:SAMPLE.ASM B:, then COPY A:DIGTONE.INC B:) and build and run it there; programs come from A:. C: and D: are spare drives: CD C:NAME or CD D:NAME puts a volume on one. The CMDR, TED and TAS volumes hold the source of those three programs. Type CD C:CMDR, then C:, to go to one. A:TED TC.ASM edits a file, BUILD makes CMDR.COM on that volume, with its debug record TC.TBG, and CMDR runs it. A build takes one and a half to two and a quarter minutes. Start the editor there as A:TED: a TED built on the volume and started by its name can't build there, and F9 ends with build did not finish. The copy on A: stays as it was. A power cycle takes the volume off C:, with its files kept. This version needs a new starter card: it refuses cards made from starters 97 to 101, and older cards have no CMDR, TED or TAS volume. At A:SYSTEM>, TAS SAMPLE then SAMPLE builds and runs a first program, and TED SAMPLE.ASM reads it. On ASM, TAS DEMO then DEMO shows the hardware (TED DEMO.ASM to read it), and TAS LIFE then LIFE runs Life in assembly. MON3.SVC loads the MON-3 service, and a .MN3 program then runs from any drive by its name. TAS SNAKE9 SNAKE9.MN3 then SNAKE9 plays Snake9 on the 8x8 matrix, and TAS HELLO3 HELLO3.MN3 then HELLO3 shows the LCD and digits. On BASIC, BASE TIMES opens the editor. Ctrl-R runs the listing. Ctrl-B saves and builds it and returns to the editor at any source error. Ctrl-Q quits. BASEC TIMES then TIMES builds and runs it from the shell. BASE CAVERNS opens the adventure. Press Ctrl-R to play. Keep BASE.COM on the same drive while BASE is running. BASEC CAVERNS then CAVERNS builds and plays the adventure (TYPE CAVERNS.TXT for instructions), and BASEC BOUNCE then BOUNCE a game on the VDP (tap W/A/S/D or the arrow keys, Q to quit; where VDP.SVC is not loaded, type VDP.SVC first). Pending block writes get priority at OS calls and key waits. Acknowledged data stays in RAM for retry if its card write fails. Follow the program’s normal Save workflow and resolve write errors; browser saving is separate. Power off (Power cycle on the page) gives the card's own drives again.",
   "profile": "tecos",
   "drives": 4,
   "volumes": [
@@ -26,15 +26,15 @@
       "label": "BASIC"
     },
     {
-      "geometry": "G1M",
+      "geometry": "G2M",
       "label": "CMDR"
     },
     {
-      "geometry": "G1M",
+      "geometry": "G2M",
       "label": "TED"
     },
     {
-      "geometry": "G1M",
+      "geometry": "G2M",
       "label": "TAS"
     }
   ],
@@ -160,8 +160,8 @@
           "name": "CMDR.COM",
           "url": "files/CMDR.COM",
           "drive": "SYSTEM",
-          "bytes": 12218,
-          "sha256": "185c7af31a4e9362f2af1952e670032e1b0842ac326e17afb83f42497bca9a84"
+          "bytes": 12211,
+          "sha256": "8b3c8b7c0be3960b27002e967f84225e3c12923686159a3a55afa4749e2ee300"
         }
       ]
     },
@@ -189,7 +189,7 @@
           "url": "files/LIVEED.SVC",
           "drive": "SYSTEM",
           "bytes": 8468,
-          "sha256": "501e9034de207d82c1bc1a46f6224cda8d6c6e3a8a8f3da238d96d6b0db45390"
+          "sha256": "9d9d4f20397181f4574ae189c8b373fe5feed48e809ad84d6d29705170e95b7d"
         }
       ]
     },
@@ -202,8 +202,8 @@
           "name": "LIVEOV1.SVC",
           "url": "files/LIVEOV1.SVC",
           "drive": "SYSTEM",
-          "bytes": 3257,
-          "sha256": "2164a1b14242e3488d135426fe1f225d994518165f8fb4dcbb13b3c02b184d55"
+          "bytes": 3259,
+          "sha256": "97158abaf47108c432d8229de1bfe06bf2f84af339a3c9ee5970cf428c4737fd"
         }
       ]
     },
@@ -286,8 +286,8 @@
           "name": "LIVESAV.SVC",
           "url": "files/LIVESAV.SVC",
           "drive": "SYSTEM",
-          "bytes": 12664,
-          "sha256": "ee27716d464f7580216b313ee86dfc2552e1b3cba8cd779ba94a701019c1d395"
+          "bytes": 12684,
+          "sha256": "96aa107878e20d686f04deb779f8a7fcd8b778fa5bacb0850f427cc8b967a808"
         }
       ]
     },
@@ -496,8 +496,8 @@
           "name": "CMDR.COM",
           "url": "files/CMDR.COM",
           "drive": "ASM",
-          "bytes": 12218,
-          "sha256": "185c7af31a4e9362f2af1952e670032e1b0842ac326e17afb83f42497bca9a84"
+          "bytes": 12211,
+          "sha256": "8b3c8b7c0be3960b27002e967f84225e3c12923686159a3a55afa4749e2ee300"
         }
       ]
     },
@@ -525,7 +525,7 @@
           "url": "files/LIVEED.SVC",
           "drive": "ASM",
           "bytes": 8468,
-          "sha256": "501e9034de207d82c1bc1a46f6224cda8d6c6e3a8a8f3da238d96d6b0db45390"
+          "sha256": "9d9d4f20397181f4574ae189c8b373fe5feed48e809ad84d6d29705170e95b7d"
         }
       ]
     },
@@ -538,8 +538,8 @@
           "name": "LIVEOV1.SVC",
           "url": "files/LIVEOV1.SVC",
           "drive": "ASM",
-          "bytes": 3257,
-          "sha256": "2164a1b14242e3488d135426fe1f225d994518165f8fb4dcbb13b3c02b184d55"
+          "bytes": 3259,
+          "sha256": "97158abaf47108c432d8229de1bfe06bf2f84af339a3c9ee5970cf428c4737fd"
         }
       ]
     },
@@ -622,8 +622,8 @@
           "name": "LIVESAV.SVC",
           "url": "files/LIVESAV.SVC",
           "drive": "ASM",
-          "bytes": 12664,
-          "sha256": "ee27716d464f7580216b313ee86dfc2552e1b3cba8cd779ba94a701019c1d395"
+          "bytes": 12684,
+          "sha256": "96aa107878e20d686f04deb779f8a7fcd8b778fa5bacb0850f427cc8b967a808"
         }
       ]
     },
@@ -888,8 +888,8 @@
           "name": "CMDR.COM",
           "url": "files/CMDR.COM",
           "drive": "BASIC",
-          "bytes": 12218,
-          "sha256": "185c7af31a4e9362f2af1952e670032e1b0842ac326e17afb83f42497bca9a84"
+          "bytes": 12211,
+          "sha256": "8b3c8b7c0be3960b27002e967f84225e3c12923686159a3a55afa4749e2ee300"
         }
       ]
     },
@@ -917,7 +917,7 @@
           "url": "files/LIVEED.SVC",
           "drive": "BASIC",
           "bytes": 8468,
-          "sha256": "501e9034de207d82c1bc1a46f6224cda8d6c6e3a8a8f3da238d96d6b0db45390"
+          "sha256": "9d9d4f20397181f4574ae189c8b373fe5feed48e809ad84d6d29705170e95b7d"
         }
       ]
     },
@@ -930,8 +930,8 @@
           "name": "LIVEOV1.SVC",
           "url": "files/LIVEOV1.SVC",
           "drive": "BASIC",
-          "bytes": 3257,
-          "sha256": "2164a1b14242e3488d135426fe1f225d994518165f8fb4dcbb13b3c02b184d55"
+          "bytes": 3259,
+          "sha256": "97158abaf47108c432d8229de1bfe06bf2f84af339a3c9ee5970cf428c4737fd"
         }
       ]
     },
@@ -1014,8 +1014,8 @@
           "name": "LIVESAV.SVC",
           "url": "files/LIVESAV.SVC",
           "drive": "BASIC",
-          "bytes": 12664,
-          "sha256": "ee27716d464f7580216b313ee86dfc2552e1b3cba8cd779ba94a701019c1d395"
+          "bytes": 12684,
+          "sha256": "96aa107878e20d686f04deb779f8a7fcd8b778fa5bacb0850f427cc8b967a808"
         }
       ]
     },
@@ -1252,8 +1252,8 @@
           "name": "TCINFO.ASM",
           "url": "files/CMDR/TCINFO.ASM",
           "drive": "CMDR",
-          "bytes": 2429,
-          "sha256": "2845ab40e661997064c13eb9138d6cdf2240d784b78b82d2c04a53a9e0c37772"
+          "bytes": 2291,
+          "sha256": "8aa8ec7f223d6f0a156b5839982a5377d202f6173902649ece7a11dc338844ef"
         }
       ]
     },
@@ -1449,7 +1449,7 @@
           "url": "files/CMDR/BUILD.CMD",
           "drive": "CMDR",
           "bytes": 261,
-          "sha256": "8b927ec8289f25fd3c1c5223083f0f26036aac0a125fe01dc4ddb7b21c2e982c"
+          "sha256": "9fb82c57092a28f043025d688d6096601ebec80124f97eac051f691dcfecba86"
         }
       ]
     },
@@ -1883,7 +1883,7 @@
           "url": "files/TED/BUILD.CMD",
           "drive": "TED",
           "bytes": 259,
-          "sha256": "0a3a8ef353344df6334d20568dd506624a073fb6072cb42992d09d234746c64a"
+          "sha256": "f577e60d159f5276901c1bd3faf737962f05188b414d51f2f3e2c7aa8da341b3"
         }
       ]
     },
@@ -2247,7 +2247,7 @@
           "url": "files/TAS/BUILD.CMD",
           "drive": "TAS",
           "bytes": 259,
-          "sha256": "cd94c396059fb9d8b46e84a6fbad18b651f2e648855e232e81646a8c1ebff590"
+          "sha256": "e2451c77ef847d52ae1fba4242e9d7433eb675ce514d6d0ba01cb29f6919088c"
         }
       ]
     }
