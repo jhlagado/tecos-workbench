@@ -1,7 +1,7 @@
 {
   "schema": "tecos-file-recipe-v1",
   "id": "starter",
-  "revision": "111",
+  "revision": "112",
   "name": "Tecos starter",
   "instruction": "Start on A:WORK with B:STORE. Both are empty. CD ? lists volumes. CD BASIC then BASE TIMES opens BASIC. F5 runs, F9 saves and builds, Ctrl-Q quits. CD ASM then LIVE HELLO opens the LIVE example. CD CMDR-SRC, CD TED-SRC or CD TAS-SRC then BUILD assembles the project. BASIC-SRC, LIVE-SRC and TECOS-SRC contain indexed reference sources. C:SYSTEM holds the shell, tools and display services. Use CD WORK to return to WORK.",
   "profile": "tecos",
@@ -360,7 +360,7 @@
           "url": "files/BASEC.COM",
           "drive": "SYSTEM",
           "bytes": 24704,
-          "sha256": "c11db24faa6713d20333292e491d7dcb6781c2ab7fd6dcb7add94b53cd466715"
+          "sha256": "5d0a4b7c94d4d6f424a757a3db94abacf01a5d8407c17249d59f34d57c81c03c"
         }
       ]
     },
@@ -1437,8 +1437,8 @@
           "name": "LIBIO.ASM",
           "url": "files/BASIC-SRC/LIBIO.ASM",
           "drive": "BASIC-SRC",
-          "bytes": 6207,
-          "sha256": "de464689055825a346233e8bb618681904cc45ab303526b3b84a7065696696a9"
+          "bytes": 5783,
+          "sha256": "aca45a45d1b772dc4a9bc4f213a0b2968d9637d01524ddb05049a5ff13951731"
         }
       ]
     },
@@ -5890,7 +5890,7 @@
           "url": "files/CMDR-SRC/BUILD.CMD",
           "drive": "CMDR-SRC",
           "bytes": 263,
-          "sha256": "0b21dd88691bf29824254b87c3feaea1e715dea0f1fc2df38ea64f0d6d3740f0"
+          "sha256": "08f14490764b82b99cbbd6c9607a10efec4b6b8c86a9e12ad650a9c19ef0a1cb"
         }
       ]
     },
@@ -6324,7 +6324,7 @@
           "url": "files/TED-SRC/BUILD.CMD",
           "drive": "TED-SRC",
           "bytes": 259,
-          "sha256": "3352ff4102a18643e92640bf2fe6f55785d5d67720a5835af3db3afc8b1ba97c"
+          "sha256": "1dc1ce30e6278dd03fbd946821539d2bb52c332e06418fcdf32d5dcef898cae5"
         }
       ]
     },
@@ -6688,7 +6688,7 @@
           "url": "files/TAS-SRC/BUILD.CMD",
           "drive": "TAS-SRC",
           "bytes": 259,
-          "sha256": "1d8279b9ec8a4495cd456720ceec45fe6654b87f42bd97eb9f6dae39eb006454"
+          "sha256": "787c7d69809a12b6acdda171571eb27948b0d68781af6215036fbb6d7a8d5463"
         }
       ]
     }

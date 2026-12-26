@@ -14,9 +14,8 @@
 ; and the line table, then streams them
 ; to the output through nmStream.
 
-; Open BAZC.RTL on the current drive,
-; or else on the drive BAZC.COM was
-; loaded from, and check its first
+; Open the runtime beside the compiler.
+; Check the first record's identity
 ; bytes: BZRL, version 1 and the word
 ; RL_ID. The file is only read, so it is
 ; never closed. The check reads into
@@ -27,29 +26,16 @@
 ; change.
 
 libOpen:
-  ld hl,LibName  ; current drive
-  ld de,LIBFCB
-  ld bc,12       ; drive and 8.3 name
+  ld a,($50)     ; CCP launch drive
+  ld (LIBFCB),a  ; 0 means current
+  ld hl,LibName
+  ld de,LIBFCB+1
+  ld bc,11       ; 8.3 runtime name
   ldir
   ld hl,LIBFCB
-  call openFcb   ; Z: not there
-  jr nz,libFound
-
-; Not on the current drive: try the
-; drive BAZC.COM was loaded from, which
-; Tecos's CCP leaves at 0050h, as CP/M
-; 3's does. Zero means the current one,
-; already tried.
-
-  ld a,($50)     ; the load drive, 1=A
-  or a
-  jp z,libMiss
-  ld (LIBFCB),a
-  ld hl,LIBFCB
-  call openFcb   ; Z: not there either
+  call openFcb
   jp z,libMiss
 
-libFound:
   ld a,$FF       ; nothing buffered, so
   ld (LIBREC),a  ; the first is read
   ld hl,0        ; from the first byte
@@ -235,11 +221,9 @@ libBad:
   ld de,LibBMsg  ; wrong library
   jp error
 
-; The library's name, with drive byte 0
-; for the current drive, and the first
-; seven bytes it must hold.
+; Runtime name and identity.
 
-LibName:  DB    0,"BAZC    RTL"
+LibName:  DB    "BAZC    RTL"
 LibMagic: DB    "BZRL",1
           DW    RL_ID
 LibMMsg:  DB    "Runtime library"
