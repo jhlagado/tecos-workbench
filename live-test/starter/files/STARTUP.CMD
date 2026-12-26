@@ -1,3 +1,0 @@
-VDP.SVC
-GLCD.SVC
-
