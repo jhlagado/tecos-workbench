@@ -11,7 +11,7 @@ The ROM (ABI 6.10) runs STARTUP.CMD, command chains, services and COM files.
 On new starters SHELL.COM supplies the interactive prompt and file commands.
 LIVE.SVC runs independently of the shell, using the resident loader for its
 editor, debugger and disk services. See [Workbench with LIVE](live-starters.md)
-for the starter contents and the three editions' separate libraries.
+for the starter contents and Preview's separate library.
 
 [pins.json](../pins.json) holds the expected ROM, card-file and canonical
 recipe digests.
