@@ -60,7 +60,7 @@ function ordinaryInput(f) {
 function nestedLayoutCard(image) {
   const source = parseContainer(image);
   const result = createContainer(source.volumes.map(v => ({ geometry: v.g.name, label: v.label,
-    mount: v.label === 'SYSTEM' ? 'A' : v.label === 'WORK' ? 'B' : '-', readOnly: v.readOnly })), { drives: 4 });
+    mount: v.drive ?? '-', readOnly: v.readOnly })), { drives: 3 });
   const target = parseContainer(result);
   for (let i = 0; i < source.volumes.length; i++) volumePayload(result, target.volumes[i]).set(volumePayload(image, source.volumes[i]));
   assert.equal(target.volumes.find(v => v.label === 'BASIC').drive, null);

@@ -51,7 +51,7 @@ async function testCard(small) {
   const original = await card();
   if (!small) return original;
   const source = findVolume(parseContainer(original), 'SYSTEM');
-  const image = createContainer([{ geometry: 'G2M', label: 'SYSTEM', mount: 'A' }], { drives: 4 });
+  const image = createContainer([{ geometry: 'G2M', label: 'SYSTEM', mount: 'A' }], { drives: 3 });
   const target = findVolume(parseContainer(image), 'A');
   const system = new CpmVolume(volumePayload(original, source), source.g);
   const legacy = new CpmVolume(volumePayload(image, target), target.g);

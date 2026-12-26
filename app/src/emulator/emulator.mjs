@@ -62,7 +62,7 @@ const state = {
   starter: null, // { key, card }: the starter card this site serves, built once for each recipe.
   card: null, // The running image.
   run: null, // { id, version, name }: the library card in the machine.
-  driveCount: 4,
+  driveCount: 3,
   volumes: [], // The running card's volumes: { index, label, drive }.
   drives: null, // Each drive's volume as the machine last had it, from DRVIDX.
   lifecyclePending: 0,
@@ -113,7 +113,7 @@ function saveFailure() {
 }
 
 /**
- * The drives A: to D: and the volume on each: as the running machine has
+ * The drives A: to C: and the volume on each: as the running machine has
  * them, after CD has moved them, or else as the card mounts them at power-on.
  */
 function driveList() {
@@ -465,7 +465,7 @@ function insertNow(id, discard) {
       // The bytes the library holds, for telling a write of the same bytes from a change.
       state.saved = run.image.slice();
       const info = parseContainer(run.image);
-      state.driveCount = info.drives || 4;
+      state.driveCount = info.drives || 3;
       state.volumes = info.volumes.map((v) => ({ index: v.index, label: v.label, drive: v.drive }));
       persistence.adopt(state.card, { stored: true });
       state.problem = null;
@@ -618,7 +618,7 @@ function followWidth(m) {
 }
 
 /**
- * Each drive's volume, A: to D:, as M has it: a descriptor index plus one, 0
+ * Each drive's volume, A: to C:, as M has it: a descriptor index plus one, 0
  * for none. CD changes them, and a reset keeps them, so the card's own mounts
  * can be out of date. Null when they can't be read: before startup, or while
  * a program has EXPAND 1 in the window that holds them. TN_MOUNT removes the
