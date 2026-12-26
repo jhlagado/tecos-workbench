@@ -163,14 +163,18 @@ export function keyText(e) {
  * matrix an arrow is the matrix's arrow
  * key, and any other single key a
  * matrix key; the rest goes by serial.
- * Shift or Ctrl with an arrow, Shift with Tab,
- * and the page keys, are a matrix key held with a modifier,
- * KEY with MOD, which no character names.
+ * Modified arrows, Shift+Tab and page keys
+ * hold KEY with MOD. Ctrl+Shift+S and
+ * Ctrl+Shift+arrows also hold EXTRA.
  */
 export function keyInput(e, matrix) {
   let text = keyText(e);
   if (text === null) return null;
   const held = (key, mod) => ({ text, via: "matrix", key, mod });
+  if (matrix && e.ctrlKey && e.shiftKey) {
+    if (text === "\x13") return { ...held(CTRL_LETTER + 19, CTRL), extra: SHIFT };
+    if (MATRIX_ARROWS[e.key]) return { ...held(MATRIX_KEY[e.key], CTRL), extra: SHIFT };
+  }
   if (matrix && text > "\0" && text < "\x1b" && e.key.length === 1) return held(CTRL_LETTER + text.charCodeAt(0), CTRL);
   if (matrix && PAGE_KEYS[e.key]) return held(MATRIX_KEY[e.key], FN);
   if (matrix && Object.hasOwn(SHIFT_CHARS, text)) return held(SHIFT_CHARS[text], SHIFT);
@@ -184,8 +188,9 @@ export function keyInput(e, matrix) {
 
 /** Queue keyInput's INPUT on machine M: a held matrix key, or its text. */
 export function queueInput(m, input) {
-  if (input.key !== undefined) m.enqueueKey(input.key, input.mod);
-  else m.enqueueInput(input.text, input.via);
+  if (input.key === undefined) return m.enqueueInput(input.text, input.via);
+  m.enqueueKey(input.key, input.mod);
+  if (input.extra !== undefined) m.pending.at(-1).extra = input.extra;
 }
 
 /** Tecos's console reads that wait for a key: serial, then the matrix. */
@@ -243,7 +248,7 @@ export function pumpKeys(m, hold = HOLD_CYCLES, startupHold = STARTUP_CYCLES) {
   }
   const matrix = head.via === "matrix";
   if (matrix && head.down && !head.up && !head.stale && ((head.key === RETURN_KEY && head.mod === CTRL) || head.extra !== undefined) && taker(m, head)) {
-    // Commander samples modifiers after taking the ROM key sequence.
+    // Programs can sample modifiers after taking the ROM key sequence.
     head.releaseAt ??= m.cycles + SEEN_CYCLES;
     if (m.cycles < head.releaseAt) return;
   }

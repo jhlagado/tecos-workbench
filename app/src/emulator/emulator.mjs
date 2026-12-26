@@ -1048,20 +1048,15 @@ function matrixKey(e) {
   return { key: combo.row * 8 + combo.col, mod, extra };
 }
 
-function enqueueChord(chord) {
-  state.machine.enqueueKey(chord.key, chord.mod);
-  if (chord.extra !== undefined) state.machine.pending.at(-1).extra = chord.extra;
-}
-
 /** Send a Commander key exactly as a physical matrix chord. */
 export function commanderKey(key, ctrlKey = false, touch = false, shiftKey = false) {
   if (!view || !state.machine || state.lifecyclePending) return;
   const chord = matrixKey(FUNCTION_KEY.test(key)
-    ? { key, ctrlKey: ctrlKey || phone.modifier === "Control", shiftKey: shiftKey || phone.modifier === "Shift" }
+    ? { key, ctrlKey: ctrlKey || phone.modifiers.has("Control"), shiftKey: shiftKey || phone.modifiers.has("Shift") }
     : { key, ctrlKey });
   if (!chord || chord.key === undefined) return;
-  setModifier("");
-  enqueueChord(chord);
+  clearModifiers();
+  queueInput(state.machine, chord);
   if (touch) phoneFocus(view.el.lcd, "matrix");
 }
 
@@ -1084,7 +1079,7 @@ function onKeyDown(e) {
   e.preventDefault();
   if (e.repeat) return; // The matrix doesn't repeat; a key held is one press.
   if (k.input) return queueInput(state.machine, k.input);
-  enqueueChord(k);
+  queueInput(state.machine, k);
   Object.assign(state.machine.pending.at(-1), { held: true, phys: e.code }); // Held until its keyup.
 }
 function onKeyUp(e) {
@@ -1102,16 +1097,16 @@ function onBlur() {
 // up the touch keyboard; its input goes through onKey for the tapped target.
 // The field keeps one space for Backspace to delete; each edit is compared
 // and the field reset. Extra buttons supply keys a phone keyboard lacks, and
-// the next key clears the selected modifier.
+// the next key clears the selected modifiers.
 
-const phone = { target: "matrix", pointer: "", modifier: "" };
+const phone = { target: "matrix", pointer: "", modifiers: new Set() };
 const PHONE_REST = " ";
 let phoneSent = PHONE_REST;
 
 function phoneKey(key, ctrlHeld = false, shiftHeld = false) {
-  const ctrlKey = ctrlHeld || phone.modifier === "Control";
-  const shiftKey = shiftHeld || phone.modifier === "Shift";
-  setModifier("");
+  const ctrlKey = ctrlHeld || phone.modifiers.has("Control");
+  const shiftKey = shiftHeld || phone.modifiers.has("Shift");
+  clearModifiers();
   if (!state.machine || state.lifecyclePending) return;
   if (shiftKey && /^[a-z]$/.test(key)) key = key.toUpperCase();
   const event = { key, ctrlKey, shiftKey, preventDefault() {} };
@@ -1120,18 +1115,18 @@ function phoneKey(key, ctrlHeld = false, shiftHeld = false) {
     const chord = matrixKey(event);
     if (chord?.key !== undefined) {
       const mod = shiftKey && /^[0-9]$/.test(key) ? MODS.shift : chord.mod;
-      enqueueChord({ ...chord, mod });
+      queueInput(state.machine, { ...chord, mod });
     }
     return;
   }
   onKey(() => phone.target)(event);
 }
 
-function setModifier(key) {
-  if (key === phone.modifier) return;
-  phone.modifier = key;
+function clearModifiers() {
+  if (!phone.modifiers.size) return;
+  phone.modifiers.clear();
   for (const button of view.el.touchkeys.querySelectorAll("[aria-pressed]")) {
-    button.setAttribute("aria-pressed", String(button.dataset.key === key));
+    button.setAttribute("aria-pressed", "false");
   }
 }
 
@@ -1154,7 +1149,7 @@ function phoneEdited() {
 }
 
 function phoneFocus(el, target) {
-  setModifier("");
+  clearModifiers();
   phone.target = target;
   const input = view.el.phonekeys;
   const box = el.getBoundingClientRect();
@@ -1207,7 +1202,7 @@ export function attach(el) {
   const input = el.phonekeys;
   listen(input, "keydown", (e) => {
     if (e.isComposing || e.keyCode === 229) return; // Composition uses input events.
-    const ctrlKey = e.ctrlKey || (phone.modifier === "Control");
+    const ctrlKey = e.ctrlKey || phone.modifiers.has("Control");
     if (!FUNCTION_KEY.test(e.key) && keyText({ key: e.key, ctrlKey, metaKey: e.metaKey, altKey: e.altKey }) === null) return;
     e.preventDefault();
     phoneKey(e.key, e.ctrlKey, e.shiftKey);
@@ -1231,8 +1226,11 @@ export function attach(el) {
     listen(button, "mousedown", (e) => e.preventDefault()); // Keep the text field's focus.
     listen(button, "click", () => {
       const key = button.dataset.key;
-      if (key === "Control" || key === "Shift") setModifier(phone.modifier === key ? "" : key);
-      else phoneKey(key);
+      if (key === "Control" || key === "Shift") {
+        if (phone.modifiers.has(key)) phone.modifiers.delete(key);
+        else phone.modifiers.add(key);
+        button.setAttribute("aria-pressed", String(phone.modifiers.has(key)));
+      } else phoneKey(key);
       if (document.activeElement !== input && phone.pointer === "touch") input.focus({ preventScroll: true });
     });
   }
@@ -1242,7 +1240,7 @@ export function attach(el) {
 }
 
 export function detach() {
-  if (view) setModifier("");
+  if (view) clearModifiers();
   view?.off.forEach((off) => off());
   view = null;
 }

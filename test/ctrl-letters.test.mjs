@@ -23,7 +23,8 @@ test("Ctrl and Option with each letter are that letter's matrix key held with Ct
     const plain = getMatrixCombosForAscii(letter.charCodeAt(0)).find((c) => !c.modifier && !c.capsLock);
     const held = { text, via: "matrix", key: plain.row * 8 + plain.col, mod: 1 };
     assert.deepEqual(keyInput(key(letter, { ctrlKey: true }), true), held, `Ctrl+${letter}`);
-    assert.deepEqual(keyInput(key(letter.toUpperCase(), { ctrlKey: true, shiftKey: true }), true), held, `Ctrl+Shift+${letter}`);
+    const shifted = letter === "s" ? { ...held, extra: 0 } : held;
+    assert.deepEqual(keyInput(key(letter.toUpperCase(), { ctrlKey: true, shiftKey: true }), true), shifted, `Ctrl+Shift+${letter}`);
     assert.deepEqual(keyInput(key("x", { altKey: true, code: `Key${letter.toUpperCase()}` }), true), held, `Option+${letter}`);
     assert.ok(getMatrixCombosForAscii(code).some((c) => c.modifier === "ctrl" && c.row === plain.row && c.col === plain.col), `the runtime reads Ctrl+${letter} as ${code}`);
     assert.deepEqual(keyInput(key(letter, { ctrlKey: true }), false), { text, via: "serial" }, `Ctrl+${letter} by serial`);

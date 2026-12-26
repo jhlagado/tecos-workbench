@@ -39,6 +39,17 @@ test("Ctrl with an arrow is ESC [ 1 ; 5 and its letter by serial, and Ctrl with 
   }
 });
 
+test("Ctrl+Shift arrows queue both matrix modifiers", () => {
+  const m = {
+    pending: [],
+    enqueueKey(key, mod) { this.pending.push({ key, mod }); },
+  };
+  for (const [k, arrow] of [["ArrowUp", 3], ["ArrowDown", 4], ["ArrowLeft", 5], ["ArrowRight", 6]]) {
+    queueInput(m, keyInput(key(k, { ctrlKey: true, shiftKey: true }), true));
+    assert.deepEqual(m.pending.pop(), { key: arrow, mod: 1, extra: 0 }, k);
+  }
+});
+
 test("Shift with Tab is xterm's back-tab, ESC [ Z, by serial, and Shift with key 9 on the matrix; Tab alone and with Ctrl stays 09h", () => {
   assert.deepEqual(keyInput(key("Tab", { shiftKey: true }), false), { text: "\x1b[Z", via: "serial" }, "Shift+Tab by serial");
   assert.deepEqual(keyInput(key("Tab", { shiftKey: true }), true), { text: "\x1b[Z", via: "matrix", key: 9, mod: 0 }, "Shift+Tab on the matrix");
