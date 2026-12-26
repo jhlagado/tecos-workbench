@@ -1,7 +1,7 @@
 {
   "schema": "tecos-file-recipe-v1",
   "id": "starter",
-  "revision": "107",
+  "revision": "108",
   "name": "Tecos starter",
   "instruction": "Run LIVE HELLO from A:SYSTEM and watch the LCD. Rebuild older TBG files from source with TAS. LIVE GREET creates a project called GREET. In LIVE, E opens the Editor, where you can change, insert, move and delete lines, and S saves the source. LIVE refuses a line TAS could not build the same way and says why; change that line with TED and rebuild with TAS. Keep a copy of work that matters: this LIVE is a trial. F1 in LIVE opens its help. A: holds SYSTEM, the volume for the first chapters. CD ? lists the volumes; CD NAME puts one on the drive you are on and CD A:NAME on A: (CD A:ASM or CD A:BASIC), and CD A:SYSTEM brings this one back. Every A: volume has the shell, SHELL.COM, which STARTUP.CMD starts and EXIT leaves, TAS, TED, CMDR, LIVE, MON3.SVC, VDP.SVC and GLCD.SVC. The 20 x 4 LCD is the console until STARTUP.CMD loads a display: VDP.SVC where there is a VDP, else GLCD.SVC where there is a GLCD; CON LCD, CON GLCD and CON VDP change it. B: (WORK) is your work disk: type B:, copy an example and its includes there (COPY A:SAMPLE.ASM B:, then COPY A:DIGTONE.INC B:) and build and run it there; programs come from A:. C: and D: are spare drives: CD C:NAME or CD D:NAME puts a volume on one. The CMDR, TED and TAS volumes hold the source of those three programs. Type CD C:CMDR, then C:, to go to one. A:TED CMDR.ASM edits a file, BUILD makes CMDR.COM on that volume, with its debug record CMDR.TBG, and CMDR runs it. A build takes one and a half to two and a quarter minutes. Start the editor there as A:TED: a TED built on the volume and started by its name can't build there, and F9 ends with build did not finish. The copy on A: stays as it was. A power cycle takes the volume off C:, with its files kept. This version needs a new starter card: it refuses cards made from starters 97 to 101, and older cards have no CMDR, TED or TAS volume. At A:SYSTEM>, TAS SAMPLE then SAMPLE builds and runs a first program, and TED SAMPLE.ASM reads it. On ASM, TAS DEMO then DEMO shows the hardware (TED DEMO.ASM to read it), and TAS LIFE then LIFE runs Life in assembly. MON3.SVC loads the MON-3 service, and a .MN3 program then runs from any drive by its name. TAS SNAKE9 SNAKE9.MN3 then SNAKE9 plays Snake9 on the 8x8 matrix, and TAS HELLO3 HELLO3.MN3 then HELLO3 shows the LCD and digits. On BASIC, BASE TIMES opens the editor. Ctrl-R runs the listing. Ctrl-B saves and builds it and returns to the editor at any source error. Ctrl-Q quits. BASEC TIMES then TIMES builds and runs it from the shell. BASE CAVERNS opens the adventure. Press Ctrl-R to play. Keep BASE.COM on the same drive while BASE is running. BASEC CAVERNS then CAVERNS builds and plays the adventure (TYPE CAVERNS.TXT for instructions), and BASEC BOUNCE then BOUNCE a game on the VDP (tap W/A/S/D or the arrow keys, Q to quit; where VDP.SVC is not loaded, type VDP.SVC first). Pending block writes get priority at OS calls and key waits. Acknowledged data stays in RAM for retry if its card write fails. Follow the program’s normal Save workflow and resolve write errors; browser saving is separate. Power off (Power cycle on the page) gives the card's own drives again.",
   "profile": "tecos",
@@ -160,8 +160,8 @@
           "name": "CMDR.COM",
           "url": "files/CMDR.COM",
           "drive": "SYSTEM",
-          "bytes": 12219,
-          "sha256": "f7c98cbfd8cd24fa204372ca100ce32b81206598d16da9e898112af85b3c63ef"
+          "bytes": 12220,
+          "sha256": "e4c7f45a1e58e3e954a25cc051425c326a6deeea4af481d61d79c2932eebd615"
         }
       ]
     },
@@ -496,8 +496,8 @@
           "name": "CMDR.COM",
           "url": "files/CMDR.COM",
           "drive": "ASM",
-          "bytes": 12219,
-          "sha256": "f7c98cbfd8cd24fa204372ca100ce32b81206598d16da9e898112af85b3c63ef"
+          "bytes": 12220,
+          "sha256": "e4c7f45a1e58e3e954a25cc051425c326a6deeea4af481d61d79c2932eebd615"
         }
       ]
     },
@@ -888,8 +888,8 @@
           "name": "CMDR.COM",
           "url": "files/CMDR.COM",
           "drive": "BASIC",
-          "bytes": 12219,
-          "sha256": "f7c98cbfd8cd24fa204372ca100ce32b81206598d16da9e898112af85b3c63ef"
+          "bytes": 12220,
+          "sha256": "e4c7f45a1e58e3e954a25cc051425c326a6deeea4af481d61d79c2932eebd615"
         }
       ]
     },
@@ -1224,8 +1224,8 @@
           "name": "COPY.ASM",
           "url": "files/CMDR/COPY.ASM",
           "drive": "CMDR",
-          "bytes": 6138,
-          "sha256": "240307322d52fa581e58f831a802ac6b7ed4ba386d98f00c58a9d26df48e7fa8"
+          "bytes": 6169,
+          "sha256": "8059b2099e7b699a0d392f976619d6a164a19859145dcbb76f8a1f06b649da5b"
         }
       ]
     },
@@ -1252,8 +1252,8 @@
           "name": "DISK.ASM",
           "url": "files/CMDR/DISK.ASM",
           "drive": "CMDR",
-          "bytes": 7119,
-          "sha256": "34214acd6f37a9012fa4b5a509d657b749c53ed5e29831ab1b6d577d144aac58"
+          "bytes": 7087,
+          "sha256": "a66b350b03b6504806b0e05fd6956bdcee3a1727cedde1b49027ba378c28492e"
         }
       ]
     },
@@ -1280,8 +1280,8 @@
           "name": "EDIT.ASM",
           "url": "files/CMDR/EDIT.ASM",
           "drive": "CMDR",
-          "bytes": 6920,
-          "sha256": "03ed0aad735c13869ae9ffd571b54976f1270c0ade1ef71d443417e95fcf3eee"
+          "bytes": 7061,
+          "sha256": "710530e6f9e9e285e6905925b99bfa89eb517e95b9965f3fd37e30112286f66e"
         }
       ]
     },
@@ -1294,8 +1294,8 @@
           "name": "FIND.ASM",
           "url": "files/CMDR/FIND.ASM",
           "drive": "CMDR",
-          "bytes": 4032,
-          "sha256": "ce404ea124cb6b8681dcbf38f9afb5552f5cb053bf613f121d2c065ae7c1a3d1"
+          "bytes": 4052,
+          "sha256": "fe0a36be143da45e97df3277f9ca45333e1a359f44a0d073b0413362ef1ab429"
         }
       ]
     },
@@ -1308,8 +1308,8 @@
           "name": "GLYPHS.ASM",
           "url": "files/CMDR/GLYPHS.ASM",
           "drive": "CMDR",
-          "bytes": 2515,
-          "sha256": "13377745489cb01078af8151b403efc7d8e185c97b061f47a8009b219b60596d"
+          "bytes": 2526,
+          "sha256": "293746c2d1ecc9fa535dab6261be40765870c238fb27c0a2d284fd15aed6b29a"
         }
       ]
     },
@@ -1322,8 +1322,8 @@
           "name": "HELP.ASM",
           "url": "files/CMDR/HELP.ASM",
           "drive": "CMDR",
-          "bytes": 3964,
-          "sha256": "ed146f1b9abf6180429771be33a0d32497d5b7a7f9fa9523965cfc1989ec050c"
+          "bytes": 3975,
+          "sha256": "689f4c0547a9d70508bad0dc462630cee5c223ddfdfe52d98381a1fc003565eb"
         }
       ]
     },
@@ -1378,8 +1378,8 @@
           "name": "MESSAGES.ASM",
           "url": "files/CMDR/MESSAGES.ASM",
           "drive": "CMDR",
-          "bytes": 332,
-          "sha256": "74f4d51de6851463bfd2eeeeaeee02ea93f264abf33ccccd4d9db48826df3c82"
+          "bytes": 305,
+          "sha256": "46be95bd12c30750a383d1e52f8c3aeb370c572adfee0e8bfceb56e9bf0a183e"
         }
       ]
     },
@@ -1504,8 +1504,8 @@
           "name": "SCREEN.ASM",
           "url": "files/CMDR/SCREEN.ASM",
           "drive": "CMDR",
-          "bytes": 5201,
-          "sha256": "aa587545323155413f2f08656969d169d3467474c10dea611f9a8c89c1b4672b"
+          "bytes": 5602,
+          "sha256": "3ec5106db6429ebc2bf7b0c5a58d9c4e246d3db336a47838071cc6f9d3a866cd"
         }
       ]
     },
@@ -1560,8 +1560,8 @@
           "name": "VIEW.ASM",
           "url": "files/CMDR/VIEW.ASM",
           "drive": "CMDR",
-          "bytes": 5583,
-          "sha256": "d3ca7a39cda8646e99bc73d6b56dd51c8c91a6fcd24113f4f480f985cb905692"
+          "bytes": 5465,
+          "sha256": "fde46c2b48d9dc0c1440d0157824a20f3ddcab828bc2c6a7a5f7f1516198fa37"
         }
       ]
     },
@@ -1617,7 +1617,7 @@
           "url": "files/CMDR/BUILD.CMD",
           "drive": "CMDR",
           "bytes": 263,
-          "sha256": "8077d6f66f60ac8b2f283b65596ba97a42565f86b69b1020011f480af29cc352"
+          "sha256": "e843a8532e72eceb8dc4c93ca55e4ed4cf1264a04297e4a1218a0e85b6e09bc8"
         }
       ]
     },
@@ -2051,7 +2051,7 @@
           "url": "files/TED/BUILD.CMD",
           "drive": "TED",
           "bytes": 259,
-          "sha256": "6873b8e1d77cc54ff243994665dacc7e8bf474ef5e570b639f62d80bc1c849cb"
+          "sha256": "a8fc6a7692568eadcd1cf505f835c8c7d3a218b4ecbc9f87510f12f4751424eb"
         }
       ]
     },
@@ -2415,7 +2415,7 @@
           "url": "files/TAS/BUILD.CMD",
           "drive": "TAS",
           "bytes": 259,
-          "sha256": "21e632f92728872b300b4babe19b0a849d2c625334b7dfd95f14b4f8bddd579a"
+          "sha256": "de53882ccc58f50f590717d5bbb08613670e5d128286699d40db755d45c47c8c"
         }
       ]
     }
