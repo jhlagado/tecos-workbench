@@ -251,9 +251,8 @@ downloads are unavailable, `TEST_CHROMIUM=/usr/bin/chromium npm test` selects
 an installed real Chromium explicitly. Record its version with the test result;
 this is not qualification of Playwright's separately distributed browser build.
 
-`npm run test:strict` fails, rather than skips, a test whose input is
-missing. The suite builds the page once, runs one browser at a time and has
-five minutes. A new test names a fault in the Workbench that no other test
+`npm test` builds the page once, runs one file at a time and has five
+minutes. A new test names a fault in the Workbench that no other test
 catches, and a slow one replaces another.
 
 Browser save scenarios have individual entry files so each scenario has its

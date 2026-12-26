@@ -113,7 +113,7 @@ test('repeated state updates do not restart 500ms cursor phases', () => {
 
 test('the emulator\'s frame advances LCD blink while guest execution is paused', async () => {
   const c = canvas(), r = createLcdRenderer(c); r.update({ lcd: blank(), lcdState: { cursorBlink: true } }, 0);
-  const { emulator, internals } = await emulatorHarness({ store: stubLibrary({ a: createContainer([{ geometry: 'G1M', label: 'SYSTEM', mount: 'A' }]) }) });
+  const { emulator, internals } = await emulatorHarness({ store: stubLibrary({ a: createContainer([{ geometry: 'G2M', label: 'SYSTEM', mount: 'A' }]) }) });
   await emulator.insert('a');
   internals.state.machine.step = () => { throw Error('paused CPU executed'); };
   emulator.setRunning(false);

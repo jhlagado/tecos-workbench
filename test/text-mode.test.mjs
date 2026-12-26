@@ -16,7 +16,7 @@ const bytes = (s) => Buffer.from(s, "latin1");
 const LF = bytes("; SNAKE0\n        ORG 0100H\n");
 
 function volume() {
-  const image = createContainer([{ geometry: "G1M", label: "SYSTEM", mount: "A" }]);
+  const image = createContainer([{ geometry: "G2M", label: "SYSTEM", mount: "A" }]);
   const v = parseContainer(image).volumes[0];
   return new CpmVolume(volumePayload(image, v), v.g);
 }

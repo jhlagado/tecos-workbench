@@ -164,9 +164,7 @@ and `check` run the application's own, in [app/package.json](../app/package.json
 The tests run against `app/dist`, which the first test to need it builds. For
 reading, [web-bundle](../test/web-bundle.test.mjs) checks the bundle, and
 [boards](../test/boards.test.mjs) follows card boot on the supported boards.
-[worked-example](../test/worked-example.test.mjs) follows the card's sample
-through assembly and editing. [stored-cards](../test/stored-cards.test.mjs) and
-[web-store](../test/web-store.test.mjs) cover the library in the browser, and
+[web-store](../test/web-store.test.mjs) covers the library in the browser, and
 [library-store](../test/library-store.test.mjs) its IndexedDB layer's failures.
 [emulator-lifecycle](../test/emulator-lifecycle.test.mjs) runs `emulator.mjs` in
 Node with its lifecycle, saving and run loop real and the rest controlled, by
@@ -176,17 +174,8 @@ request but to its own site, and [held-key](../test/held-key.test.mjs) the
 matrix keys under `CON TTY`, on CRT: and at the GLCD board's start.
 [persistence](../test/persistence.test.mjs) exercises writer/token boundaries.
 [Guest cache units](../test/guest-cache.test.mjs) are distinct from
-[actual CPU returns](../test/guest-cache-runtime.test.mjs) and
-[actual failure/callback traces](../test/guest-cache-errors-runtime.test.mjs).
-[Browser pending data](../test/guest-save-feedback-browser.test.mjs) and
-[real transactions/costs](../test/guest-save-transaction-browser.test.mjs)
-exercise the Emulator page; representative cost bounds are recorded in the test
-fixture. [test/tbg/](../test/tbg/) drives TBUG on the Emulator page. The shared
+[actual CPU returns](../test/guest-cache-runtime.test.mjs). The shared
 setup in [test/lib/page.mjs](../test/lib/page.mjs) relates the built assets to
 the machine and card helpers, [serve.mjs](../test/lib/serve.mjs) serves the
 build with a card already in its library, and
 [workbench.mjs](../test/lib/workbench.mjs) drives its pages.
-
-The separate [qualification engineering sources](../tools/qualification/README.md)
-are inactive work. They are outside the ordinary test command and supply no
-new native qualification.

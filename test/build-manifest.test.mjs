@@ -40,7 +40,7 @@ test("a build whose input check fails leaves no record from before it", { timeou
   const recipe = resolve(ROOT, "tec-os/dist/starter.recipe.json");
   const kept = readFileSync(recipe);
   const changed = JSON.parse(kept.toString("utf8"));
-  changed.volumes.push({ geometry: "G1M", label: "EXTRA" });
+  changed.volumes.push({ geometry: "G2M", label: "EXTRA" });
   writeFileSync(recipe, JSON.stringify(changed));
   try {
     assert.throws(build);

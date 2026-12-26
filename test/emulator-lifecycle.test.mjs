@@ -15,7 +15,7 @@ import { buildRecipe } from "../tec-os/tools/lib/recipe.mjs";
 import { prepareCard } from "../tec-os/host/card.mjs";
 import { emulatorHarness, gate, stubLibrary, tick } from "./lib/emulator-harness.mjs";
 
-const card = () => createContainer([{ geometry: "G1M", label: "SYSTEM", mount: "A" }]);
+const card = () => createContainer([{ geometry: "G2M", label: "SYSTEM", mount: "A" }]);
 const fs = (image) => {
   const v = parseContainer(image).volumes[0];
   return new CpmVolume(volumePayload(image, v), v.g);
@@ -23,7 +23,7 @@ const fs = (image) => {
 const withFile = (name, bytes = Uint8Array.of(65)) => (image) => (fs(image).write(name, bytes), image);
 
 /** A starter recipe of REVISION with the one volume those cards have. */
-const release = (revision) => ({ revision, volumes: [{ geometry: "G1M", label: "SYSTEM", mount: "A" }], components: [] });
+const release = (revision) => ({ revision, volumes: [{ geometry: "G2M", label: "SYSTEM", mount: "A" }], components: [] });
 
 /** A harness with card "a" (and "b") in the library, "a" running. */
 async function running(options = {}) {
@@ -204,7 +204,7 @@ test("power-on asks only for the files of volumes the saved card has, so a sourc
   const old = createContainer(recipe.volumes.filter((v) => ["SYSTEM", "WORK"].includes(v.label)), { drives: recipe.drives });
   const fresh = readFileSync(new URL("files/TED.COM", dist));
   fs(old).write("TED.COM", Uint8Array.of(0xc9));
-  const other = createContainer([{ geometry: "G1M", label: "NOTES", mount: "A" }]);
+  const other = createContainer([{ geometry: "G2M", label: "NOTES", mount: "A" }]);
   const asked = [];
   const h = await running({
     cards: { a: old, b: other },
