@@ -1,7 +1,7 @@
 # Workbench with LIVE
 
 LIVE is on every starter card, and Workbench has one page for all of
-the programs. Preview keeps a library of its own. Each power-on brings
+the programs. Each power-on brings
 a saved card's programs and services up to the page's starter card. A writable program named like a shipped one, on a volume that
 ships it, is replaced, and one marked read-only is kept. The card updates TAS and LIVE together on each volume.
 Only an untouched, writable HELLO example gets the new companion.
@@ -40,7 +40,7 @@ Tecos. Workbench verifies the ROM, recipe and every
 file against pins.json and serves the Tecos distribution directly.
 Use `node tools/tecos.mjs --check` to check an existing distribution.
 
-Run `npm run build` for the site, or set VITE_WORKBENCH_PREVIEW=1 for
-Preview. The site's `live/` address forwards to its one page. Check build.json, the three boot volumes, the CMDR, TED and
-TAS source volumes and empty WORK.
+Run `npm run build` for the site, which is one page at one address.
+Check build.json, the three boot volumes, the CMDR, TED and TAS source
+volumes and empty WORK.
 Keep CNAME and .nojekyll at the root.
