@@ -10,7 +10,7 @@ import { ALL_OPEN, LIBRARY } from "./serve.mjs";
 const byTest = (page, id) => page.locator(`[data-testid=${id}]`);
 
 /** Wait for the bare prompt of volume NAME on A: on the screen Tecos shows. */
-export const prompt = (page, name = "SYSTEM", timeout = 60_000) =>
+export const prompt = (page, name = "WORK", timeout = 60_000) =>
   page.waitForFunction((n) => globalThis.tecos?.screen().some((l) => new RegExp(`^A:${n}>\\s*$`).test(l)), name, { timeout });
 
 /**

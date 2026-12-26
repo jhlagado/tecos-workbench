@@ -1,6 +1,6 @@
 // The Workbench needs nothing but its own site: with every request to
 // anywhere else refused, a first visit to the Emulator page boots the starter
-// card to A:SYSTEM> on the VDP, its first display, and the page names the
+// card to A:WORK> on the VDP, its first display, and the page names the
 // commits it was built from. Run
 // npm run tecos before this test.
 
@@ -28,7 +28,7 @@ test("the Workbench boots to A> on the VDP with no request but to its own site, 
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(`${origin}/#/emulator`);
-  await page.waitForFunction(() => globalThis.tecos?.screen().some((line) => /^A:SYSTEM>\s*$/.test(line)), null, { timeout: 60_000 });
+  await page.waitForFunction(() => globalThis.tecos?.screen().some((line) => /^A:WORK>\s*$/.test(line)), null, { timeout: 60_000 });
   assert.ok(await page.getByTestId("vdp").isVisible(), "the VDP is the first display");
   const record = JSON.parse(readFileSync(resolve(DIST, "build.json"), "utf8"));
   assert.equal(await page.getByTestId("build").textContent(), buildLabel(record));

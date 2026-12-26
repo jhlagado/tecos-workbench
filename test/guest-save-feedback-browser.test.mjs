@@ -63,7 +63,7 @@ test('a paused guest has pending data while its already stored card remains save
     if (artifacts) { writeFileSync(join(artifacts, name), bytes); retainedImages.push({ name, bytes: bytes.length, sha256: sha(bytes) }); }
   };
   try {
-    await page.waitForFunction(() => globalThis.tecos?.screen().some(line => /^A:SYSTEM>\s*$/.test(line)), null, { timeout: 60_000 });
+    await page.waitForFunction(() => globalThis.tecos?.screen().some(line => /^A:WORK>\s*$/.test(line)), null, { timeout: 60_000 });
     await page.waitForFunction(() => document.querySelector('[data-testid=saving]').textContent === 'Saved');
     await page.waitForFunction(() => /^Guest cache: (?:last check: )?0 pending blocks$/.test(globalThis.tecos.guest()));
     const before = await downloadImage(page);
@@ -91,7 +91,7 @@ test('a paused guest has pending data while its already stored card remains save
     await page.getByTestId('help').click();
     const recovery = page.getByRole('menu').getByText(/Type SHELL\.COM to return/);
     assert.equal(await recovery.isVisible(), true);
-    assert.match(await recovery.textContent(), /CD A:SYSTEM/);
+    assert.match(await recovery.textContent(), /CD A:WORK/);
     facts.push({ phase: 'visible recovery', commands: await recovery.textContent() });
     await page.keyboard.press('Escape');
     assert.deepEqual(errors, []);

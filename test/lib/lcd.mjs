@@ -22,4 +22,4 @@ export async function untilLcd(page, test, what, timeout = 60_000) {
 }
 
 /** A Tecos prompt on its own: A>, A:SYSTEM> and the like. */
-export const isPrompt = (line) => /^A(:[A-Z0-9]+)?>[ ?]*$/.test(line ?? "");
+export const isPrompt = (line) => /^A(:[A-Z0-9-]+)?>[ ?]*$/.test(line ?? "");

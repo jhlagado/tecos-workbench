@@ -26,7 +26,7 @@ function rows(m, board) {
  */
 async function boot(board, width = 80) {
   const m = power(await card(), board, width);
-  m.runUntilChecked(() => m.ready() && rows(m, board).some((l) => /^A:SYSTEM>$/.test(l)), BOOT, `${board} at ${width}: the prompt`);
+  m.runUntilChecked(() => m.ready() && rows(m, board).some((l) => /^A:WORK>$/.test(l)), BOOT, `${board} at ${width}: the prompt`);
   return m;
 }
 

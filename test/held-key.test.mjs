@@ -31,7 +31,7 @@
 // and none is let go: typed ahead
 // while TAS builds DEMO, or typed while
 // the board starts, also with
-// STARTUP.CMD late in A:'s directory.
+// STARTUP.CMD late in SYSTEM's directory.
 // Nor is one let go, or taken as read,
 // on bytes read while a program has
 // EXPAND 1 in Tecos's 8000h-BFFFh
@@ -68,16 +68,16 @@ function run(m, cycles, pump) {
   m.runUntil(() => (pump(m), m.cycles >= end), cycles + 1_000_000, "the run");
 }
 
-/** A: on IMAGE, writable. */
-function driveA(image) {
-  const v = findVolume(parseContainer(image), "A");
+/** A writable volume on IMAGE. */
+function volume(image, label) {
+  const v = findVolume(parseContainer(image), label);
   return new CpmVolume(volumePayload(image, v), v.g, { readOnly: false });
 }
 
 /** The starter card, ASM on A:, with STARTUP.CMD holding LINES. */
 async function startupCard(...lines) {
   const image = await card(recipeOn("ASM"));
-  driveA(image).write("STARTUP.CMD", Buffer.from(lines.map((l) => `${l}\r\n`).join("") + "\x1a", "latin1"));
+  volume(image, "SYSTEM").write("STARTUP.CMD", Buffer.from(lines.map((l) => `${l}\r\n`).join("") + "\x1a", "latin1"));
   return image;
 }
 
@@ -289,7 +289,7 @@ test("on CRT: HELLO3 takes the page's 1 then Esc, and ECHO reaches A>", { timeou
 test("under CON TTY from STARTUP.CMD, a blocking guest read lets a screen key go and a serial key reaches A>", { timeout: 300_000 }, async () => {
   const image = await startupCard("SHELL.COM", "CON TTY", "WAITKEY");
   // LD C,1 / CALL 0005h / RET: wait for a key through BDOS.
-  driveA(image).write("WAITKEY.COM", Uint8Array.of(0x0e, 1, 0xcd, 5, 0, 0xc9));
+  volume(image, "A").write("WAITKEY.COM", Uint8Array.of(0x0e, 1, 0xcd, 5, 0, 0xc9));
   const m = power(image, "vdp", 40);
   runPage(m, () => m.keyGate && !m.ready(), "WAITKEY blocking on console input");
   assert.ok(!m.videoConsole(), "CON: is TTY:");

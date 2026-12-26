@@ -62,6 +62,7 @@ const state = {
   starter: null, // { key, card }: the starter card this site serves, built once for each recipe.
   card: null, // The running image.
   run: null, // { id, version, name }: the library card in the machine.
+  driveCount: 4,
   volumes: [], // The running card's volumes: { index, label, drive }.
   drives: null, // Each drive's volume as the machine last had it, from DRVIDX.
   lifecyclePending: 0,
@@ -118,7 +119,7 @@ function saveFailure() {
 function driveList() {
   const live = state.drives && !state.drives.some((i) => i > state.volumes.length) ? state.drives : null;
   const list = [];
-  for (let d = 0; d < 4; d += 1) {
+  for (let d = 0; d < state.driveCount; d += 1) {
     const letter = String.fromCharCode(65 + d);
     const volume = live ? state.volumes[live[d] - 1] : state.volumes.find((v) => v.drive === letter);
     if (volume) list.push({ drive: letter, index: volume.index, label: volume.label });
@@ -463,7 +464,9 @@ function insertNow(id, discard) {
       state.card = run.image;
       // The bytes the library holds, for telling a write of the same bytes from a change.
       state.saved = run.image.slice();
-      state.volumes = parseContainer(run.image).volumes.map((v) => ({ index: v.index, label: v.label, drive: v.drive }));
+      const info = parseContainer(run.image);
+      state.driveCount = info.drives || 4;
+      state.volumes = info.volumes.map((v) => ({ index: v.index, label: v.label, drive: v.drive }));
       persistence.adopt(state.card, { stored: true });
       state.problem = null;
       await powerOnNow(options);
@@ -626,7 +629,7 @@ function liveDrives(m) {
   const at = m.symbols.get("DRVIDX");
   const pos = m.symbols.get("STPOS");
   if (!m.waitingForInput() || at === undefined || pos === undefined || m.sysCtrl & 0x04 || m.read(pos) < 0x80) return null;
-  return [0, 1, 2, 3].map((d) => m.read(at + d));
+  return Array.from({ length: state.driveCount }, (_, d) => m.read(at + d));
 }
 
 /**

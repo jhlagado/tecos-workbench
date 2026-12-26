@@ -2,7 +2,7 @@
 // the VDP screen in Chromium at a
 // phone-sized viewport, on a first
 // visit's Emulator page. Tap the canvas,
-// then enter dir *.c* through
+// then enter dir c:*.c* through
 // beforeinput and input on the focused
 // text field. Do not inject canvas
 // keydown events. Check the resulting
@@ -37,7 +37,7 @@ function phoneType(text) {
   }
 }
 
-test("on a phone, tapping the screen and typing dir *.c* on the phone's keyboard lists the directory", async (t) => {
+test("on a phone, tapping the screen and typing dir c:*.c* on the phone's keyboard lists the directory", async (t) => {
   web();
   const { chromium } = fromTecos("playwright");
   const server = await serve();
@@ -69,14 +69,14 @@ test("on a phone, tapping the screen and typing dir *.c* on the phone's keyboard
   // Read the running machine's screen
   // through the page's test hook.
   const screen = () => page.evaluate(() => globalThis.tecos.screen());
-  await page.waitForFunction(() => globalThis.tecos?.screen().some((l) => /^A:SYSTEM>$/.test(l)), null, { timeout: 60_000 });
+  await page.waitForFunction(() => globalThis.tecos?.screen().some((l) => /^A:WORK>$/.test(l)), null, { timeout: 60_000 });
 
   assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("aria-label")), focused.id,
     "startup completion preserves the phone keyboard's focus");
-  await page.evaluate(phoneType, "dir *.c*\n");
-  await page.waitForFunction(() => globalThis.tecos.screen().some((l) => /^\d+ free on A:SYSTEM$/.test(l)), null, { timeout: 60_000 }).catch(() => {});
+  await page.evaluate(phoneType, "dir c:*.c*\n");
+  await page.waitForFunction(() => globalThis.tecos.screen().some((l) => /^\d+ free on C:SYSTEM$/.test(l)), null, { timeout: 60_000 }).catch(() => {});
   const lines = await screen();
-  const at = lines.indexOf("A:SYSTEM>dir *.c*");
+  const at = lines.indexOf("A:WORK>dir c:*.c*");
   assert.ok(at >= 0, `the typed command is on the screen:\n${lines.join("\n")}`);
   assert.match(lines.slice(at + 1, at + 3).join("\n"), /^\n?STARTUP\.CMD {6}128$/m, `the directory follows it:\n${lines.join("\n")}`);
   assert.ok(lines.slice(at).some((l) => /^\d+ files, \d+ bytes$/.test(l)), `the directory's count follows it:\n${lines.join("\n")}`);

@@ -201,7 +201,7 @@ test("a starter card past its deadline is abandoned: the card boots with its own
 test("power-on asks only for the files of volumes the saved card has, so a source volume's that fails can't stop its refresh", async () => {
   const dist = new URL("../tec-os/dist/", import.meta.url);
   const recipe = JSON.parse(readFileSync(new URL("starter.recipe.json", dist), "utf8"));
-  const old = createContainer(recipe.volumes.filter((v) => ["SYSTEM", "WORK"].includes(v.label)), { drives: recipe.drives });
+  const old = card(); // A saved G2M card with only A:SYSTEM.
   const fresh = readFileSync(new URL("files/TED.COM", dist));
   fs(old).write("TED.COM", Uint8Array.of(0xc9));
   const other = createContainer([{ geometry: "G2M", label: "NOTES", mount: "A" }]);
@@ -447,6 +447,24 @@ test("a change saved whose reset then fails says the card changed, and the machi
   assert.equal(h.state.machine, null);
   h.internals.frame(10);
   assert.equal(h.state.machine, null);
+});
+
+test("a three-drive card only reads A, B and C from the live drive table", async () => {
+  const image = createContainer([
+    { geometry: "G2M", label: "WORK", mount: "A" },
+    { geometry: "G2M", label: "STORE", mount: "B" },
+    { geometry: "G2M", label: "SYSTEM", mount: "C" },
+  ], { drives: 3 });
+  const h = await running({ cards: { a: image } });
+  const m = {
+    symbols: new Map([["DRVIDX", 100], ["STPOS", 10]]),
+    sysCtrl: 0, waitingForInput: () => true,
+    read: (at) => {
+      assert.ok(at < 103);
+      return at === 10 ? 0x80 : at - 99;
+    },
+  };
+  assert.deepEqual(Array.from(h.internals.liveDrives(m)), [1, 2, 3]);
 });
 
 test("the drives aren't read while Tecos moves a volume, so the drop to none between its writes isn't shown", async () => {

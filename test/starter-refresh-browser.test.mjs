@@ -20,23 +20,22 @@ const volume = (image, label) => {
   return new CpmVolume(volumePayload(image, v), v.g);
 };
 const text = (s) => Buffer.from(s.replace(/\n/g, "\r\n") + "\x1a", "latin1");
-const PROGRAMS = ["SYSTEM", "ASM", "BASIC"];
 
-/** SYSTEM still has TC.COM and ASM TECO.COM, BASIC an older CMDR.COM and no LIVEX.COM. */
+/** SYSTEM still has TC.COM and TECO.COM and lacks CMDR.COM and LIVEX.COM. */
 async function savedCard() {
   const starter = await card();
   const image = starter.slice();
   const cmdr = volume(starter, "SYSTEM").read("CMDR.COM");
   const older = cmdr.slice(0, cmdr.length - 1024);
-  for (const label of ["SYSTEM", "ASM"]) volume(image, label).erase("CMDR.COM");
-  volume(image, "ASM").write("TECO.COM", older);
-  volume(image, "BASIC").write("CMDR.COM", older);
-  volume(image, "BASIC").erase("LIVEX.COM");
+  const asm = volume(image, "ASM");
   const system = volume(image, "SYSTEM");
+  system.erase("CMDR.COM");
+  system.erase("LIVEX.COM");
+  system.write("TECO.COM", older);
   system.write("TC.COM", older);
-  system.write("SAMPLE.ASM", Buffer.concat([Buffer.from("; my change\r\n", "latin1"), Buffer.from(system.read("SAMPLE.ASM"))]));
-  const sample = system.read("SAMPLE.ASM");
-  system.write("HELLO.COM", Uint8Array.of(0xc9));
+  asm.write("SAMPLE.ASM", Buffer.concat([Buffer.from("; my change\r\n", "latin1"), Buffer.from(asm.read("SAMPLE.ASM"))]));
+  const sample = asm.read("SAMPLE.ASM");
+  asm.write("HELLO.COM", Uint8Array.of(0xc9));
   system.write("MINE.COM", Uint8Array.of(0xc9));
   volume(image, "WORK").write("NOTES.TXT", text("mine\n"));
   return { starter, image, cmdr, older, sample };
@@ -61,13 +60,15 @@ test("power-on brings a saved card's programs up to the starter card's and keeps
   await prompt(page);
   await saved(page);
   const stored = await storedImage(page, id);
-  for (const label of PROGRAMS) assert.deepEqual(volume(stored, label).read("CMDR.COM"), cmdr, `${label}:CMDR.COM is the starter card's`);
-  assert.equal(volume(stored, "ASM").find("TECO.COM"), undefined, "ASM's TECO.COM was retired");
-  assert.deepEqual(volume(stored, "BASIC").read("LIVEX.COM"), volume(starter, "BASIC").read("LIVEX.COM"), "BASIC:LIVEX.COM is back");
+  const asm = volume(stored, "ASM");
   const system = volume(stored, "SYSTEM");
+  assert.deepEqual(system.read("CMDR.COM"), cmdr);
+  assert.equal(system.find("TECO.COM"), undefined);
+  assert.deepEqual(system.read("LIVEX.COM"), volume(starter, "SYSTEM").read("LIVEX.COM"));
+  for (const label of ["ASM", "BASIC"]) assert.equal(volume(stored, label).find("CMDR.COM"), undefined);
   assert.equal(system.find("TC.COM"), undefined, "SYSTEM's TC.COM was retired");
-  assert.deepEqual(system.read("SAMPLE.ASM"), sample, "the edited source stays");
-  assert.deepEqual(system.read("HELLO.COM").slice(0, 1), Uint8Array.of(0xc9), "LIVE's HELLO project stays");
+  assert.deepEqual(asm.read("SAMPLE.ASM"), sample, "the edited source stays");
+  assert.deepEqual(asm.read("HELLO.COM").slice(0, 1), Uint8Array.of(0xc9), "LIVE's HELLO project stays");
   assert.ok(system.find("MINE.COM"), "the user's program stays");
   assert.ok(volume(stored, "WORK").find("NOTES.TXT"), "the user's file stays");
   assert.doesNotMatch(await serial(page), /starter card|update /, "nothing to report");
@@ -88,9 +89,8 @@ test("a card whose starter card can't be fetched boots with its own programs, an
   const system = volume(stored, "SYSTEM");
   assert.deepEqual(system.read("TC.COM"), older, "SYSTEM's TC.COM stays");
   assert.equal(system.find("CMDR.COM"), undefined, "there was no update on SYSTEM");
-  assert.deepEqual(volume(stored, "ASM").read("TECO.COM"), older, "ASM's TECO.COM stays");
-  assert.deepEqual(volume(stored, "BASIC").read("CMDR.COM"), older, "BASIC's CMDR.COM is the card's own");
-  assert.equal(volume(stored, "BASIC").find("LIVEX.COM"), undefined);
+  assert.deepEqual(system.read("TECO.COM"), older);
+  assert.equal(system.find("LIVEX.COM"), undefined);
   assert.deepEqual(errors, []);
   await context.close();
 });

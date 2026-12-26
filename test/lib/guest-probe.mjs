@@ -94,13 +94,13 @@ async function fixture({ board = 'serial', fixtureProgram = null, observe = true
   // That driver lives in the TPA, so the board keeps the ROM's bare prompt:
   // SHELL.COM, loaded at warm boot, would overwrite it.
   if (board === 'crt') {
-    const a = findVolume(parseContainer(image), 'A'), fs = new CpmVolume(volumePayload(image, a), a.g);
+    const a = findVolume(parseContainer(image), 'SYSTEM'), fs = new CpmVolume(volumePayload(image, a), a.g);
     const startup = Buffer.from(fs.read('STARTUP.CMD')).toString('latin1').split('\x1a')[0];
     assert.match(startup, /^CON VDP 80\r$/m); assert.match(startup, /^SHELL\.COM\r\n/m);
     const lines = startup.replace(/^CON VDP 80\r$/m, 'CON TTY\r').replace(/^SHELL\.COM\r\n/m, '');
     fs.write('STARTUP.CMD', Buffer.from(`${lines}\x1a`, 'latin1'));
   }
-  const bootVolume = findVolume(parseContainer(image), 'A');
+  const bootVolume = findVolume(parseContainer(image), 'SYSTEM');
   const actualShell = new CpmVolume(volumePayload(image, bootVolume), bootVolume.g).read('SHELL.COM');
   const records = Buffer.alloc(Math.ceil(shell.length / 128) * 128);
   shell.copy(records);

@@ -23,7 +23,7 @@ async function withoutGlcd() {
 const consoleOn = (page, display) => page.waitForFunction((d) => document.querySelector("[data-console]").dataset.console === d, display, { timeout: 60_000 });
 const stored = (page, key) => page.evaluate((k) => localStorage.getItem(k), `${LIBRARY}.${key}`);
 const topLeft = (page) => page.evaluate(() => document.querySelector("[data-testid=glcd-spot], [data-testid=vdp-spot]").dataset.testid);
-const vdpPrompt = (page) => page.waitForFunction(() => globalThis.tecos.screen().some((l) => /^A:SYSTEM>\s*$/.test(l)), null, { timeout: 60_000 });
+const vdpPrompt = (page) => page.waitForFunction(() => globalThis.tecos.screen().some((l) => /^A:WORK>\s*$/.test(l)), null, { timeout: 60_000 });
 
 test("a card without GLCD.SVC starts on the GLCD as asked, and the next start follows CON VDP 80", { timeout: 180_000 }, async (t) => {
   web();
@@ -63,7 +63,7 @@ test("a card without GLCD.SVC starts on the GLCD as asked, and the next start fo
   await vdpPrompt(lcd.page);
   // 50 letters after the prompt fit on one row at 80 columns, and wrap at 40.
   await lcd.page.keyboard.type("x".repeat(50), { delay: 20 });
-  await lcd.page.waitForFunction(() => globalThis.tecos.screen().some((l) => /^A:SYSTEM>x{50}\s*$/.test(l)), null, { timeout: 30_000 });
+  await lcd.page.waitForFunction(() => globalThis.tecos.screen().some((l) => /^A:WORK>x{50}\s*$/.test(l)), null, { timeout: 30_000 });
   assert.deepEqual(lcd.errors, []);
   await lcd.context.close();
 });

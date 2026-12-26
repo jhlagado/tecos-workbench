@@ -13,7 +13,7 @@ import { CpmVolume } from "../tec-os/tools/lib/cpmfs.mjs";
 import { card, web } from "./lib/page.mjs";
 import { ROOT, fromTecos } from "./lib/root.mjs";
 import { open, serve } from "./lib/serve.mjs";
-import { cardPage, downloadFile, emulatorPage, fileRow, prompt, screen, storedImage, toast, type, upload } from "./lib/workbench.mjs";
+import { cardPage, chooseVolume, downloadFile, emulatorPage, fileRow, prompt, screen, storedImage, toast, type, upload } from "./lib/workbench.mjs";
 
 const SOURCE = "; SNAKE0.Z80\n        ORG  0100H\nSTART:  LD   C,9\n        LD   DE,MSG\n        CALL 5\n        RET\nMSG:    DB   \"SNAKE$\"\n";
 
@@ -39,7 +39,7 @@ test("an LF .z80 file uploaded to the running card with the default setting open
   for (let i = 0; i < 600 && !(await uploadButton.isEnabled()); i += 1) await page.waitForTimeout(100);
   assert.ok(await uploadButton.isEnabled(), "Upload is offered at the prompt");
   await upload(page, [{ name: "snake0.z80", text: SOURCE }]);
-  await toast(page, "SNAKE0.Z80 added to SYSTEM");
+  await toast(page, "SNAKE0.Z80 added to WORK");
   await fileRow(page, "SNAKE0.Z80").waitFor({ timeout: 60_000 });
   const dir = process.env.TEST_EVIDENCE_DIR;
   if (dir) {
@@ -77,8 +77,10 @@ test("Download in the default setting gives SAMPLE.ASM back as LF text and MON3.
   const { context, page, errors, id } = await start(t, "#/cards");
   await cardPage(page, id);
   assert.equal(await page.getByLabel("Copy as").inputValue(), "auto", "the default is text or binary, by file");
+  await chooseVolume(page, "ASM");
   const sample = await downloadFile(page, "SAMPLE.ASM");
   assert.deepEqual(sample, readFileSync(resolve(ROOT, "tec-os/programs/SAMPLE.ASM")), "SAMPLE.ASM as its LF source, with no CR and no ^Z");
+  await chooseVolume(page, "SYSTEM");
   const binary = await downloadFile(page, "MON3.SVC");
   const pinned = readFileSync(resolve(ROOT, "tec-os/dist/files/MON3.SVC"));
   assert.deepEqual(binary.subarray(0, pinned.length), pinned, "MON3.SVC byte for byte");

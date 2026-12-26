@@ -50,10 +50,12 @@ function guestProgram() {
 async function testCard(small) {
   const original = await card();
   if (!small) return original;
-  const source = findVolume(parseContainer(original), 'A');
-  const image = createContainer([{ geometry: source.g.name, label: 'SYSTEM', mount: 'A' }], { drives: 4 });
+  const source = findVolume(parseContainer(original), 'SYSTEM');
+  const image = createContainer([{ geometry: 'G2M', label: 'SYSTEM', mount: 'A' }], { drives: 4 });
   const target = findVolume(parseContainer(image), 'A');
-  volumePayload(image, target).set(volumePayload(original, source));
+  const system = new CpmVolume(volumePayload(original, source), source.g);
+  const legacy = new CpmVolume(volumePayload(image, target), target.g);
+  for (const { name } of system.list()) legacy.write(name, system.read(name));
   return image;
 }
 
@@ -210,7 +212,7 @@ async function fixture(t, small, name) {
 }
 async function baseline(f, hold) {
   const { page, evidence, block } = f;
-  await page.waitForFunction(() => globalThis.tecos?.screen().some(line => /^A:SYSTEM>\s*$/.test(line)), null, { timeout: 60_000 });
+  await page.waitForFunction(prompt => globalThis.tecos?.screen().some(line => line.trimEnd() === prompt), small ? 'A:SYSTEM>' : 'A:WORK>', { timeout: 60_000 });
   await page.waitForFunction(() => document.querySelector('[data-testid=saving]').textContent === 'Saved');
   await page.waitForFunction(() => /^Guest cache: (?:last check: )?0 pending blocks$/.test(globalThis.tecos.guest()));
   const before = await downloadImage(page); evidence.image('before', before);

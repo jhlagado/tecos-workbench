@@ -56,7 +56,7 @@ VDP, each in a pane of its own. The LCD heads the right column, above the
 front panel and serial. The GLCD and the VDP share the left column, the one
 used last on top. `CON LCD`, `CON GLCD` and `CON VDP` at the prompt move the
 console, and the display it moves to opens its pane and comes to the top.
-`CON GLCD` and `CON VDP` load their display service from A: when it isn't
+`CON GLCD` and `CON VDP` load their display service from SYSTEM when it isn't
 loaded. The next power-on starts where the console last was, and the page sets
 the display line in the card's `STARTUP.CMD` to match. A first visit starts on
 the VDP. The GLCD has a pale blue-grey look of the emulator's own (the board's
@@ -66,34 +66,28 @@ and leaves a brief ghost as it scrolls.
 The VDP starts at 40 columns. `CON VDP 32`, `CON VDP 40` and `CON VDP 80` set
 its width, and the next power-on keeps it.
 
-The Tecos ROM (ABI 6.10) runs `STARTUP.CMD`, scripts and command chains.
+The Tecos ROM runs `STARTUP.CMD`, scripts and command chains.
 On a new starter, `SHELL.COM` provides the prompt and file commands.
 Try `DIR` or `DIR /W` to list files. Programs can use the shell's memory
 while they run. When they finish, Tecos reloads the shell. Type `EXIT`
 for the recovery prompt and `SHELL.COM` to restart the shell.
 
-Type `LIVE HELLO` on A:SYSTEM and watch the LCD. Allow about 20 seconds. Press E to edit and
-Esc from the listing to return to Debug. S saves both HELLO.COM and
+New cards start on A:WORK with B:STORE as a second empty volume.
+C:SYSTEM holds the shell, display drivers, TAS, TED, CMDR, LIVE, LIVEX,
+BASE and BASEC. Tecos looks there for commands, so leave C: mounted.
+Use `CD ?` to list volumes and `CD A:WORK` to return to WORK.
+Saved cards keep their mounts and files. On older cards with A:SYSTEM,
+use B: for other volumes and run `LIVE HELLO` on A:SYSTEM.
+
+For the LIVE example on a new card, type `CD A:ASM` then `LIVE HELLO`.
+Press E to edit and Esc to return to Debug. S saves HELLO.COM and
 HELLO.TBG. Keep them together when you move a project. Q quits.
-See [Workbench with LIVE](docs/live-starters.md) for help and export.
 
-The starter card has seven volumes. Use `CD ?` to list them. SYSTEM
-starts on A: and WORK on B:, and `CD A:ASM` or `CD A:BASIC` puts another
-on A:. `CD A:SYSTEM` returns to SYSTEM. SYSTEM, ASM and BASIC each have
-the same core: the shell, both display drivers, TAS, TED, CMDR, LIVE,
-LIVEX and `MON3.SVC`. WORK starts empty. The card holds sources,
-not programs built from them: each example is built on the card.
+CMDR-SRC, TED-SRC, TAS-SRC, BASIC-SRC, LIVE-SRC and TECOS-SRC hold
+the project sources. Try `CD A:CMDR-SRC` then `DIR`. Create a new
+starter card to get the current sources without overwriting your edits.
 
-CMDR, TED and TAS hold the source of those three programs. `CD C:CMDR`
-then `C:` goes to one, `A:TED CMDR.ASM` edits a file, and `BUILD` makes
-`CMDR.COM` and its debug record, `CMDR.TBG`, beside its source in one and a
-half to two and a quarter minutes. `CMDR` then runs that copy. A:'s programs
-stay as they were. Start the editor there as `A:TED`: a TED built on the
-volume and started by its name can't build there, and F9 ends with `build did
-not finish`. Saved cards keep their own sources. Create a new starter card to
-get the current files without overwriting your edits.
-
-On SYSTEM and on ASM, `TAS SAMPLE` and `SAMPLE` build and run a first
+On ASM, `TAS SAMPLE` and `SAMPLE` build and run a first
 program. After `CD A:ASM`, `TAS DEMO` then `DEMO` build and run the
 hardware demo, and `TED DEMO.ASM` reads it. `TAS LIFE` then `LIFE` runs
 the Game of Life in assembly. An `.MN3` file is a MON-3 program, which runs by
@@ -135,7 +129,7 @@ starter card the site serves. Every `.COM`, `.SVC`, `.HLP` and `.RTL` file
 the starter card ships is written onto each volume that ships it, where the
 card lacks it or holds other bytes. A writable program of your own with
 one of those names, on a volume that ships it, is replaced too: your own
-build of `TED.COM` on ASM, say. Mark it read-only to keep it. Sources, text
+build of `TED.COM` on SYSTEM, say. Mark it read-only to keep it. Sources, text
 files, `STARTUP.CMD`, edited HELLO projects, files marked read-only and
 files with other names stay as they are. If the starter card can't be
 fetched within 15 seconds, the card boots with its own programs, the serial

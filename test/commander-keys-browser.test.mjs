@@ -1,11 +1,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { findVolume, parseContainer, volumePayload } from "../tec-os/tools/lib/container.mjs";
+import { CpmVolume } from "../tec-os/tools/lib/cpmfs.mjs";
 import { card } from "./lib/assets.mjs";
 import { fromTecos } from "./lib/root.mjs";
 import { open, serve } from "./lib/serve.mjs";
 
 test("Commander handles modified F5, F8, help, commands and exit from the keyboard and touch controls", { timeout: 120_000 }, async (t) => {
   const image = await card();
+  const work = findVolume(parseContainer(image), "WORK");
+  new CpmVolume(volumePayload(image, work), work.g).write("STARTUP.CMD", Buffer.from("DIR\r\n\x1a"));
   const server = await serve();
   const { chromium } = fromTecos("playwright");
   const browser = await chromium.launch();
@@ -16,10 +20,11 @@ test("Commander handles modified F5, F8, help, commands and exit from the keyboa
   });
   const lcd = page.getByTestId("lcd");
   const waitForLcd = (text) => page.waitForFunction((s) => document.querySelector('[data-testid="lcd"]').textContent.includes(s), text);
-  await waitForLcd("A:SYSTEM>");
+  await waitForLcd("A:WORK>");
   await lcd.click();
   await page.keyboard.type("cmdr\n");
-  await waitForLcd("→A:SYSTEM     B:WORK");
+  await waitForLcd("→A:WORK");
+  await waitForLcd("B:STORE");
   await waitForLcd("STARTUP.CMD");
 
   await lcd.tap();
@@ -55,7 +60,7 @@ test("Commander handles modified F5, F8, help, commands and exit from the keyboa
   await page.waitForFunction(() => !document.querySelector('[data-testid="lcd"]').textContent.includes("Enter yes  Esc no"));
   await waitForLcd("STARTUP.CMD");
   await tap("F10");
-  await waitForLcd("A:SYSTEM>");
+  await waitForLcd("A:WORK>");
   await lcd.click();
   await page.keyboard.type("cmdr\n");
   await waitForLcd("STARTUP.CMD");
@@ -70,7 +75,8 @@ test("Commander handles modified F5, F8, help, commands and exit from the keyboa
   await page.keyboard.press("ArrowDown");
   await waitForLcd("F10 Exit");
   await page.keyboard.press("Escape");
-  await waitForLcd("→A:SYSTEM     B:WORK");
+  await waitForLcd("→A:WORK");
+  await waitForLcd("B:STORE");
   await waitForLcd("STARTUP.CMD");
 
   for (const [modifier, field] of [["Control", "to   STARTUP.CMD_"], ["Shift", "to   _"]]) {
@@ -98,7 +104,7 @@ test("Commander handles modified F5, F8, help, commands and exit from the keyboa
   await page.getByTestId("touchkeys").getByRole("button", { name: "Esc", exact: true }).tap();
   await page.waitForFunction(() => !document.querySelector('[data-testid="lcd"]').textContent.includes("Enter yes  Esc no"));
   await keys.getByRole("button", { name: "F10 Quit" }).click();
-  await waitForLcd("A:SYSTEM>");
+  await waitForLcd("A:WORK>");
   assert.equal(await page.locator("[data-console]").evaluate((machine) => document.activeElement === machine), true);
   assert.deepEqual(errors, []);
 });

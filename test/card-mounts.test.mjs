@@ -1,9 +1,4 @@
-// The drives follow the running machine, not only the card's mounts. In
-// Chromium, on the starter card, CD C:BASIC puts BASIC on the spare C:, and
-// the Emulator page's drives line and the Card page's volumes show C: BASIC,
-// with its files; Power cycle gives the card's own drives again, with BASIC
-// on none. A reset keeps the drives CD set. Run npm run tecos first.
-
+// CD changes the running mounts. Reset keeps them and power cycle restores them.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { card, web } from "./lib/page.mjs";
@@ -12,8 +7,8 @@ import { untilLcd } from "./lib/lcd.mjs";
 import { open, serve } from "./lib/serve.mjs";
 import { cardPage, chooseVolume, drives, emulatorPage, fileRow, prompt, serial, type, volumes, waitForDrives } from "./lib/workbench.mjs";
 
-const SOURCE = ["CMDR", "TED", "TAS"];
-const OWN = ["A: SYSTEM", "B: WORK", "ASM", "BASIC", ...SOURCE];
+const SOURCE = ["CMDR-SRC", "TED-SRC", "TAS-SRC", "BASIC-SRC", "LIVE-SRC", "TECOS-SRC"];
+const OWN = ["A: WORK", "B: STORE", "C: SYSTEM", "ASM", "BASIC", ...SOURCE];
 
 async function start(t) {
   web();
@@ -25,30 +20,30 @@ async function start(t) {
   return open(browser, `http://127.0.0.1:${server.address().port}/`, await card(), "vdp", "40");
 }
 
-test("CD C:BASIC shows C: BASIC in the drives line and the volumes, and Power cycle gives the card's own drives again", { timeout: 180_000 }, async (t) => {
+test("CD B:BASIC shows B: BASIC in the drives line and the volumes, and Power cycle gives the card's own drives again", { timeout: 180_000 }, async (t) => {
   const { context, page, errors, id } = await start(t);
   await prompt(page);
-  assert.equal(await drives(page), "A: SYSTEM  B: WORK", "the card's own drives");
+  assert.equal(await drives(page), "A: WORK  B: STORE  C: SYSTEM", "the card's own drives");
   await cardPage(page, id);
   assert.deepEqual(await volumes(page), OWN);
 
   await emulatorPage(page);
-  await type(page, "cd c:basic\n");
-  await waitForDrives(page, /C: BASIC/);
-  assert.equal(await drives(page), "A: SYSTEM  B: WORK  C: BASIC", "BASIC on C:");
+  await type(page, "cd b:basic\n");
+  await waitForDrives(page, /B: BASIC/);
+  assert.equal(await drives(page), "A: WORK  B: BASIC  C: SYSTEM", "BASIC on B:");
   await cardPage(page, id);
-  assert.deepEqual(await volumes(page), ["A: SYSTEM", "B: WORK", "ASM", "C: BASIC", ...SOURCE]);
+  assert.deepEqual(await volumes(page), ["A: WORK", "STORE", "C: SYSTEM", "ASM", "B: BASIC", ...SOURCE]);
   await chooseVolume(page, "BASIC");
   await fileRow(page, "CAVERNS.BAS").waitFor({ timeout: 60_000 });
   await chooseVolume(page, "SYSTEM");
-  await fileRow(page, "SAMPLE.ASM").waitFor({ timeout: 60_000 });
-  assert.equal(await fileRow(page, "CAVERNS.BAS").count(), 0, "A:'s files listed");
+  await fileRow(page, "SHELL.COM").waitFor({ timeout: 60_000 });
+  assert.equal(await fileRow(page, "CAVERNS.BAS").count(), 0, "SYSTEM's files listed");
 
   await emulatorPage(page);
   await page.getByTestId("pause").click();
   assert.equal(await page.getByTestId("pause").textContent(), "Run");
   await page.getByRole("button", { name: "Power cycle", exact: true }).click();
-  await page.waitForFunction(() => document.querySelector("[data-testid=drives]")?.title === "A: SYSTEM  B: WORK", null, { timeout: 60_000 });
+  await page.waitForFunction(() => document.querySelector("[data-testid=drives]")?.title === "A: WORK  B: STORE  C: SYSTEM", null, { timeout: 60_000 });
   await cardPage(page, id);
   assert.deepEqual(await volumes(page), OWN, "the card's own drives while paused");
   await chooseVolume(page, "BASIC");
@@ -56,19 +51,13 @@ test("CD C:BASIC shows C: BASIC in the drives line and the volumes, and Power cy
   await emulatorPage(page);
   await page.getByTestId("pause").click();
   await prompt(page);
-  assert.equal(await drives(page), "A: SYSTEM  B: WORK", "the card's own drives after Power cycle");
+  assert.equal(await drives(page), "A: WORK  B: STORE  C: SYSTEM", "the card's own drives after Power cycle");
   assert.deepEqual(errors, []);
   await context.close();
 });
 
-test("a reset with BASIC on A keeps BASIC and its own startup, whose VDP.SVC takes the console, and CD A:SYSTEM brings SYSTEM back", { timeout: 180_000 }, async (t) => {
+test("reset keeps BASIC on A and starts the shell from C:SYSTEM", { timeout: 180_000 }, async (t) => {
   const { context, page, errors, id } = await start(t);
-  // The LCD is Tecos's own console. A reset runs BASIC's own startup, not
-  // the one the page prepared on SYSTEM: SHELL.COM, VDP.SVC, GLCD.SVC and HELP /S.
-  // On a board with both displays VDP.SVC takes the console from the LCD,
-  // GLCD.SVC then gives way, and the page shows the VDP in the main spot.
-  // The startup is done when the shell prompt follows HELP /S's hint there: a
-  // key typed before it is lost to the warm boot that ends the service's load.
   const startupDone = async (name) => {
     await page.waitForFunction(
       (n) => {
@@ -91,13 +80,13 @@ test("a reset with BASIC on A keeps BASIC and its own startup, whose VDP.SVC tak
   await startupDone("BASIC");
   assert.ok((await serial(page)).includes("[reset]"));
   assert.match(await drives(page), /A: BASIC/, "a reset keeps the changed drive");
-  await type(page, "cd a:system\n");
+  await type(page, "cd a:work\n");
   await prompt(page);
-  await waitForDrives(page, /A: SYSTEM/);
+  await waitForDrives(page, /A: WORK/);
   await cardPage(page, id);
-  assert.equal((await volumes(page))[0], "A: SYSTEM");
+  assert.equal((await volumes(page))[0], "A: WORK");
   await chooseVolume(page, "SYSTEM");
-  await fileRow(page, "SAMPLE.ASM").waitFor({ timeout: 60_000 });
+  await fileRow(page, "SHELL.COM").waitFor({ timeout: 60_000 });
   assert.equal(await fileRow(page, "CAVERNS.BAS").count(), 0, "SYSTEM's files, not BASIC's");
   assert.deepEqual(errors, []);
   await context.close();
