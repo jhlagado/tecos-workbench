@@ -1,229 +1,303 @@
-tkDefTy:
-  push hl        ; at the type
-  push de        ; the writer
-  call tdSpace   ; spaces go
-  call tdMatch
-  jr c,tdOther
-  dec a
-  ld c,a
-
-; Each letter or range: DefTab's entry
-; for each letter is the kind C.
-
-tdList:
-  call tdSpace
-  call tdLetter  ; B = the first
-  jp c,pkRaw     ; none: SYNTAX
-  ld e,b         ; and the last
-  call tdSpace
-  ld a,(hl)      ; what follows
-  cp '-'         ; a range?
-  jr nz,tdSet
-  inc hl         ; past the -
-  call tdSpace
-  push bc
-  call tdLetter  ; B = its last
-  ld a,b
+.fmi:
+  push af        ; the operation
+  push bc        ; C = k
+  call intHooks  ; the conversions
   pop bc
-  jp c,pkRaw     ; none: SYNTAX
-  ld e,a         ; E = the last
-  cp b           ; not below the first?
-  jp c,pkRaw     ; SYNTAX
-
-tdSet:
-  push hl        ; the source
+  pop af
+  push bc
+  push af
+  ld a,b         ; the record
+  call rgValA    ; DE = REG's address
+  pop af
+  cp RG_REG      ; REG's?
   ld a,b
-  sub 'A'        ; its letter
+  call nz,rgCell    ; else DE = the cell
+  ld a,$21       ; LD HL,cell
+  call emitW
+  pop bc         ; k
+  ld a,c         ; Tk
+  call fTAddr    ; DE = Tk
+  ld a,$11       ; LD DE,Tk
+  call emitW
+  ld de,I6_TOF   ; CALL I16F32
+  jp i16Call
+
+; Store string record A, a variable or
+; a literal, at DE: LD HL,cell, LD
+; DE,place, LD BC,3, LDIR copies a
+; variable's descriptor; a literal is
+; stored as genStore stores it, its
+; bytes after the code, which jumps
+; over them. Main registers change.
+
+fSLeaf:
+  push af        ; the record
+  push de        ; the place
+  call rgOp      ; its operation
+  cp RG_SLIT     ; a literal?
+  pop de         ; the place
+  jr z,.slit
+  pop af         ; the record
+  push de        ; the place
+  call rgCell    ; DE = its cell
+  ld a,$21       ; LD HL,cell
+  call emitW
+  pop de         ; LD DE,place
+  ld a,$11
+  call emitW
+  rst $18        ; LD BC,3: LDIR
+  DB 5,$01,3,0,$ED,$B0
+  ret
+
+.slit:
+  ld hl,(TARGCELL)  ; kept
+  ld (TARGCELL),de  ; the place
+  ex (sp),hl     ; HL = the record
+  ld a,h         ; its quote
+  call rgValA
+  ex de,hl
+  call qLit      ; LITPTR, LITLEN
+  call genStore  ; stored
+  pop hl         ; TARGCELL back
+  ld (TARGCELL),hl
+  ret
+
+; DE:HL = the f32 of the signed word DE,
+; DE its high word: the size shifted up
+; until bit 15 is set, the exponent 142
+; less the shifts, and the sign. A, B
+; and C change.
+
+rgWtoF:
+  ld a,d         ; zero?
+  or e
+  ld h,a         ; then HL = 0
   ld l,a
-  ld h,0
-  push de        ; the writer
-  ld de,DefTab
-  add hl,de      ; the first's entry
-  pop de
+  ret z          ; and DE = 0
+  ld c,0         ; positive so far
+  bit 7,d        ; negative?
+  jr z,.wfp      ; no
+  xor a          ; DE = -DE, and
+  sub e          ; 8000h for -32768
+  ld e,a
+  sbc a,a
+  sub d
+  ld d,a
+  ld c,$80       ; the sign
 
-tdsLoop:
-  ld (hl),c      ; its kind
-  inc hl         ; the next entry
-  ld a,b
-  inc b          ; the next letter
-  cp e           ; the last done?
-  jr nz,tdsLoop
-  pop hl         ; the source
-  call tdSpace
-  ld a,(hl)      ; what follows
-  cp ','         ; another?
-  jr nz,tdEnd
-  inc hl         ; past the comma
-  jr tdList
+.wfp:
+  ld b,142       ; bit 15's exponent
 
-; Only the statement's end may follow.
+.wfl:
+  bit 7,d        ; normalised?
+  jr nz,.wfn     ; yes
+  sla e          ; one up
+  rl d
+  dec b          ; one lower
+  jr .wfl
 
-tdEnd:
-  cp ':'         ; the statement's end?
-  jr z,tdDone
-  cp 32          ; a control: the end
-  jp nc,pkRaw
+.wfn:
+  ld h,e         ; byte 1
+  ld l,0         ; byte 0
+  ld a,d         ; the top bits
+  and $7F        ; but the hidden one
+  srl b          ; the exponent's low
+  jr nc,.wfe     ; bit goes in bit 7
+  or $80
 
-tdDone:
-  ld a,1
-  ld (PkTypes),a
-  pop de         ; the writer
-  pop bc         ; drop the start
-  xor a          ; Z: done
+.wfe:
+  ld e,a         ; byte 2
+  ld a,b         ; byte 3
+  or c           ; with the sign
+  ld d,a
   ret
 
-tdMatch:
-  push hl        ; same shape as kWord
-  ld de,tdWords
-  jp kwNext
+; Emit the copy of the f32 at DE to HL:
+; LD HL,(DE), LD (HL),HL, LD HL,(DE+2),
+; LD (HL+2),HL. Main registers change.
 
-; Retain the two old mixed endings.
+fCopy:
+  push hl        ; the destination
+  push de        ; the source
+  ld a,$2A       ; LD HL,(source)
+  call emitW
+  pop de         ; the source
+  pop hl         ; the destination
+  push de
+  push hl
+  ex de,hl       ; DE = destination
+  ld a,$22       ; LD (dest),HL
+  call emitW
+  pop hl         ; the destination
+  pop de         ; the source
+  inc de         ; their high words
+  inc de
+  inc hl
+  inc hl
+  push hl        ; the destination's
+  ld a,$2A       ; LD HL,(source+2)
+  call emitW
+  pop de         ; the destination's
+  ld a,$22       ; LD (dest+2),HL
+  jp emitW
 
-tdWords:  DB    1,"SN",$C7
-          DB    2,"IN",$D4
-          DB    3,"ST",$D2
-          DB    1,"SN",$D2
-          DB    3,"ST",$C7,0
-tdOther:
-  pop de         ; the writer
-  pop hl         ; at the type again
-  ld a,$96       ; DEF
-  or a           ; NZ
-  ret
+; Emit the call of function E on the
+; value at HL: SGN and ABS by the unary
+; helper with LD A,2 or 1, INT by the
+; floor, SQR to ATN, and RND, by the
+; maths module with LD A,n. Main
+; registers change.
 
-; Skip spaces and tabs at HL. Only AF
+fFun:
+  ld a,e         ; the token
+  cp $B5         ; INT?
+  jr z,.ffint
+  cp $B7         ; SGN or ABS?
+  jr nc,.ffmf    ; no: maths
+  push af        ; the token
+  ld a,2         ; the unary helper
+  call xpSelect
+  pop af
+  cp $B4         ; SGN is 2
+  ld e,2
+  jr z,.ffu
+  dec e          ; ABS is 1
+
+.ffu:
+  ld a,$3E       ; LD A,n
+  rst $08
+  ld a,e
+  rst $08
+  ld a,$CD       ; CALL the helper
+  ld de,(NOUTUNA)
+  jp emitW
+
+.ffint:
+  ld a,8         ; the floor
+  call xpSelect
+  ld a,$CD       ; CALL the floor
+  ld de,(NOUTFLO)
+  jp emitW
+
+.ffmf:
+  sub $BA        ; n, SQR 0 to ATN 7
+  ld (XPHSEL),a
+  cp 1           ; RND alone
+  jr nz,.ffm1
+  call rndUse
+  jr .ffm2
+
+.ffm1:
+  call mfUse     ; the maths module
+
+.ffm2:
+  ld de,MF_ENT   ; LD A,n: CALL it
+  jp mfCallA
+
+; Emit LD DE,right, LD A,n for record
+; RGI's operation, and CALL the binary
+; helper; for ^, CALL MF_POW. Main
+; registers change.
+
+fOper:
+  ld a,$11       ; LD DE,right
+  call emitW
+  ld a,(RGI)     ; this record
+  call rgOp      ; its operation
+  cp RG_FPOW     ; ^?
+  jr nz,.fob
+  call mfUse     ; the maths module
+  ld hl,(NOUTMF)
+  ld de,MF_PWR
+  jp callRel     ; CALL MF_POW
+
+.fob:
+  cp RG_REL      ; a relation?
+  jr nz,.foa
+  ld a,16        ; the comparison
+  call xpSelect
+  ld a,(RGI)     ; this record
+  call rgValA    ; E = its mask
+  ld hl,(NOUTCMP)   ; F32CMP
+  jr .fohl
+
+.foa:
+  cp RG_AND      ; AND, OR, XOR?
+  jr c,.foi
+  cp RG_XOR+1
+  jr nc,.foi
+  sub RG_AND-1   ; 1, 2, 3
+  push af        ; n
+  ld a,32+8      ; logic and floor
+  call xpSelect
+  pop de         ; D = n
+  ld e,d         ; n
+  ld hl,(NOUTLOG)   ; F32LOG
+  jr .fohl
+
+.foi:
+  cp RG_IDIV     ; \ is 0
+  ld e,0
+  jr z,.fodm
+  cp RG_MOD      ; MOD is 1
+  jr nz,.fof
+  inc e
+
+; \ and MOD: LD A,n, CALL F32IDM and JP
+; C to the DIVISION BY ZERO hook.
+
+.fodm:
+  push de        ; n
+  ld a,64+8+4    ; conversions, floor
+  call xpSelect
+  ld a,1         ; and the hooks
+  ld (MODIDIV),a
+  pop de         ; n
+  ld a,$3E       ; LD A,n
+  rst $08
+  ld a,e         ; n
+  rst $08
+  ld hl,(NOUTI16)   ; the conversions
+  ld de,I6_IDM
+  call callRel   ; CALL F32IDM
+  ld a,$DA       ; JP C,hook
+  ld de,(NOUTDIV)
+  jp emitW
+
+; LD A,E and CALL HL.
+
+.fohl:
+  ld a,$3E       ; LD A,n
+  rst $08
+  ld a,e
+  rst $08
+  ex de,hl       ; the helper
+  ld a,$CD       ; CALL it
+  jp emitW
+
+.fof:
+  sub RG_ADD     ; + 0, - 1, * 2
+  cp 3           ; or /?
+  jr c,.fo1
+  ld a,3         ; / is 3
+
+.fo1:
+  ld e,a         ; n
+  ld a,$3E       ; LD A,n
+  rst $08
+  ld a,e
+  rst $08
+  ld a,1         ; the arithmetic
+  call xpSelect  ; core
+  ld a,$CD       ; CALL the helper
+  ld de,(NOUTBIN)
+  jp emitW
+
+; Emit a CALL of the conversion module's
+; entry at offset DE. BC survives; A, DE
 ; and HL change.
 
-tdSpace:
-  ld a,(hl)      ; the byte
-  cp 32          ; a space?
-  jr z,tdspc
-  cp 9           ; or a tab
-  ret nz
-
-tdspc:
-  inc hl         ; past it
-  jr tdSpace
-
-; The letter at HL, folded, into B, with
-; HL past it and carry clear, or carry
-; set when there is none.
-
-tdLetter:
-  ld a,(hl)      ; the byte
-  and $DF        ; folded to upper
-  cp 'A'         ; below A?
-  ret c          ; not a letter
-  cp 'Z'+1       ; past Z?
-  ccf            ; carry: not one
-  ret c
-  ld b,a         ; the letter
-  inc hl         ; past it
-  ret
-
-; CALL: its name next, then registers
-; until the statement ends. Only F
-; changes.
-
-tkIsCall:
-  push af
-  ld a,1
-  ld (CallMd),a  ; registers may come
-  ld (CallNm),a  ; the name first
-  pop af
-  ret
-
-; The statement's end: no more CALL
-; registers. Only F changes.
-
-tkNoCall:
-  push af        ; the token kept
-  xor a          ; off
-  ld (CallMd),a
-  pop af         ; the token again
-  ret
-
-; A colon: the statement ends.
-
-tkColon:
-  call tkNoCall
-  ld a,':'
-  jp tkCopy      ; written
-
-; A name's kind, from C, 0 or FN's 6:
-; 7 for the name after CALL, in its own
-; name space. Return it in A. Only AF
-; changes.
-
-tkCName:
-  ld a,(CallNm)  ; after CALL?
-  or a           ; CALL's name?
-  ld a,c
-  ret z
-  xor a
-  ld (CallNm),a  ; just the one
-  ld a,7         ; its own kind
-  ret
-
-; In a CALL, a register name before =,
-; A, B, C, D, E, H, L, BC, DE or HL,
-; with no suffix, is written as 09h and
-; its number, 0 to 9, instead of as a
-; variable. HL is at what follows the
-; name, E and D its letters, CvOut the
-; writer. Return Z with it written and
-; DE after it, or NZ. AF and BC change.
-
-tkReg:
-  ld a,(PkPrev)
-  cp ','
-  jr nz,tkRNo
-  ld a,(PkNest)
-  or a
-  jr nz,tkRNo
-  ld a,(CallMd)
-  or a           ; in a CALL?
-  jr z,tkRNo
-  ld a,(FKind)
-  cp 3           ; an array, a call
-  jr nc,tkRNo    ; name or FN: no
-  ld a,(hl)
-  cp '='         ; before =?
-  jr nz,tkRNo
-  push hl        ; the source
-  dec hl         ; before the =
-
-tkRBack:
-  ld a,(hl)      ; a byte before it
-  dec hl
-  cp 32          ; spaces after it
-  jr z,tkRBack
-  cp 9
-  jr z,tkRBack
-  pop hl
-  and $DF        ; a letter, not $ or %
-  sub 'A'
-  cp 26
-  jr nc,tkRNo
-  push hl
-  ld b,10
-  call regFind
-  pop hl
-  jr z,tkRHit
-tkRNo:
-  or 1           ; NZ: not one
-  ret
-
-tkRHit:
-  ld c,a
-  ld de,(CvOut)
-  ld a,9         ; a register
-  ld (de),a
-  inc de
-  ld a,c         ; its number
-  ld (de),a
-  inc de
-  xor a          ; Z: written
-  ret
-
+i16Call:
+  ld hl,(NOUTI16)
+  jp callRel     ; relocated entry
 

@@ -127,18 +127,18 @@ BDOSSTN EQU 64
 CCPSTN EQU 56    ; CCP command stack
 BIOSSTN EQU 48
 
-MAXDRV EQU 4     ; drives A-D
+MAXDRV EQU 3     ; drives A-C
 DPHSZ EQU 16
 DRVESZ EQU 8     ; drive entry bytes
 
 ; RSLCAP captures DRVTAB here before
 ; workspace clearing. After capture the
 ; cold path leaves it until MEMINIT.
-; RESEL rebuilds the four
+; RESEL rebuilds the three
 ; current-container indices+1, with 0
 ; for none, and uses eight-byte
 ; descriptor scratch. RSLBUF+6=0 means
-; no retained selection. The 36-byte
+; no retained selection. The 27-byte
 ; selection is committed only after all
 ; retained drives and slots match.
 

@@ -1,53 +1,115 @@
-; The checked f32 load that the
-; arithmetic, unary and comparison
-; entries share, and the check on its
-; own. No static work and no core call.
+; Ctrl-B uses the same transactional
+; save as Ctrl-S. Only chain names the
+; editor can parse back as one BAS file.
 
-; Load the f32 at HL into DEHL. An
-; exponent 0 value, -0 or a subnormal,
-; loads as +0. An exponent 255 value,
-; infinity or NaN, is no BASIC value
-; and jumps to TRAP_IQ, which does not
-; return. Nothing is written. AF, BC
-; and HL change. IX, IY and the
-; alternates are kept.
-
-F32LOAD:
-  ld c,(hl)      ; the low word
+bcLaunch:
+  ld hl,BcTool
+  ld de,FileFCB+1
+  ld bc,11
+  ldir
+  ld a,(LdDrive)
+  ld (FileFCB),a
+  call ioFind
+  ld de,BcMiss
+  jp z,edError
+  call docFile
+  ld hl,FileFCB+9
+  ld de,BasType
+  ld b,3
+bcCheck:
+  ld a,(de)
+  cp (hl)
+  jr nz,bcBad
   inc hl
-  ld b,(hl)
+  inc de
+  djnz bcCheck
+  call saveDoc
+
+; The compiler is on the tool's drive. DMA
+; is back at 0080h.
+
+  ld de,$80
+  ld a,(LdDrive)
+  add a,'A'-1
+  ld (de),a
+  inc de
+  ld a,':'
+  ld (de),a
+  inc de
+  ld hl,Builder
+bcName:
+  ld a,(hl)
+  cp '$'
+  jr z,bcTail
+  ld (de),a
   inc hl
-  ld e,(hl)      ; the high word
-  inc hl
-  ld d,(hl)      ; sign and exponent
-  ld h,b
-  ld l,c         ; DEHL = the value
+  inc de
+  jr bcName
+bcTail:
+  ld a,32
+  ld (de),a
+  inc de
+  ld a,'/'
+  ld (de),a
+  inc de
+  ld hl,(Cursor)
+  ld bc,(Win)
+  or a
+  sbc hl,bc
+  call bcWord
+  push de
+  call bcHash
+  pop de
+  call bcWord
+  xor a
+  ld (de),a
+  ld c,47
+  call 5
+  jp ioError
 
-; Check DEHL as F32LOAD does: an
-; exponent 0 value becomes +0, an
-; exponent 255 value jumps to TRAP_IQ
-; and any other value is returned as
-; it is. AF changes.
+; Encode a word as four letters A..P.
+; HL is the value, DE the destination.
 
-F32CAN:
-  ld a,d
-  and $7F        ; drop the sign
-  add a,a        ; exponent bits 7..1
-  bit 7,e        ; exponent bit 0
-  jr z,F32EXP
-  inc a
-
-F32EXP:
-  or a           ; zero or subnormal?
-  jr z,F32ZERO
-  cp $FF         ; infinity or NaN?
-  jp z,TRAP_IQ
+bcWord:
+  ld b,4
+bcNib:
+  xor a
+  ld c,4
+bcBit:
+  add hl,hl
+  rla
+  dec c
+  jr nz,bcBit
+  add a,'A'
+  ld (de),a
+  inc de
+  djnz bcNib
   ret
 
-F32ZERO:
-  ld de,0        ; +0
-  ld hl,0
+; Match the compiler's CRC over the
+; CRLF file including the first ^Z.
+
+bcByte:
+  xor h
+  ld h,a
+  ld b,8
+bcLoop:
+  add hl,hl
+  jr nc,bcShift
+  ld a,h
+  xor $10
+  ld h,a
+  ld a,l
+  xor $21
+  ld l,a
+bcShift:
+  djnz bcLoop
   ret
 
-F32LEND:
+bcBad:
+  ld de,BcBas
+  jp edError
+BcTool:   DB    "BASEC   COM"
+BcMiss:   DB    "No BASEC.COM$"
+BcBas:    DB    "Save as .BAS$"
 

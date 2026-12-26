@@ -1,12 +1,12 @@
-; The interpreter: everything that runs
-; only while a program runs.
+; The editor: everything that runs only
+; while no program does.
 
 %include "BIND.INC"
 %include "LAYOUT.INC"
-%include "RUNWORK.INC"
-%include "RUNVARS.ASM"
+%include "DEFAULT.INC"
+%include "VARS.INC"
 
-  ORG RunOrg
+  ORG EditOrg
 ; The stamp, the words for the file code
 ; and the table of jumps, in the order
 ; of the names in token-parts, which
@@ -15,33 +15,29 @@
           DW    FileFCB
           DW    FileFCB+9
           DW    Record
-  jp runCall     ; ioCall
-  jp getMore     ; getRead
-  jp INREDO      ; getLong
-  jp brStop      ; getBreak
-  jp runStart    ; partGo
-  jp fileErr     ; ioError
+  jp 5           ; ioCall
+  jp edKey       ; getRead
+  jp pLong       ; getLong
+  jp edShow      ; getBreak
+  jp edBack      ; partGo
+  jp edIoErr     ; ioError
+  jp edNoRun     ; noRun
 
-%include "CONSOLE.ASM"
-%include "FLOATS.ASM"
-%include "NUMBERS.ASM"
-%include "STRINGS.ASM"
-%include "ARRAYS.ASM"
-%include "WORDS.ASM"
-%include "MATHS.ASM"
-%include "BZEXEC.ASM"
-%include "BZEXPR.ASM"
-%include "BZINT.ASM"
-%include "FRAMES.ASM"
-%include "BZDATA.ASM"
-%include "ERRORS.ASM"
-%include "BZRST.ASM"
-%include "SESSION.ASM"
-%include "CHANNELS.ASM"
-%include "BZMISC.ASM"
-%include "BZFN.ASM"
-%include "BZCALL.ASM"
-%include "WATCH.ASM"
-%include "SWAP.ASM"
-RunEnd:
+%include "EDITOR.ASM"
+%include "RETURN.ASM"
+%include "WDEC.ASM"
+%include "DOCS.ASM"
+%include "BZTOKEN.ASM"
+%include "BZKTAB.ASM"
+%include "LEX.ASM"
+%include "KEYWORDS.INC"
+%include "COMPILE.ASM"
+%include "CODEC.ASM"
+%include "SPELL.ASM"
+%include "RESOLVE.ASM"
+%include "SCREEN.ASM"
+%include "ROWS.ASM"
+%include "STORAGE.ASM"
+%include "ACTIONS.ASM"
+%include "KEYS.ASM"
 

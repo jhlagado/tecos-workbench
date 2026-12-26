@@ -40,7 +40,7 @@ BUFOK: DS 1
 BUFDRV: DS 1
 BUFBLK: DS 2
 
-; Four 8-byte drive entries: start LBA
+; Three 8-byte drive entries: start LBA
 ; (4 LE), block length (2 LE), geometry
 ; (1) and flags (1).
 ; RSLCAP checks fixed vectors and
@@ -61,7 +61,7 @@ DRVIDX: DS MAXDRV
 DRVSLOT:
   DS MAXDRV
 
-; Four DPHs, logged-drive bits and
+; Three DPHs, logged-drive bits and
 ; directory/check scratch. Explicit disk
 ; reset can change LOGINV outside
 ; CPMINIT's bulk clear.
@@ -172,11 +172,11 @@ APIRTPC: DS 2
 TsPos: DS 1     ; chain offset and &
 
 ; The drives' labels for the prompt,
-; 11 bytes for each of A: to D:: cold
+; 11 bytes for each of A: to C:: cold
 ; boot fills them, and each mount keeps
 ; its drive's row (ccpdir.asm).
 
-RLBL: DS 4*11
+RLBL: DS MAXDRV*11
 
 ; The pager's place (ccpterm.asm).
 

@@ -117,7 +117,7 @@ MNCNT1:
 
 ; Keep the declared container length for
 ; range checks. Nonzero minors also
-; enable HDRIVES (0..4) and HTSUM. Sum
+; enable HDRIVES (0..3) and HTSUM. Sum
 ; every byte of floor(count/16) complete
 ; table blocks after block 0, modulo
 ; 65536. A declared length is not
@@ -305,7 +305,7 @@ MNEMNT:
 
 MNSTOK:
 
-; DMOUNT is FFh for no drive or 0..3,
+; DMOUNT is FFh for no drive or 0..2,
 ; below MNTDRV when nonzero. Each drive
 ; may be assigned once. Install each
 ; accepted default before advancing to
@@ -549,7 +549,7 @@ DESCIX:
   ret
 
 ; Install validated descriptor IX on its
-; DMOUNT drive (0..3): DRVTAB entry and
+; DMOUNT drive (0..2): DRVTAB entry and
 ; DPH. Keep IX. Change AF/BC/DE/HL.
 ; Caller provides vector slots and
 ; publishes DRVIDX separately.
@@ -593,7 +593,7 @@ MNFILL:
   ld (hl),a
   ret
 
-; Build DPH: A=drive 0..3. Clear +0..7,
+; Build DPH: A=drive 0..2. Clear +0..7,
 ; store DIRBUF/DPB/CSVDUM at
 ; +8/+10/+12 and retain ALV at +14. ALVINIT supplies
 ; that pointer. Keep C/IX. Change

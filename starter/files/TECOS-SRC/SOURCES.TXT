@@ -10,9 +10,13 @@ BDOSCON.ASM   cpm/bdoscon.asm
 BDOSFILE.ASM  cpm/bdosfile.asm
 BDOSFN.ASM    cpm/bdosfn.asm
 BDOSLOG.ASM   cpm/bdoslog.asm
+SRC1.ASM      cpm/bdoslog.asm
 BDOSREC.ASM   cpm/bdosrec.asm
+SRC2.ASM      cpm/bdosrec.asm
 CCP.ASM       cpm/ccp.asm
+SRC3.ASM      cpm/ccp.asm
 CCPCMD.ASM    cpm/ccpcmd.asm
+SRC4.ASM      cpm/ccpcmd.asm
 CCPDIR.ASM    cpm/ccpdir.asm
 CCPFILE.ASM   cpm/ccpfile.asm
 CCPTERM.ASM   cpm/ccpterm.asm
@@ -27,6 +31,7 @@ KEYBOARD.ASM  keyboard.asm
 LAYOUT.ASM    layout.asm
 LCD.ASM       lcd.asm
 LOADER.ASM    loader.asm
+SRC5.ASM      loader.asm
 RAM.ASM       ram.asm
 RESET.ASM     reset.asm
 ROM.ASM       rom.asm
@@ -35,6 +40,7 @@ SERVICES.ASM  services.asm
 SVCFILE.ASM   svcfile.asm
 TABLES.ASM    tables.asm
 TERM.ASM      term.asm
+SRC6.ASM      term.asm
 TEXT.ASM      text.asm
 TMS.ASM       tms.asm
 VDPOFF.ASM    vdpoff.asm

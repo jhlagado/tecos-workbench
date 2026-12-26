@@ -1,9 +1,9 @@
 {
   "schema": "tecos-file-recipe-v1",
   "id": "starter",
-  "revision": "112",
+  "revision": "113",
   "name": "Tecos starter",
-  "instruction": "Start on A:WORK with B:STORE. Both are empty. CD ? lists volumes. CD BASIC then BASE TIMES opens BASIC. F5 runs, F9 saves and builds, Ctrl-Q quits. CD ASM then LIVE HELLO opens the LIVE example. CD CMDR-SRC, CD TED-SRC or CD TAS-SRC then BUILD assembles the project. BASIC-SRC, LIVE-SRC and TECOS-SRC contain indexed reference sources. C:SYSTEM holds the shell, tools and display services. Use CD WORK to return to WORK.",
+  "instruction": "Start on A:WORK with B:STORE. Both are empty. CD ? lists volumes. CD BASIC then BASE TIMES opens BASIC. F5 runs, F9 saves and builds, Ctrl-Q quits. BASE CAVERND opens Caverns with the room descriptions on disk. CD ASM then LIVE HELLO opens the LIVE example. CD CMDR-SRC, CD TED-SRC or CD TAS-SRC then BUILD assembles the project. BASIC-SRC, LIVE-SRC and TECOS-SRC contain indexed reference sources. C:SYSTEM holds the shell, tools and display services. Use CD WORK to return to WORK.",
   "profile": "tecos",
   "drives": 3,
   "volumes": [
@@ -93,8 +93,8 @@
           "name": "HELP.COM",
           "url": "files/HELP.COM",
           "drive": "SYSTEM",
-          "bytes": 342,
-          "sha256": "032a3cdb61022d0b556e90090eb3e9f8d451f2c056f2c77a6062b459047f4d22"
+          "bytes": 417,
+          "sha256": "7d2456579a1789e7349fc58e262bed4c5d2ced2656e7a587c2aa1cd39beb49ea"
         }
       ]
     },
@@ -178,7 +178,7 @@
           "url": "files/CMDR.COM",
           "drive": "SYSTEM",
           "bytes": 12219,
-          "sha256": "751f8b464381f1bf378e039b270a2b729a0bb7082a5ef2f3954e4d9f0e8f7f91"
+          "sha256": "fc53d6e4637ae54ac57d150a813dacf09e8c2e790837c14f9133a7a979918e06"
         }
       ]
     },
@@ -513,8 +513,134 @@
           "name": "SNAKE9.ASM",
           "url": "files/SNAKE9.ASM",
           "drive": "ASM",
-          "bytes": 97956,
-          "sha256": "9528ea653fc615f1975a31489b427fc17f9217e033ab8448a64f3d9d9801d887"
+          "bytes": 12248,
+          "sha256": "4205176f46c3a4a242dedc457b99fec4fc83d13edacde5f0540a026b2aaf2c80"
+        }
+      ]
+    },
+    {
+      "id": "asm-sndraw-inc",
+      "name": "SNDRAW.INC",
+      "description": "Part of SNAKE9.ASM",
+      "files": [
+        {
+          "name": "SNDRAW.INC",
+          "url": "files/SNDRAW.INC",
+          "drive": "ASM",
+          "bytes": 10218,
+          "sha256": "0587d9aec8ae13439101e4f625ac1959b76b16cb4b931c95bf680dc553e92b85"
+        }
+      ]
+    },
+    {
+      "id": "asm-snend-inc",
+      "name": "SNEND.INC",
+      "description": "Part of SNAKE9.ASM",
+      "files": [
+        {
+          "name": "SNEND.INC",
+          "url": "files/SNEND.INC",
+          "drive": "ASM",
+          "bytes": 9835,
+          "sha256": "fc5c93bbeb7d163eaa23b8abedcea93da9763119ebd63a471783070f1894b150"
+        }
+      ]
+    },
+    {
+      "id": "asm-snexit-inc",
+      "name": "SNEXIT.INC",
+      "description": "Part of SNAKE9.ASM",
+      "files": [
+        {
+          "name": "SNEXIT.INC",
+          "url": "files/SNEXIT.INC",
+          "drive": "ASM",
+          "bytes": 8062,
+          "sha256": "1a4999977f37caba83224f1adcdf9a3730ac7a8766cdd133181a5fbf633bc51a"
+        }
+      ]
+    },
+    {
+      "id": "asm-sninit-inc",
+      "name": "SNINIT.INC",
+      "description": "Part of SNAKE9.ASM",
+      "files": [
+        {
+          "name": "SNINIT.INC",
+          "url": "files/SNINIT.INC",
+          "drive": "ASM",
+          "bytes": 10276,
+          "sha256": "0e6a9a092c49fb4fa0a98faffa4927a52519b2af4abbb41ee2205bfcdf9125d9"
+        }
+      ]
+    },
+    {
+      "id": "asm-snmap-inc",
+      "name": "SNMAP.INC",
+      "description": "Part of SNAKE9.ASM",
+      "files": [
+        {
+          "name": "SNMAP.INC",
+          "url": "files/SNMAP.INC",
+          "drive": "ASM",
+          "bytes": 8995,
+          "sha256": "dabca6025038724fdd9772cdc89f0dfc24ef1a9d564e8256cee7c0fc8ecb012a"
+        }
+      ]
+    },
+    {
+      "id": "asm-snmenu-inc",
+      "name": "SNMENU.INC",
+      "description": "Part of SNAKE9.ASM",
+      "files": [
+        {
+          "name": "SNMENU.INC",
+          "url": "files/SNMENU.INC",
+          "drive": "ASM",
+          "bytes": 11727,
+          "sha256": "5de84cffe527980d13956c175f062e5357b3d5f7bda93da850e5043cedefc761"
+        }
+      ]
+    },
+    {
+      "id": "asm-snmove-inc",
+      "name": "SNMOVE.INC",
+      "description": "Part of SNAKE9.ASM",
+      "files": [
+        {
+          "name": "SNMOVE.INC",
+          "url": "files/SNMOVE.INC",
+          "drive": "ASM",
+          "bytes": 9410,
+          "sha256": "c5c50cb53d77486a86ba58073aef081b7990321c1cd719c9b217da44b64ba458"
+        }
+      ]
+    },
+    {
+      "id": "asm-snrooms-inc",
+      "name": "SNROOMS.INC",
+      "description": "Part of SNAKE9.ASM",
+      "files": [
+        {
+          "name": "SNROOMS.INC",
+          "url": "files/SNROOMS.INC",
+          "drive": "ASM",
+          "bytes": 10474,
+          "sha256": "d9af0578aaa921fa548a8a0ec7abc0a232a45ec6f2faf0bf7da743161e16faac"
+        }
+      ]
+    },
+    {
+      "id": "asm-sntext-inc",
+      "name": "SNTEXT.INC",
+      "description": "Part of SNAKE9.ASM",
+      "files": [
+        {
+          "name": "SNTEXT.INC",
+          "url": "files/SNTEXT.INC",
+          "drive": "ASM",
+          "bytes": 6922,
+          "sha256": "2fda54b1c5da2683554331a2744d0b868ab99df6f4870e11957990dcd863daeb"
         }
       ]
     },
@@ -589,6 +715,62 @@
       ]
     },
     {
+      "id": "basic-cavernd-bas",
+      "name": "CAVERND.BAS",
+      "description": "Caverns with room descriptions on disk",
+      "files": [
+        {
+          "name": "CAVERND.BAS",
+          "url": "files/CAVERND.BAS",
+          "drive": "BASIC",
+          "bytes": 18500,
+          "sha256": "d91cd1973b3cafa1c3bf7870e801c63fe34aa0854c28928f4dc905ebc017c5c4"
+        }
+      ]
+    },
+    {
+      "id": "basic-cavernd1-txt",
+      "name": "CAVERND1.TXT",
+      "description": "Room descriptions for CAVERND",
+      "files": [
+        {
+          "name": "CAVERND1.TXT",
+          "url": "files/CAVERND1.TXT",
+          "drive": "BASIC",
+          "bytes": 2783,
+          "sha256": "ee787ca782ed6652a3289398aadbfb88c60aa3f3cfad752f6da7214b3efbe88b"
+        }
+      ]
+    },
+    {
+      "id": "basic-cavernd2-txt",
+      "name": "CAVERND2.TXT",
+      "description": "Room descriptions for CAVERND",
+      "files": [
+        {
+          "name": "CAVERND2.TXT",
+          "url": "files/CAVERND2.TXT",
+          "drive": "BASIC",
+          "bytes": 3151,
+          "sha256": "b7612e27b5805c0cd506ed2a046e03771972c94b053f8e25e10abe3514bcb79d"
+        }
+      ]
+    },
+    {
+      "id": "basic-cavernd3-txt",
+      "name": "CAVERND3.TXT",
+      "description": "Room descriptions for CAVERND",
+      "files": [
+        {
+          "name": "CAVERND3.TXT",
+          "url": "files/CAVERND3.TXT",
+          "drive": "BASIC",
+          "bytes": 3005,
+          "sha256": "a5f7960e8bd96cd50e482a475402af3cbf10c17b6ca59e61badbe03ea53748de"
+        }
+      ]
+    },
+    {
       "id": "basic-src-abort-asm",
       "name": "ABORT.ASM",
       "description": "base/abort.asm",
@@ -611,8 +793,22 @@
           "name": "BASE.ASM",
           "url": "files/BASIC-SRC/BASE.ASM",
           "drive": "BASIC-SRC",
-          "bytes": 28969,
-          "sha256": "4ad4f9d08ab7f5b2f4defad7eb5a96d43cebcfcb548b3ba02ab1933a9d93a6e8"
+          "bytes": 15912,
+          "sha256": "77743e352181e8d7fa63c8641970bebe6cfe2b2699a1a24b8561d1adca87a582"
+        }
+      ]
+    },
+    {
+      "id": "basic-src-src1-asm",
+      "name": "SRC1.ASM",
+      "description": "base/base.asm",
+      "files": [
+        {
+          "name": "SRC1.ASM",
+          "url": "files/BASIC-SRC/SRC1.ASM",
+          "drive": "BASIC-SRC",
+          "bytes": 13058,
+          "sha256": "cdf06883065068ee083cc4a67ed4dce6993cbe66f1952bb2f6708800cca8b513"
         }
       ]
     },
@@ -625,8 +821,36 @@
           "name": "BAZRT.INC",
           "url": "files/BASIC-SRC/BAZRT.INC",
           "drive": "BASIC-SRC",
-          "bytes": 40264,
-          "sha256": "332f6ba4d0eabf39c061ef8f88e1867edebeeb7074c5c4e9703685670a2dcf57"
+          "bytes": 10045,
+          "sha256": "afdea494a975ba33087bcb80e0bc50e43e3299eed6facf66706371b2697eeb44"
+        }
+      ]
+    },
+    {
+      "id": "basic-src-src2-inc",
+      "name": "SRC2.INC",
+      "description": "base/bazrt.inc",
+      "files": [
+        {
+          "name": "SRC2.INC",
+          "url": "files/BASIC-SRC/SRC2.INC",
+          "drive": "BASIC-SRC",
+          "bytes": 16384,
+          "sha256": "ad22c8b21c7139396b1fa79c0057963b29c5ee585700a23f64b19f13c504881e"
+        }
+      ]
+    },
+    {
+      "id": "basic-src-src3-inc",
+      "name": "SRC3.INC",
+      "description": "base/bazrt.inc",
+      "files": [
+        {
+          "name": "SRC3.INC",
+          "url": "files/BASIC-SRC/SRC3.INC",
+          "drive": "BASIC-SRC",
+          "bytes": 13837,
+          "sha256": "7380a4e6f9a1ea33f417198ae22c5c5ecef2bdc28a7954249d92352e16ce7882"
         }
       ]
     },
@@ -667,8 +891,22 @@
           "name": "BZDATA.ASM",
           "url": "files/BASIC-SRC/BZDATA.ASM",
           "drive": "BASIC-SRC",
-          "bytes": 21216,
-          "sha256": "26c4f153453292d810b23cf9dde37c02540ad747e9d437af680d8efcdd16833a"
+          "bytes": 16336,
+          "sha256": "2bebdba5ba2fc9d5f73b51f9e8a3881aef27992c6d6509674bae042325a3472f"
+        }
+      ]
+    },
+    {
+      "id": "basic-src-src4-asm",
+      "name": "SRC4.ASM",
+      "description": "base/bzdata.asm",
+      "files": [
+        {
+          "name": "SRC4.ASM",
+          "url": "files/BASIC-SRC/SRC4.ASM",
+          "drive": "BASIC-SRC",
+          "bytes": 4881,
+          "sha256": "a4550f3b77c544196993af49d927bbe07ec2d9a10ad6d68caf1b5f803b89978b"
         }
       ]
     },
@@ -681,8 +919,22 @@
           "name": "BZEXEC.ASM",
           "url": "files/BASIC-SRC/BZEXEC.ASM",
           "drive": "BASIC-SRC",
-          "bytes": 18231,
-          "sha256": "33acba0d498479a1a17be040c68cd1c0f328aff6de720fc01469dddc9e40e0b9"
+          "bytes": 16359,
+          "sha256": "2dd97841254a7bcd0d7b4bd07dcc5a1c3a966ee976b66dc8bf673a506a14448c"
+        }
+      ]
+    },
+    {
+      "id": "basic-src-src5-asm",
+      "name": "SRC5.ASM",
+      "description": "base/bzexec.asm",
+      "files": [
+        {
+          "name": "SRC5.ASM",
+          "url": "files/BASIC-SRC/SRC5.ASM",
+          "drive": "BASIC-SRC",
+          "bytes": 1873,
+          "sha256": "f12cddd82025497d6380d6376f1212fa4cbf277243b3bb5a550b061657a3fd37"
         }
       ]
     },
@@ -695,8 +947,22 @@
           "name": "BZEXPR.ASM",
           "url": "files/BASIC-SRC/BZEXPR.ASM",
           "drive": "BASIC-SRC",
-          "bytes": 20192,
-          "sha256": "1298abc8e228b2f3631174000d75f9e0a6da572e4c6a9a034fdefb5edf2b5e62"
+          "bytes": 16130,
+          "sha256": "57c48f5dbfed075a4da72aa0c20fe3b91240033f523f236e95e509a5da3b9e82"
+        }
+      ]
+    },
+    {
+      "id": "basic-src-src6-asm",
+      "name": "SRC6.ASM",
+      "description": "base/bzexpr.asm",
+      "files": [
+        {
+          "name": "SRC6.ASM",
+          "url": "files/BASIC-SRC/SRC6.ASM",
+          "drive": "BASIC-SRC",
+          "bytes": 4063,
+          "sha256": "443d2836ae33b52f8848c71a0d2cf838e98fc3ac3085e82cd5fc2eeca958ed84"
         }
       ]
     },
@@ -779,8 +1045,22 @@
           "name": "BZTOKEN.ASM",
           "url": "files/BASIC-SRC/BZTOKEN.ASM",
           "drive": "BASIC-SRC",
-          "bytes": 17763,
-          "sha256": "bcaff9e0427bcbcf5dad4fa9ae5e5a2fa622daaad5d54cac174c151506c337c9"
+          "bytes": 16162,
+          "sha256": "2900bba5c20a51cb9ae05b4c168bb064e76588ff92820ad154f7bbed8a7d0f3c"
+        }
+      ]
+    },
+    {
+      "id": "basic-src-src7-asm",
+      "name": "SRC7.ASM",
+      "description": "base/bztoken.asm",
+      "files": [
+        {
+          "name": "SRC7.ASM",
+          "url": "files/BASIC-SRC/SRC7.ASM",
+          "drive": "BASIC-SRC",
+          "bytes": 1602,
+          "sha256": "819bd78dc687ad6aed2c520e901d702ec55a3f95e531d4ac3956649aa3e07b6c"
         }
       ]
     },
@@ -1101,8 +1381,22 @@
           "name": "CALLCOMP.ASM",
           "url": "files/BASIC-SRC/CALLCOMP.ASM",
           "drive": "BASIC-SRC",
-          "bytes": 17966,
-          "sha256": "11452e545194f684388c70cc9bcac5cad4a9296a41f468780cb4ee4ee68077ca"
+          "bytes": 16255,
+          "sha256": "57f9718224f101b89591c0a40618d0a9b93436787808899390c3bf5f056a65d3"
+        }
+      ]
+    },
+    {
+      "id": "basic-src-src8-asm",
+      "name": "SRC8.ASM",
+      "description": "compiler/callcomp.asm",
+      "files": [
+        {
+          "name": "SRC8.ASM",
+          "url": "files/BASIC-SRC/SRC8.ASM",
+          "drive": "BASIC-SRC",
+          "bytes": 1712,
+          "sha256": "03bc39ed178b604930fd8cad4f7efc7706ccf2e9d1a0dbcd22af9f3a7e3b4e96"
         }
       ]
     },
@@ -1177,13 +1471,13 @@
       ]
     },
     {
-      "id": "basic-src-src1-asm",
-      "name": "SRC1.ASM",
+      "id": "basic-src-src9-asm",
+      "name": "SRC9.ASM",
       "description": "compiler/editor.asm",
       "files": [
         {
-          "name": "SRC1.ASM",
-          "url": "files/BASIC-SRC/SRC1.ASM",
+          "name": "SRC9.ASM",
+          "url": "files/BASIC-SRC/SRC9.ASM",
           "drive": "BASIC-SRC",
           "bytes": 2553,
           "sha256": "7e72b3fba39366e1aa76e06bee1943f6e26d5055f1c862fb92db6bfc491c2931"
@@ -1205,13 +1499,13 @@
       ]
     },
     {
-      "id": "basic-src-src2-asm",
-      "name": "SRC2.ASM",
+      "id": "basic-src-src10-asm",
+      "name": "SRC10.ASM",
       "description": "compiler/errors.asm",
       "files": [
         {
-          "name": "SRC2.ASM",
-          "url": "files/BASIC-SRC/SRC2.ASM",
+          "name": "SRC10.ASM",
+          "url": "files/BASIC-SRC/SRC10.ASM",
           "drive": "BASIC-SRC",
           "bytes": 14898,
           "sha256": "a003fd7966deb6d85ab2e6cde16ec218930eab3b4b47dcedd0339e0f0b6fde55"
@@ -1227,8 +1521,22 @@
           "name": "EXPR.ASM",
           "url": "files/BASIC-SRC/EXPR.ASM",
           "drive": "BASIC-SRC",
-          "bytes": 17433,
-          "sha256": "34c14ccbd9f2826086e2453a7341b1666dfff69116126505b9dc3c117fb87121"
+          "bytes": 16238,
+          "sha256": "e677a7fbb51197c4bf39b7fd85f50de37d9f608cbf20d9b670d1d20d28373e64"
+        }
+      ]
+    },
+    {
+      "id": "basic-src-src11-asm",
+      "name": "SRC11.ASM",
+      "description": "compiler/expr.asm",
+      "files": [
+        {
+          "name": "SRC11.ASM",
+          "url": "files/BASIC-SRC/SRC11.ASM",
+          "drive": "BASIC-SRC",
+          "bytes": 1196,
+          "sha256": "c00280a5462d0f16b5895aaabfe9de02c6a0303e60b7ab5cf39f76b2fecd7b69"
         }
       ]
     },
@@ -1269,8 +1577,22 @@
           "name": "F32LET.ASM",
           "url": "files/BASIC-SRC/F32LET.ASM",
           "drive": "BASIC-SRC",
-          "bytes": 22704,
-          "sha256": "7d1124ff243bc002639fb937d61a97d48412ebe0bbe616c966737601ff0583de"
+          "bytes": 16257,
+          "sha256": "07544b0b9ce83eb4b03d7002f7d95b41f8d375fa58bd9aefec87dad045ec87ea"
+        }
+      ]
+    },
+    {
+      "id": "basic-src-src12-asm",
+      "name": "SRC12.ASM",
+      "description": "compiler/f32let.asm",
+      "files": [
+        {
+          "name": "SRC12.ASM",
+          "url": "files/BASIC-SRC/SRC12.ASM",
+          "drive": "BASIC-SRC",
+          "bytes": 6448,
+          "sha256": "506c642458b14c8a4641837e18cb05be5aa8d3357bc4a42c057723755d8e9729"
         }
       ]
     },
@@ -1289,13 +1611,13 @@
       ]
     },
     {
-      "id": "basic-src-src3-asm",
-      "name": "SRC3.ASM",
+      "id": "basic-src-src13-asm",
+      "name": "SRC13.ASM",
       "description": "compiler/files.asm",
       "files": [
         {
-          "name": "SRC3.ASM",
-          "url": "files/BASIC-SRC/SRC3.ASM",
+          "name": "SRC13.ASM",
+          "url": "files/BASIC-SRC/SRC13.ASM",
           "drive": "BASIC-SRC",
           "bytes": 5330,
           "sha256": "9614f10e0b9a86ab0524a678fdd43338a0bc4e77822c100bfde6fe878699e163"
@@ -1415,13 +1737,13 @@
       ]
     },
     {
-      "id": "basic-src-src4-asm",
-      "name": "SRC4.ASM",
+      "id": "basic-src-src14-asm",
+      "name": "SRC14.ASM",
       "description": "compiler/lex.asm",
       "files": [
         {
-          "name": "SRC4.ASM",
-          "url": "files/BASIC-SRC/SRC4.ASM",
+          "name": "SRC14.ASM",
+          "url": "files/BASIC-SRC/SRC14.ASM",
           "drive": "BASIC-SRC",
           "bytes": 7762,
           "sha256": "af912c37d5f1193a873fb3db7437cf01393ce8ffc9dad40dd6ccaade504cb9b3"
@@ -1577,8 +1899,22 @@
           "name": "PIPE.ASM",
           "url": "files/BASIC-SRC/PIPE.ASM",
           "drive": "BASIC-SRC",
-          "bytes": 24377,
-          "sha256": "315900d56ab9bb8227292fe73668f7b4a30c9f2e45cd1f1a593c1f30d293d1be"
+          "bytes": 16191,
+          "sha256": "e3d801a22cb21a1f918ff6838d559d02755bbc85566cfb1cd50e01dc8354d09d"
+        }
+      ]
+    },
+    {
+      "id": "basic-src-src15-asm",
+      "name": "SRC15.ASM",
+      "description": "compiler/pipe.asm",
+      "files": [
+        {
+          "name": "SRC15.ASM",
+          "url": "files/BASIC-SRC/SRC15.ASM",
+          "drive": "BASIC-SRC",
+          "bytes": 8187,
+          "sha256": "e68c688fd9f69534cadf32d57e8dad8e158ac20f25d684ccd8491f03004d2fbe"
         }
       ]
     },
@@ -1591,8 +1927,22 @@
           "name": "RANGE.ASM",
           "url": "files/BASIC-SRC/RANGE.ASM",
           "drive": "BASIC-SRC",
-          "bytes": 25617,
-          "sha256": "7ef6163dfd6e6dad30bd0fc9c8d2c915a4eca5349ac230e4fafa75836d592f83"
+          "bytes": 16183,
+          "sha256": "40fb851155447eb1e8cb33ef403b94c6806ac33867dd2d59ca3a946c4359152f"
+        }
+      ]
+    },
+    {
+      "id": "basic-src-src16-asm",
+      "name": "SRC16.ASM",
+      "description": "compiler/range.asm",
+      "files": [
+        {
+          "name": "SRC16.ASM",
+          "url": "files/BASIC-SRC/SRC16.ASM",
+          "drive": "BASIC-SRC",
+          "bytes": 9435,
+          "sha256": "eda1673eb00f2dd66347d1d70e938c873b75f9e927c2df0ab3b0b0d5692770f9"
         }
       ]
     },
@@ -1605,8 +1955,22 @@
           "name": "RGANAL.ASM",
           "url": "files/BASIC-SRC/RGANAL.ASM",
           "drive": "BASIC-SRC",
-          "bytes": 25194,
-          "sha256": "4432e89291b9b3faea0271348936e0aed1f5290019ed7f5ab6ecd5bda39a1cd5"
+          "bytes": 16353,
+          "sha256": "856e3cf11688818893a2d2d58f4f50fedf73ec84325f8e66f67932c2e16a45f6"
+        }
+      ]
+    },
+    {
+      "id": "basic-src-src17-asm",
+      "name": "SRC17.ASM",
+      "description": "compiler/rganal.asm",
+      "files": [
+        {
+          "name": "SRC17.ASM",
+          "url": "files/BASIC-SRC/SRC17.ASM",
+          "drive": "BASIC-SRC",
+          "bytes": 8842,
+          "sha256": "5803246349f347eb87ed9f4744fa2acae470dd92c8d99061f6399647263c4955"
         }
       ]
     },
@@ -1619,8 +1983,22 @@
           "name": "RGEMIT.ASM",
           "url": "files/BASIC-SRC/RGEMIT.ASM",
           "drive": "BASIC-SRC",
-          "bytes": 21691,
-          "sha256": "0bd827cdae85b7d18cecd5abb8cb5b7863426afb6d5ffa0e88c143fd387a8873"
+          "bytes": 16206,
+          "sha256": "651ce44964c9b9bcc69a214fedeb3e5fc3761d2115be0d74bc5b95228c97576d"
+        }
+      ]
+    },
+    {
+      "id": "basic-src-src18-asm",
+      "name": "SRC18.ASM",
+      "description": "compiler/rgemit.asm",
+      "files": [
+        {
+          "name": "SRC18.ASM",
+          "url": "files/BASIC-SRC/SRC18.ASM",
+          "drive": "BASIC-SRC",
+          "bytes": 5486,
+          "sha256": "b97911947523efb9775170180521a3cea596dd17eb7fc34c670720f3c0ee2934"
         }
       ]
     },
@@ -1633,8 +2011,22 @@
           "name": "RGLOGIC.ASM",
           "url": "files/BASIC-SRC/RGLOGIC.ASM",
           "drive": "BASIC-SRC",
-          "bytes": 24912,
-          "sha256": "869fd97ce3c97d450b346d3545f1e4ad83b7c0a54279e30d98986097477d1218"
+          "bytes": 16240,
+          "sha256": "f31c52f165e7b63e321b8e2e3566f6955fcc8d0fa4fa478d4e507b26b39767da"
+        }
+      ]
+    },
+    {
+      "id": "basic-src-src19-asm",
+      "name": "SRC19.ASM",
+      "description": "compiler/rglogic.asm",
+      "files": [
+        {
+          "name": "SRC19.ASM",
+          "url": "files/BASIC-SRC/SRC19.ASM",
+          "drive": "BASIC-SRC",
+          "bytes": 8673,
+          "sha256": "32dc8d60ba148fa56e59ae2c1abd097fd249d3988e4f8d661006c08125fd25f4"
         }
       ]
     },
@@ -1793,13 +2185,13 @@
       ]
     },
     {
-      "id": "basic-src-src5-asm",
-      "name": "SRC5.ASM",
+      "id": "basic-src-src20-asm",
+      "name": "SRC20.ASM",
       "description": "compiler/upper.asm",
       "files": [
         {
-          "name": "SRC5.ASM",
-          "url": "files/BASIC-SRC/SRC5.ASM",
+          "name": "SRC20.ASM",
+          "url": "files/BASIC-SRC/SRC20.ASM",
           "drive": "BASIC-SRC",
           "bytes": 344,
           "sha256": "7b900b4a867b5f0d9942e616128452fa12df5aef530cfb3bbb9b2654fc5f3397"
@@ -1891,16 +2283,58 @@
       ]
     },
     {
-      "id": "basic-src-src1-inc",
-      "name": "SRC1.INC",
+      "id": "basic-src-src21-inc",
+      "name": "SRC21.INC",
       "description": "generated/bazrt.inc",
       "files": [
         {
-          "name": "SRC1.INC",
-          "url": "files/BASIC-SRC/SRC1.INC",
+          "name": "SRC21.INC",
+          "url": "files/BASIC-SRC/SRC21.INC",
           "drive": "BASIC-SRC",
-          "bytes": 50161,
-          "sha256": "9fd7e059ecf3096067690556b8c516ad4a1ca081d60c34e53b56260c75944a3d"
+          "bytes": 16365,
+          "sha256": "43e8112461a123e0daca8fe21042f5c966cae0c0ea80079b77ee319f02b4427d"
+        }
+      ]
+    },
+    {
+      "id": "basic-src-src22-inc",
+      "name": "SRC22.INC",
+      "description": "generated/bazrt.inc",
+      "files": [
+        {
+          "name": "SRC22.INC",
+          "url": "files/BASIC-SRC/SRC22.INC",
+          "drive": "BASIC-SRC",
+          "bytes": 16379,
+          "sha256": "0806306bfad9af81d9373487403e117d6eb8e174be114dc85f00d0690887e746"
+        }
+      ]
+    },
+    {
+      "id": "basic-src-src23-inc",
+      "name": "SRC23.INC",
+      "description": "generated/bazrt.inc",
+      "files": [
+        {
+          "name": "SRC23.INC",
+          "url": "files/BASIC-SRC/SRC23.INC",
+          "drive": "BASIC-SRC",
+          "bytes": 16379,
+          "sha256": "ee050fc691f8e1491f6cf4ec5c4ff322d3f4d38e9b994ff142e28ddf310218d0"
+        }
+      ]
+    },
+    {
+      "id": "basic-src-src24-inc",
+      "name": "SRC24.INC",
+      "description": "generated/bazrt.inc",
+      "files": [
+        {
+          "name": "SRC24.INC",
+          "url": "files/BASIC-SRC/SRC24.INC",
+          "drive": "BASIC-SRC",
+          "bytes": 1041,
+          "sha256": "5d982206f305c189564ac0339e5cd815e401cef3c3040dbb03892636a11c3bf3"
         }
       ]
     },
@@ -1947,13 +2381,13 @@
       ]
     },
     {
-      "id": "basic-src-src2-inc",
-      "name": "SRC2.INC",
+      "id": "basic-src-src25-inc",
+      "name": "SRC25.INC",
       "description": "generated/keywords.inc",
       "files": [
         {
-          "name": "SRC2.INC",
-          "url": "files/BASIC-SRC/SRC2.INC",
+          "name": "SRC25.INC",
+          "url": "files/BASIC-SRC/SRC25.INC",
           "drive": "BASIC-SRC",
           "bytes": 2829,
           "sha256": "477ee7903fdfd6dc82815a01a089d1100ee3181fb4534e3691199122abebd6b6"
@@ -2017,13 +2451,13 @@
       ]
     },
     {
-      "id": "basic-src-src6-asm",
-      "name": "SRC6.ASM",
+      "id": "basic-src-src26-asm",
+      "name": "SRC26.ASM",
       "description": "runtime/arrays.asm",
       "files": [
         {
-          "name": "SRC6.ASM",
-          "url": "files/BASIC-SRC/SRC6.ASM",
+          "name": "SRC26.ASM",
+          "url": "files/BASIC-SRC/SRC26.ASM",
           "drive": "BASIC-SRC",
           "bytes": 14672,
           "sha256": "840be29fd67f5dbec5f88e71e4e1a136cfd9118d27cd04aec431654701df5bd0"
@@ -2543,8 +2977,22 @@
           "name": "FORNEXT.ASM",
           "url": "files/BASIC-SRC/FORNEXT.ASM",
           "drive": "BASIC-SRC",
-          "bytes": 18653,
-          "sha256": "377d4c63e25c68e8bc70a072c7b1dd26443e3c35ccbdc78d3de6ebacdd681ac1"
+          "bytes": 16325,
+          "sha256": "cc7047f13059dc2dab586723096d9bc1bdf7d48bc4d3c813d56f393eb5a557df"
+        }
+      ]
+    },
+    {
+      "id": "basic-src-src27-asm",
+      "name": "SRC27.ASM",
+      "description": "runtime/fornext.asm",
+      "files": [
+        {
+          "name": "SRC27.ASM",
+          "url": "files/BASIC-SRC/SRC27.ASM",
+          "drive": "BASIC-SRC",
+          "bytes": 2329,
+          "sha256": "4506a12d1f49566f06f2d17a06e08fa3f6b1f38ee38c5196b97b29dd2d290e55"
         }
       ]
     },
@@ -2599,8 +3047,22 @@
           "name": "MATHFN.ASM",
           "url": "files/BASIC-SRC/MATHFN.ASM",
           "drive": "BASIC-SRC",
-          "bytes": 16654,
-          "sha256": "2c8d00f17fefbd458a47e9a4cfb075581394cadf8fcf683b0141bef5008948b2"
+          "bytes": 16340,
+          "sha256": "3d5c04f9f5bba0fcc5896c6460dcb67bcb65d52ce91684f5309d5c3c33b1bd47"
+        }
+      ]
+    },
+    {
+      "id": "basic-src-src28-asm",
+      "name": "SRC28.ASM",
+      "description": "runtime/mathfn.asm",
+      "files": [
+        {
+          "name": "SRC28.ASM",
+          "url": "files/BASIC-SRC/SRC28.ASM",
+          "drive": "BASIC-SRC",
+          "bytes": 315,
+          "sha256": "9bf06ff095a91d7a6c1fdf488ae9797d1802626b986582465ed4017b057c3e0d"
         }
       ]
     },
@@ -2655,8 +3117,22 @@
           "name": "STRINGS.ASM",
           "url": "files/BASIC-SRC/STRINGS.ASM",
           "drive": "BASIC-SRC",
-          "bytes": 18405,
-          "sha256": "0f8de7f0a61758946e824d87a248f4f330063add1833543bf7295d3658ef7340"
+          "bytes": 16268,
+          "sha256": "9c5c41eee1b53c4e8bdde814af585457e9bb64e7c33fac526e0460e5e0f4cbc4"
+        }
+      ]
+    },
+    {
+      "id": "basic-src-src29-asm",
+      "name": "SRC29.ASM",
+      "description": "runtime/strings.asm",
+      "files": [
+        {
+          "name": "SRC29.ASM",
+          "url": "files/BASIC-SRC/SRC29.ASM",
+          "drive": "BASIC-SRC",
+          "bytes": 2138,
+          "sha256": "e4d7e69caa5fafc3cc878caf7355036ff3ffe11f4a7a33845881c733cb7cbe7c"
         }
       ]
     },
@@ -2689,13 +3165,13 @@
       ]
     },
     {
-      "id": "basic-src-src7-asm",
-      "name": "SRC7.ASM",
+      "id": "basic-src-src30-asm",
+      "name": "SRC30.ASM",
       "description": "token/core/abort.asm",
       "files": [
         {
-          "name": "SRC7.ASM",
-          "url": "files/BASIC-SRC/SRC7.ASM",
+          "name": "SRC30.ASM",
+          "url": "files/BASIC-SRC/SRC30.ASM",
           "drive": "BASIC-SRC",
           "bytes": 328,
           "sha256": "61e3719dbddb49c91c6a2849d9b38202959b87b923a7d00d65a559681baf9292"
@@ -2717,13 +3193,13 @@
       ]
     },
     {
-      "id": "basic-src-src8-asm",
-      "name": "SRC8.ASM",
+      "id": "basic-src-src31-asm",
+      "name": "SRC31.ASM",
       "description": "token/core/filename.asm",
       "files": [
         {
-          "name": "SRC8.ASM",
-          "url": "files/BASIC-SRC/SRC8.ASM",
+          "name": "SRC31.ASM",
+          "url": "files/BASIC-SRC/SRC31.ASM",
           "drive": "BASIC-SRC",
           "bytes": 1249,
           "sha256": "933e0254c302da490ab4a11546bd4084af683595e70251a85a61bdd99faf40dd"
@@ -2759,13 +3235,13 @@
       ]
     },
     {
-      "id": "basic-src-src9-asm",
-      "name": "SRC9.ASM",
+      "id": "basic-src-src32-asm",
+      "name": "SRC32.ASM",
       "description": "token/core/records.asm",
       "files": [
         {
-          "name": "SRC9.ASM",
-          "url": "files/BASIC-SRC/SRC9.ASM",
+          "name": "SRC32.ASM",
+          "url": "files/BASIC-SRC/SRC32.ASM",
           "drive": "BASIC-SRC",
           "bytes": 2809,
           "sha256": "682eaf3759919f2f76b0ee5585a52e7d11650c60ca0271cb261a051873ce4b89"
@@ -2815,13 +3291,13 @@
       ]
     },
     {
-      "id": "basic-src-src10-asm",
-      "name": "SRC10.ASM",
+      "id": "basic-src-src33-asm",
+      "name": "SRC33.ASM",
       "description": "token/core/upper.asm",
       "files": [
         {
-          "name": "SRC10.ASM",
-          "url": "files/BASIC-SRC/SRC10.ASM",
+          "name": "SRC33.ASM",
+          "url": "files/BASIC-SRC/SRC33.ASM",
           "drive": "BASIC-SRC",
           "bytes": 344,
           "sha256": "7b900b4a867b5f0d9942e616128452fa12df5aef530cfb3bbb9b2654fc5f3397"
@@ -2857,13 +3333,13 @@
       ]
     },
     {
-      "id": "basic-src-src11-asm",
-      "name": "SRC11.ASM",
+      "id": "basic-src-src34-asm",
+      "name": "SRC34.ASM",
       "description": "token/edit/boot.asm",
       "files": [
         {
-          "name": "SRC11.ASM",
-          "url": "files/BASIC-SRC/SRC11.ASM",
+          "name": "SRC34.ASM",
+          "url": "files/BASIC-SRC/SRC34.ASM",
           "drive": "BASIC-SRC",
           "bytes": 2328,
           "sha256": "70c59c0105dd0192e5efd0e1846bcad35a5a4ac60f53b4d83e1f99d5c0165810"
@@ -2871,13 +3347,13 @@
       ]
     },
     {
-      "id": "basic-src-src12-asm",
-      "name": "SRC12.ASM",
+      "id": "basic-src-src35-asm",
+      "name": "SRC35.ASM",
       "description": "token/edit/bzktab.asm",
       "files": [
         {
-          "name": "SRC12.ASM",
-          "url": "files/BASIC-SRC/SRC12.ASM",
+          "name": "SRC35.ASM",
+          "url": "files/BASIC-SRC/SRC35.ASM",
           "drive": "BASIC-SRC",
           "bytes": 4592,
           "sha256": "cb384a176702542217886a606da7db7bd6ae8bb35f4b5a992c4c970230bdfb62"
@@ -2885,13 +3361,13 @@
       ]
     },
     {
-      "id": "basic-src-src13-asm",
-      "name": "SRC13.ASM",
+      "id": "basic-src-src36-asm",
+      "name": "SRC36.ASM",
       "description": "token/edit/bztoken.asm",
       "files": [
         {
-          "name": "SRC13.ASM",
-          "url": "files/BASIC-SRC/SRC13.ASM",
+          "name": "SRC36.ASM",
+          "url": "files/BASIC-SRC/SRC36.ASM",
           "drive": "BASIC-SRC",
           "bytes": 15452,
           "sha256": "2df442e3ff45c1b71a11be71ce9519e8a09c3a345648f25a392d64a8bc8094d1"
@@ -2913,13 +3389,13 @@
       ]
     },
     {
-      "id": "basic-src-src14-asm",
-      "name": "SRC14.ASM",
+      "id": "basic-src-src37-asm",
+      "name": "SRC37.ASM",
       "description": "token/edit/compile.asm",
       "files": [
         {
-          "name": "SRC14.ASM",
-          "url": "files/BASIC-SRC/SRC14.ASM",
+          "name": "SRC37.ASM",
+          "url": "files/BASIC-SRC/SRC37.ASM",
           "drive": "BASIC-SRC",
           "bytes": 1596,
           "sha256": "bc0f5f49f7a5f540a75aafd9ee4069d5c7692946a516c8e024d865b4dd85b9a6"
@@ -2941,13 +3417,13 @@
       ]
     },
     {
-      "id": "basic-src-src15-asm",
-      "name": "SRC15.ASM",
+      "id": "basic-src-src38-asm",
+      "name": "SRC38.ASM",
       "description": "token/edit/editor.asm",
       "files": [
         {
-          "name": "SRC15.ASM",
-          "url": "files/BASIC-SRC/SRC15.ASM",
+          "name": "SRC38.ASM",
+          "url": "files/BASIC-SRC/SRC38.ASM",
           "drive": "BASIC-SRC",
           "bytes": 1123,
           "sha256": "10a074083087f40e690228fbde4ffcb4dd05dd66d84fe208072957752614deb4"
@@ -2969,13 +3445,13 @@
       ]
     },
     {
-      "id": "basic-src-src3-inc",
-      "name": "SRC3.INC",
+      "id": "basic-src-src39-inc",
+      "name": "SRC39.INC",
       "description": "token/edit/keywords.inc",
       "files": [
         {
-          "name": "SRC3.INC",
-          "url": "files/BASIC-SRC/SRC3.INC",
+          "name": "SRC39.INC",
+          "url": "files/BASIC-SRC/SRC39.INC",
           "drive": "BASIC-SRC",
           "bytes": 4443,
           "sha256": "b7b8dcc09ac560d33d8211389b325939ff4866ba3deb380301bf5cd5b242e2e9"
@@ -2983,13 +3459,13 @@
       ]
     },
     {
-      "id": "basic-src-src16-asm",
-      "name": "SRC16.ASM",
+      "id": "basic-src-src40-asm",
+      "name": "SRC40.ASM",
       "description": "token/edit/lex.asm",
       "files": [
         {
-          "name": "SRC16.ASM",
-          "url": "files/BASIC-SRC/SRC16.ASM",
+          "name": "SRC40.ASM",
+          "url": "files/BASIC-SRC/SRC40.ASM",
           "drive": "BASIC-SRC",
           "bytes": 1291,
           "sha256": "30e361933593522d62dd614041a3219ff5fe74126e9b0c48bd41b98573a7762e"
@@ -2997,13 +3473,13 @@
       ]
     },
     {
-      "id": "basic-src-src17-asm",
-      "name": "SRC17.ASM",
+      "id": "basic-src-src41-asm",
+      "name": "SRC41.ASM",
       "description": "token/edit/part.asm",
       "files": [
         {
-          "name": "SRC17.ASM",
-          "url": "files/BASIC-SRC/SRC17.ASM",
+          "name": "SRC41.ASM",
+          "url": "files/BASIC-SRC/SRC41.ASM",
           "drive": "BASIC-SRC",
           "bytes": 1005,
           "sha256": "795ff04710564e73f96a1bc3f7e35200c634c396b781b116d91a9b8dd42ec890"
@@ -3061,8 +3537,22 @@
           "name": "SCREEN.ASM",
           "url": "files/BASIC-SRC/SCREEN.ASM",
           "drive": "BASIC-SRC",
-          "bytes": 19858,
-          "sha256": "48246bb41e66b373d3a0ca37038c71484f8925eb23644b378ee9556c2d1e0b8d"
+          "bytes": 16100,
+          "sha256": "5f3f7d370253c84fac9041804737e0d84ec0eb2015b2a8c32a6cd419b35af372"
+        }
+      ]
+    },
+    {
+      "id": "basic-src-src42-asm",
+      "name": "SRC42.ASM",
+      "description": "token/edit/screen.asm",
+      "files": [
+        {
+          "name": "SRC42.ASM",
+          "url": "files/BASIC-SRC/SRC42.ASM",
+          "drive": "BASIC-SRC",
+          "bytes": 3759,
+          "sha256": "a886274f1d11a25934d9c2f3eccf55068896836411fb245738e12a840c44805e"
         }
       ]
     },
@@ -3137,27 +3627,27 @@
       ]
     },
     {
-      "id": "basic-src-src18-asm",
-      "name": "SRC18.ASM",
+      "id": "basic-src-src43-asm",
+      "name": "SRC43.ASM",
       "description": "token/run/arrays.asm",
       "files": [
         {
-          "name": "SRC18.ASM",
-          "url": "files/BASIC-SRC/SRC18.ASM",
+          "name": "SRC43.ASM",
+          "url": "files/BASIC-SRC/SRC43.ASM",
           "drive": "BASIC-SRC",
-          "bytes": 4169,
-          "sha256": "0dd95db4dfdab4dd240adbc2f9f5e041e4eec60c842083479cafccc3f685768a"
+          "bytes": 4518,
+          "sha256": "bbd72425cbe9f9c841805c30dc54e96c9c47a854c442eb2a44a85dd9e89f1a54"
         }
       ]
     },
     {
-      "id": "basic-src-src19-asm",
-      "name": "SRC19.ASM",
+      "id": "basic-src-src44-asm",
+      "name": "SRC44.ASM",
       "description": "token/run/bzcall.asm",
       "files": [
         {
-          "name": "SRC19.ASM",
-          "url": "files/BASIC-SRC/SRC19.ASM",
+          "name": "SRC44.ASM",
+          "url": "files/BASIC-SRC/SRC44.ASM",
           "drive": "BASIC-SRC",
           "bytes": 9891,
           "sha256": "5827574f315c11a05d2c2cefff4d26788ac96764095c51f5813066e8a48ba7ac"
@@ -3165,27 +3655,41 @@
       ]
     },
     {
-      "id": "basic-src-src20-asm",
-      "name": "SRC20.ASM",
+      "id": "basic-src-src45-asm",
+      "name": "SRC45.ASM",
       "description": "token/run/bzdata.asm",
       "files": [
         {
-          "name": "SRC20.ASM",
-          "url": "files/BASIC-SRC/SRC20.ASM",
+          "name": "SRC45.ASM",
+          "url": "files/BASIC-SRC/SRC45.ASM",
           "drive": "BASIC-SRC",
-          "bytes": 19691,
-          "sha256": "54ee5e07ba8edb66c4d228bd164d6d7ba1caa8d179cf01b8ca634a298b49faa2"
+          "bytes": 16238,
+          "sha256": "1f2acfc46b2b55e01491ddcffb00217c6716d43e1b2022197f782d777367a93b"
         }
       ]
     },
     {
-      "id": "basic-src-src21-asm",
-      "name": "SRC21.ASM",
+      "id": "basic-src-src46-asm",
+      "name": "SRC46.ASM",
+      "description": "token/run/bzdata.asm",
+      "files": [
+        {
+          "name": "SRC46.ASM",
+          "url": "files/BASIC-SRC/SRC46.ASM",
+          "drive": "BASIC-SRC",
+          "bytes": 3454,
+          "sha256": "0ea32c8bb39ecad63af29d8eed6eca48e746ed96d016ccb96a73c705e35f7385"
+        }
+      ]
+    },
+    {
+      "id": "basic-src-src47-asm",
+      "name": "SRC47.ASM",
       "description": "token/run/bzexec.asm",
       "files": [
         {
-          "name": "SRC21.ASM",
-          "url": "files/BASIC-SRC/SRC21.ASM",
+          "name": "SRC47.ASM",
+          "url": "files/BASIC-SRC/SRC47.ASM",
           "drive": "BASIC-SRC",
           "bytes": 14553,
           "sha256": "6e275c3c17f4d47b719b14314d49a1040f43080f714fa2a023bdf1e71bf0118a"
@@ -3193,27 +3697,41 @@
       ]
     },
     {
-      "id": "basic-src-src22-asm",
-      "name": "SRC22.ASM",
+      "id": "basic-src-src48-asm",
+      "name": "SRC48.ASM",
       "description": "token/run/bzexpr.asm",
       "files": [
         {
-          "name": "SRC22.ASM",
-          "url": "files/BASIC-SRC/SRC22.ASM",
+          "name": "SRC48.ASM",
+          "url": "files/BASIC-SRC/SRC48.ASM",
           "drive": "BASIC-SRC",
-          "bytes": 20053,
-          "sha256": "f0c6268a9cd0aedf03b2a8c318f779957b059811075a13cd6c2651e59e7acf46"
+          "bytes": 16140,
+          "sha256": "f4382c34e926e884d428687bbc7cad320629ae83093170417b95c7a06063362a"
         }
       ]
     },
     {
-      "id": "basic-src-src23-asm",
-      "name": "SRC23.ASM",
+      "id": "basic-src-src49-asm",
+      "name": "SRC49.ASM",
+      "description": "token/run/bzexpr.asm",
+      "files": [
+        {
+          "name": "SRC49.ASM",
+          "url": "files/BASIC-SRC/SRC49.ASM",
+          "drive": "BASIC-SRC",
+          "bytes": 3914,
+          "sha256": "cb8283bd1b6c779bd1a2f04af7329409c4ddb5a04c1fd8351ff99691ba0fb37f"
+        }
+      ]
+    },
+    {
+      "id": "basic-src-src50-asm",
+      "name": "SRC50.ASM",
       "description": "token/run/bzfn.asm",
       "files": [
         {
-          "name": "SRC23.ASM",
-          "url": "files/BASIC-SRC/SRC23.ASM",
+          "name": "SRC50.ASM",
+          "url": "files/BASIC-SRC/SRC50.ASM",
           "drive": "BASIC-SRC",
           "bytes": 4309,
           "sha256": "2d5f1d0d909fae598cdb5112a40725b87bf90f5abe5e31c457af7f9528599717"
@@ -3221,13 +3739,13 @@
       ]
     },
     {
-      "id": "basic-src-src24-asm",
-      "name": "SRC24.ASM",
+      "id": "basic-src-src51-asm",
+      "name": "SRC51.ASM",
       "description": "token/run/bzint.asm",
       "files": [
         {
-          "name": "SRC24.ASM",
-          "url": "files/BASIC-SRC/SRC24.ASM",
+          "name": "SRC51.ASM",
+          "url": "files/BASIC-SRC/SRC51.ASM",
           "drive": "BASIC-SRC",
           "bytes": 9722,
           "sha256": "d0be09890945afdd44cc99206b052d211c6ccfd2e8e56f2d23c3904c6a5b8d14"
@@ -3235,13 +3753,13 @@
       ]
     },
     {
-      "id": "basic-src-src25-asm",
-      "name": "SRC25.ASM",
+      "id": "basic-src-src52-asm",
+      "name": "SRC52.ASM",
       "description": "token/run/bzmisc.asm",
       "files": [
         {
-          "name": "SRC25.ASM",
-          "url": "files/BASIC-SRC/SRC25.ASM",
+          "name": "SRC52.ASM",
+          "url": "files/BASIC-SRC/SRC52.ASM",
           "drive": "BASIC-SRC",
           "bytes": 6658,
           "sha256": "7c61541485c2c7b44bf5a43f1b51fd6e98734d0ec7e394dd2fdaf240a94a20ae"
@@ -3249,13 +3767,13 @@
       ]
     },
     {
-      "id": "basic-src-src26-asm",
-      "name": "SRC26.ASM",
+      "id": "basic-src-src53-asm",
+      "name": "SRC53.ASM",
       "description": "token/run/bzrst.asm",
       "files": [
         {
-          "name": "SRC26.ASM",
-          "url": "files/BASIC-SRC/SRC26.ASM",
+          "name": "SRC53.ASM",
+          "url": "files/BASIC-SRC/SRC53.ASM",
           "drive": "BASIC-SRC",
           "bytes": 2019,
           "sha256": "58e9ceba119953975f780cbbb1709b8728664167e5291dad7bb5009b393cdee2"
@@ -3263,13 +3781,13 @@
       ]
     },
     {
-      "id": "basic-src-src27-asm",
-      "name": "SRC27.ASM",
+      "id": "basic-src-src54-asm",
+      "name": "SRC54.ASM",
       "description": "token/run/channels.asm",
       "files": [
         {
-          "name": "SRC27.ASM",
-          "url": "files/BASIC-SRC/SRC27.ASM",
+          "name": "SRC54.ASM",
+          "url": "files/BASIC-SRC/SRC54.ASM",
           "drive": "BASIC-SRC",
           "bytes": 2485,
           "sha256": "e3a1e54837a0af7065264c8b76b863a71960bf9c186ec0d2a019e616021fbf5f"
@@ -3277,13 +3795,13 @@
       ]
     },
     {
-      "id": "basic-src-src28-asm",
-      "name": "SRC28.ASM",
+      "id": "basic-src-src55-asm",
+      "name": "SRC55.ASM",
       "description": "token/run/chars.asm",
       "files": [
         {
-          "name": "SRC28.ASM",
-          "url": "files/BASIC-SRC/SRC28.ASM",
+          "name": "SRC55.ASM",
+          "url": "files/BASIC-SRC/SRC55.ASM",
           "drive": "BASIC-SRC",
           "bytes": 248,
           "sha256": "cd337881f5ef136498bc1ca980721c1a4d7b8f4448c750eb2bd5b3115237a681"
@@ -3291,13 +3809,13 @@
       ]
     },
     {
-      "id": "basic-src-src29-asm",
-      "name": "SRC29.ASM",
+      "id": "basic-src-src56-asm",
+      "name": "SRC56.ASM",
       "description": "token/run/console.asm",
       "files": [
         {
-          "name": "SRC29.ASM",
-          "url": "files/BASIC-SRC/SRC29.ASM",
+          "name": "SRC56.ASM",
+          "url": "files/BASIC-SRC/SRC56.ASM",
           "drive": "BASIC-SRC",
           "bytes": 2226,
           "sha256": "a50e7ee017db77730d866402f0b1f6726b53ab886745a3fe1dd7e5f463a13f13"
@@ -3305,13 +3823,13 @@
       ]
     },
     {
-      "id": "basic-src-src30-asm",
-      "name": "SRC30.ASM",
+      "id": "basic-src-src57-asm",
+      "name": "SRC57.ASM",
       "description": "token/run/errors.asm",
       "files": [
         {
-          "name": "SRC30.ASM",
-          "url": "files/BASIC-SRC/SRC30.ASM",
+          "name": "SRC57.ASM",
+          "url": "files/BASIC-SRC/SRC57.ASM",
           "drive": "BASIC-SRC",
           "bytes": 1019,
           "sha256": "581ebe93aafd6c6f3c31092a29bd1d08e5c8e6bb7e3baab702285f469507f64b"
@@ -3319,13 +3837,13 @@
       ]
     },
     {
-      "id": "basic-src-src31-asm",
-      "name": "SRC31.ASM",
+      "id": "basic-src-src58-asm",
+      "name": "SRC58.ASM",
       "description": "token/run/f037.asm",
       "files": [
         {
-          "name": "SRC31.ASM",
-          "url": "files/BASIC-SRC/SRC31.ASM",
+          "name": "SRC58.ASM",
+          "url": "files/BASIC-SRC/SRC58.ASM",
           "drive": "BASIC-SRC",
           "bytes": 1968,
           "sha256": "07f4de2ff137382527a8620627b6996a14811a9d1c23bcbd2731de97cd720ead"
@@ -3333,13 +3851,13 @@
       ]
     },
     {
-      "id": "basic-src-src32-asm",
-      "name": "SRC32.ASM",
+      "id": "basic-src-src59-asm",
+      "name": "SRC59.ASM",
       "description": "token/run/f039.asm",
       "files": [
         {
-          "name": "SRC32.ASM",
-          "url": "files/BASIC-SRC/SRC32.ASM",
+          "name": "SRC59.ASM",
+          "url": "files/BASIC-SRC/SRC59.ASM",
           "drive": "BASIC-SRC",
           "bytes": 3575,
           "sha256": "cbc04c43fb376d56494bf396d1a46007f6aba2bbf7ad6662e8ac85c4dbfe8bba"
@@ -3347,13 +3865,13 @@
       ]
     },
     {
-      "id": "basic-src-src33-asm",
-      "name": "SRC33.ASM",
+      "id": "basic-src-src60-asm",
+      "name": "SRC60.ASM",
       "description": "token/run/f03a.asm",
       "files": [
         {
-          "name": "SRC33.ASM",
-          "url": "files/BASIC-SRC/SRC33.ASM",
+          "name": "SRC60.ASM",
+          "url": "files/BASIC-SRC/SRC60.ASM",
           "drive": "BASIC-SRC",
           "bytes": 6661,
           "sha256": "79f4f470737fbe61b87171aac679c4a5a417fcd7621d49029c8f7a8558564c3f"
@@ -3361,13 +3879,13 @@
       ]
     },
     {
-      "id": "basic-src-src34-asm",
-      "name": "SRC34.ASM",
+      "id": "basic-src-src61-asm",
+      "name": "SRC61.ASM",
       "description": "token/run/f03b.asm",
       "files": [
         {
-          "name": "SRC34.ASM",
-          "url": "files/BASIC-SRC/SRC34.ASM",
+          "name": "SRC61.ASM",
+          "url": "files/BASIC-SRC/SRC61.ASM",
           "drive": "BASIC-SRC",
           "bytes": 403,
           "sha256": "7f3237edc43eaab4da6887ded645f97dfcd75c0847bd305f905effdb42ea19d5"
@@ -3375,13 +3893,13 @@
       ]
     },
     {
-      "id": "basic-src-src35-asm",
-      "name": "SRC35.ASM",
+      "id": "basic-src-src62-asm",
+      "name": "SRC62.ASM",
       "description": "token/run/f03c.asm",
       "files": [
         {
-          "name": "SRC35.ASM",
-          "url": "files/BASIC-SRC/SRC35.ASM",
+          "name": "SRC62.ASM",
+          "url": "files/BASIC-SRC/SRC62.ASM",
           "drive": "BASIC-SRC",
           "bytes": 3512,
           "sha256": "d53b6bc9bee8ab5e9ebdc913beab0cfe73e9e2ab0e8216566b6aed2d4e6780bd"
@@ -3389,13 +3907,13 @@
       ]
     },
     {
-      "id": "basic-src-src36-asm",
-      "name": "SRC36.ASM",
+      "id": "basic-src-src63-asm",
+      "name": "SRC63.ASM",
       "description": "token/run/f03d.asm",
       "files": [
         {
-          "name": "SRC36.ASM",
-          "url": "files/BASIC-SRC/SRC36.ASM",
+          "name": "SRC63.ASM",
+          "url": "files/BASIC-SRC/SRC63.ASM",
           "drive": "BASIC-SRC",
           "bytes": 3081,
           "sha256": "09e54d259e2d6e5e7d1bf0daeb3395178aa97456fac2acc7e2279b7b6a9b660d"
@@ -3403,13 +3921,13 @@
       ]
     },
     {
-      "id": "basic-src-src37-asm",
-      "name": "SRC37.ASM",
+      "id": "basic-src-src64-asm",
+      "name": "SRC64.ASM",
       "description": "token/run/f32load.asm",
       "files": [
         {
-          "name": "SRC37.ASM",
-          "url": "files/BASIC-SRC/SRC37.ASM",
+          "name": "SRC64.ASM",
+          "url": "files/BASIC-SRC/SRC64.ASM",
           "drive": "BASIC-SRC",
           "bytes": 1161,
           "sha256": "a5b383b6e6d6ccc3c972b52e085b51bb4c85826d1cc8ff0c2b72037d187f93b1"
@@ -3417,13 +3935,13 @@
       ]
     },
     {
-      "id": "basic-src-src38-asm",
-      "name": "SRC38.ASM",
+      "id": "basic-src-src65-asm",
+      "name": "SRC65.ASM",
       "description": "token/run/f32oper.asm",
       "files": [
         {
-          "name": "SRC38.ASM",
-          "url": "files/BASIC-SRC/SRC38.ASM",
+          "name": "SRC65.ASM",
+          "url": "files/BASIC-SRC/SRC65.ASM",
           "drive": "BASIC-SRC",
           "bytes": 2051,
           "sha256": "cee058130c30f22a07f615a48379606c3654619e14693db6dd6f0796f2c2308c"
@@ -3431,13 +3949,13 @@
       ]
     },
     {
-      "id": "basic-src-src39-asm",
-      "name": "SRC39.ASM",
+      "id": "basic-src-src66-asm",
+      "name": "SRC66.ASM",
       "description": "token/run/f32una.asm",
       "files": [
         {
-          "name": "SRC39.ASM",
-          "url": "files/BASIC-SRC/SRC39.ASM",
+          "name": "SRC66.ASM",
+          "url": "files/BASIC-SRC/SRC66.ASM",
           "drive": "BASIC-SRC",
           "bytes": 1514,
           "sha256": "8a5d8cf3bc5636a91838a3edf9457f8f4f9c12801536d876f0d3c60e1ad82efd"
@@ -3459,13 +3977,13 @@
       ]
     },
     {
-      "id": "basic-src-src40-asm",
-      "name": "SRC40.ASM",
+      "id": "basic-src-src67-asm",
+      "name": "SRC67.ASM",
       "description": "token/run/frames.asm",
       "files": [
         {
-          "name": "SRC40.ASM",
-          "url": "files/BASIC-SRC/SRC40.ASM",
+          "name": "SRC67.ASM",
+          "url": "files/BASIC-SRC/SRC67.ASM",
           "drive": "BASIC-SRC",
           "bytes": 5727,
           "sha256": "33803bbf3730d84bc925ed60f43b8878d70c27dd8c116a4078757d8459c429e8"
@@ -3509,8 +4027,22 @@
           "name": "MATHS.ASM",
           "url": "files/BASIC-SRC/MATHS.ASM",
           "drive": "BASIC-SRC",
-          "bytes": 22402,
-          "sha256": "1521a5645b2d6d2b204972d91a9f94d416d708126a4605ba7f5584e8c4b596da"
+          "bytes": 16191,
+          "sha256": "9c35ef5eaec2280fd472511658c950fd58252943c4c3747a463fe57ddcf78949"
+        }
+      ]
+    },
+    {
+      "id": "basic-src-src68-asm",
+      "name": "SRC68.ASM",
+      "description": "token/run/maths.asm",
+      "files": [
+        {
+          "name": "SRC68.ASM",
+          "url": "files/BASIC-SRC/SRC68.ASM",
+          "drive": "BASIC-SRC",
+          "bytes": 6212,
+          "sha256": "c2c297049585f7f2578abf7a92578dcc130a273ec5c0f53ba53f95e1107d4e26"
         }
       ]
     },
@@ -3529,13 +4061,13 @@
       ]
     },
     {
-      "id": "basic-src-src41-asm",
-      "name": "SRC41.ASM",
+      "id": "basic-src-src69-asm",
+      "name": "SRC69.ASM",
       "description": "token/run/part.asm",
       "files": [
         {
-          "name": "SRC41.ASM",
-          "url": "files/BASIC-SRC/SRC41.ASM",
+          "name": "SRC69.ASM",
+          "url": "files/BASIC-SRC/SRC69.ASM",
           "drive": "BASIC-SRC",
           "bytes": 1089,
           "sha256": "4a8dbd244706807a71f0151a275f0be6278630da8edb2b503c29fb7f11c3fc28"
@@ -3543,13 +4075,13 @@
       ]
     },
     {
-      "id": "basic-src-src42-asm",
-      "name": "SRC42.ASM",
+      "id": "basic-src-src70-asm",
+      "name": "SRC70.ASM",
       "description": "token/run/readline.asm",
       "files": [
         {
-          "name": "SRC42.ASM",
-          "url": "files/BASIC-SRC/SRC42.ASM",
+          "name": "SRC70.ASM",
+          "url": "files/BASIC-SRC/SRC70.ASM",
           "drive": "BASIC-SRC",
           "bytes": 439,
           "sha256": "5d12d6c2b8d8f2feb739dd62c54eea4a2fe6c4da7aeced5edcd94b10f6ea4516"
@@ -3557,13 +4089,13 @@
       ]
     },
     {
-      "id": "basic-src-src43-asm",
-      "name": "SRC43.ASM",
+      "id": "basic-src-src71-asm",
+      "name": "SRC71.ASM",
       "description": "token/run/resetio.asm",
       "files": [
         {
-          "name": "SRC43.ASM",
-          "url": "files/BASIC-SRC/SRC43.ASM",
+          "name": "SRC71.ASM",
+          "url": "files/BASIC-SRC/SRC71.ASM",
           "drive": "BASIC-SRC",
           "bytes": 183,
           "sha256": "07a6e9b4400b97a9e24675187b91849e10ff3bb50e0cc5a22ef619efe25e7d33"
@@ -3571,13 +4103,13 @@
       ]
     },
     {
-      "id": "basic-src-src44-asm",
-      "name": "SRC44.ASM",
+      "id": "basic-src-src72-asm",
+      "name": "SRC72.ASM",
       "description": "token/run/routing.asm",
       "files": [
         {
-          "name": "SRC44.ASM",
-          "url": "files/BASIC-SRC/SRC44.ASM",
+          "name": "SRC72.ASM",
+          "url": "files/BASIC-SRC/SRC72.ASM",
           "drive": "BASIC-SRC",
           "bytes": 236,
           "sha256": "7d58500b762807ad8d24522b2226b4a6226472f83367cc82d8c4fac3b6293049"
@@ -3599,13 +4131,13 @@
       ]
     },
     {
-      "id": "basic-src-src45-asm",
-      "name": "SRC45.ASM",
+      "id": "basic-src-src73-asm",
+      "name": "SRC73.ASM",
       "description": "token/run/session.asm",
       "files": [
         {
-          "name": "SRC45.ASM",
-          "url": "files/BASIC-SRC/SRC45.ASM",
+          "name": "SRC73.ASM",
+          "url": "files/BASIC-SRC/SRC73.ASM",
           "drive": "BASIC-SRC",
           "bytes": 2202,
           "sha256": "b3238825b219a290254ff87d2288f8f13b0aea4c6f75fa2c73169f9a682056a5"
@@ -3613,16 +4145,16 @@
       ]
     },
     {
-      "id": "basic-src-src46-asm",
-      "name": "SRC46.ASM",
+      "id": "basic-src-src74-asm",
+      "name": "SRC74.ASM",
       "description": "token/run/strings.asm",
       "files": [
         {
-          "name": "SRC46.ASM",
-          "url": "files/BASIC-SRC/SRC46.ASM",
+          "name": "SRC74.ASM",
+          "url": "files/BASIC-SRC/SRC74.ASM",
           "drive": "BASIC-SRC",
-          "bytes": 5343,
-          "sha256": "b92be451568df56622e764c612ef88fdbe7e1bb6c8264c4e53116deb9a61b819"
+          "bytes": 5535,
+          "sha256": "eec90d9d3e6316ab5382eef5d5cd90ad338d5a50dfe29983c67668c2f20ead97"
         }
       ]
     },
@@ -3697,13 +4229,13 @@
       ]
     },
     {
-      "id": "basic-src-src47-asm",
-      "name": "SRC47.ASM",
+      "id": "basic-src-src75-asm",
+      "name": "SRC75.ASM",
       "description": "token/run/words.asm",
       "files": [
         {
-          "name": "SRC47.ASM",
-          "url": "files/BASIC-SRC/SRC47.ASM",
+          "name": "SRC75.ASM",
+          "url": "files/BASIC-SRC/SRC75.ASM",
           "drive": "BASIC-SRC",
           "bytes": 4393,
           "sha256": "d7d2f3bcf6fd980c4ca397e9d4b8fa5ae191cde7d5b6bd0bc81e8e5a16434eb0"
@@ -3733,8 +4265,8 @@
           "name": "SOURCES.TXT",
           "url": "files/BASIC-SRC/SOURCES.TXT",
           "drive": "BASIC-SRC",
-          "bytes": 7913,
-          "sha256": "4515c5ceb158820d4f1f9aa093f4ee8d8791f044ea7fa07173075f0f85c3dfc9"
+          "bytes": 8758,
+          "sha256": "75c8dc2a6d1f7b71f2b221a4838c4cc4adf0873c40f9e8f07710c59695f892dd"
         }
       ]
     },
@@ -3817,8 +4349,22 @@
           "name": "DBDECODE.ASM",
           "url": "files/LIVE-SRC/DBDECODE.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 18898,
-          "sha256": "81554771a5b085d6ab216a0e826abebba82c90b3d921d9f72cb5bbbbfcc618fe"
+          "bytes": 16315,
+          "sha256": "a340bdccd1c846d49e28141ea0168d5be1ff11331d1f014ddb270995d77e9fb3"
+        }
+      ]
+    },
+    {
+      "id": "live-src-src1-asm",
+      "name": "SRC1.ASM",
+      "description": "dbdecode.asm",
+      "files": [
+        {
+          "name": "SRC1.ASM",
+          "url": "files/LIVE-SRC/SRC1.ASM",
+          "drive": "LIVE-SRC",
+          "bytes": 2584,
+          "sha256": "47a768722951d161674b312bc18ce7128707c69b8c7166d00b2a4c266573d944"
         }
       ]
     },
@@ -3971,8 +4517,22 @@
           "name": "DBPROJ.ASM",
           "url": "files/LIVE-SRC/DBPROJ.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 20009,
-          "sha256": "f49eaa5d46207a544f4abe6dec892ecb81ac19107ec3696e29dca4b5c8bec548"
+          "bytes": 16225,
+          "sha256": "de6ed61e8f2996b4243b09c56898f051487f0644368ba377ee2b21dd35bd6dd9"
+        }
+      ]
+    },
+    {
+      "id": "live-src-src2-asm",
+      "name": "SRC2.ASM",
+      "description": "dbproj.asm",
+      "files": [
+        {
+          "name": "SRC2.ASM",
+          "url": "files/LIVE-SRC/SRC2.ASM",
+          "drive": "LIVE-SRC",
+          "bytes": 3785,
+          "sha256": "f249428bf34c5fd03de7f56f2bd353a21c9027d0f316a6465501b4dc8439e5f7"
         }
       ]
     },
@@ -3985,8 +4545,22 @@
           "name": "DBRUN.ASM",
           "url": "files/LIVE-SRC/DBRUN.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 20849,
-          "sha256": "578992fcfdf93fa087b7da948e8f8874cc120e18e1e18ba8e200202541320f4c"
+          "bytes": 16307,
+          "sha256": "5bee75f87f7b887bb633b3ff6b952383f1b535095ee99588569bc3bbcf4b7868"
+        }
+      ]
+    },
+    {
+      "id": "live-src-src3-asm",
+      "name": "SRC3.ASM",
+      "description": "dbrun.asm",
+      "files": [
+        {
+          "name": "SRC3.ASM",
+          "url": "files/LIVE-SRC/SRC3.ASM",
+          "drive": "LIVE-SRC",
+          "bytes": 4543,
+          "sha256": "8869038c91fe2aabee9460d73fa554cfff018ce313bbfdbe9fc7b12f39d129d4"
         }
       ]
     },
@@ -4083,8 +4657,22 @@
           "name": "DKIMP1.ASM",
           "url": "files/LIVE-SRC/DKIMP1.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 18387,
-          "sha256": "17dddd91c067d7a6264f335d5f155b1b3bb015420031a97afd8126e83bfdc42e"
+          "bytes": 16332,
+          "sha256": "cccaaffc20bd2fc2a3a214ca77bd7fb545191838fd6af0256e710ed45d57202b"
+        }
+      ]
+    },
+    {
+      "id": "live-src-src4-asm",
+      "name": "SRC4.ASM",
+      "description": "dkimp1.asm",
+      "files": [
+        {
+          "name": "SRC4.ASM",
+          "url": "files/LIVE-SRC/SRC4.ASM",
+          "drive": "LIVE-SRC",
+          "bytes": 2056,
+          "sha256": "cc85746002e2eb16c0b32e262480328ac6795fad320a10081cbd1bec70eee4c5"
         }
       ]
     },
@@ -4111,8 +4699,22 @@
           "name": "DKPAIR.ASM",
           "url": "files/LIVE-SRC/DKPAIR.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 22077,
-          "sha256": "2d8e25665abb50af6e3f39ca9fce3d99d19194d1e6c9de802bfd59bbccfaa46d"
+          "bytes": 16199,
+          "sha256": "67abf579896145186514ade67f16770346bb5f8db2a8fd9ea2bd667eeeaa4df1"
+        }
+      ]
+    },
+    {
+      "id": "live-src-src5-asm",
+      "name": "SRC5.ASM",
+      "description": "dkpair.asm",
+      "files": [
+        {
+          "name": "SRC5.ASM",
+          "url": "files/LIVE-SRC/SRC5.ASM",
+          "drive": "LIVE-SRC",
+          "bytes": 5879,
+          "sha256": "142ca45cf438fc8ccacc4408ca773082d3c751e11b855bb52ec90607d5c5c60b"
         }
       ]
     },
@@ -4139,8 +4741,22 @@
           "name": "E1ASM.ASM",
           "url": "files/LIVE-SRC/E1ASM.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 20087,
-          "sha256": "d8c4ffcfe4733492acb8fc172a7c6f4654f8d3095c1ab60fe781e2b2aa810e1c"
+          "bytes": 16178,
+          "sha256": "070f8aeaa326ee7effc259ae215bc0e11ed73eb6f268ac6323526a453c6f3450"
+        }
+      ]
+    },
+    {
+      "id": "live-src-src6-asm",
+      "name": "SRC6.ASM",
+      "description": "e1asm.asm",
+      "files": [
+        {
+          "name": "SRC6.ASM",
+          "url": "files/LIVE-SRC/SRC6.ASM",
+          "drive": "LIVE-SRC",
+          "bytes": 3910,
+          "sha256": "b339a086e37795fa075437cd2dcfae70c1df7554aef6a3aa70a11abe4cb28a6c"
         }
       ]
     },
@@ -4195,8 +4811,22 @@
           "name": "E2PROJ.ASM",
           "url": "files/LIVE-SRC/E2PROJ.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 21161,
-          "sha256": "27539aebbd1a3900853ad2a8130532acbc32084b9812ee888fd599cae99ddf55"
+          "bytes": 16328,
+          "sha256": "9e376f0763a0d73957ce87a740de36e37b0c4021c6d7d8b8c48e9a48104b0883"
+        }
+      ]
+    },
+    {
+      "id": "live-src-src7-asm",
+      "name": "SRC7.ASM",
+      "description": "e2proj.asm",
+      "files": [
+        {
+          "name": "SRC7.ASM",
+          "url": "files/LIVE-SRC/SRC7.ASM",
+          "drive": "LIVE-SRC",
+          "bytes": 4834,
+          "sha256": "e848ed8d83701937d42b1515dbd6111ba0d3df0fd69c24070c0bb0607ab51e27"
         }
       ]
     },
@@ -4251,8 +4881,22 @@
           "name": "E4ROWS.ASM",
           "url": "files/LIVE-SRC/E4ROWS.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 20225,
-          "sha256": "972300b670d545104b83ac8e4d8ced6f2710700708e95f3710d0df2784e83596"
+          "bytes": 16324,
+          "sha256": "c9490fb528e074731769cf216c70a4766da3acbb06e1381c2b8b263591472f16"
+        }
+      ]
+    },
+    {
+      "id": "live-src-src8-asm",
+      "name": "SRC8.ASM",
+      "description": "e4rows.asm",
+      "files": [
+        {
+          "name": "SRC8.ASM",
+          "url": "files/LIVE-SRC/SRC8.ASM",
+          "drive": "LIVE-SRC",
+          "bytes": 3902,
+          "sha256": "8ef585c49723d93e45b1efee967c41e899205e9b421a033909a11bbf904451ea"
         }
       ]
     },
@@ -4391,8 +5035,22 @@
           "name": "EDLCD.ASM",
           "url": "files/LIVE-SRC/EDLCD.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 17497,
-          "sha256": "77b4a72b71d88b6a5d370a0da006dbef8409f3b0a0fc9567b98caa0e855e6ee7"
+          "bytes": 16349,
+          "sha256": "d5ed323d645478f9081a060bfc4ad915816312953597f51538ae968f332936d0"
+        }
+      ]
+    },
+    {
+      "id": "live-src-src9-asm",
+      "name": "SRC9.ASM",
+      "description": "edlcd.asm",
+      "files": [
+        {
+          "name": "SRC9.ASM",
+          "url": "files/LIVE-SRC/SRC9.ASM",
+          "drive": "LIVE-SRC",
+          "bytes": 1154,
+          "sha256": "6db61c4c0caa6c49b2fdd065966251b06b0c20301713d167fe8206b9073aa974"
         }
       ]
     },
@@ -4601,8 +5259,22 @@
           "name": "LXASM.ASM",
           "url": "files/LIVE-SRC/LXASM.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 20087,
-          "sha256": "0f6cbd22f8c0ac1c2dfd983e87259173c379e1a5b0e83337c31cb65500e648ac"
+          "bytes": 16309,
+          "sha256": "8bf3489e824211831f2e45ceb54b6695e2af07685c1091541a82ef45735138ec"
+        }
+      ]
+    },
+    {
+      "id": "live-src-src10-asm",
+      "name": "SRC10.ASM",
+      "description": "lxasm.asm",
+      "files": [
+        {
+          "name": "SRC10.ASM",
+          "url": "files/LIVE-SRC/SRC10.ASM",
+          "drive": "LIVE-SRC",
+          "bytes": 3779,
+          "sha256": "b2964b2591d3e9727f4cff829dd0e12f78ff98cc716853907b7a56c3582b80a7"
         }
       ]
     },
@@ -4615,8 +5287,22 @@
           "name": "LXIMP.ASM",
           "url": "files/LIVE-SRC/LXIMP.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 19742,
-          "sha256": "c8840a8c556fa8f5eb1af927fd19cc23af5d1a82b0f653f2e029d80ba465be36"
+          "bytes": 16328,
+          "sha256": "7f64e053e6f2351d395a92ae48d088ecddf19e2a00e62cf27d6d1f8367b7640e"
+        }
+      ]
+    },
+    {
+      "id": "live-src-src11-asm",
+      "name": "SRC11.ASM",
+      "description": "lximp.asm",
+      "files": [
+        {
+          "name": "SRC11.ASM",
+          "url": "files/LIVE-SRC/SRC11.ASM",
+          "drive": "LIVE-SRC",
+          "bytes": 3415,
+          "sha256": "5be4be74c087ec6a707a8d92a5308c13a6b3c18cc64f897d05a1189804fcb52f"
         }
       ]
     },
@@ -4713,8 +5399,22 @@
           "name": "SVSRC1.ASM",
           "url": "files/LIVE-SRC/SVSRC1.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 20042,
-          "sha256": "98204a9b97576b417bb90413b2079db99a4eec8ce2883f46b3cd6907a929c2b1"
+          "bytes": 16251,
+          "sha256": "0aa154344a0dd147498f2a7af0bb8ffa6a206b7b54e762895ab2be6a00ff1a21"
+        }
+      ]
+    },
+    {
+      "id": "live-src-src12-asm",
+      "name": "SRC12.ASM",
+      "description": "svsrc1.asm",
+      "files": [
+        {
+          "name": "SRC12.ASM",
+          "url": "files/LIVE-SRC/SRC12.ASM",
+          "drive": "LIVE-SRC",
+          "bytes": 3792,
+          "sha256": "6810926d9be484e98ab56ee8792889faa8d73839fef7ede958c8a9ac9e1a02ee"
         }
       ]
     },
@@ -4727,8 +5427,22 @@
           "name": "SVSRC2.ASM",
           "url": "files/LIVE-SRC/SVSRC2.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 18654,
-          "sha256": "2ecb3c197a37dd8fca6ddf837b0ed15c5129c7b65e53768df3481fba5da9935b"
+          "bytes": 16186,
+          "sha256": "90c8b1bcf0d0948febaba52404a6a784cc820c81489e94c8cf0cd6a027c6ae3b"
+        }
+      ]
+    },
+    {
+      "id": "live-src-src13-asm",
+      "name": "SRC13.ASM",
+      "description": "svsrc2.asm",
+      "files": [
+        {
+          "name": "SRC13.ASM",
+          "url": "files/LIVE-SRC/SRC13.ASM",
+          "drive": "LIVE-SRC",
+          "bytes": 2469,
+          "sha256": "0aac3f73863b54fd985fcf69c38664051d28cbb8e82331f3d32ba6a7b745d92c"
         }
       ]
     },
@@ -4811,8 +5525,8 @@
           "name": "SOURCES.TXT",
           "url": "files/LIVE-SRC/SOURCES.TXT",
           "drive": "LIVE-SRC",
-          "bytes": 2009,
-          "sha256": "84cdb2eb0d2207c24494cbbdbcecf14137651ae06dc099486b6684acbf8632a9"
+          "bytes": 2344,
+          "sha256": "fa276796d0350bcaf987703251a1275dd5b865243f62788f052f29a44e12e340"
         }
       ]
     },
@@ -4840,7 +5554,7 @@
           "url": "files/TECOS-SRC/ABI.INC",
           "drive": "TECOS-SRC",
           "bytes": 15530,
-          "sha256": "0af58ff397550a30abbeace70854f773a333196b7cbd57c705537a5a61f21ea5"
+          "sha256": "22472c4b74a9f2b56d1709ae5edaec4c71aa1d8ff17ba600cc9f85f9bad15084"
         }
       ]
     },
@@ -4867,8 +5581,8 @@
           "name": "BOOT.ASM",
           "url": "files/TECOS-SRC/BOOT.ASM",
           "drive": "TECOS-SRC",
-          "bytes": 12363,
-          "sha256": "7dba8ea9eae4f7a275b965bde5744638b6b384ca429ecaa8c22a09e1aa40c75a"
+          "bytes": 12379,
+          "sha256": "3909af0422e3e1cd25aed9f9fc0efaf81ac003b09c4b1cd2f1024601fd703530"
         }
       ]
     },
@@ -4965,8 +5679,22 @@
           "name": "BDOSLOG.ASM",
           "url": "files/TECOS-SRC/BDOSLOG.ASM",
           "drive": "TECOS-SRC",
-          "bytes": 17228,
-          "sha256": "8f9913a605cd5cf486a754f19148ea61ad714e28157e5aa08ad56d0719e6af82"
+          "bytes": 16370,
+          "sha256": "3061d1c8cc9664d5b383a708866c0e584054d7b7351bcedcd7c7c03cdcc7dfa5"
+        }
+      ]
+    },
+    {
+      "id": "tecos-src-src1-asm",
+      "name": "SRC1.ASM",
+      "description": "cpm/bdoslog.asm",
+      "files": [
+        {
+          "name": "SRC1.ASM",
+          "url": "files/TECOS-SRC/SRC1.ASM",
+          "drive": "TECOS-SRC",
+          "bytes": 859,
+          "sha256": "ef1bb894b3c2ce228833b6c87a21d55cee122dbd7e9365c987084d599787d714"
         }
       ]
     },
@@ -4979,8 +5707,22 @@
           "name": "BDOSREC.ASM",
           "url": "files/TECOS-SRC/BDOSREC.ASM",
           "drive": "TECOS-SRC",
-          "bytes": 18573,
-          "sha256": "789ee2535adffb5f8fc1a71adb7b5094d7ec622b78a49b171da8c4795e77b6a0"
+          "bytes": 16289,
+          "sha256": "8974cdf375afe7678d6c9917dd82974a2dbec24ad47b494060b0d4396475d99e"
+        }
+      ]
+    },
+    {
+      "id": "tecos-src-src2-asm",
+      "name": "SRC2.ASM",
+      "description": "cpm/bdosrec.asm",
+      "files": [
+        {
+          "name": "SRC2.ASM",
+          "url": "files/TECOS-SRC/SRC2.ASM",
+          "drive": "TECOS-SRC",
+          "bytes": 2285,
+          "sha256": "8c091ff96837cc3737b3ee1995483343e300a28065bebaa42252eec6c26cab27"
         }
       ]
     },
@@ -4993,8 +5735,22 @@
           "name": "CCP.ASM",
           "url": "files/TECOS-SRC/CCP.ASM",
           "drive": "TECOS-SRC",
-          "bytes": 19472,
-          "sha256": "60f4649d44d9d6e812cc736b9f64672fe206b5c76f4f89e847ecf4bae40f2d64"
+          "bytes": 16290,
+          "sha256": "dc541d92a4d78ea55fcc359ae6d16b9f11efe1ddfe4632b8d8a9b6c1a0da2039"
+        }
+      ]
+    },
+    {
+      "id": "tecos-src-src3-asm",
+      "name": "SRC3.ASM",
+      "description": "cpm/ccp.asm",
+      "files": [
+        {
+          "name": "SRC3.ASM",
+          "url": "files/TECOS-SRC/SRC3.ASM",
+          "drive": "TECOS-SRC",
+          "bytes": 3183,
+          "sha256": "5fa6d8f49bcad579474981555abad0931181f7811b5727a1a1e3af7d7689dd15"
         }
       ]
     },
@@ -5007,8 +5763,22 @@
           "name": "CCPCMD.ASM",
           "url": "files/TECOS-SRC/CCPCMD.ASM",
           "drive": "TECOS-SRC",
-          "bytes": 19618,
-          "sha256": "a19f4cee009dea9dfd58b3c6c4efab6b0c1ee5984356bab50eafe7cf23d6f902"
+          "bytes": 16312,
+          "sha256": "a194b814fbe3d23d028a3a592fc858c670b86155b8d5726bf7ae4964eb32c6e9"
+        }
+      ]
+    },
+    {
+      "id": "tecos-src-src4-asm",
+      "name": "SRC4.ASM",
+      "description": "cpm/ccpcmd.asm",
+      "files": [
+        {
+          "name": "SRC4.ASM",
+          "url": "files/TECOS-SRC/SRC4.ASM",
+          "drive": "TECOS-SRC",
+          "bytes": 3307,
+          "sha256": "83791bb6bca8f9a9a75b3c49a5595e87a15082e62d57986593f3a81b4ab3b5b7"
         }
       ]
     },
@@ -5021,8 +5791,8 @@
           "name": "CCPDIR.ASM",
           "url": "files/TECOS-SRC/CCPDIR.ASM",
           "drive": "TECOS-SRC",
-          "bytes": 6869,
-          "sha256": "9eeaef763a61b2f6d02583bba7acd39ef7a6b7412c0c2ef4a20d0cd3e61600bf"
+          "bytes": 7096,
+          "sha256": "dfd7a7f5803211f045690a99185f677ebfee8ac3b635444ad268986dbc6226ef"
         }
       ]
     },
@@ -5092,7 +5862,7 @@
           "url": "files/TECOS-SRC/CONFIG.ASM",
           "drive": "TECOS-SRC",
           "bytes": 250,
-          "sha256": "ca8ef31914a088895e3fb87a35e24be3471c1b78de481bf644a2c90cec90b108"
+          "sha256": "a31c78d06bba66dd65e6ab5111d70f766ee6c962ecabc5db924aefe6676447bb"
         }
       ]
     },
@@ -5175,8 +5945,8 @@
           "name": "LAYOUT.ASM",
           "url": "files/TECOS-SRC/LAYOUT.ASM",
           "drive": "TECOS-SRC",
-          "bytes": 3892,
-          "sha256": "bef5af35cb37e033d7e276fca168dd6d5f706f4bcd70af61d8c34850215b2d10"
+          "bytes": 3893,
+          "sha256": "5f580642ad48a7199de1d6c36719799e63485b4e6b567792d72c349dcc5ebe2b"
         }
       ]
     },
@@ -5203,8 +5973,22 @@
           "name": "LOADER.ASM",
           "url": "files/TECOS-SRC/LOADER.ASM",
           "drive": "TECOS-SRC",
-          "bytes": 24128,
-          "sha256": "09f74f8cb593932e9225377f71397c6ed73c878c507bb11eb29daed94a171d21"
+          "bytes": 16204,
+          "sha256": "f9367ecf40a810a0f6d5a614656757d257e3fffaf7c478c1f798557f48d7d942"
+        }
+      ]
+    },
+    {
+      "id": "tecos-src-src5-asm",
+      "name": "SRC5.ASM",
+      "description": "loader.asm",
+      "files": [
+        {
+          "name": "SRC5.ASM",
+          "url": "files/TECOS-SRC/SRC5.ASM",
+          "drive": "TECOS-SRC",
+          "bytes": 7925,
+          "sha256": "a37dfae41d730b78e481688fb22d2d9c9c53ec30939496f91789a6de008fabcf"
         }
       ]
     },
@@ -5217,8 +6001,8 @@
           "name": "RAM.ASM",
           "url": "files/TECOS-SRC/RAM.ASM",
           "drive": "TECOS-SRC",
-          "bytes": 12455,
-          "sha256": "2d23d389f05a446f79c18164302dabeea430ae4e748a451de519845029404940"
+          "bytes": 12462,
+          "sha256": "f26ed85e0f4b15aeca44daaad6267d11eb512ee0804101966ec46a1a7f1f1068"
         }
       ]
     },
@@ -5315,8 +6099,22 @@
           "name": "TERM.ASM",
           "url": "files/TECOS-SRC/TERM.ASM",
           "drive": "TECOS-SRC",
-          "bytes": 16452,
-          "sha256": "e85ab2c38e1aeb70f1aec332ae226568781e94ba856a60ada6f0c4b4f08e427a"
+          "bytes": 16125,
+          "sha256": "034ff8e6f397ebadf93d38ee7ec42289c2a4bb3303b0db3990a9a47828d5be84"
+        }
+      ]
+    },
+    {
+      "id": "tecos-src-src6-asm",
+      "name": "SRC6.ASM",
+      "description": "term.asm",
+      "files": [
+        {
+          "name": "SRC6.ASM",
+          "url": "files/TECOS-SRC/SRC6.ASM",
+          "drive": "TECOS-SRC",
+          "bytes": 328,
+          "sha256": "88cc4be6335f5aae51e3e2dad5a4850a137aee4a79aebaaf989c78ccbccfcd51"
         }
       ]
     },
@@ -5386,7 +6184,7 @@
           "url": "files/TECOS-SRC/VOL.ASM",
           "drive": "TECOS-SRC",
           "bytes": 11390,
-          "sha256": "79a54e9d92a7de9931312a2d8cb40c004b26ea09c352f2d64eaa7225b6c6a980"
+          "sha256": "636e2ca8a5b2f77ea5d6c62d944d18b72b9cbbb106f3bcb9bae7035df642f122"
         }
       ]
     },
@@ -5399,8 +6197,8 @@
           "name": "VOLSVC.ASM",
           "url": "files/TECOS-SRC/VOLSVC.ASM",
           "drive": "TECOS-SRC",
-          "bytes": 7941,
-          "sha256": "d68f34235a90afaa7343c1b103295411c44e3c2015da4a40aa78100690087d0d"
+          "bytes": 7940,
+          "sha256": "6cfd24e0628426801b3cc565809c7b5f6fd5ff80a3d7e231d6ee015df400c4a1"
         }
       ]
     },
@@ -5414,7 +6212,7 @@
           "url": "files/TECOS-SRC/VOLUTIL.ASM",
           "drive": "TECOS-SRC",
           "bytes": 2241,
-          "sha256": "7370fd143f3fa8364a7debccdaae067663cfbd93928c97350213e5eb82f3174d"
+          "sha256": "bd98b02688e42abb85b5982b000168dfa84040e6884e4f1b81aa58b9469a868a"
         }
       ]
     },
@@ -5427,8 +6225,8 @@
           "name": "SOURCES.TXT",
           "url": "files/TECOS-SRC/SOURCES.TXT",
           "drive": "TECOS-SRC",
-          "bytes": 1187,
-          "sha256": "cb0931dfd1c891b0397f01c012e313b7d4445487c0d775a864682fd3804d6a3b"
+          "bytes": 1356,
+          "sha256": "dcc1b37060ecca0d6bf1dbdca7362528f0ab7fd9883c4d3331e88442ac63cdf8"
         }
       ]
     },
@@ -5848,7 +6646,7 @@
           "url": "files/CMDR-SRC/VOLUME.ASM",
           "drive": "CMDR-SRC",
           "bytes": 8244,
-          "sha256": "cc4b0a8ae3d84cd916df0f1ba6014e756c05192b3c92bcbfae351bc636a339e1"
+          "sha256": "3fb64bee21606594940122ddeb0270a6fbae62e852cd5617c8c86c3b3a25185f"
         }
       ]
     },
@@ -5876,7 +6674,7 @@
           "url": "files/CMDR-SRC/ABI.INC",
           "drive": "CMDR-SRC",
           "bytes": 15530,
-          "sha256": "0af58ff397550a30abbeace70854f773a333196b7cbd57c705537a5a61f21ea5"
+          "sha256": "22472c4b74a9f2b56d1709ae5edaec4c71aa1d8ff17ba600cc9f85f9bad15084"
         }
       ]
     },
@@ -5890,7 +6688,7 @@
           "url": "files/CMDR-SRC/BUILD.CMD",
           "drive": "CMDR-SRC",
           "bytes": 263,
-          "sha256": "08f14490764b82b99cbbd6c9607a10efec4b6b8c86a9e12ad650a9c19ef0a1cb"
+          "sha256": "43b36095cd5a411a9c8ca19efdf02ee2d8ba2059a5357ab14c0c26e989256001"
         }
       ]
     },
@@ -5903,8 +6701,8 @@
           "name": "ABI.INC",
           "url": "files/TED-SRC/ABI.INC",
           "drive": "TED-SRC",
-          "bytes": 5134,
-          "sha256": "c355953668e67e680e3e6559d5443c5edf2ae9ae86b5778bb976dbbbb8c3a624"
+          "bytes": 5074,
+          "sha256": "9fc909e659d88011fc014ee7515bcc9d80e13aed8032f80d51fe15f1f5fb26a4"
         }
       ]
     },
@@ -5951,6 +6749,20 @@
       ]
     },
     {
+      "id": "ted-src-cursor-asm",
+      "name": "CURSOR.ASM",
+      "description": "TED's source",
+      "files": [
+        {
+          "name": "CURSOR.ASM",
+          "url": "files/TED-SRC/CURSOR.ASM",
+          "drive": "TED-SRC",
+          "bytes": 10043,
+          "sha256": "3f10bff04e95850e09193acfa9f3433e39dde833d9936e23b9ecdae6aeb63e64"
+        }
+      ]
+    },
+    {
       "id": "ted-src-data-asm",
       "name": "DATA.ASM",
       "description": "TED's source",
@@ -5961,6 +6773,20 @@
           "drive": "TED-SRC",
           "bytes": 5280,
           "sha256": "2e705037dba1ec9823ba178bd01108ebe6081e84020228f490752e7f0b883aa4"
+        }
+      ]
+    },
+    {
+      "id": "ted-src-docseek-asm",
+      "name": "DOCSEEK.ASM",
+      "description": "TED's source",
+      "files": [
+        {
+          "name": "DOCSEEK.ASM",
+          "url": "files/TED-SRC/DOCSEEK.ASM",
+          "drive": "TED-SRC",
+          "bytes": 10158,
+          "sha256": "407efe6d4757032534ab3d7a301cc099001fde47ba7abbc6ad9901edff3dd5ae"
         }
       ]
     },
@@ -5987,8 +6813,8 @@
           "name": "LAYOUT.ASM",
           "url": "files/TED-SRC/LAYOUT.ASM",
           "drive": "TED-SRC",
-          "bytes": 21904,
-          "sha256": "73dd2769fdb96f2f98692b9c2303db89e29c787dd9a98b1e22d908ffbcce6b67"
+          "bytes": 11900,
+          "sha256": "cf3e70afafda7f501f931824a05008f64f7ac25ac6453ec1f67dd4aac2b7f46e"
         }
       ]
     },
@@ -6003,6 +6829,20 @@
           "drive": "TED-SRC",
           "bytes": 7233,
           "sha256": "0829d3d38d076e42bd2f1690938ca2b2057775be20e99c509dbd0bd2dbef59e5"
+        }
+      ]
+    },
+    {
+      "id": "ted-src-loadfile-asm",
+      "name": "LOADFILE.ASM",
+      "description": "TED's source",
+      "files": [
+        {
+          "name": "LOADFILE.ASM",
+          "url": "files/TED-SRC/LOADFILE.ASM",
+          "drive": "TED-SRC",
+          "bytes": 8708,
+          "sha256": "079745fe29d394d2118a6fc9b90350a453b993465920f02179c2097787040896"
         }
       ]
     },
@@ -6057,8 +6897,8 @@
           "name": "PDOC.ASM",
           "url": "files/TED-SRC/PDOC.ASM",
           "drive": "TED-SRC",
-          "bytes": 20690,
-          "sha256": "6850c048fe177002d5a79893d784bff7061045a56cb45a81a6a1a96f913f1d95"
+          "bytes": 10568,
+          "sha256": "7e61b088c84fb3e153c5ed51f395c2765d0ec3a28e593cdbed4e925d8476dd02"
         }
       ]
     },
@@ -6183,8 +7023,22 @@
           "name": "SCREEN.ASM",
           "url": "files/TED-SRC/SCREEN.ASM",
           "drive": "TED-SRC",
-          "bytes": 18718,
-          "sha256": "4c0493203994327831f18dd9278dbf05c281431087834231c2e230d511b3bfef"
+          "bytes": 10133,
+          "sha256": "ffec7d09d85517575560c27e5c2b0f030fdd1785bc372ffc8735cfc062ac648f"
+        }
+      ]
+    },
+    {
+      "id": "ted-src-scroll-asm",
+      "name": "SCROLL.ASM",
+      "description": "TED's source",
+      "files": [
+        {
+          "name": "SCROLL.ASM",
+          "url": "files/TED-SRC/SCROLL.ASM",
+          "drive": "TED-SRC",
+          "bytes": 9907,
+          "sha256": "e0b96616f150e963f9f3b309089091f8887042e2f2acb31a6ab9e7c95464a4ba"
         }
       ]
     },
@@ -6239,8 +7093,8 @@
           "name": "START.ASM",
           "url": "files/TED-SRC/START.ASM",
           "drive": "TED-SRC",
-          "bytes": 17102,
-          "sha256": "1ee7ecfea37605cf27a206c208daec0cfd114316ad06e6007cecaf4e474112b9"
+          "bytes": 8454,
+          "sha256": "7a7956406175ea82ac37253055eea91280e1883c19e8818873af42c2d3cbcc27"
         }
       ]
     },
@@ -6287,6 +7141,20 @@
       ]
     },
     {
+      "id": "ted-src-status-asm",
+      "name": "STATUS.ASM",
+      "description": "TED's source",
+      "files": [
+        {
+          "name": "STATUS.ASM",
+          "url": "files/TED-SRC/STATUS.ASM",
+          "drive": "TED-SRC",
+          "bytes": 8622,
+          "sha256": "f0ef92ebb605d91d8dcdaa31569a5eebebe7b063239a0fd77c1fcb361eb95684"
+        }
+      ]
+    },
+    {
       "id": "ted-src-ted-asm",
       "name": "TED.ASM",
       "description": "TED's source",
@@ -6295,8 +7163,8 @@
           "name": "TED.ASM",
           "url": "files/TED-SRC/TED.ASM",
           "drive": "TED-SRC",
-          "bytes": 922,
-          "sha256": "8b5b16556bab8d38d7283c42be8a5cc6ccb3341e4fab9f33a870c4127cb08bb8"
+          "bytes": 1016,
+          "sha256": "3e6bed3b73c66aae7ea991da510ce94fe6f0d45c792b17699444f97637a7ab3f"
         }
       ]
     },
@@ -6309,8 +7177,8 @@
           "name": "TERMINAL.ASM",
           "url": "files/TED-SRC/TERMINAL.ASM",
           "drive": "TED-SRC",
-          "bytes": 18563,
-          "sha256": "a7f29d6dd5ca1c4b58bb44d8194de412262092853ce6fe4c00f1b28aa19a9227"
+          "bytes": 8696,
+          "sha256": "b246b2a7626726ea98109930dc36aa3d871472e5fee6dcc85e451db9211ce946"
         }
       ]
     },
@@ -6324,7 +7192,7 @@
           "url": "files/TED-SRC/BUILD.CMD",
           "drive": "TED-SRC",
           "bytes": 259,
-          "sha256": "1dc1ce30e6278dd03fbd946821539d2bb52c332e06418fcdf32d5dcef898cae5"
+          "sha256": "283e122640c367a1d2c68bbf01dd97d9e8420d4a4dc5326647b8b51741d5a3cf"
         }
       ]
     },
@@ -6413,6 +7281,20 @@
       ]
     },
     {
+      "id": "tas-src-emitop-asm",
+      "name": "EMITOP.ASM",
+      "description": "TAS's source",
+      "files": [
+        {
+          "name": "EMITOP.ASM",
+          "url": "files/TAS-SRC/EMITOP.ASM",
+          "drive": "TAS-SRC",
+          "bytes": 9421,
+          "sha256": "33b93b506a381dc45a2335512343d499969dfaee09c1edf54114b0f795fae8cd"
+        }
+      ]
+    },
+    {
       "id": "tas-src-encode-asm",
       "name": "ENCODE.ASM",
       "description": "TAS's source",
@@ -6421,8 +7303,8 @@
           "name": "ENCODE.ASM",
           "url": "files/TAS-SRC/ENCODE.ASM",
           "drive": "TAS-SRC",
-          "bytes": 16484,
-          "sha256": "2c8642967a497b6ade2c4f299de6e7dadba7260c41d076a16798d291d16bc277"
+          "bytes": 7100,
+          "sha256": "3a1c0093d1e9f05c83df8640957c7271570f7d81d60dbf1a516f3fe7550787a7"
         }
       ]
     },
@@ -6567,6 +7449,34 @@
       ]
     },
     {
+      "id": "tas-src-patch-asm",
+      "name": "PATCH.ASM",
+      "description": "TAS's source",
+      "files": [
+        {
+          "name": "PATCH.ASM",
+          "url": "files/TAS-SRC/PATCH.ASM",
+          "drive": "TAS-SRC",
+          "bytes": 9436,
+          "sha256": "f952d29d2a2fda1080498016baaf257dc607a45dc5f2e47cd09291cb508bd3d6"
+        }
+      ]
+    },
+    {
+      "id": "tas-src-space-asm",
+      "name": "SPACE.ASM",
+      "description": "TAS's source",
+      "files": [
+        {
+          "name": "SPACE.ASM",
+          "url": "files/TAS-SRC/SPACE.ASM",
+          "drive": "TAS-SRC",
+          "bytes": 8017,
+          "sha256": "e66d31e8f524d66fe73f0bb4baaaa5691ea745e35182cd000aac2274f7836f86"
+        }
+      ]
+    },
+    {
       "id": "tas-src-src-asm",
       "name": "SRC.ASM",
       "description": "TAS's source",
@@ -6589,8 +7499,8 @@
           "name": "STMT.ASM",
           "url": "files/TAS-SRC/STMT.ASM",
           "drive": "TAS-SRC",
-          "bytes": 16611,
-          "sha256": "d91e8dcd6fdaa5a6e776491df0c0f51e410835fe7f301497253663c94f274ff2"
+          "bytes": 8628,
+          "sha256": "5ded7c7715984491c1fea39c35002d10c061d9ac588f8ec639d4586eb16b1d5a"
         }
       ]
     },
@@ -6603,8 +7513,8 @@
           "name": "SYM.ASM",
           "url": "files/TAS-SRC/SYM.ASM",
           "drive": "TAS-SRC",
-          "bytes": 18608,
-          "sha256": "79f1bb5c3fb0fa97fa731bfb34717b236dec2c2454ec60db9ce2e417837fa4d8"
+          "bytes": 9205,
+          "sha256": "b466e5a7bb9a7001a0ff41f6f5ed099fcde29ce1dc55447efaafb28b9dd31671"
         }
       ]
     },
@@ -6631,8 +7541,8 @@
           "name": "TAS.ASM",
           "url": "files/TAS-SRC/TAS.ASM",
           "drive": "TAS-SRC",
-          "bytes": 1432,
-          "sha256": "a5c75fb38fba49fa5319c8dea40f3f766fa8e1d19ba2b0ab82e52f6595d1029a"
+          "bytes": 1524,
+          "sha256": "0f64953b15887384f23f76830bbe94653e951a4ff76c7e4c49fe9e8f9b80b1a6"
         }
       ]
     },
@@ -6645,8 +7555,22 @@
           "name": "TBG.ASM",
           "url": "files/TAS-SRC/TBG.ASM",
           "drive": "TAS-SRC",
-          "bytes": 18600,
-          "sha256": "7dca73029c375e7059adf9f911dfb7a4f3b03000619b12c0b48c0410e9810325"
+          "bytes": 10185,
+          "sha256": "20159456626f9eba2ed084b07e4e34821c65c0e653d09a17849072e4ade588a1"
+        }
+      ]
+    },
+    {
+      "id": "tas-src-tbgcheck-asm",
+      "name": "TBGCHECK.ASM",
+      "description": "TAS's source",
+      "files": [
+        {
+          "name": "TBGCHECK.ASM",
+          "url": "files/TAS-SRC/TBGCHECK.ASM",
+          "drive": "TAS-SRC",
+          "bytes": 8448,
+          "sha256": "8a4d103c8a7d4bc6be40ab83c534d519672cee87b0a6d3f508b867f5b3c74ddb"
         }
       ]
     },
@@ -6688,7 +7612,7 @@
           "url": "files/TAS-SRC/BUILD.CMD",
           "drive": "TAS-SRC",
           "bytes": 259,
-          "sha256": "787c7d69809a12b6acdda171571eb27948b0d68781af6215036fbb6d7a8d5463"
+          "sha256": "52f5c5be6b5bfa2db77bfd96e0240cb9832812ab7706081e2e24b9441de0f0a3"
         }
       ]
     }

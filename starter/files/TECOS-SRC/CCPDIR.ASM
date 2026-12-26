@@ -35,9 +35,9 @@ RCMDCD:
   jr nz,RCDNAM   ; no: a name
   ld a,(hl)      ; its letter
   sub 'A'        ; the drive, from 0
-  cp 4
+  cp MAXDRV
 
-  jp nc,BADCMD   ; past D:
+  jp nc,BADCMD   ; past C:
   ld (RCDDRV),a
   inc hl
 
@@ -103,6 +103,13 @@ RCN3:
   jr z,RCDDONE   ; already there
   inc a          ; FFh: on no drive
   jr nz,RCDELSE  ; on another drive
+  ld a,(hl)      ; selected drive
+  cp 2           ; only C can be fixed
+  jr nz,.mount
+  call sysDrv
+  ld de,RCDFIX
+  jp z,ERRGO     ; leave SYSTEM mounted
+.mount:
   ld a,(RCDIDX)  ; the index, from 1
   dec a
   ld e,a         ; E: its index
@@ -164,6 +171,7 @@ RCDELSE:
   jp RCFAILR     ; code FF00h
 
 RISONMSG:  DB    " is on $"
+RCDFIX:    DB    "C: SYSTEM is fixed$"
 RCDNOMSG:  DB    "CD FAILED$"
 
 ; Walk the card's volumes from index 0,
@@ -223,7 +231,7 @@ RVW4:
   ld b,11
   call RPUTN     ; the label, padded
   ld a,(RDSDRV)
-  cp 4           ; on a drive?
+  cp MAXDRV           ; on a drive?
   jr nc,RVW5     ; on no drive
   ld e,SPACE     ; a blank
   call PUTCHAR
@@ -251,16 +259,16 @@ RLA1:
   jr RLA1
 
 ; Drive A as d:NAME using its collected
-; label, trimmed. A drive past D: has
+; label, trimmed. A drive past C: has
 ; no label. Changes all.
 
 RDRVLBL:
   push af        ; the drive
   call RPUTDRV
   pop af
-  cp 4
+  cp MAXDRV
 
-  ret nc         ; past D:
+  ret nc         ; past C:
   call RLBLADR
   ld b,11
   jp PUTTRIM     ; the label

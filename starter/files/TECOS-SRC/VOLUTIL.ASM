@@ -105,7 +105,7 @@ SUMDE1:
   jr nz,SUMDE
   ret
 
-; Read drive C's descriptor (C=0..3).
+; Read drive C's descriptor (C=0..2).
 ; Return A=FFh and carry/NZ for an empty
 ; drive. On read failure return NZ
 ; without an IX result guarantee.

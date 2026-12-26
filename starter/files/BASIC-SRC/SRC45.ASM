@@ -1,121 +1,816 @@
-; Poll once per 16 line entries or
-; frame returns. Use the same check
-; in WAIT every 256 unsuccessful reads.
-; The two matrix rows are active low.
-; Looking directly leaves GET and
-; INKEY$ in charge of the keyboard.
+; DATA, READ and RESTORE. A DATA
+; token points into the source. READ
+; splits items in the original text.
+; Longer numbers pass through
+; the same parser as VAL. Bad text
+; gives SYNTAX at the DATA
+; line, a number too large OVERFLOW at
+; the READ, and no item left OUT OF
+; DATA at the READ.
 
-brCheck:
-  ld a,16
-  ld (BrCount),a
-  ld a,(Console)
-  or a
-  jr z,brSerial
-  ld a,$FE       ; row 0, Ctrl
-  in a,($FE)
-  bit 1,a
-  ret nz
-  ld a,$EF       ; row 4, C
-  in a,($FE)
-  bit 6,a
-  ret nz
-  jr brStop
-brSerial:
+; DATA run as a statement: its items
+; are passed over.
+
+xData:
+  call tsLen
+  rst $28
+
+; RESTORE: the next READ takes the
+; first item of the first DATA.
+
+xRest:
+  push hl
+  call dtReset   ; from the start
+  pop hl
+  rst $28
+
+; The search for DATA restarts at the
+; first line. Main registers change.
+
+dtReset:
+  ld hl,(Win)
+  ld (DtNextL),hl
+  ld hl,DtZero   ; that line next
+  ld (DtScan),hl
+  ld hl,0        ; no items in hand
+  ld (DtPtr),hl
+  ret
+
+; READ: each target in turn takes the
+; next item, a string its text where
+; it lies, which never moves, and a
+; number its value, an integer floored
+; by F32I16 as BAZC's code does.
+
+xRead:
+  call target    ; Rdadr and RdKind
+  push hl        ; the source
+  call dtItem    ; HL text, B length
+  ld c,a         ; quoted or not
+  ld a,(RdKind)
+  cp 2           ; a string?
+  jr z,rdStr
+  ld a,c
+  or a           ; quoted is text
+  jp nz,dtSyn
+  ld a,b
+  or a           ; empty is 0
+  jr z,rdZero
+  call rdWhole   ; digits alone?
+  jr nc,rdStore  ; converted
+  ld de,RdVal    ; the value
+  ld c,0         ; ASCII signs
+  call F32DEC    ; HL, B after it
+
+; Only spaces may follow the number.
+
+rdSpace:
+  ld a,b
+  or a           ; all of it read?
+  jr z,rdStore
+  ld a,(hl)
+  cp 32          ; a space?
+  jp nz,dtSyn    ; else not a number
+  inc hl
+  dec b          ; one fewer
+  jr rdSpace
+
+rdZero:
+  ld hl,0        ; the value 0
+  ld (RdVal),hl
+  ld (RdVal+2),hl
+
+rdStore:
+  ld hl,RdVal
+  ld de,(Rdadr)  ; the target
+  ld a,(RdKind)
+  or a           ; an f32?
+  jr nz,rdInt
+  call copy4     ; stored
+  jr rdNext
+
+rdInt:
+  call F32I16    ; floored, stored
+  jr rdNext
+
+; A string: a descriptor of the text,
+; address 0 when it is empty.
+
+rdStr:
+  ld de,(Rdadr)
+  ex de,hl       ; HL = the target
+  ld (hl),b      ; the length
+  inc hl
+  ld a,b
+  or a           ; empty?
+  jr nz,rdsadr
+  ld d,a         ; address 0
+  ld e,a
+
+rdsadr:
+  ld (hl),e      ; the address
+  inc hl
+  ld (hl),d
+
+rdNext:
+  pop hl         ; the source
+  ld a,(hl)
+  cp ','         ; another target?
+  jp nz,stmtEnd
+  inc hl
+  jr xRead
+
+; Read up to four decimal digits and
+; an optional minus as a signed word.
+; Carry selects the decimal parser.
+
+rdWhole:
   push hl
   push bc
-  push de
-  call rawPoll
-  cp 3
-  jr z,brStop
-  or a
-  jr z,brBack
-  ld b,a
-  ld a,(KeyCount)
-  cp 8           ; keep oldest keys
-  jr nc,brBack
+  ld de,0        ; the value
+  ld c,d         ; no minus
+  ld a,(hl)
+  cp '-'         ; a minus sign?
+  jr nz,rwCount
+  ld c,a         ; one, so far on 0
+  inc hl
+  dec b
+  jr z,rwNo      ; a minus alone
+
+rwCount:
+  ld a,b
+  cp 5           ; four digits at most
+  jr nc,rwNo
+
+rwDigit:
+  ld a,(hl)
+  sub '0'        ; a digit?
+  jr c,rwNo
+  cp 10          ; or above 9
+  jr nc,rwNo
+  call mulDigit
+  inc hl
+  djnz rwDigit
+  ld a,d
+  or e           ; zero?
+  jr nz,rwSign
+  ld a,c
+  or a           ; -0?
+  jr nz,rwNo
+
+rwSign:
+  ld a,c
+  or a           ; negative?
+  jr z,rwMake
+  xor a
+  sub e          ; 0 - DE
   ld e,a
-  ld d,0
-  inc a
-  ld (KeyCount),a
-  ld hl,KeyBuf
-  add hl,de
-  ld (hl),b
-brBack:
-  pop de
+  sbc a,a        ; less the borrow
+  sub d
+  ld d,a         ; DE = -DE
+
+rwMake:
+  ld (RdWord),de
+  ld hl,RdWord   ; the word
+  ld de,RdVal    ; as an f32
+  call I16F32    ; exactly
+  pop bc         ; B kept
+  pop hl
+  or a           ; NC: done
+  ret
+
+rwNo:
   pop bc
+  pop hl
+  scf            ; C: the parser's
+  ret
+
+; The target at HL, a variable or an
+; element: its address in Rdadr, its
+; kind in RdKind, 0 for an f32, 1 an
+; integer and 2 a string. Return HL
+; after it. Main registers change.
+
+target:
+  ld a,(hl)
+  sub BZVAR      ; 0 to 5
+  cp 6           ; a name?
+  jp nc,synErr
+  inc hl
+  cp 3           ; an array?
+  jr nc,tgArr
+  ld (RdKind),a
+  ld c,a         ; the kind
+  ld a,(hl)      ; its slot
+  inc hl
+  push hl
+  ld b,a
+  ld a,c
+  cp 2           ; a string?
+  ld a,b
+  jr z,tgStr
+  rst $18        ; a number's cell
+  jr tgSet
+
+tgStr:
+  call strCell   ; a string's cell
+
+tgSet:
+  ld (Rdadr),hl
   pop hl
   ret
 
-; Break bypasses ON ERROR.
+; An element: its subscripts and the
+; array module's AR_ADR.
 
-brStop:
-  ld hl,(RT_CTX)
-  ld (FaultNo),hl
-  ld a,Broken
-  jr runLeave
+tgArr:
+  sub 3          ; 0 to 2
+  ld (RdKind),a
+  ld de,(RT_CTX+8)
+  ld (TgTop),de  ; the slots in use
+  ld a,(hl)      ; its slot
+  inc hl
+  push hl
+  rst $18        ; HL = its cell
+  ex (sp),hl     ; kept, HL = source
+  call subS      ; B, DE = the first
+  ld a,(RdKind)
+  call elSize    ; C = the size
+  ex (sp),hl     ; HL = the cell
+  call AR_ADR    ; HL = the element
+  ld (Rdadr),hl
+  ld hl,(TgTop)  ; the subscripts'
+  ld (RT_CTX+8),hl
+  pop hl         ; the source
+  ret
 
-; Start the linked program. The editor has
-; set the variables, so only what cannot
-; be done before the load is left: the
-; screen, the restart vectors, as a
-; compiled program's START claims them,
-; and the cells, which are zeroed.
+; The next item: HL at its text, B its
+; length and A 1 when it was quoted or
+; else 0. Spaces before an item go. An
+; unquoted one runs to a comma or the
+; DATA's end, a quoted one to its
+; closing quote, after which only
+; spaces may come. Main registers
+; change.
 
-runStart:
-  ld sp,BzStkTop
-  call clrScr
-  call RT_RSW
-runProg:
-  ld hl,(VarBase)
-  ld bc,(CellLen)
+dtItem:
+  ld hl,(DtPtr)
+  ld a,h
+  or l           ; items in hand?
+  call z,dtFind  ; else the next DATA
+  ld a,(DtLeft)
+  ld c,a         ; bytes left
+
+diSkip:
+  ld a,c
+  or a           ; none left?
+  jr z,diunq     ; an empty item
+  ld a,(hl)
+  cp 32          ; a space before?
+  jr nz,diQuote
+  inc hl
+  dec c          ; one fewer
+  jr diSkip
+
+diQuote:
+  cp 34          ; quoted?
+  jr z,diquot
+
+diunq:
+  ld d,h
+  ld e,l         ; DE = its text
+  ld b,0         ; its length
+
+diuLp:
+  ld a,c
+  or a           ; the DATA's end?
+  jr z,diuEnd
+  ld a,(hl)
+  cp ','         ; the next item?
+  jr z,diuEnd
+  inc hl
+  inc b          ; part of it
+  dec c
+  jr diuLp
+
+diuEnd:
+  xor a          ; unquoted
+  jr didOne
+
+diquot:
+  inc hl         ; past the quote
+  dec c
+  ld d,h
+  ld e,l         ; DE = its text
+  ld b,0
+
+diqLp:
+  ld a,c
+  or a           ; left open?
+  jr z,diqsk
+  ld a,(hl)
+  inc hl
+  dec c
+  cp 34          ; the closing quote?
+  jr z,diqsk
+  inc b          ; part of the text
+  jr diqLp
+
+; Only spaces before the delimiter.
+
+diqsk:
+  ld a,c
+  or a           ; the DATA's end?
+  jr z,diqOk
+  ld a,(hl)
+  cp ','         ; the next item?
+  jr z,diqOk
+  cp 32          ; a space?
+  jr nz,dtSyn
+  inc hl
+  dec c          ; one fewer
+  jr diqsk
+
+diqOk:
+  ld a,1         ; quoted
+
+; HL is at a comma, or C is 0 at the
+; DATA's end. After a comma the next
+; item is in this DATA, empty if none
+; follows it.
+
+didOne:
+  push af
+  ld a,c
+  or a           ; the DATA's end?
+  jr z,diLast
+  inc hl         ; past the comma
+  dec c
+  ld (DtPtr),hl  ; the next item
+  ld a,c
+  ld (DtLeft),a
+  jr diRet
+
+diLast:
+  ld hl,0        ; none in hand
+  ld (DtPtr),hl
+
+diRet:
+  ex de,hl       ; HL = the text
+  pop af
+  ret
+
+; Find the next DATA, from DtScan in
+; the line before DtNextL. Return HL
+; at its items, with DtLeft their
+; length. None left is OUT OF DATA.
+; Main registers change.
+
+dtFind:
+  ld hl,(DtScan)
+
+dfLoop:
+  ld a,(hl)
+  or a           ; the line's end?
+  jr z,dfLine
+  cp $83         ; DATA?
+  jr z,dfHit
+  call tokSkip   ; past this token
+  jr dfLoop
+
+dfLine:
+  ld hl,(DtNextL)
+  ld a,(hl)
+  or a
+  jr nz,dfShort
+  inc hl
+  ld a,(hl)
+  or a
+  jr z,dfOut
+  inc hl
+dfShort:
+  inc hl
+  ld c,(hl)
+  inc hl
+  ld b,(hl)
+  inc hl
+  ld (DtCurN),bc
+  push hl
+  ld hl,(DtNextL)
+  call rowAfter
+  ld (DtNextL),hl
+  pop hl
+  ld a,b
+  inc a
+  jr z,dfLine
+  jr dfLoop
+
+dfHit:
+  ld de,(DtCurN)
+  ld (DtLNum),de
+  inc hl         ; past DATA
+  ld a,(hl)
+  ld (DtLeft),a
+  call refAddr
+  ld (DtScan),hl
+  ex de,hl
+  ret
+
+; None left: so too for later READs.
+
+dfOut:
+  ld hl,DtZero
+  ld (DtScan),hl
+  call rtMsg
+          DB    4
+
+; SYNTAX at the DATA's line, as BAZC's
+; READ reports text that is no number.
+
+dtSyn:
+  ld hl,(DtLNum)
+  ld (RT_CTX),hl
+  jp synErr
+
+DtZero    EQU   oneF
+DtLeft    EQU   RT_CTX+14
+
+; HL starts at a literal and returns
+; at the next token. B counts bytes
+; from DE. Short text follows inline.
+litText:
+  inc hl
+  ld a,(hl)
+  ld b,a
+refAddr:
+  inc hl
   ld d,h
   ld e,l
-  inc de
-  ld (hl),0
-  ldir
-  call dtReset   ; READ from the start
-  ld hl,(Win)    ; the first line
-  jp runLine
+  push bc
+  call litEnd
+  pop bc
+  ret
 
-; Leave the program with the code of its
-; end in A. Give back a claimed display.
-; Drop a file being written, or keep it
-; if the program ran off its end or met
-; END. An error from its close takes the
-; place of the code.
+; INPUT, with or without a prompt and
+; its semicolon: the input module's
+; IN_START, then IN_ITEM for each
+; target and IN_END, as BAZC's code
+; calls them. A bad item restarts at
+; the return from IN_START, so the
+; targets are read again from InList.
+; A blank line leaves at inSkip.
 
-RT_EXIT:
-  ld a,RanOff
-runLeave:
-  ld sp,BzStkTop
-  push af
-  ld a,(RT_COL+1)
-  or a
-  jr z,runKept
-  ld c,0         ; INFO
-  call $BF40
-  bit 4,b        ; the display claimed?
-  jr z,runKept
-  ld b,0         ; give it back
-  ld c,3         ; VIDEO
-  call $BF40
-  xor a          ; the screen is clear
-  ld (RT_COL),a
-runKept:
-  ld hl,Running
-  inc (hl)       ; see ioError
-  pop af
-  push af
-  cp RanOff
-  call nz,ioAbort
-  ld a,BadClose
-  ld (errCode),a
-  call ioFinish
-  pop af
-  ld (errCode),a
-runGone:
-  call RT_RSW
+xInput:
+  ld b,0         ; no prompt
+  ld a,(hl)
+  cp BZSTR
+  jr nz,xInNoPr
+  call litText
+  ld (InPrm),de
+  ld a,';'       ; required after it
+  call expect
+
+xInNoPr:
+  ld (InList),hl
+  ld hl,(InPrm)
+  ld de,inSkip   ; a blank line's exit
+  call IN_START  ; a line read
+  ld hl,(InList)
+
+xInLoop:
+  call target    ; Rdadr and RdKind
+  ld (Incur),hl
+  call inSlot    ; DE, A for the call
+  call IN_ITEM   ; into the slot
+  call inStore   ; and to the target
+
+xInNext:
+  ld hl,(Incur)
+  ld a,(hl)
+  cp ','         ; another target?
+  jr nz,xInEnd
+  inc hl
+  jr xInLoop
+
+xInEnd:
+  call IN_END    ; extra ignored
   xor a
-  ld (Running),a
-  jp goEdit
+  ld (Route),a
+  ld hl,(Incur)
+  rst $28
+
+; GET, each target taking the key
+; waiting, or none, by the input
+; module's IN_GET, as BAZC's code has
+; it: a string the key or "", a number
+; its digit or 0.
+
+xGet:
+  ld a,(hl)
+  cp '#'
+  jr nz,getItem
+  inc hl
+  xor a
+  call ioSelect
+getItem:
+  call target    ; Rdadr and RdKind
+  push hl
+  call inSlot    ; DE, A for the call
+  call IN_GET    ; into the slot
+  call inStore   ; and to the target
+  pop hl
+  ld a,(hl)
+  cp ','         ; another target?
+  jr nz,getEnd
+  inc hl
+  jr getItem
+getEnd:
+  xor a
+  ld (Route),a
+  rst $28
+
+; A new slot for an item of RdKind: DE
+; at it, A 2 for a string or 0 for a
+; number, as the input module takes
+; them. Main registers change, but HL.
+
+inSlot:
+  push hl
+  call noVals
+  pop hl
+  ld a,(RdKind)
+  cp 2           ; a string?
+  push af
+  call z,newStr  ; DE = its slot
+  pop af
+  call nz,newNum
+  ld a,(RdKind)
+  cp 2           ; 2 for a string
+  ret z
+  xor a          ; 0 for a number
+  ret
+
+; Store the item in the top slot at
+; Rdadr as RdKind has it, an integer
+; floored by F32I16, and free the slot.
+; Main registers change.
+
+inStore:
+  call topPay    ; DE = it
+  ex de,hl       ; HL = the item
+  ld de,(Rdadr)  ; the target
+  ld a,(RdKind)
+  call elSize    ; C = the size
+  call putValue  ; stored
+  jp noVals
+
+; A blank line: on past the targets to
+; the statement's end.
+
+inSkip:
+  xor a
+  ld (Route),a
+  call noVals
+  ld hl,(InList)
+
+inSLoop:
+  call atEnd
+  jp z,stmtEnd
+  call tokSkip   ; past a token
+  jr inSLoop
+
+INNUMS    EQU   1
+; INPUT and GET. The interpreter
+; calls IN_START, then IN_ITEM for each
+; target, storing each item as it
+; comes, then IN_END. Console INPUT
+; shares the editor line reader.
+;
+; Items are separated by commas, and a
+; quoted item may hold commas. Too few
+; items ask for more with ??, and extra
+; ones are EXTRA IGNORED. A bad number,
+; text after a quoted item or a quoted
+; item for a number prints REDO FROM
+; START and the statement starts again.
+; A blank line at the first prompt
+; leaves the statement.
+;
+; Numeric items use F32DEC. ST_MAKE
+; copies text into string space.
+
+; Start an INPUT: print the B bytes at
+; HL, if any, and "? ", then read a
+; line. The return address, the first
+; item's code, is kept with the stack
+; pointer for a restart. DE is the
+; address past the statement, where a
+; blank line leaves to. Main registers
+; change.
+
+IN_START:
+  xor a          ; no REDO pending
+  ld (INRPEND),a
+  ld (INPROMP),hl
+  ld (INEXIT),de
+  ld a,b         ; prompt length
+  ld (INPLEN),a
+  pop de         ; DE = the first item
+  ld (INRET),de
+  ld (INSP),sp   ; the caller's stack
+  push de        ; back as it was
+  call INASK
+  jp INBLANK     ; leave if blank
+
+; Print the prompt and "? ", and read a
+; line. INREAD prints the B bytes at HL
+; instead, then reads.
+
+INASK:
+  ld hl,(INPROMP)
+  ld a,(INPLEN)  ; prompt length
+  ld b,a
+  or a           ; a prompt?
+  call nz,RT_PRINT
+  ld hl,INQ      ; "? "
+  ld b,2
+
+INREAD:
+  ld a,(Route)
+  or a
+  jp nz,ioLine
+  call RT_PRINT  ; the prompt mark
+  ld a,80        ; the longest line
+  call getLine
+inBuffer:
+  ld hl,INBUF+1  ; the count
+  ld a,(hl)      ; bytes typed
+  inc hl         ; the text
+  ld (INPTR),hl
+  ld (INLEFT),a  ; bytes unread
+  xor a          ; no item taken yet
+  ld (INTAKEN),a
+  ret
+
+; Read the next item into the slot at
+; DE: an f32 when A is 0, a string when
+; A is 2. The line used up asks for
+; another with ??, and a blank line
+; there is one empty item, 0 or "", as
+; in the reference. A pending REDO is
+; taken first. Main registers change.
+
+IN_ITEM:
+  ld (INDEST),de
+  ld (INKIND),a  ; kind wanted
+  call INRCHK    ; a REDO pending?
+  ld a,(INTAKEN)
+  or a           ; the line's first?
+  jr z,INITEM    ; no comma before it
+  call INWHITE   ; A = next byte
+  jr z,INMORE    ; the line is used up
+  cp ','         ; the separator?
+  jr nz,INITEM
+  call INADV     ; past it
+  jr INITEM
+
+INMORE:
+  ld hl,INQQ     ; "?? "
+  ld b,3
+  call INREAD    ; a new line
+
+INITEM:
+  ld a,1         ; an item is taken
+  ld (INTAKEN),a
+  call INWHITE   ; past leading spaces
+  ld hl,(INPTR)  ; the item's start
+  ld (INTEXT),hl
+  cp 34          ; quoted?
+  jr z,INQUOTE
+  ld b,0         ; its length
+
+; Unquoted: up to a comma or the end.
+
+INUNQ:
+  ld a,(INLEFT)  ; bytes unread
+  cp b           ; all taken?
+  jr z,INUEND
+  ld a,(hl)
+  cp ','         ; the item's end?
+  jr z,INUEND
+  inc hl         ; part of it
+  inc b
+  jr INUNQ
+
+INUEND:
+  ld a,b         ; its length
+  ld (INLEN),a
+  call INTAKE    ; consume B bytes
+  ld a,(INKIND)  ; kind wanted
+  or a           ; a number wanted?
+  jr nz,INSTR
+
+; A number: the whole item must parse,
+; trailing spaces aside.
+
+%IF INNUMS
+  ld hl,(INTEXT)
+  ld a,(INLEN)   ; its length
+  ld b,a
+  ld de,(INDEST)
+  ld c,0         ; ASCII signs
+  call F32DEC    ; into the slot
+
+INNUMSP:
+  ld a,b         ; bytes left
+  or a           ; all parsed?
+  ret z
+  ld a,(hl)
+  cp 32          ; a trailing space?
+  jr nz,INRLATE
+  inc hl         ; skip it
+  dec b
+  jr INNUMSP
+
+%ELSE
+  jp INSTR       ; string-only INPUT
+%ENDIF
+
+; Quoted: up to the closing quote, or
+; the end if there is none.
+
+INQUOTE:
+  call INADV     ; past the quote
+  ld hl,(INPTR)  ; the text
+  ld (INTEXT),hl
+  ld b,0         ; its length
+
+INQLP:
+  ld a,(INLEFT)  ; bytes unread
+  cp b           ; all taken?
+  jr z,INQEND
+  ld a,(hl)
+  cp 34          ; the closing quote?
+  jr z,INQEND
+  inc hl         ; part of it
+  inc b
+  jr INQLP
+
+; Only spaces, then a comma or the end,
+; may follow the closing quote.
+
+INQEND:
+  ld a,b         ; its length
+  ld (INLEN),a
+  call INTAKE    ; consume the text
+  call INWHITE   ; A = next byte
+  cp 34          ; the closing quote?
+  call z,INADV
+  call INWHITE   ; a comma or the end?
+  jr z,INQOK
+  cp ','
+  jr nz,INREDO   ; no: start again
+
+; A quoted item is never a number.
+
+INQOK:
+  ld a,(INKIND)  ; kind wanted
+  or a           ; a number wanted?
+  jr z,INREDO
+
+; Make the string from the item's text.
+
+INSTR:
+  ld hl,(INTEXT)
+  ld a,(INLEN)   ; its length
+  ld b,a
+  ld de,(INDEST)
+  jp ST_MAKE     ; into string space
+
+; Text after a number: as in the
+; reference, the number is stored, and
+; the restart waits for the next item
+; or the statement's end. A changes.
+
+INRLATE:
+  ld a,1         ; a REDO is pending
+  ld (INRPEND),a
+  ret
+
+; Take a pending REDO, or return with
+; only A changed.
+
+INRCHK:
+  ld a,(INRPEND)
+  or a           ; pending?
+  ret z
+  xor a          ; taken now
+  ld (INRPEND),a
+
+; Restart the statement: say so, ask
+; again, drop everything the items
+; pushed and go back to the first item.
+; Items already stored keep their new
+; values.
+
 

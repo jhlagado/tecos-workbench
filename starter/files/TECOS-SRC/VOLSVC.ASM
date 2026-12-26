@@ -30,8 +30,8 @@ RESEL:
   ld hl,0
 
   ld (RSLIDX),hl
-  ld (RSLIDX+2),hl
   xor a
+  ld (RSLIDX+2),a
   ld (MNTI),a
 
 RSWALK:
@@ -252,7 +252,7 @@ VMNT:
   ld (hl),e
   jr VMNTRS
 
-; Return carry if drive C (0..3) has no
+; Return carry if drive C (0..2) has no
 ; allocation vector for IX. SYS8M
 ; must stay on C. Keep C/DE/IX.
 ; Change AF/B/HL.

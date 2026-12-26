@@ -1,95 +1,63 @@
-; Parse [drive:]name[.ext] at HL, B
-; bytes. Reject patterns and the two
-; reserved transaction extensions.
-
-ioName:
-  push hl
-  push bc
-  ld hl,(FcbAt)
-  ld (hl),0
-  ld b,11
-ioPad:
-  inc hl
-  ld (hl),32
-  djnz ioPad
-  pop bc
-  pop hl
-  ld de,(FcbAt)
-  ld a,b
+csZero:
+  xor a          ; a zero byte
+  rst $08
+  djnz csZero
+  ld hl,(POS)    ; the block's end
+  ld de,(CSBASE)
   or a
-  jr z,ioBadNm
-  cp 2
-  jr c,ioBase
-  inc hl
-  ld a,(hl)
-  dec hl
-  cp ':'
-  jr nz,ioBase
-  ld a,(hl)
-  call upper
-  sub 'A'
-  cp 16
-  jr nc,ioBadNm
-  inc a
-  ld (de),a
-  inc hl
-  inc hl
-  dec b
-  dec b
-  jr z,ioBadNm
-ioBase:
-  inc de
-  ld c,8
-  call ioPart
+  sbc hl,de      ; its whole size
+  ld de,CSLEN
+  sbc hl,de      ; as laid out above?
   ret z
-  inc hl
-  dec b
-  jr z,ioBadNm
-  ld de,(ExtAt)
-  ld c,3
-  call ioPart
-  jr nz,ioBadNm
-  ld hl,(ExtAt)
-  ld a,(hl)
-  cp '~'
-  ret nz
-ioBadNm:
-  jp ioError
+  jp changed
 
-; Copy a name of up to C characters from
-; HL to DE. Z at the end of the B bytes,
-; NZ at a full stop.
-ioPart:
-  ld a,(hl)
-  cp '.'
-  jr z,ioBadNm
-ioLetter:
-  ld a,(hl)
-  cp '.'
-  jr z,ioDot
-  dec c
-  jp m,ioError
-  call upper
-  cp '_'
-  jr z,ioValid
-  cp '-'
-  jr z,ioValid
-  cp '0'
-  jr c,ioBadNm
-  cp '9'+1
-  jr c,ioValid
-  cp 'A'
-  jr c,ioBadNm
-  cp 'Z'+1
-  jr nc,ioBadNm
-ioValid:
-  ld (de),a
-  inc de
-  inc hl
-  djnz ioLetter
-  xor a
-  ret
-ioDot:
-  or a
-  ret
+; The argument registers: the name, the
+; offset of its word or byte, the kind,
+; 0 byte and 1 word, and its mask bit.
+
+CArgTab:  DB    "A ",CTA,0,1
+          DB    "B ",CTBC+1,0,2
+          DB    "C ",CTBC,0,2
+          DB    "D ",CTDE+1,0,4
+          DB    "E ",CTDE,0,4
+          DB    "H ",CTHL+1,0,8
+          DB    "L ",CTHL,0,8
+          DB    "BC",CTBC,1,2
+          DB    "DE",CTDE,1,4
+          DB    "HL",CTHL,1,8
+          DB    0
+
+; The result registers: the name, the
+; offset, the kind, 0 byte, 1 word and
+; 2 the carry, and a spare byte.
+
+CRegTab:  DB    "A ",CRAF+1,0,0
+          DB    "F ",CRAF,0,0
+          DB    "B ",CRBC+1,0,0
+          DB    "C ",CRBC,0,0
+          DB    "D ",CRDE+1,0,0
+          DB    "E ",CRDE,0,0
+          DB    "H ",CRHL+1,0,0
+          DB    "L ",CRHL,0,0
+          DB    "AF",CRAF,1,0
+          DB    "BC",CRBC,1,0
+          DB    "DE",CRDE,1,0
+          DB    "HL",CRHL,1,0
+          DB    "CY",CRAF,2,0
+          DB    0
+
+; VARPTR(v): the address of variable v,
+; or of an array element, as a signed
+; number, -32768 to 32767, as Level II
+; gives it. The parser opens VARPTR( as
+; a function; a name directly inside it
+; comes to xpAVar, and an array's
+; element to xpArVp. VPDONE says one
+; did, so xpSfVar can refuse any other
+; argument.
+
+; Z when the name at HL is the first
+; thing inside VARPTR(, looking back
+; past spaces for ( and the token. Only
+; A changes.
 

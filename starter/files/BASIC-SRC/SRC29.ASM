@@ -1,156 +1,102 @@
-; Console output and the calls to Tecos.
+STMUL:
+  ld b,h
+  ld c,l         ; multiplicand
+  ld hl,0        ; product
+  ld a,16        ; multiplier bits
 
-; Print CR and LF.
-RT_EOL:
-  ld hl,Newline
-  ld b,2
+STMLOOP:
+  add hl,hl      ; product doubles
+  ex de,hl
+  add hl,hl      ; top multiplier bit
+  ex de,hl
+  jr nc,STMSKIP
+  add hl,bc      ; add multiplicand
 
-; Print the B bytes at HL, which returns
-; past them.
-RT_PRINT:
-  ld a,b
-  or a           ; nothing to print?
+STMSKIP:
+  dec a
+  jr nz,STMLOOP
+  ret
+
+; Visitor: keep the descriptor at HL in
+; SRBEST and SRBLEN if its bytes lie in
+; string space, below the free top and
+; at or above the best so far. Empty
+; strings and literals are passed over.
+
+STFIND:
+  ld a,(hl)      ; length
+  or a           ; empty is skipped
   ret z
-rtLoop:
-  push bc
-  push hl
-  ld a,(hl)
-  call rtOut
-  pop hl
+  ld c,a         ; kept for SRBLEN
   inc hl
-  pop bc
-  djnz rtLoop
-  ret
-Newline:  DB    13,10
-
-; Send byte A. The column counts bytes
-; since the last CR or LF, and the line
-; wraps after the 80th. Function 6 sends
-; TAB as it is but reads a key for FFh,
-; which goes through function 2.
-rtOut:
-  ld (SavChar),a
-  ld e,a
-  ld c,6
-  cp $FF
-  call z,rtFF
-  call nz,rtCall ; any other byte
-  ld a,(SavChar)
-  cp 13
-  jr z,rtCol0
-  cp 10
-  jr z,rtCol0
-  ld a,(RT_COL)
-  inc a
-  cp 80
-  jr nc,rtWrap
-  ld (RT_COL),a
-  ret
-rtWrap:
-  ld e,13
-  ld c,6
-  call rtCall
-  ld e,10
-  ld c,6
-  call rtCall
-rtCol0:
-  xor a
-  ld (RT_COL),a
-  ret
-
-; Call the BDOS, keeping IX, IY and the
-; alternate registers.
-rtCall:
-  push ix
-  push iy
-  ex af,af'
-  push af
-  ex af,af'
-  exx
-  push bc
-  push de
-  push hl
-  exx
-  call 5
-  exx
-  pop hl
-  pop de
-  pop bc
-  exx
-  ex af,af'
-  pop af
-  ex af,af'
-  pop iy
-  pop ix
-  ret
-
-; Function 2, or function C from RT_BDS,
-; with the restart vectors given back
-; first. A is 0 after it, with Z, and the
-; vectors are claimed again.
-rtFF:
-  ld c,2
-RT_BDS:
-  call RT_RSW
-  call rtCall
-  xor a
-
-; Swap the calls at RST 1 to 5 with the
-; vectors of Tecos.
-RT_RSW:
-  push bc
-  push de
-  ld hl,8
-  ld de,RstTab
-  ld b,5
-rtSwap:
-  push bc
-  ld b,3
-rtByte:
-  ld a,(de)
-  ld c,(hl)
-  ld (hl),a
-  ld a,c
-  ld (de),a
+  ld e,(hl)
   inc hl
-  inc de
-  djnz rtByte
-  ld bc,5
-  add hl,bc
-  pop bc
-  djnz rtSwap
-  pop de
-  pop bc
-  ret
-RstTab:
-  jp expr
-  jp MFRUN
-  jp varCell
-  jp dropSlot
-  jp rstEnd
-
-; Call the BDOS with the vectors of Tecos
-; in place, and keep its result.
-runCall:
-  push de
-  push bc
-  call RT_RSW
-  pop bc
-  pop de
-  call 5
-  push af
-  call RT_RSW
-  pop af
+  ld d,(hl)      ; its address
+  ld hl,(RT_CTX+12)
+  ex de,hl
+  or a           ; for the SBC
+  sbc hl,de      ; in string space?
+  ret c
+  add hl,de      ; HL = address
+  ex de,hl
+  ld hl,(SRTOP)
+  scf            ; strictly below
+  sbc hl,de      ; the free top?
+  ret c
+  ld hl,(SRBEST)
+  scf            ; not below the best
+  sbc hl,de      ; found so far?
+  ret nc
+  ld (SRBEST),de
+  ld a,c         ; and its length
+  ld (SRBLEN),a
   ret
 
-; Errors the arithmetic raises.
-QHOOK:
-  call rtMsg
-          DB    5
-DHOOK:
-  call rtMsg
-          DB    11
-OHOOK:
-  call rtMsg
-          DB    6
+; Visitor: repoint the descriptor at HL
+; to SRTOP if it names the string just
+; moved, from SRBEST.
+
+STREPT:
+  inc hl
+  ld e,(hl)
+  inc hl
+  ld d,(hl)      ; its address
+  push hl
+  ld hl,(SRBEST)
+  or a           ; for the SBC
+  sbc hl,de      ; the moved string?
+  pop hl
+  ret nz
+  ld de,(SRTOP)  ; where it went
+  ld (hl),d      ; its new address
+  dec hl
+  ld (hl),e
+  ret
+
+STROOM:   DB    "?OUT OF MEMORY"
+          DB    " ERROR IN "
+STROOMN   EQU   $-STROOM
+STIQM:    DB    "?ILLEGAL QUANTITY"
+          DB    " ERROR IN "
+STIQN     EQU   $-STIQM
+STLNG:    DB    "?STRING TOO LONG"
+          DB    " ERROR IN "
+STLNGN    EQU   $-STLNG
+
+; The roots ST_INIT records, and the
+; working state of one call.
+
+SRCELLS:  DW    0
+SRLEN:    DW    0
+SREVAL:   DW    0
+SRLEFT:   DW    0
+SRRIGHT:  DW    0
+SRNEW:    DW    0
+SRTOP:    DW    0
+SRBEST:   DW    0
+SRVISIT:  DW    0
+SRMASK:   DB    0
+SRWANT:   DB    0
+SRBLEN:   DB    0
+SROFF:    DB    0
 

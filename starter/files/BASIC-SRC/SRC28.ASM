@@ -1,22 +1,15 @@
-ioChars:
-  push bc
-  push hl
-  ld a,(Route)
-  cp 2
-  ld a,(hl)
-  jr z,ioPunch
-  call ioPut
-  jr ioNext
-ioPunch:
-  ld e,a
-  ld c,4
-  call ioCall
-ioNext:
-  ld hl,RT_COL
-  inc (hl)
-  pop hl
-  pop bc
-  inc hl
-  djnz ioChars
+; Flip VR's sign when MSIGN is 80h, and
+; leave it when MSIGN is 0. A zero VR
+; stays positive.
+
+MFSIGNR:
+  ld a,VR        ; the result
+  call MFTST
+  or a           ; zero?
+  ret z          ; stays positive
+  ld a,(MSIGN)
+  ld hl,MVBASE+4*VR+3
+  xor (hl)       ; flip the sign bit
+  ld (hl),a
   ret
 

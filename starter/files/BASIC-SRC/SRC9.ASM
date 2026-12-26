@@ -1,190 +1,117 @@
-; Set the DMA address for each record, as
-; a native call may have moved it. Leave
-; the default one, so that a call of the
-; program never writes in the record.
-ioRecord:
-  push bc
-  ld de,(RecAt)
-  call ioDma
-  pop bc
-  call ioFile
-  push af
-  ld de,$80
-  call ioDma
-  pop af
-  ret
-ioDma:
-  ld c,26
-  jp ioCall
-ioFile:
-  ld de,(FcbAt)
-  jp ioCall
+; Reading a line number: the one at the
+; head of each source line, and the
+; target of GOTO, GOSUB and the like.
+; Statements are left to the scan.
 
-; Open the file with the extension at
-; HL, or with ioFind the one that the
-; control block names. Z if there is
-; none.
-ioSeek:
-  call ioTemp
-ioFind:
-  ld hl,(ExtAt)
-  inc hl
-  inc hl
-  inc hl
-  ld b,24
-  call edZero
-  ld c,15
-  call ioFile
-  inc a
-  ret
-ioRead:
-  call ioFind
-  jp z,ioError
-  ld hl,128      ; no record yet
-ioState:
-  ld (Offset),hl ; and Writing
-  ret
+; Read the line number in the
+; zero-ended text at HL, at most 255
+; bytes, which may already be crunched.
+; Spaces and tabs before it and among
+; its digits are skipped, as the
+; reference's CHRGET does. Return carry
+; clear with DE the number, 0 to 63999,
+; and HL at the next byte after spaces:
+; A=1 when text follows, A=0 when none
+; does. Blank text returns A=2, carry
+; clear. No digit, or a number above
+; 63999, returns A=2 with carry set,
+; and DE and HL undefined. The text is
+; not changed. AF, BC, DE and HL change.
 
-; Write a sibling .~B1 file. Reserve
-; .~B2 for the old version until the
-; new one has been renamed successfully.
+edLine:
+  ld de,0        ; the number so far
+  ld c,0         ; no digit yet
 
-ioWrite:
-  ld hl,(ExtAt)
-  ld de,DestExt
-  ld bc,3
-  ldir
-  ld hl,Backup
-  call ioAbsent
-  ld hl,Temp
-  call ioAbsent
-  ld c,22
-  call ioFile
-  inc a
-  jp z,ioError
-  ld hl,256      ; writing, from 0
-  jr ioState
-ioAbsent:
-  call ioSeek
-  jp nz,ioError
-  ld a,h
-  or a
-  ret z
-  jp ioError
-
-ioTarget:
-  ld hl,DestExt
-ioTemp:
-  ld de,(ExtAt)
-ioExt:
-  ld bc,3
-  ldir
-  ret
-
-; Rename the file, giving it the
-; extension at HL. NZ if it is done.
-; ioBackTo renames the one with the
-; extension at HL to the name asked for.
-ioBackTo:
-  call ioTemp
-  ld hl,DestExt
-ioRename:
-  push hl
-  ld hl,16
-  ld de,(FcbAt)
-  add hl,de
-  ex de,hl
-  ld bc,9
-  ldir
-  pop hl
-  call ioExt
-  ld c,23
-  call ioFile
-  inc a
-  ret
-ioCommit:
-  ld a,26
-  call ioPut
-  ld a,(Offset)
-  or a
-  jr nz,ioCommit
-  ld c,16
-  call ioFile
-  inc a
-  jr z,ioFailed
-  ld hl,DestExt
-  call ioSeek
-  jr nz,ioKeep
-  ld a,h
-  or a
-  jr nz,ioFailed
-  ld hl,Temp
-  call ioBackTo
-  jr z,ioFailed
-  jr ioDone
-ioKeep:
-  ld hl,Backup
-  call ioRename
-  jr z,ioFailed
-ioMove:
-  ld hl,Temp
-  call ioBackTo
-  jr z,ioUndo
-ioDone:
-  xor a
-  ld (Writing),a
-  ld hl,Backup
-  jr ioErase
-ioUndo:
-  ld hl,Backup
-  call ioBackTo
-  jr nz,ioFailed
-  xor a          ; Keep both recovery
-  ld (Writing),a ; files on disk.
-  jp ioError
-ioFailed:
-  jr ioAbortE
-
-ioGet:
-  ld a,(Offset)
-  cp 128
-  jr c,ioHave
-  ld c,20
-  call ioRecord
-  cp 1
-  ld a,26
-  ret z
-  jp nc,ioError
-  xor a
-ioHave:
-  call ioAddr
+edlead:
   ld a,(hl)
-  cp 26
-  ret nz
-  ld hl,Offset
-  dec (hl)       ; sticky text EOF
+  cp 32          ; a leading space
+  jr z,edSkip
+  cp 9           ; or tab
+  jr nz,edFirst
+
+edSkip:
+  inc hl
+  jr edlead
+
+edFirst:
+  or a           ; blank text?
+  jr z,edEmpty
+
+edNum:
+  ld a,(hl)
+  cp 32          ; a space among the
+  jr z,ednSpace  ; digits
+  cp 9           ; or a tab
+  jr z,ednSpace
+  sub '0'
+  cp 10          ; not a digit: the
+  jr nc,edEnd    ; number ends
+  ld b,a         ; the digit's value
+  ld c,1         ; a digit was seen
+  push hl
+  ld h,d
+  ld l,e         ; the number so far
+  add hl,hl      ; times two
+  jr c,edOver
+  add hl,hl      ; times four
+  jr c,edOver
+  add hl,de      ; times five
+  jr c,edOver
+  add hl,hl      ; times ten
+  jr c,edOver
+  ld e,b
+  ld d,0
+  add hl,de      ; plus the digit
+  jr c,edOver
+  ld a,h
+  cp $FA         ; 64000 is FA00h, so
+  jr nc,edOver   ; at most 63999
+  ex de,hl       ; DE = the number
+  pop hl
+
+ednSpace:
+  inc hl         ; the next byte
+  jr edNum
+
+edEnd:
+  ld a,c
+  or a           ; no digit at all?
+  jr z,edBad
+
+; edNum has already passed every space
+; and tab, so the test here never finds
+; one.
+
+edBody:
+  ld a,(hl)
+  cp 32          ; a space
+  jr z,edbInc
+  or a           ; nothing follows?
+  ret z          ; A=0, carry clear
+  jp retNz1      ; A 1, NZ, NC
+
+edbInc:
+  inc hl
+  jr edBody
+
+; A number above 63999: drop the
+; cursor edNum saved, then refuse it as
+; edBad does, A=2 with carry set.
+
+edOver:
+  pop hl         ; the saved cursor
+
+edBad:
+  ld a,2         ; not a line number
+  scf
   ret
-ioAddr:
-  ld l,a
-  ld h,0
-  inc a
-  ld (Offset),a
-  ld de,(RecAt)
-  add hl,de
-  ret
-ioPut:
-  push af
-  ld a,(Offset)
-  call ioAddr
-  pop af
-  ld (hl),a
-  ld a,(Offset)
-  cp 128
-  ret c
-  ld c,21
-  call ioRecord
-  or a
-  jr nz,ioFailed
-  ld (Offset),a
+
+; Blank text: return A=2 with carry
+; clear, DE zero and HL at the zero
+; byte. It names no line.
+
+edEmpty:
+  ld a,2         ; blank
+  or a           ; carry clear
   ret
 

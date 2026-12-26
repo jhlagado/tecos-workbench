@@ -108,7 +108,7 @@ volKey:
   ld a,NREAD
   jr c,.note
   ld a,(Desc+14)
-  cp 4
+  cp 3
   jr c,.put      ; on drive A
   call free
   jr nc,.new     ; on a free drive
@@ -197,7 +197,7 @@ svcIX:
   ret
 
 ; Mount volume (DescIx) on drive B:
-; to D: in turn, each with no listed
+; to C: in turn, each with no listed
 ; volume and empty by the BIOS. NC:
 ; mounted on (Tgt).
 
@@ -216,7 +216,7 @@ free:
 .next:
   ld a,(Tgt)
   inc a
-  cp 4
+  cp 3
   jr nz,.try
   scf
   ret
@@ -286,7 +286,7 @@ probe:
   jp bios
 
 ; A drive whose volume may be replaced:
-; the active panel's, else A: to D:.
+; the active panel's, else A: to C:.
 ; NC: (Tgt) the drive, HL its row's
 ; drive.
 
@@ -300,7 +300,7 @@ victim:
   call fair
   ret nc         ; A kept on refusal
   inc a
-  cp 4
+  cp 3
   jr nz,.try
   scf
   ret
@@ -447,7 +447,7 @@ pickRow:
   inc hl
   inc hl
   push de
-  cp 4
+  cp 3
   call c,drvAt   ; else on no drive
   pop de
   inc de

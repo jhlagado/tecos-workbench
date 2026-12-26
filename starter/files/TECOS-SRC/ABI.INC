@@ -129,7 +129,7 @@ TN_KEYS EQU 6
 
 ; Retired: TNRTC EQU 8
 
-; MOUNT: B=drive 0..3, E=container
+; MOUNT: B=drive 0..2, E=container
 ; index. Require valid descriptor,
 ; unmounted volume and sufficient fixed
 ; vector slot. An existing mount on the

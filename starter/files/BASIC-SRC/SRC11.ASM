@@ -1,164 +1,52 @@
-; Cold start, over the work areas.
+XpPTab:
+  DB $5C,122     ; \
+  DB $DD,121     ; MOD
+  DB $DC,60      ; XOR
+  DB $D0,125     ; unary minus
+  DB $E0,100     ; relations
+  DB $A8,90      ; NOT
+  DB $AE,127     ; ^
+  DB 175,80      ; AND, AFh
+  DB $B0,70      ; OR
+  DB $AC,123     ; *
+  DB $AD,123     ; /
+XPPTABN   EQU   ($-XpPTab)/2
 
-%include "BIND.INC"
-%include "LAYOUT.INC"
-%include "DEFAULT.INC"
-%include "VARS.INC"
+; The parser's state, 11 bytes, just
+; after its code: XpCEnd marks where the
+; code ends. With XPOPS the parse uses
+; 267 bytes.
 
-  ORG EditWork
-edMain:
-  ld sp,EdStkTop
-  ld hl,(Base)
-  ld (Clip),hl
+XpCEnd:
+XpInput:
+  DW 0           ; the next byte
+XpLeft:
+  DB 0           ; bytes left in span
+XpWant:
+  DB 0           ; 1: a value is due
+XpDepth:
+  DB 0           ; values held
+XpCount:
+  DW 0           ; stack entries
+XpOp:
+  DB 0           ; the incoming one
+XpPrior:
+  DB 0           ; its priority
+XpRel:
+  DB 0           ; relation signs seen
 
-; One empty row, then the zero word at
-; the top of memory that ends a program.
-  ld hl,(6)
-  xor a
-  dec hl
-  ld (hl),a
-  dec hl
-  ld (hl),a
-  ld (TextEnd),hl
-  dec a
-  dec hl
-  ld (hl),a
-  dec hl
-  ld (hl),a
-  dec hl
-  ld (hl),3
-  ld (Win),hl
-  ld (Cursor),hl
-  call pkInit
-  call edReset
-  ld a,($5D)
-  cp 32
-  jp z,edShow
-  ld a,(FileFCB+9)
-  cp 32
-  jr nz,bootLoad
-  ld hl,BasType
-  ld de,FileFCB+9
-  ld bc,3
-  ldir
-bootLoad:
-  ld hl,Record
-  ld de,BcArgs
-  ld bc,128
-  ldir
-  call edLoad
+; STR$ goes to xpAtom first, which
+; takes STR$(V%) of an integer as one
+; value. Status 6 declines it, and it
+; is a string function as before.
 
-; The tail is at BcArgs, a return
-; has /, cursor, CRC, physical row and
-; the diagnostic. Each word is A..P.
-
-  ld hl,BcArgs
-  ld c,(hl)
-  ld b,0
-  inc hl
-  ld a,'/'
-  cpir
-  jp nz,edShow
-  ld a,c
-  cp 14
-  jp c,edShow
-  push hl
-  add hl,bc
-  ld (hl),'$'
-  pop de
-  call bcRead
-  ld bc,(Win)
-  add hl,bc
-  jp c,edShow
-  push hl
-  ex de,hl
-  push hl
-  call bcHash
-  pop de
-  push hl
-  call bcRead
-  pop bc
-  or a
-  sbc hl,bc
-  jr nz,bcStale
-  call bcRead
-  ex de,hl
-  pop bc
-  push hl        ; message
-  ld a,(hl)      ; result category
-  sub '0'
-  cp 8
-  jp nc,edShow
-  inc hl
-  ex (sp),hl     ; diagnostic text
-  ld a,d
-  or e
-  jr nz,bcRow
-  ld h,b
-  ld l,c
-  call pValid
-  jr bcAt
-bcRow:
-  call pSeek
-bcAt:
-  ld (Cursor),hl
-  call pArrive
-  pop de
-  jp edError
-bcStale:
-  ld de,StaleMsg
-  jp edError
-StaleMsg: DB    "Source changed$"
-
-bcRead:
-  ld hl,0
-  ld b,4
-bcDigit:
-  ld a,(de)
-  inc de
-  sub 'A'
-  cp 16
-  jp nc,edShow
-  add hl,hl
-  add hl,hl
-  add hl,hl
-  add hl,hl
-  or l
-  ld l,a
-  djnz bcDigit
-  ret
-
-; Go to a physical row or reject an
-; invalid compiler reply.
-pSeek:
-  ld hl,(Win)
-pSeekN:
-  dec de
-  ld a,d
-  or e
-  ret z
-  push de
-  call pNextRow
-  jr z,bcStale
-  pop de
-  jr pSeekN
-
-; A returned packed offset must point
-; to an actual header, even if the file
-; hash matches and the tail is damaged.
-pValid:
-  ex de,hl
-  ld hl,(Win)
-pCheckAt:
-  or a
-  sbc hl,de
-  add hl,de
-  ret z
-  push de
-  call pNextRow
-  jr z,bcStale
-  pop de
-  jr pCheckAt
-
-FileEnd:
+xpStrAt:
+  ld hl,(XpInput)
+  ld a,(XpLeft)  ; the bytes left
+  ld b,a
+  call xpAtom    ; STR$(V%)?
+  cp 6           ; declined?
+  jp nz,xpAtRes  ; no: its status
+  ld a,$C4       ; STR$ as a function
+  jp xpSfunc
 

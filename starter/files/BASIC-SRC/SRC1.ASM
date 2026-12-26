@@ -1,117 +1,545 @@
-; Reading a line number: the one at the
-; head of each source line, and the
-; target of GOTO, GOSUB and the like.
-; Statements are left to the scan.
+MATNC1:   DB    OMOV,VB,VX
+          DB    OSUB,VB,KONE
+          DB    $FF
+MATNIN:   DB    OMOV,VB,KONE
+          DB    ODIV,VB,VX
+          DB    OMOV,VX,VB
+          DB    $FF
+MATNC2:   DB    OMOV,VB,VX
+          DB    OSUB,VB,KTAN15
+          DB    $FF
+MATNRD:   DB    OMOV,VA,VX
+          DB    OMUL,VA,KSQRT3
+          DB    OSUB,VA,KONE
+          DB    OMOV,VB,VX
+          DB    OADD,VB,KSQRT3
+          DB    ODIV,VA,VB
+          DB    OMOV,VX,VA
+          DB    $FF
+MATNZ:    DB    OMOV,VZ,VX
+          DB    OMUL,VZ,VX
+          DB    $FF
+MATNX:    DB    OMUL,VR,VX
+          DB    $FF
+MATNP6:   DB    OADD,VR,KPI6
+          DB    $FF
+MATNP2:   DB    OMOV,VB,KPI2
+          DB    OSUB,VB,VR
+          DB    OMOV,VR,VB
+          DB    $FF
 
-; Read the line number in the
-; zero-ended text at HL, at most 255
-; bytes, which may already be crunched.
-; Spaces and tabs before it and among
-; its digits are skipped, as the
-; reference's CHRGET does. Return carry
-; clear with DE the number, 0 to 63999,
-; and HL at the next byte after spaces:
-; A=1 when text follows, A=0 when none
-; does. Blank text returns A=2, carry
-; clear. No digit, or a number above
-; 63999, returns A=2 with carry set,
-; and DE and HL undefined. The text is
-; not changed. AF, BC, DE and HL change.
+; Flip VR's sign when MSIGN is 80h, and
+; leave it when MSIGN is 0. A zero VR
+; stays positive.
 
-edLine:
-  ld de,0        ; the number so far
-  ld c,0         ; no digit yet
+MFSIGNR:
+  ld a,VR        ; the result
+  call MFTST
+  or a           ; zero?
+  ret z          ; stays positive
+  ld a,(MSIGN)
+  ld hl,MVBASE+4*VR+3
+  xor (hl)       ; flip the sign bit
+  ld (hl),a
+  ret
 
-edlead:
-  ld a,(hl)
-  cp 32          ; a leading space
-  jr z,edSkip
-  cp 9           ; or tab
-  jr nz,edFirst
+; SIN, COS and TAN: k = INT(x*2/pi+1/2)
+; and r = x - k*pi/2, with pi/2 in three
+; parts. The first two products are
+; exact for |k| below 4096, about 6,400
+; in x, the range the 4 ULP accuracy
+; rests on. Beyond it r can stay large,
+; so it is reduced again, up to eight
+; passes in all, to keep the series in
+; range. k mod 4 picks the series and
+; its sign: cos x is sin(x+pi/2).
 
-edSkip:
-  inc hl
-  jr edlead
+FSIN:
+  call MTRED     ; VC = r, A = q
+  jr MTSIN
 
-edFirst:
-  or a           ; blank text?
-  jr z,edEmpty
+FCOS:
+  call MTRED     ; VC = r, A = q
+  inc a          ; a quarter turn on
 
-edNum:
-  ld a,(hl)
-  cp 32          ; a space among the
-  jr z,ednSpace  ; digits
-  cp 9           ; or a tab
-  jr z,ednSpace
-  sub '0'
-  cp 10          ; not a digit: the
-  jr nc,edEnd    ; number ends
-  ld b,a         ; the digit's value
-  ld c,1         ; a digit was seen
-  push hl
-  ld h,d
-  ld l,e         ; the number so far
-  add hl,hl      ; times two
-  jr c,edOver
-  add hl,hl      ; times four
-  jr c,edOver
-  add hl,de      ; times five
-  jr c,edOver
-  add hl,hl      ; times ten
-  jr c,edOver
-  ld e,b
-  ld d,0
-  add hl,de      ; plus the digit
-  jr c,edOver
-  ld a,h
-  cp $FA         ; 64000 is FA00h, so
-  jr nc,edOver   ; at most 63999
-  ex de,hl       ; DE = the number
-  pop hl
+; Quadrant q: sin r, cos r, -sin r and
+; -cos r. Bit 0 picks the series and
+; bit 1 the sign. A fifth quadrant from
+; COS's step is the first again.
 
-ednSpace:
-  inc hl         ; the next byte
-  jr edNum
+MTSIN:
+  push af        ; the quadrant
+  rra            ; odd: the cosine
+  call c,MTCOS
+  pop af
+  push af
+  rra            ; even: the sine
+  call nc,MTSINR
+  pop af         ; the quadrant
+  and 2          ; the second half?
+  ret z
+  ld a,$80       ; negate it
+  ld (MSIGN),a
+  jp MFSIGNR
 
-edEnd:
-  ld a,c
-  or a           ; no digit at all?
-  jr z,edBad
-
-; edNum has already passed every space
-; and tab, so the test here never finds
+; TAN is sin r / cos r in an even
+; quadrant and -cos r / sin r in an odd
 ; one.
 
-edBody:
-  ld a,(hl)
-  cp 32          ; a space
-  jr z,edbInc
-  or a           ; nothing follows?
-  ret z          ; A=0, carry clear
-  jp retNz1      ; A 1, NZ, NC
+FTAN:
+  call MTRED     ; VC = r, A = q
+  push af        ; the quadrant
+  call MTSINR    ; VR = sin r
+  ld hl,MTSAVE   ; keep sin r
+  call MFRUN     ; VY = sin r
+  call MTCOS     ; VR = cos r
+  pop af         ; the quadrant
+  rra            ; even?
+  ld hl,MTTANE   ; sin r / cos r
+  jp nc,MFRUN
+  ld hl,MTTANO   ; cos r / sin r
+  call MFRUN
+  ld a,$80       ; negate it
+  ld (MSIGN),a
+  jp MFSIGNR
 
-edbInc:
+; Reduce VX: VC = r and A = k mod 4,
+; the quadrants of every pass added.
+; VX is the last pass's input. MFLAG1
+; counts the passes.
+
+MTRED:
+  xor a          ; quadrants so far
+  ld (MQSUM),a
+  ld a,8         ; at most 8 passes
+  ld (MFLAG1),a
+
+MTRLOOP:
+  ld hl,MTREDS   ; VC = r, VS = k mod 4
+  call MFRUN
+  ld hl,MVBASE+4*VS
+  ld de,MN       ; quadrant word
+  call F32I16    ; MN = k mod 4
+  ld a,(MN)
+  ld hl,MQSUM
+  add a,(hl)     ; quadrants add up
+  ld (hl),a
+
+; Past the exact range the residual can
+; still be large: reduce it again, so
+; the series always sees a small r and
+; results stay bounded.
+
+  ld hl,MTRCK1   ; VB = r
+  call MFRUN
+  ld hl,MVBASE+4*VB+3
+  res 7,(hl)     ; |r|
+  ld hl,MTRCK2   ; |r| - 0.786
+  call MFRUN
+  ld a,VB        ; above pi/4?
+  call MFTST
+  dec a
+  jr nz,MTRDONE
+  ld hl,MFLAG1
+  dec (hl)       ; passes left?
+  jr z,MTRDONE
+  ld hl,MTRAGN   ; x = r
+  call MFRUN
+  jr MTRLOOP
+
+MTRDONE:
+  ld a,(MQSUM)
+  and 3          ; 0 to 3
+  ret
+
+; VR = sin r = r * P(r^2) with r in VC.
+; MTCOS gives VR = cos r = Q(r^2).
+
+MTSINR:
+  ld hl,MTZ      ; r^2
+  call MFRUN     ; VZ = r^2
+  ld a,VZ
+  ld hl,MFSINT   ; sine series
+  call MFPOLY
+  ld hl,MTR      ; times r
+  jp MFRUN       ; VR = VR * r
+
+MTCOS:
+  ld hl,MTZ      ; r^2
+  call MFRUN     ; VZ = r^2
+  ld a,VZ
+  ld hl,MFCOST   ; cosine series
+  jp MFPOLY
+
+; VS = k - INT(k/4)*4, 0 to 3 even for
+; a negative k.
+
+MTREDS:   DB    OMOV,VA,VX
+          DB    OMUL,VA,KTWOOPI
+          DB    OADD,VA,KHALF
+          DB    OFLR,VA,0
+          DB    OMOV,VC,VX
+          DB    OMOV,VB,VA
+          DB    OMUL,VB,KP1
+          DB    OSUB,VC,VB
+          DB    OMOV,VB,VA
+          DB    OMUL,VB,KP2
+          DB    OSUB,VC,VB
+          DB    OMOV,VB,VA
+          DB    OMUL,VB,KP3
+          DB    OSUB,VC,VB
+          DB    OMOV,VB,VA
+          DB    OMUL,VB,KQUART
+          DB    OFLR,VB,0
+          DB    OMUL,VB,KFOUR
+          DB    OMOV,VS,VA
+          DB    OSUB,VS,VB
+          DB    $FF
+MTRCK1:   DB    OMOV,VB,VC
+          DB    $FF
+MTRCK2:   DB    OSUB,VB,KPI4M
+          DB    $FF
+MTRAGN:   DB    OMOV,VX,VC
+          DB    $FF
+MTZ:      DB    OMOV,VZ,VC
+          DB    OMUL,VZ,VC
+          DB    $FF
+MTR:      DB    OMUL,VR,VC
+          DB    $FF
+MTSAVE:   DB    OMOV,VY,VR
+          DB    $FF
+MTTANE:   DB    OMOV,VB,VY
+          DB    ODIV,VB,VR
+          DB    OMOV,VR,VB
+          DB    $FF
+MTTANO:   DB    ODIV,VR,VY
+          DB    $FF
+
+; x^y. A whole y up to 64 in size
+; multiplies by repeated squaring, on
+; 1/x for a negative y, so 0^0 is 1
+; and 0^-1 is DIVISION BY ZERO from the
+; divide. Otherwise it is
+; EXP(y*LOG(|x|)), negated for a
+; negative x and an odd whole y. A
+; negative x with a fractional y is
+; ILLEGAL QUANTITY. On that path 0^y is
+; 0, or DIVISION BY ZERO for y below 0.
+
+FPOW:
+  xor a          ; positive so far
+  ld (MSIGN),a
+  ld hl,MPWINT   ; whole y?
+  call MFRUN     ; VB = INT(y) - y
+  ld a,VB
+  call MFTST
+  or a           ; whole?
+  jp nz,MPWFR
+
+; Powers of two stay exact under
+; squaring. Avoid LOG and EXP even
+; for large integral powers. A zero
+; base follows the same path, with
+; DIVISION BY ZERO for negative y.
+
+  ld hl,(MVBASE)
+  ld a,(MVBASE+2)
+  and $7F        ; omit exponent bit
+  or h
+  or l
+  jr z,MPWWHOLE
+  ld hl,MPWBIG   ; VB = y
+  call MFRUN
+  ld hl,MVBASE+4*VB+3
+  res 7,(hl)     ; |y|
+  ld hl,MPWBG2   ; |y| - 64
+  call MFRUN
+  ld a,VB        ; above 64?
+  call MFTST
+  dec a
+  jp z,MPWLRG
+
+MPWWHOLE:
+  ld a,VY        ; the exponent
+  call MFTST
+  inc a          ; negative?
+  jr nz,MPWPOS
+  ld hl,MPWREC   ; reciprocal
+  call MFRUN     ; x = 1/x
+  ld hl,MVBASE+4*VY+3
+  res 7,(hl)     ; |y|
+
+MPWPOS:
+  ld hl,MPWONE
+  call MFRUN     ; VR = 1
+
+; Square and multiply on y as f32: each
+; pass halves it, exactly, and tests the
+; bit it drops, so any whole y works.
+; The last bit skips the squaring, which
+; could overflow for nothing.
+
+MPWLOOP:
+  ld a,VY        ; bits left
+  call MFTST
+  or a           ; none?
+  ret z
+  ld hl,MPWBIT   ; VB = the low bit
+  call MFRUN     ; and y halved
+  ld a,VB        ; 0 or -1
+  call MFTST
+  or a           ; odd?
+  ld hl,MPWMUL   ; times x
+  call nz,MFRUN  ; VR = VR * x
+  ld a,VY        ; bits left
+  call MFTST
+  or a
+  ret z          ; done
+  ld hl,MPWSQ    ; square x
+  call MFRUN     ; x = x * x
+  jr MPWLOOP
+
+; A whole y above 64: EXP(y*LOG(|x|)),
+; as repeated squaring would lose
+; accuracy. A negative x with
+; an odd y gives a negative result.
+
+MPWLRG:
+  ld a,VX        ; the base
+  call MFTST
+  inc a          ; x negative?
+  jr nz,MPWLOG
+  ld hl,MPWODD   ; parity of y
+  call MFRUN     ; VB = INT(y/2)*2 - y
+  ld a,VB        ; 0 when even
+  call MFTST
+  or a           ; even?
+  jr z,MPWABS
+  ld a,$80       ; odd: negate it
+  ld (MSIGN),a
+
+MPWABS:
+  ld hl,MVBASE+3
+  res 7,(hl)     ; |x|
+  jr MPWLOG      ; on to LOG
+
+MPWFR:
+  ld a,VX        ; the base
+  call MFTST
+  inc a          ; x negative?
+  jp z,MFIQ
+
+MPWLOG:
+  ld a,VX        ; the base
+  call MFTST
+  or a           ; x zero?
+  jr nz,MPWGO
+  ld a,VY        ; the exponent
+  call MFTST
+  inc a          ; y negative?
+  jp z,MFDIV0    ; 0^negative
+  jp MFZERO      ; 0^y is 0
+
+MPWGO:
+  ld a,(MSIGN)   ; the sign
+  push af
+  call FLOG      ; VR = log x
+  ld hl,MPWEXP   ; y * log x
+  call MFRUN     ; VX = y * log x
+  call mfExp     ; e^that
+  pop af
+  ld (MSIGN),a
+  jp MFSIGNR     ; apply it
+
+MPWINT:   DB    OMOV,VB,VY
+          DB    OFLR,VB,0
+          DB    OSUB,VB,VY
+          DB    $FF
+MPWBIG:   DB    OMOV,VB,VY
+          DB    $FF
+MPWBG2:   DB    OSUB,VB,K64
+          DB    $FF
+MPWODD:   DB    OMOV,VB,VY
+          DB    OMUL,VB,KHALF
+          DB    OFLR,VB,0
+          DB    OMUL,VB,KTWO
+          DB    OSUB,VB,VY
+          DB    $FF
+
+; VA = INT(y/2), VB = VA*2 - y, which is
+; -1 when y is odd, then y = VA.
+
+MPWBIT:   DB    OMOV,VA,VY
+          DB    OMUL,VA,KHALF
+          DB    OFLR,VA,0
+          DB    OMOV,VB,VA
+          DB    OMUL,VB,KTWO
+          DB    OSUB,VB,VY
+          DB    OMOV,VY,VA
+          DB    $FF
+MPWREC:   DB    OMOV,VB,KONE
+          DB    ODIV,VB,VX
+          DB    OMOV,VX,VB
+          DB    $FF
+MPWONE:   DB    OMOV,VR,KONE
+          DB    $FF
+MPWMUL:   DB    OMUL,VR,VX
+          DB    $FF
+MPWSQ:    DB    OMUL,VX,VX
+          DB    $FF
+MPWEXP:   DB    OMUL,VR,VY
+          DB    OMOV,VX,VR
+          DB    $FF
+
+; VR = 0, the profile's one zero, with
+; a clear sign.
+
+MFZERO:
+  ld hl,MVBASE+4*VR
+  xor a
+  ld (hl),a      ; byte 0
   inc hl
-  jr edBody
-
-; A number above 63999: drop the
-; cursor edNum saved, then refuse it as
-; edBad does, A=2 with carry set.
-
-edOver:
-  pop hl         ; the saved cursor
-
-edBad:
-  ld a,2         ; not a line number
-  scf
+  ld (hl),a      ; byte 1
+  inc hl
+  ld (hl),a      ; byte 2
+  inc hl
+  ld (hl),a      ; byte 3
   ret
 
-; Blank text: return A=2 with carry
-; clear, DE zero and HL at the zero
-; byte. It names no line.
+MFIQ      EQU   QHOOK
+MFOVF     EQU   OHOOK
+MFDIV0    EQU   DHOOK
+MFTAB:    DW    FSQR,MFIQ,FLOG,mfExp
+          DW    FCOS,FSIN,FTAN,FATN
+MFEXPT:   DB    8
+          DB    $01,$0D,$50,$39
+          DB    $61,$0B,$B6,$3A
+          DB    $89,$88,$08,$3C
+          DB    $AB,$AA,$2A,$3D
+          DB    $AB,$AA,$2A,$3E
+          DB    $00,$00,$00,$3F
+          DB    $00,$00,$80,$3F
+          DB    $00,$00,$80,$3F
 
-edEmpty:
-  ld a,2         ; blank
-  or a           ; carry clear
-  ret
+; LOG, in s^2: 2/11 down to 2/3, then
+; 2.
+
+MFLOGT:   DB    6
+          DB    $8C,$2E,$3A,$3E
+          DB    $39,$8E,$63,$3E
+          DB    $25,$49,$92,$3E
+          DB    $CD,$CC,$CC,$3E
+          DB    $AB,$AA,$2A,$3F
+          DB    $00,$00,$00,$40
+
+; ATN, in x^2: 1/13, -1/11 and so on
+; down to 1.
+
+MFATNT:   DB    7
+          DB    $D9,$89,$9D,$3D
+          DB    $8C,$2E,$BA,$BD
+          DB    $39,$8E,$E3,$3D
+          DB    $25,$49,$12,$BE
+          DB    $CD,$CC,$4C,$3E
+          DB    $AB,$AA,$AA,$BE
+          DB    $00,$00,$80,$3F
+
+; SIN, in r^2, from 1/9! down to 1,
+; and COS from -1/10! down to 1.
+
+MFSINT:   DB    5
+          DB    $1D,$EF,$38,$36
+          DB    $01,$0D,$50,$B9
+          DB    $89,$88,$08,$3C
+          DB    $AB,$AA,$2A,$BE
+          DB    $00,$00,$80,$3F
+MFCOST:   DB    6
+          DB    $7E,$F2,$93,$B4
+          DB    $01,$0D,$D0,$37
+          DB    $61,$0B,$B6,$BA
+          DB    $AB,$AA,$2A,$3D
+          DB    $00,$00,$00,$BF
+          DB    $00,$00,$80,$3F
+
+; The cells: eight work values, then
+; the constants in cell-number order,
+; KONE to K64. KLN2HI, KP1 and KP2
+; have short mantissas, so a product
+; with a small whole number is exact.
+
+MVBASE:   DS    32
+          DB    $00,$00,$80,$3F
+          DB    $00,$00,$00,$3F
+          DB    $00,$00,$00,$40
+          DB    $3B,$AA,$B8,$3F
+          DB    $00,$80,$31,$3F
+          DB    $83,$80,$5E,$B9
+          DB    $F3,$04,$B5,$3F
+          DB    $A3,$30,$89,$3E
+          DB    $D7,$B3,$DD,$3F
+          DB    $92,$0A,$06,$3F
+          DB    $DB,$0F,$C9,$3F
+          DB    $83,$F9,$22,$3F
+          DB    $00,$00,$80,$3E
+          DB    $00,$00,$80,$40
+          DB    $17,$72,$B1,$42
+          DB    $AA,$F1,$CF,$C2
+          DB    $00,$00,$C9,$3F
+          DB    $00,$B0,$FD,$39
+          DB    $2E,$BD,$3B,$B3
+          DB    $4C,$37,$49,$3F
+          DB    $00,$00,$80,$42
+
+ImageEnd:
+Work      EQU   ImageEnd
+BzStack   EQU   Work+137
+BzStkTop  EQU   BzStack+2232
+FileFCB   EQU   BzStkTop
+Record    EQU   FileFCB+36
+TextBase  EQU   Record+128
+
+; Scratch is written before use. INPUT
+; targets may evaluate maths functions,
+; so their storage stays separate.
+
+InPrm     EQU   Work+0
+InList    EQU   Work+2
+Incur     EQU   Work+4
+INPROMP   EQU   Work+6
+INRET     EQU   Work+8
+INEXIT    EQU   Work+10
+INSP      EQU   Work+12
+INPTR     EQU   Work+14
+INTEXT    EQU   Work+16
+INDEST    EQU   Work+18
+INPLEN    EQU   Work+20
+INLEFT    EQU   Work+21
+INLEN     EQU   Work+22
+INKIND    EQU   Work+23
+INTAKEN   EQU   Work+24
+INKEY     EQU   Work+25
+INRPEND   EQU   Work+26
+INBUF     EQU   Work+27
+MQ        EQU   Work+109
+MROOT     EQU   Work+115
+MREM      EQU   Work+118
+MT        EQU   Work+122
+MSQEX     EQU   Work+126
+MN        EQU   Work+128
+MFDST     EQU   Work+130
+MFPX      EQU   Work+132
+MSIGN     EQU   Work+133
+MFLAG1    EQU   Work+134
+MFLAG2    EQU   Work+135
+MQSUM     EQU   Work+136
+
+FnFloor   EQU   BzStack+FNROOM
+
+; Cold start code occupies Work and
+; the bottom of the unused stack.
+
+%include "BOOT.ASM"
+  DS $5000-$
+%include "COMPILE.ASM"
+FileEnd:
 

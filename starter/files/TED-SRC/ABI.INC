@@ -111,19 +111,17 @@ TNPUTAT   EQU   7
 
 TNRTC     EQU   8
 
-; B = drive 0-3, E = container index:
+; B = drive 0-2, E = container index:
 ; the volume mounted there,
 ; the drive reset in the BDOS.
 ; TNEBAD for an index past the table,
-; a drive past D:,
+; a drive past C:,
 ; a volume on another drive,
 ; a slot too small. Stack 24
 
 TNMOUNT   EQU   9
 
-; B = drive 1-3: unmounted,
-; the drive reset.
-; TNEBAD for A: or past D:. Stack 24
+; Selector 10 is retired.
 
 TNUNMNT   EQU   10
 

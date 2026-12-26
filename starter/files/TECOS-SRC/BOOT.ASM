@@ -154,7 +154,7 @@ WBOOTR:
 ; BENTRY at S=(STUBAD). Run on the fixed
 ; boot stack, outside inspected memory.
 ; W=(0006h) is checked below.
-; On match copy 32 DRVTAB bytes to
+; On match copy 24 DRVTAB bytes to
 ; RSLBUF. Otherwise clear only RSLBUF+6,
 ; the no-selection sentinel. Recognition
 ; does not validate retained
@@ -211,7 +211,7 @@ RSLCAP:
 RSLYES:
   ld hl,DRVTAB
   ld de,RSLBUF
-  ld bc,32
+  ld bc,MAXDRV*DRVESZ
   ldir
   ret
 
@@ -509,7 +509,7 @@ SHOWVOL:
 
   ld hl,RLBL
   ld de,RLBL+1
-  ld bc,4*11-1
+  ld bc,MAXDRV*11-1
   ld (hl),SPACE
   ldir
   ld c,0
