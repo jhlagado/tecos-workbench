@@ -1,0 +1,32 @@
+; Generated from format/format.json. Do not edit.
+FMTMAJ  EQU     1
+HDRSZ   EQU     512
+DSCSZ   EQU     32
+MAXVOL  EQU     127
+MAXVOL0 EQU     8
+DSCBLK0 EQU     15
+HMAJOR  EQU     8
+HMINOR  EQU     9
+HDRIVES EQU     22
+HTSUM   EQU     23
+HHDRSZ  EQU     10
+HDSCSZ  EQU     12
+HCOUNT  EQU     14
+HBLOCKS EQU     16
+HCKSUM  EQU     20
+HDESC   EQU     32
+DVOLID  EQU     0
+DSTART  EQU     4
+DLEN    EQU     8
+DGEOM   EQU     12
+DFLAGS  EQU     13
+DMOUNT  EQU     14
+DLABEL  EQU     16
+DFREAD  EQU     1
+DUNMNT  EQU     255
+ALIGNB  EQU     8
+SYS8M   EQU     4
+GEO2M   EQU     3
+GEOLEN  EQU     4096
+ALVSIZ  EQU     64
+
