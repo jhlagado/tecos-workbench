@@ -1,9 +1,9 @@
-; TED source, Tecos starter 99
+; TED source, Tecos starter 100
 ; Unchanged, it builds A:'s TED.COM.
-; SHA-256 of the program's 13364
+; SHA-256 of the program's 13833
 ; bytes, without the padding after
 ; them in the card file:
-; 625c34414831af50c914ce9c702704ab
-; b51117705289354c8fc206f44565ec66
+; 0f1335ca5225f1625c720c2d859c2ec3
+; ce132fc974baf3976732c7d9303b848a
 A:TAS TED TED.COM
 

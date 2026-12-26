@@ -1,7 +1,7 @@
 {
   "schema": "tecos-file-recipe-v1",
   "id": "starter",
-  "revision": "99",
+  "revision": "100",
   "name": "Tecos starter",
   "instruction": "Run LIVE HELLO from A:SYSTEM and watch the LCD. Rebuild older TBG files from source with TAS. LIVE GREET creates a project called GREET. In a new project, add lines at the end, each starting with a new label, such as TAIL: NOP. LIVE refuses other new lines with Edit not supported. If a program uses $ as an address, as in JP $, don't insert lines above it in LIVE: the saved program would use the wrong address with no error. Change the source with TED and rebuild it with TAS. F1 in LIVE opens its help. A: holds SYSTEM, the volume for the first chapters. CD ? lists the volumes; CD NAME puts one on the drive you are on and CD A:NAME on A: (CD A:ASM or CD A:BASIC), and CD A:SYSTEM brings this one back. Every A: volume has the shell, SHELL.COM, which STARTUP.CMD starts and EXIT leaves, TAS, TED, CMDR, LIVE, MON3.SVC, VDP.SVC and GLCD.SVC. The 20 x 4 LCD is the console until STARTUP.CMD loads a display: VDP.SVC where there is a VDP, else GLCD.SVC where there is a GLCD; CON LCD, CON GLCD and CON VDP change it. B: (WORK) is your work disk: type B:, copy an example and its includes there (COPY A:SAMPLE.ASM B:, then COPY A:DIGTONE.INC B:) and build and run it there; programs come from A:. C: and D: are spare drives: CD C:NAME or CD D:NAME puts a volume on one. The CMDR, TED and TAS volumes hold the source of those three programs. Type CD C:CMDR, then C:, to go to one. A:TED TC.ASM edits a file, BUILD makes CMDR.COM on that volume, with its debug record TC.TBG, and CMDR runs it. A build takes one and a half to two and a quarter minutes. Start the editor there as A:TED: a TED built on the volume and started by its name can't build there, and F9 ends with build did not finish. The copy on A: stays as it was. A power cycle takes the volume off C:, with its files kept. A card saved earlier has no CMDR, TED or TAS volume: a new starter card has them. At A:SYSTEM>, TAS SAMPLE then SAMPLE builds and runs a first program, and TED SAMPLE.ASM reads it. On ASM, TAS DEMO then DEMO shows the hardware (TED DEMO.ASM to read it), and TAS LIFE then LIFE runs Life in assembly. MON3.SVC loads the MON-3 service, and a .MN3 program then runs from any drive by its name. TAS SNAKE9 SNAKE9.MN3 then SNAKE9 plays Snake9 on the 8x8 matrix, and TAS HELLO3 HELLO3.MN3 then HELLO3 shows the LCD and digits. On BASIC, BASE TIMES opens the editor. Ctrl-R runs the listing. Ctrl-B saves and builds it and returns to the editor at any source error. Ctrl-Q quits. BASEC TIMES then TIMES builds and runs it from the shell. BASE CAVERNS opens the adventure. Press Ctrl-R to play. Keep BASE.COM on the same drive while BASE is running. BASEC CAVERNS then CAVERNS builds and plays the adventure (TYPE CAVERNS.TXT for instructions), and BASEC BOUNCE then BOUNCE a game on the VDP (tap W/A/S/D or the arrow keys, Q to quit; where VDP.SVC is not loaded, type VDP.SVC first). Pending block writes get priority at OS calls and key waits. Acknowledged data stays in RAM for retry if its card write fails. Follow the program’s normal Save workflow and resolve write errors; browser saving is separate. Power off (Power cycle on the page) gives the card's own drives again.",
   "profile": "tecos",
@@ -146,8 +146,8 @@
           "name": "TED.COM",
           "url": "files/TED.COM",
           "drive": "SYSTEM",
-          "bytes": 13364,
-          "sha256": "625c34414831af50c914ce9c702704abb51117705289354c8fc206f44565ec66"
+          "bytes": 13833,
+          "sha256": "0f1335ca5225f1625c720c2d859c2ec3ce132fc974baf3976732c7d9303b848a"
         }
       ]
     },
@@ -496,8 +496,8 @@
           "name": "TED.COM",
           "url": "files/TED.COM",
           "drive": "ASM",
-          "bytes": 13364,
-          "sha256": "625c34414831af50c914ce9c702704abb51117705289354c8fc206f44565ec66"
+          "bytes": 13833,
+          "sha256": "0f1335ca5225f1625c720c2d859c2ec3ce132fc974baf3976732c7d9303b848a"
         }
       ]
     },
@@ -902,8 +902,8 @@
           "name": "TED.COM",
           "url": "files/TED.COM",
           "drive": "BASIC",
-          "bytes": 13364,
-          "sha256": "625c34414831af50c914ce9c702704abb51117705289354c8fc206f44565ec66"
+          "bytes": 13833,
+          "sha256": "0f1335ca5225f1625c720c2d859c2ec3ce132fc974baf3976732c7d9303b848a"
         }
       ]
     },
@@ -1490,8 +1490,8 @@
           "name": "BUILD.CMD",
           "url": "files/CMDR/BUILD.CMD",
           "drive": "CMDR",
-          "bytes": 260,
-          "sha256": "23d0e79f3de24e735e8876d19ed1b03ab1292a773030686bcf81552f90256d40"
+          "bytes": 261,
+          "sha256": "e4007ffdac42030f688f9f67a7fe30be687d7231f9b384518df6d1f0443f6101"
         }
       ]
     },
@@ -1560,8 +1560,8 @@
           "name": "DATA.ASM",
           "url": "files/TED/DATA.ASM",
           "drive": "TED",
-          "bytes": 4910,
-          "sha256": "626b80fc4aca4f619815bb113bea76e575fd62f108147f5bb407abfe738375f0"
+          "bytes": 5280,
+          "sha256": "2e705037dba1ec9823ba178bd01108ebe6081e84020228f490752e7f0b883aa4"
         }
       ]
     },
@@ -1616,8 +1616,8 @@
           "name": "MAIN.ASM",
           "url": "files/TED/MAIN.ASM",
           "drive": "TED",
-          "bytes": 7615,
-          "sha256": "1594889d23b28fcfa28d038e680dbf16aaa5ba44df76ff74e8c1912794d162f4"
+          "bytes": 8636,
+          "sha256": "26897f3ec61fa539feba600f0edf731881f04ab9b88e5394a1a4dbbe077d067b"
         }
       ]
     },
@@ -1686,8 +1686,8 @@
           "name": "PRJFILES.ASM",
           "url": "files/TED/PRJFILES.ASM",
           "drive": "TED",
-          "bytes": 13813,
-          "sha256": "87a97130b73bd044dc87fea1dabf84e21680652a026797089f519f512fc88f99"
+          "bytes": 13838,
+          "sha256": "069293803ff6b02f455e370a7d548d05fe816f6c186fa6118d756bfa509921ba"
         }
       ]
     },
@@ -1784,8 +1784,8 @@
           "name": "SCREEN.ASM",
           "url": "files/TED/SCREEN.ASM",
           "drive": "TED",
-          "bytes": 17942,
-          "sha256": "792d9fe38c75db7ded9c9cd258e62d3dc1ea43d56a754e77ab1ef25152c21e76"
+          "bytes": 18718,
+          "sha256": "4c0493203994327831f18dd9278dbf05c281431087834231c2e230d511b3bfef"
         }
       ]
     },
@@ -1798,8 +1798,8 @@
           "name": "SEARCH.ASM",
           "url": "files/TED/SEARCH.ASM",
           "drive": "TED",
-          "bytes": 7346,
-          "sha256": "9a0fdaf30ceafa3361905f520b6125e60cf70b879be95ede3761822476dc3dbe"
+          "bytes": 7400,
+          "sha256": "cfce15517f4670d529dd7220ba9eaeaf8db66e9f19cadba63a493336715bb8f8"
         }
       ]
     },
@@ -1812,8 +1812,8 @@
           "name": "SEL.ASM",
           "url": "files/TED/SEL.ASM",
           "drive": "TED",
-          "bytes": 8844,
-          "sha256": "037b78b87a52dc02637f1a2d9b437ffbe3414cc575ba789c02f7e93ddf69e47c"
+          "bytes": 8843,
+          "sha256": "9b419e910fe2e627c67712d3e64c2e4b47a99871e6d9b6be26762d8f417d6f13"
         }
       ]
     },
@@ -1840,8 +1840,8 @@
           "name": "START.ASM",
           "url": "files/TED/START.ASM",
           "drive": "TED",
-          "bytes": 17100,
-          "sha256": "f06f872f3ebd7051610e79f1be8527435a1aa72f7939cab9d0f7fa715fd2e4ea"
+          "bytes": 17102,
+          "sha256": "1ee7ecfea37605cf27a206c208daec0cfd114316ad06e6007cecaf4e474112b9"
         }
       ]
     },
@@ -1924,8 +1924,8 @@
           "name": "BUILD.CMD",
           "url": "files/TED/BUILD.CMD",
           "drive": "TED",
-          "bytes": 258,
-          "sha256": "f96fc520701b24759b589814e72fa935150bacff87dc79ef18782325bb74dbdd"
+          "bytes": 259,
+          "sha256": "46383a28267f66be5571146b846458e9f8ef44f5d58d738014751c1d2789bb8b"
         }
       ]
     },
@@ -2288,8 +2288,8 @@
           "name": "BUILD.CMD",
           "url": "files/TAS/BUILD.CMD",
           "drive": "TAS",
-          "bytes": 258,
-          "sha256": "332caee4ab967f89d4624561ea8be066e192b1f4d21cfc4506f7878a065c5a6d"
+          "bytes": 259,
+          "sha256": "ffaa573e90ad62d277be9b960d7357a0eac54f3820d3e805f92dbb653fce7dad"
         }
       ]
     }
