@@ -78,18 +78,18 @@ See [Workbench with LIVE](docs/live-starters.md) for help and export.
 The starter card has seven volumes. Use `CD ?` to list them. SYSTEM
 starts on A: and WORK on B:, and `CD A:ASM` or `CD A:BASIC` puts another
 on A:. `CD A:SYSTEM` returns to SYSTEM. SYSTEM, ASM and BASIC each have
-the same core: the shell, both display drivers, TAS, TED, TC, LIVE,
+the same core: the shell, both display drivers, TAS, TED, CMDR, LIVE,
 LIVEX and `MON3.SVC`. WORK starts empty. The card holds sources,
 not programs built from them: each example is built on the card.
 
 CMDR, TED and TAS hold the source of those three programs. `CD C:CMDR`
-then `C:` goes to one, `A:TED TC.ASM` edits a file, and `BUILD` makes
-`CMDR.COM` and its debug record, `TC.TBG`, beside its source in one and a
+then `C:` goes to one, `A:TED CMDR.ASM` edits a file, and `BUILD` makes
+`CMDR.COM` and its debug record, `CMDR.TBG`, beside its source in one and a
 half to two and a quarter minutes. `CMDR` then runs that copy. A:'s programs
 stay as they were. Start the editor there as `A:TED`: a TED built on the
 volume and started by its name can't build there, and F9 ends with `build did
-not finish`. A card saved earlier has no CMDR, TED or TAS volume. A new
-starter card has them.
+not finish`. Saved cards keep their own sources. Create a new starter card to
+get the current files without overwriting your edits.
 
 On SYSTEM and on ASM, `TAS SAMPLE` and `SAMPLE` build and run a first
 program. After `CD A:ASM`, `TAS DEMO` then `DEMO` build and run the
