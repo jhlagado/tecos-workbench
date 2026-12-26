@@ -104,7 +104,7 @@ is in Tecos, under
 [services/mon3](https://github.com/jhlagado/tecos/tree/main/services/mon3).
 
 After `CD A:BASIC`, `BASE TIMES` opens the first BASIC program in the
-editor. Ctrl-R runs it, and Ctrl-B saves and compiles it and returns to
+editor. F5 runs it, and F9 saves and compiles it and returns to
 the editor. From the shell, `BASEC TIMES` and `TIMES` build and run it,
 and `BASEC BOUNCE` and `BOUNCE` build a sprite game on the VDP: tap W, A,
 S and D or the arrow keys to steer, Q to quit.
