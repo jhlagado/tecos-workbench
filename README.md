@@ -202,9 +202,9 @@ the runtime, esbuild and Playwright from `tec-os/node_modules`, which
 `npm run tecos` installs.
 
 The build needs the pinned Tecos submodule and the inputs recorded in
-`tec-os/test/inputs.json`. These include the LIVE files from
-tecos-live at `40c389f`. Supply local inputs in `tec-os/.inputs/`
-if the repositories are unavailable.
+`tec-os/test/inputs.json`. The card's programs, LIVE among them, are built
+from their sources in Tecos. Supply local inputs in `tec-os/.inputs/`
+if a repository is unavailable.
 
 ```
 git clone --recurse-submodules https://github.com/jhlagado/tecos-workbench.git
@@ -222,9 +222,8 @@ Tecos's README describes, and Tecos checks the runner against its pins.
 
 - `npm run tecos` builds Tecos's ROM and media in the submodule and stops, naming the cause, if the submodule has changes or what
   it made differs from `pins.json`. That includes the ROM, the card's files and the starter recipe, which is pinned in full by its
-  canonical digest. It runs Tecos's `npm run inputs` first, which takes the inputs Tecos's `test/inputs.json` pins, among them
-  the trial modules from tecos-live and the TBG4 `TAS.COM` from TAS, `TED.COM` from TED, `BASE.COM`, `BASEC.COM` and `BASEC.RTL` from BASEC, `BOUNCE.BAS` from Baza and MON-3's ROM and sources,
-  each from its variable there (`TAS_COM`, `BASEC_COM` and the rest) when set, else `tec-os/.inputs/`, else a pinned sibling checkout
+  canonical digest. It runs Tecos's `npm run inputs` first, which takes the inputs Tecos's `test/inputs.json` pins,
+  each from its variable there when set, else `tec-os/.inputs/`, else a pinned sibling checkout
   beside `tec-os/`, as Tecos's README says, else fetches it, and refuses any that differs from its pin. To supply the files
   without fetching them, put them in `tec-os/.inputs/` or name them in those variables.
 - `npm run build` builds the application into `app/dist/`. It stops, naming

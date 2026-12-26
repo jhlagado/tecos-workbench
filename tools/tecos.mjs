@@ -4,20 +4,13 @@
 // the page loads.
 // npm run inputs in tec-os checks the
 // pinned inputs that tec-os's
-// test/inputs.json lists: from
-// TAS, LIVE and MON-3's sources.
-// Each comes from its variable when
-// set, else tec-os/.inputs/, else a
-// pinned sibling checkout, else it is
-// fetched; see Tecos's README.
+// test/inputs.json lists. Each comes
+// from its variable when set, else
+// tec-os/.inputs/, else a pinned
+// sibling checkout, else it is fetched
+// at its commit; see Tecos's README.
 // A build needs read access to
-// jhlagado/tecos and to the inputs'
-// repositories, jhlagado/tas,
-// jhlagado/tecos-live and
-// jhlagado/debug80-tec1g-mon3, at the
-// commits test/inputs.json pins.
-// Without it, supply the files through
-// the variables or tec-os/.inputs/.
+// jhlagado/tecos.
 // TAS builds everything; it runs on the
 // host from TAS's runner, taken
 // from TECOS_TAS_HOST when set, else
