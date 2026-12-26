@@ -1,7 +1,7 @@
 {
   "schema": "tecos-file-recipe-v1",
   "id": "starter",
-  "revision": "104",
+  "revision": "105",
   "name": "Tecos starter",
   "instruction": "Run LIVE HELLO from A:SYSTEM and watch the LCD. Rebuild older TBG files from source with TAS. LIVE GREET creates a project called GREET. In LIVE, E opens the Editor, where you can change, insert, move and delete lines, and S saves the source. LIVE refuses a line TAS could not build the same way and says why; change that line with TED and rebuild with TAS. Keep a copy of work that matters: this LIVE is a trial. F1 in LIVE opens its help. A: holds SYSTEM, the volume for the first chapters. CD ? lists the volumes; CD NAME puts one on the drive you are on and CD A:NAME on A: (CD A:ASM or CD A:BASIC), and CD A:SYSTEM brings this one back. Every A: volume has the shell, SHELL.COM, which STARTUP.CMD starts and EXIT leaves, TAS, TED, CMDR, LIVE, MON3.SVC, VDP.SVC and GLCD.SVC. The 20 x 4 LCD is the console until STARTUP.CMD loads a display: VDP.SVC where there is a VDP, else GLCD.SVC where there is a GLCD; CON LCD, CON GLCD and CON VDP change it. B: (WORK) is your work disk: type B:, copy an example and its includes there (COPY A:SAMPLE.ASM B:, then COPY A:DIGTONE.INC B:) and build and run it there; programs come from A:. C: and D: are spare drives: CD C:NAME or CD D:NAME puts a volume on one. The CMDR, TED and TAS volumes hold the source of those three programs. Type CD C:CMDR, then C:, to go to one. A:TED TC.ASM edits a file, BUILD makes CMDR.COM on that volume, with its debug record TC.TBG, and CMDR runs it. A build takes one and a half to two and a quarter minutes. Start the editor there as A:TED: a TED built on the volume and started by its name can't build there, and F9 ends with build did not finish. The copy on A: stays as it was. A power cycle takes the volume off C:, with its files kept. This version needs a new starter card: it refuses cards made from starters 97 to 101, and older cards have no CMDR, TED or TAS volume. At A:SYSTEM>, TAS SAMPLE then SAMPLE builds and runs a first program, and TED SAMPLE.ASM reads it. On ASM, TAS DEMO then DEMO shows the hardware (TED DEMO.ASM to read it), and TAS LIFE then LIFE runs Life in assembly. MON3.SVC loads the MON-3 service, and a .MN3 program then runs from any drive by its name. TAS SNAKE9 SNAKE9.MN3 then SNAKE9 plays Snake9 on the 8x8 matrix, and TAS HELLO3 HELLO3.MN3 then HELLO3 shows the LCD and digits. On BASIC, BASE TIMES opens the editor. Ctrl-R runs the listing. Ctrl-B saves and builds it and returns to the editor at any source error. Ctrl-Q quits. BASEC TIMES then TIMES builds and runs it from the shell. BASE CAVERNS opens the adventure. Press Ctrl-R to play. Keep BASE.COM on the same drive while BASE is running. BASEC CAVERNS then CAVERNS builds and plays the adventure (TYPE CAVERNS.TXT for instructions), and BASEC BOUNCE then BOUNCE a game on the VDP (tap W/A/S/D or the arrow keys, Q to quit; where VDP.SVC is not loaded, type VDP.SVC first). Pending block writes get priority at OS calls and key waits. Acknowledged data stays in RAM for retry if its card write fails. Follow the program’s normal Save workflow and resolve write errors; browser saving is separate. Power off (Power cycle on the page) gives the card's own drives again.",
   "profile": "tecos",
@@ -160,8 +160,8 @@
           "name": "CMDR.COM",
           "url": "files/CMDR.COM",
           "drive": "SYSTEM",
-          "bytes": 12211,
-          "sha256": "2354d9fd8ffd87ac166c7f344d32c191491499818ccce2f22cf62262175e75cc"
+          "bytes": 12212,
+          "sha256": "e8f3101ec6e8a6e71f4bd373a63279ed4ad8ca1c4231214d90f44847da658311"
         }
       ]
     },
@@ -496,8 +496,8 @@
           "name": "CMDR.COM",
           "url": "files/CMDR.COM",
           "drive": "ASM",
-          "bytes": 12211,
-          "sha256": "2354d9fd8ffd87ac166c7f344d32c191491499818ccce2f22cf62262175e75cc"
+          "bytes": 12212,
+          "sha256": "e8f3101ec6e8a6e71f4bd373a63279ed4ad8ca1c4231214d90f44847da658311"
         }
       ]
     },
@@ -888,8 +888,8 @@
           "name": "CMDR.COM",
           "url": "files/CMDR.COM",
           "drive": "BASIC",
-          "bytes": 12211,
-          "sha256": "2354d9fd8ffd87ac166c7f344d32c191491499818ccce2f22cf62262175e75cc"
+          "bytes": 12212,
+          "sha256": "e8f3101ec6e8a6e71f4bd373a63279ed4ad8ca1c4231214d90f44847da658311"
         }
       ]
     },
@@ -1168,8 +1168,8 @@
           "name": "TC.ASM",
           "url": "files/CMDR/TC.ASM",
           "drive": "CMDR",
-          "bytes": 25496,
-          "sha256": "79bbdebf93cdefe107bf9d70cec591c123cfd50d07ddf3092b57ff57738a51b5"
+          "bytes": 25391,
+          "sha256": "0508959ebbc3f98efb2545591a1bdf380ac0a6c898f8ba5121eeb3f6858b4da7"
         }
       ]
     },
@@ -1210,8 +1210,8 @@
           "name": "TCED.INC",
           "url": "files/CMDR/TCED.INC",
           "drive": "CMDR",
-          "bytes": 18547,
-          "sha256": "b73d12fda7ea0325d5ed13bac31eef7bb05910b8486bd37673576cb1b6423810"
+          "bytes": 18523,
+          "sha256": "49b2b439823b9e32991d33637d53191645403e4a2bab340d0201198173d9ee3e"
         }
       ]
     },
@@ -1224,8 +1224,8 @@
           "name": "TCFIND.ASM",
           "url": "files/CMDR/TCFIND.ASM",
           "drive": "CMDR",
-          "bytes": 3991,
-          "sha256": "98a059fd0d27ceeccd8531c78f81f696982c6653399db1693b4aeef030fd00f2"
+          "bytes": 4032,
+          "sha256": "ce404ea124cb6b8681dcbf38f9afb5552f5cb053bf613f121d2c065ae7c1a3d1"
         }
       ]
     },
@@ -1238,8 +1238,8 @@
           "name": "TCHELP.ASM",
           "url": "files/CMDR/TCHELP.ASM",
           "drive": "CMDR",
-          "bytes": 3978,
-          "sha256": "e75717bd40fd6d7530651561358ff52653065071a3a171850c9d0e6a3077c20f"
+          "bytes": 3964,
+          "sha256": "ed146f1b9abf6180429771be33a0d32497d5b7a7f9fa9523965cfc1989ec050c"
         }
       ]
     },
@@ -1280,8 +1280,8 @@
           "name": "TCLOAD.ASM",
           "url": "files/CMDR/TCLOAD.ASM",
           "drive": "CMDR",
-          "bytes": 8917,
-          "sha256": "a287388ead96a430af7a14a1f349cdc81a9406f3267ab4913cf6cf48b1680d37"
+          "bytes": 8870,
+          "sha256": "064860765bb3122e521d5569a22763f2119384c9c49f098809057bd1bdc0ca32"
         }
       ]
     },
@@ -1364,8 +1364,8 @@
           "name": "TCSCR.ASM",
           "url": "files/CMDR/TCSCR.ASM",
           "drive": "CMDR",
-          "bytes": 5484,
-          "sha256": "8a8b3c7ced7aee23ffc72d4baa6cb443b35266dcc232d2150c9975b2371ece0e"
+          "bytes": 5199,
+          "sha256": "c8137aa5c7da1386fe2892b2ded1a44d736f8c594c9e5a697cca75a5beb283c9"
         }
       ]
     },
@@ -1392,8 +1392,8 @@
           "name": "TCTALL.ASM",
           "url": "files/CMDR/TCTALL.ASM",
           "drive": "CMDR",
-          "bytes": 10567,
-          "sha256": "06b52630da8f156e41c1faf93e57ce3218dc2c77eddd2950f77fc8ff525cfd61"
+          "bytes": 10584,
+          "sha256": "f3b179614e42a17ba5809040020b964b76c3a5e27eaf9245468e5bffefdbecd6"
         }
       ]
     },
@@ -1406,8 +1406,8 @@
           "name": "TCVOL.ASM",
           "url": "files/CMDR/TCVOL.ASM",
           "drive": "CMDR",
-          "bytes": 7969,
-          "sha256": "60e5df6216222867daaa398e4bb4ec2bd45951be192389fe3a86774d944250ad"
+          "bytes": 8085,
+          "sha256": "cd88c8a6c490316b41cc20280f6664b22d5dccf8cab36ea577214150f174464f"
         }
       ]
     },
@@ -1420,8 +1420,8 @@
           "name": "TCWS.INC",
           "url": "files/CMDR/TCWS.INC",
           "drive": "CMDR",
-          "bytes": 5286,
-          "sha256": "c03bd330e7b11a7e7c4a4e794ea12efe966f7e9e857963aa50a90ce9c4da3012"
+          "bytes": 5276,
+          "sha256": "8fcd02c56f1e6b87e8974c98a2c434a4d2ff6487aa6e6807b7f631cdca40249f"
         }
       ]
     },
@@ -1449,7 +1449,7 @@
           "url": "files/CMDR/BUILD.CMD",
           "drive": "CMDR",
           "bytes": 261,
-          "sha256": "cd8730e3a903eef7557efb950b7e051e18cf144575050d3e93cd40834b3a51e9"
+          "sha256": "3287fc263bc2dc7e897e34e19841c56fec32488cf3e16b55aa92df69a2bff489"
         }
       ]
     },
@@ -1883,7 +1883,7 @@
           "url": "files/TED/BUILD.CMD",
           "drive": "TED",
           "bytes": 259,
-          "sha256": "5585ec640f2abe38e91f792e92d24585d3d3e9d3479eb5df80d8e26031251086"
+          "sha256": "e44d5f7ffa8f4f9b24926cd3a9ff66b50e27f45304b07ca7f3198382fc0fb284"
         }
       ]
     },
@@ -2247,7 +2247,7 @@
           "url": "files/TAS/BUILD.CMD",
           "drive": "TAS",
           "bytes": 259,
-          "sha256": "44578cad0300ba5d36c8438b6faf83f568f07775c16911fff1eab69ce626b646"
+          "sha256": "2e3f398550542c292127b7015012ff6ac97d209999569cd63ffcf69d27d5b2b2"
         }
       ]
     }
