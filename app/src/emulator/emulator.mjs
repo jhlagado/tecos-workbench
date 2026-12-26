@@ -1024,12 +1024,13 @@ function onKey(route) {
 // program that reads the matrix. F1 to F10 reach it as Fn with a digit, F10 as
 // Fn+0, as on the TEC-1G. Page Up, Page Down, Home and End reach it as Fn with
 // an arrow.
+const FUNCTION_KEY = /^F(10|[1-9])$/;
 const MODS = { shift: 0, ctrl: 1, fn: 2 };
 const CONTROL_KEYS = new Set(["Tab", "Enter", "Escape", "Backspace", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]);
 
 /** The matrix key and modifier key event E stands for, its text input to queue, or null. */
 function matrixKey(e) {
-  const fn = /^F(10|[1-9])$/.exec(e.key),
+  const fn = FUNCTION_KEY.exec(e.key),
     space = e.key === " ";
   const input = fn ? { text: fn[1] === "10" ? "0" : fn[1] } : space ? { text: " " } : keyInput(e, true);
   if (!input || input.via === "serial") return input && { input };
@@ -1046,7 +1047,7 @@ export function commanderKey(key, ctrlKey = false, touch = false) {
   if (!view || !state.machine || state.lifecyclePending) return;
   const chord = matrixKey({ key, ctrlKey });
   if (!chord || chord.key === undefined) return;
-  if (phone.ctrl) setCtrl(false);
+  setModifier("");
   state.machine.enqueueKey(chord.key, chord.mod);
   if (touch) phoneFocus(view.el.lcd, "matrix");
 }
@@ -1088,21 +1089,37 @@ function onBlur() {
 // up the touch keyboard; its input goes through onKey for the tapped target.
 // The field keeps one space for Backspace to delete; each edit is compared
 // and the field reset. Extra buttons supply keys a phone keyboard lacks, and
-// the next key clears the Ctrl latch. Ctrl applies only to a character key.
+// the next key clears the selected modifier.
 
-const phone = { target: "matrix", pointer: "", ctrl: false };
+const phone = { target: "matrix", pointer: "", modifier: "" };
 const PHONE_REST = " ";
 let phoneSent = PHONE_REST;
 
-function phoneKey(key, ctrlHeld = false) {
-  const ctrlKey = (ctrlHeld || phone.ctrl) && key.length === 1;
-  if (phone.ctrl) setCtrl(false);
-  onKey(() => phone.target)({ key, ctrlKey, metaKey: false, altKey: false, preventDefault() {} });
+function phoneKey(key, ctrlHeld = false, shiftHeld = false) {
+  const ctrlKey = ctrlHeld || phone.modifier === "Control";
+  const shiftKey = shiftHeld || phone.modifier === "Shift";
+  setModifier("");
+  if (!state.machine || state.lifecyclePending) return;
+  if (shiftKey && /^[a-z]$/.test(key)) key = key.toUpperCase();
+  const event = { key, ctrlKey, shiftKey, preventDefault() {} };
+  // Function keys belong to the board. Serial text keeps its own route.
+  if (FUNCTION_KEY.test(key) || (phone.target === "matrix" && (ctrlKey || shiftKey) && !readingSerial(state.machine))) {
+    const chord = matrixKey(event);
+    if (chord?.key !== undefined) {
+      const mod = shiftKey && /^[0-9]$/.test(key) ? MODS.shift : chord.mod;
+      state.machine.enqueueKey(chord.key, mod);
+    }
+    return;
+  }
+  onKey(() => phone.target)(event);
 }
 
-function setCtrl(on) {
-  phone.ctrl = on;
-  view?.el.touchkeys.querySelector('[data-key="Control"]')?.setAttribute("aria-pressed", String(on));
+function setModifier(key) {
+  if (key === phone.modifier) return;
+  phone.modifier = key;
+  for (const button of view.el.touchkeys.querySelectorAll("[aria-pressed]")) {
+    button.setAttribute("aria-pressed", String(button.dataset.key === key));
+  }
 }
 
 function phoneRest() {
@@ -1124,6 +1141,7 @@ function phoneEdited() {
 }
 
 function phoneFocus(el, target) {
+  setModifier("");
   phone.target = target;
   const input = view.el.phonekeys;
   const box = el.getBoundingClientRect();
@@ -1176,10 +1194,10 @@ export function attach(el) {
   const input = el.phonekeys;
   listen(input, "keydown", (e) => {
     if (e.isComposing || e.keyCode === 229) return; // Composition uses input events.
-    const ctrlKey = e.ctrlKey || (phone.ctrl && e.key.length === 1);
-    if (keyText({ key: e.key, ctrlKey, metaKey: e.metaKey, altKey: e.altKey }) === null) return;
+    const ctrlKey = e.ctrlKey || (phone.modifier === "Control");
+    if (!FUNCTION_KEY.test(e.key) && keyText({ key: e.key, ctrlKey, metaKey: e.metaKey, altKey: e.altKey }) === null) return;
     e.preventDefault();
-    phoneKey(e.key, e.ctrlKey);
+    phoneKey(e.key, e.ctrlKey, e.shiftKey);
   });
   listen(input, "beforeinput", (e) => {
     if (e.isComposing) return;
@@ -1199,8 +1217,9 @@ export function attach(el) {
   for (const button of el.touchkeys.querySelectorAll("button")) {
     listen(button, "mousedown", (e) => e.preventDefault()); // Keep the text field's focus.
     listen(button, "click", () => {
-      if (button.dataset.key === "Control") setCtrl(!phone.ctrl);
-      else phoneKey(button.dataset.key);
+      const key = button.dataset.key;
+      if (key === "Control" || key === "Shift") setModifier(phone.modifier === key ? "" : key);
+      else phoneKey(key);
       if (document.activeElement !== input && phone.pointer === "touch") input.focus({ preventScroll: true });
     });
   }
@@ -1210,6 +1229,7 @@ export function attach(el) {
 }
 
 export function detach() {
+  if (view) setModifier("");
   view?.off.forEach((off) => off());
   view = null;
 }

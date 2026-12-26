@@ -39,6 +39,11 @@ is `ESC [ 1 ; 2` and the arrow's letter, and Shift with Tab is back-tab,
 keeps for itself. On the matrix, Ctrl with a letter is that letter's key held
 with Ctrl, as on the board, so `^C` breaks and TED's `^C` copies.
 
+On a phone, tap the display to bring up the keyboard. The keypad below
+the display includes F1 to F10 and the navigation keys. Tap Ctrl or Shift
+then the next key, for example Ctrl then Enter or Shift then Tab. Tap the
+highlighted modifier again to cancel it.
+
 Type `CMDR` at the LCD prompt to open Commander. Open **Commander
 keys** below the LCD to use its labelled function keys with a mouse or
 touch screen. **Command** sends Ctrl+Enter and **Mark** sends Space.

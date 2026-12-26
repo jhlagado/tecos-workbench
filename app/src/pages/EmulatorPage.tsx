@@ -463,27 +463,17 @@ export function EmulatorPage() {
             role="toolbar"
             aria-label="Keys a phone keyboard lacks"
           >
-            <button type="button" tabIndex={-1} data-key="Control" aria-pressed="false">
-              Ctrl
-            </button>
-            <button type="button" tabIndex={-1} data-key="Escape">
-              Esc
-            </button>
-            <button type="button" tabIndex={-1} data-key="Tab">
-              Tab
-            </button>
-            <button type="button" tabIndex={-1} data-key="ArrowLeft" aria-label="Left">
-              ←
-            </button>
-            <button type="button" tabIndex={-1} data-key="ArrowUp" aria-label="Up">
-              ↑
-            </button>
-            <button type="button" tabIndex={-1} data-key="ArrowDown" aria-label="Down">
-              ↓
-            </button>
-            <button type="button" tabIndex={-1} data-key="ArrowRight" aria-label="Right">
-              →
-            </button>
+            {[
+              ["F1"], ["F2"], ["F3"], ["F4"], ["F5"], ["Escape", "Esc"],
+              ["F6"], ["F7"], ["F8"], ["F9"], ["F10"], ["Tab"],
+              ["Control", "Ctrl"], ["Shift"], ["Home"], ["End"], ["PageUp", "PgUp"], ["PageDown", "PgDn"],
+              ["ArrowLeft", "←", "Left"], ["ArrowUp", "↑", "Up"], ["ArrowDown", "↓", "Down"], ["ArrowRight", "→", "Right"], [" ", "Space"], ["Enter"],
+            ].map(([key, label, name]) => (
+              <button key={key} type="button" tabIndex={-1} data-key={key} aria-label={name}
+                aria-pressed={key === "Control" || key === "Shift" ? false : undefined}>
+                {label ?? key}
+              </button>
+            ))}
           </div>
           {order.map((d, i) => (
             <PaneBox
