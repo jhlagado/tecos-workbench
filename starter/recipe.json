@@ -1,9 +1,9 @@
 {
   "schema": "tecos-file-recipe-v1",
   "id": "starter",
-  "revision": "109",
+  "revision": "110",
   "name": "Tecos starter",
-  "instruction": "Run LIVE HELLO from A:SYSTEM and watch the LCD. Rebuild older TBG files from source with TAS. LIVE GREET creates a project called GREET. In LIVE, E opens the Editor, where you can change, insert, move and delete lines, and S saves the source. LIVE refuses a line TAS could not build the same way and says why; change that line with TED and rebuild with TAS. Keep a copy of work that matters: this LIVE is a trial. F1 in LIVE opens its help. A: holds SYSTEM, the volume for the first chapters. CD ? lists the volumes; CD NAME puts one on the drive you are on and CD A:NAME on A: (CD A:ASM or CD A:BASIC), and CD A:SYSTEM brings this one back. Every A: volume has the shell, SHELL.COM, which STARTUP.CMD starts and EXIT leaves, TAS, TED, CMDR, LIVE, MON3.SVC, VDP.SVC and GLCD.SVC. The 20 x 4 LCD is the console until STARTUP.CMD loads a display: VDP.SVC where there is a VDP, else GLCD.SVC where there is a GLCD; CON LCD, CON GLCD and CON VDP change it. B: (WORK) is your work disk: type B:, copy an example and its includes there (COPY A:SAMPLE.ASM B:, then COPY A:DIGTONE.INC B:) and build and run it there; programs come from A:. C: and D: are spare drives: CD C:NAME or CD D:NAME puts a volume on one. The CMDR, TED and TAS volumes hold the source of those three programs. Type CD C:CMDR, then C:, to go to one. A:TED CMDR.ASM edits a file, BUILD makes CMDR.COM on that volume, with its debug record CMDR.TBG, and CMDR runs it. A build takes one and a half to two and a quarter minutes. Start the editor there as A:TED: a TED built on the volume and started by its name can't build there, and F9 ends with build did not finish. The copy on A: stays as it was. A power cycle takes the volume off C:, with its files kept. This version needs a new starter card: it refuses cards made from starters 97 to 101, and older cards have no CMDR, TED or TAS volume. At A:SYSTEM>, TAS SAMPLE then SAMPLE builds and runs a first program, and TED SAMPLE.ASM reads it. On ASM, TAS DEMO then DEMO shows the hardware (TED DEMO.ASM to read it), and TAS LIFE then LIFE runs Life in assembly. MON3.SVC loads the MON-3 service, and a .MN3 program then runs from any drive by its name. TAS SNAKE9 SNAKE9.MN3 then SNAKE9 plays Snake9 on the 8x8 matrix, and TAS HELLO3 HELLO3.MN3 then HELLO3 shows the LCD and digits. On BASIC, BASE TIMES opens the editor. Ctrl-R runs the listing. Ctrl-B saves and builds it and returns to the editor at any source error. Ctrl-Q quits. BASEC TIMES then TIMES builds and runs it from the shell. BASE CAVERNS opens the adventure. Press Ctrl-R to play. Keep BASE.COM on the same drive while BASE is running. BASEC CAVERNS then CAVERNS builds and plays the adventure (TYPE CAVERNS.TXT for instructions), and BASEC BOUNCE then BOUNCE a game on the VDP (tap W/A/S/D or the arrow keys, Q to quit; where VDP.SVC is not loaded, type VDP.SVC first). Pending block writes get priority at OS calls and key waits. Acknowledged data stays in RAM for retry if its card write fails. Follow the program’s normal Save workflow and resolve write errors; browser saving is separate. Power off (Power cycle on the page) gives the card's own drives again.",
+  "instruction": "Run LIVE HELLO from A:SYSTEM and watch the LCD. Rebuild older TBG files from source with TAS. LIVE GREET creates a project called GREET. In LIVE, E opens the Editor, where you can change, insert, move and delete lines, and S saves the source. LIVE refuses a line TAS could not build the same way and says why; change that line with TED and rebuild with TAS. Keep a copy of work that matters: this LIVE is a trial. F1 in LIVE opens its help. A: holds SYSTEM, the volume for the first chapters. CD ? lists the volumes; CD NAME puts one on the drive you are on and CD A:NAME on A: (CD A:ASM or CD A:BASIC), and CD A:SYSTEM brings this one back. Every A: volume has the shell, SHELL.COM, which STARTUP.CMD starts and EXIT leaves, TAS, TED, CMDR, LIVE, MON3.SVC, VDP.SVC and GLCD.SVC. The 20 x 4 LCD is the console until STARTUP.CMD loads a display: VDP.SVC where there is a VDP, else GLCD.SVC where there is a GLCD; CON LCD, CON GLCD and CON VDP change it. B: (WORK) is your work disk: type B:, copy an example and its includes there (COPY A:SAMPLE.ASM B:, then COPY A:DIGTONE.INC B:) and build and run it there; programs come from A:. C: and D: are spare drives: CD C:NAME or CD D:NAME puts a volume on one. The CMDR, TED and TAS volumes hold the source of those three programs. Type CD C:CMDR, then C:, to go to one. A:TED CMDR.ASM edits a file, BUILD makes CMDR.COM on that volume, with its debug record CMDR.TBG, and CMDR runs it. A build takes one and a half to two and a quarter minutes. Start the editor there as A:TED: a TED built on the volume and started by its name can't build there, and F9 ends with build did not finish. The copy on A: stays as it was. A power cycle takes the volume off C:, with its files kept. This version needs a new starter card: it refuses cards made from starters 97 to 101, and older cards have no CMDR, TED or TAS volume. At A:SYSTEM>, TAS SAMPLE then SAMPLE builds and runs a first program, and TED SAMPLE.ASM reads it. On ASM, TAS DEMO then DEMO shows the hardware (TED DEMO.ASM to read it), and TAS LIFE then LIFE runs Life in assembly. MON3.SVC loads the MON-3 service, and a .MN3 program then runs from any drive by its name. TAS SNAKE9 SNAKE9.MN3 then SNAKE9 plays Snake9 on the 8x8 matrix, and TAS HELLO3 HELLO3.MN3 then HELLO3 shows the LCD and digits. On BASIC, BASE TIMES opens the editor. F5 runs the listing. F9 saves and builds it and returns to the editor at any source error. Ctrl-Q quits. BASEC TIMES then TIMES builds and runs it from the shell. BASE CAVERNS opens the adventure. Press F5 to play. Keep BASE.COM on the same drive while BASE is running. BASEC CAVERNS then CAVERNS builds and plays the adventure (TYPE CAVERNS.TXT for instructions), and BASEC BOUNCE then BOUNCE a game on the VDP (tap W/A/S/D or the arrow keys, Q to quit; where VDP.SVC is not loaded, type VDP.SVC first). Pending block writes get priority at OS calls and key waits. Acknowledged data stays in RAM for retry if its card write fails. Follow the program’s normal Save workflow and resolve write errors; browser saving is separate. Power off (Power cycle on the page) gives the card's own drives again.",
   "profile": "tecos",
   "drives": 4,
   "volumes": [
@@ -1050,14 +1050,14 @@
     {
       "id": "basic-base-com",
       "name": "BASE.COM",
-      "description": "BASE NAME opens the token editor. Ctrl-F finds and Ctrl-T replaces text. Ctrl-R runs it and Ctrl-B saves and compiles it",
+      "description": "BASE NAME opens the token editor. Ctrl-F finds and Ctrl-T replaces text. F5 runs it and F9 saves and compiles it",
       "files": [
         {
           "name": "BASE.COM",
           "url": "files/BASE.COM",
           "drive": "BASIC",
-          "bytes": 24126,
-          "sha256": "af76d9a7562455b51f9c496f281be606b804d760cf0f642394a038a653bf8b76"
+          "bytes": 24165,
+          "sha256": "51857392defd573e9475fceee54816b8a13c37fc41f571e2c884ca70c383a3f2"
         }
       ]
     },
@@ -1106,7 +1106,7 @@
     {
       "id": "basic-life-bas",
       "name": "LIFE.BAS",
-      "description": "Conway's Game of Life on the VDP, 32 x 24 cells, four to a tile: BASEC LIFE, then LIFE, or BASE LIFE and Ctrl-R to interpret it; R starts a new field, Q quits",
+      "description": "Conway's Game of Life on the VDP, 32 x 24 cells, four to a tile: BASEC LIFE, then LIFE, or BASE LIFE and F5 to interpret it; R starts a new field, Q quits",
       "files": [
         {
           "name": "LIFE.BAS",
@@ -1134,7 +1134,7 @@
     {
       "id": "basic-caverns-bas",
       "name": "CAVERNS.BAS",
-      "description": "BASE CAVERNS opens the adventure. Ctrl-R plays it. BASEC CAVERNS builds a standalone program",
+      "description": "BASE CAVERNS opens the adventure. F5 plays it. BASEC CAVERNS builds a standalone program",
       "files": [
         {
           "name": "CAVERNS.BAS",
@@ -1617,7 +1617,7 @@
           "url": "files/CMDR/BUILD.CMD",
           "drive": "CMDR",
           "bytes": 263,
-          "sha256": "7f6f4cae238dfca4aa121795985cfb98ee1fce4dab81821ec2af33a99046c44f"
+          "sha256": "fd7181bfd45b87ba920c4d55d023731a7e255253756f2914b64c234e3917be59"
         }
       ]
     },
@@ -2051,7 +2051,7 @@
           "url": "files/TED/BUILD.CMD",
           "drive": "TED",
           "bytes": 259,
-          "sha256": "e4a236c0e2a1835a628ecec3535abb486bf7c9f997daae4112144973c6723320"
+          "sha256": "4735c407ac6edff0d9aec00cf1c4a82284f8118707e96fdfd337cc42fef81816"
         }
       ]
     },
@@ -2415,7 +2415,7 @@
           "url": "files/TAS/BUILD.CMD",
           "drive": "TAS",
           "bytes": 259,
-          "sha256": "73e51dff98c0456cbf3c0299b6c0e64713dad7a0489558b98ab5ba16386c04cf"
+          "sha256": "90c96b6e32fb8e74d737849b7b0f3fab3c71e5c589af5046d5d6342c95696cca"
         }
       ]
     }
