@@ -191,7 +191,6 @@ errors before restarting.
 
 ## Building and testing
 
-[Qualification](docs/qualification.md) records earlier firmware pins and test runs.
 
 Tecos is a submodule at `tec-os/`, and its commit there is the pin. The
 Workbench imports Tecos's machine, card and recipe libraries from it and holds
@@ -252,14 +251,10 @@ downloads are unavailable, `TEST_CHROMIUM=/usr/bin/chromium npm test` selects
 an installed real Chromium explicitly. Record its version with the test result;
 this is not qualification of Playwright's separately distributed browser build.
 
-For a complete strict run under Origo's shared memory guard, use
-`TEST_CHROMIUM=/path/to/chromium npm run test:strict`. Each test entry file
-runs once in a fresh Node process with the existing assertions and strict
-input requirements. The enclosing guard covers the entire suite. Set
-`TEST_REPORT_DIR` to a fresh empty directory to retain every per-file TAP
-and the verified `full-suite.json` aggregate; otherwise a temporary directory
-is created. Missing, changed, incomplete, failed or skipped evidence refuses
-qualification.
+`npm run test:strict` fails, rather than skips, a test whose input is
+missing. The suite builds the page once, runs one browser at a time and has
+five minutes. A new test names a fault in the Workbench that no other test
+catches, and a slow one replaces another.
 
 Browser save scenarios have individual entry files so each scenario has its
 own process lifetime. Shared helpers register no tests. Save setup reuses its

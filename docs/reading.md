@@ -13,7 +13,6 @@ LIVE.SVC runs independently of the shell, using the resident loader for its
 editor, debugger and disk services. See [Workbench with LIVE](live-starters.md)
 for the starter contents and the three editions' separate libraries.
 
-[Qualification](qualification.md) records the dependency, receiving scope and historical baselines.
 [pins.json](../pins.json) holds the expected ROM, card-file and canonical
 recipe digests.
 ROM means read-only memory, containing the firmware image.

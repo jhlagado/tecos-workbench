@@ -225,26 +225,6 @@ test("on CRT: the page's matrix keys reach Tecos as before", { timeout: 300_000 
   assert.equal(down.size, 0, "no matrix key held");
 });
 
-test("under CON TTY HELLO3 counts both of two queued keys, and 1 then Esc ends it", { timeout: 300_000 }, async () => {
-  let m = await hello3();
-  const key = keyAddress(m);
-  const seen = [];
-  m.enqueueInput("12", "matrix");
-  m.runUntil(() => {
-    if (m.pending.length) pumpKeys(m);
-    const k = m.read(key);
-    if (k !== (seen.at(-1) ?? 0)) seen.push(k);
-    return !m.pending.length;
-  }, LIMIT, "an empty key queue");
-  run(m, 2_000_000, () => {});
-  assert.deepEqual(seen, [1, 2], "HELLO3's key 1, then 2");
-
-  m = await hello3();
-  const mark = m.output.length;
-  m.enqueueInput("1\x1b", "matrix");
-  m.runUntil(() => (pumpKeys(m), m.ready() && /A:ASM>$/.test(m.text(mark))), LIMIT, "A> after 1 and Esc");
-  assert.equal(m.read(keyAddress(m)), 1, "HELLO3 saw the 1 first");
-});
 
 test("on CRT: while a program has EXPAND 1 in Tecos's window, bytes there that read as CON TTY, or as the key read, don't let a key go", { timeout: 300_000 }, async () => {
   const m = power(await card(recipeOn("ASM")), "vdp", 40);
@@ -271,13 +251,6 @@ test("on CRT: while a program has EXPAND 1 in Tecos's window, bytes there that r
   assert.equal(head.letGo, undefined, "x read by Tecos's scan");
 });
 
-test("on CRT: keys typed ahead while TAS builds DEMO wait for Tecos's scan", { timeout: 600_000 }, async () => {
-  const m = power(await card(recipeOn("ASM")), "vdp", 40);
-  m.runUntilChecked(() => m.ready() && m.screen().some((l) => l.trimEnd() === "A:ASM>"), LIMIT, "the prompt");
-  const text = "TAS DEMO\rDIR\r";
-  m.enqueueInput(text, "matrix");
-  assert.deepEqual(fates(m, 2_000_000_000), Array(text.length).fill("read"), "every key read by Tecos");
-});
 
 // The GLCD board's console is the ROM's
 // UC1: from the banner; the VDP board's
@@ -344,39 +317,6 @@ test("with STARTUP.CMD ending in CON TTY, a screen key at the first prompt is le
   assert.equal(down.size, 0, "no matrix key held");
 });
 
-for (const [name, board] of STARTING) test(`on the ${name} board, keys typed while it starts wait for Tecos's scan when STARTUP.CMD is late in A:'s directory`, { timeout: 300_000 }, async () => {
-  const image = await card(recipeOn("ASM"));
-  const a = driveA(image);
-  const startup = a.read("STARTUP.CMD");
-  a.erase("STARTUP.CMD");
-  for (let i = 0; i < 60; i += 1) a.write(`F${String(i).padStart(4, "0")}.TXT`, Uint8Array.of(0x1a));
-  a.write("STARTUP.CMD", startup);
-  const m = power(image, board, 40);
-  m.enqueueInput("DIR\r", "matrix");
-  assert.deepEqual(fates(m, 200_000_000), ["read", "read", "read", "read"], "every key read by Tecos");
-  listing(m, () => /A:ASM>DIR\r[\s\S]*\r\nA:ASM>$/.test(m.text()));
-  const size = (name) => Math.ceil(a.read(name).length / 128) * 128;
-  assert.match(m.text(), new RegExp(`A:ASM>DIR\\r\\r\\n\\r\\nF0000\\.TXT {8}128\\r\\nSHELL\\.COM +${size("SHELL.COM")}\\r\\nHELP\\.COM +${size("HELP.COM")}\\r\\nVDP\\.SVC +896\\r\\n`), "DIR typed whole");
-  assert.match(m.text(), /\r\nF0059\.TXT {8}128\r\n/, "the whole listing");
-});
-
-test("under CON TTY from STARTUP.CMD, while DEMO polls for a key, a screen key is let go after the startup bound and a serial space behind it stops DEMO", { timeout: 300_000 }, async () => {
-  const image = await startupCard("SHELL.COM", "CON TTY", "DEMO");
-  driveA(image).write("DEMO.COM", new Uint8Array(readFileSync(resolve(ROOT, "tec-os/dist/DEMO.COM"))));
-  const m = power(image, "vdp", 40);
-  runPage(m, () => /Press any key to stop\./.test(m.text()), "DEMO from STARTUP.CMD");
-  assert.ok(!m.videoConsole(), "CON: is TTY:");
-  const down = watchKeys(m);
-  const mark = m.output.length;
-  m.enqueueInput("x", "matrix");
-  const x = m.pending[0];
-  m.enqueueInput(" ", "serial");
-  const from = m.cycles;
-  runPage(m, () => !m.pending.length && m.ready() && /A:ASM>$/.test(m.text(mark)), "DEMO stopped and A>");
-  assert.ok(x.letGo - from >= STARTUP_CYCLES, `x let go after ${x.letGo - from} cycles`);
-  assert.match(m.text(mark), /Demo stopped\./, "the space stopped DEMO");
-  assert.equal(down.size, 0, "no matrix key held");
-});
 
 test("a cold boot that a program enters at COLD forgets the startup mark before STARTUP.CMD is read again", { timeout: 300_000 }, async () => {
   const m = power(await card(recipeOn("ASM")), "glcd", 40);

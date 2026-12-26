@@ -1,7 +1,7 @@
 # Compact font and cold 40-column source offer
 
 This offer has been received. The current pin, Tecos `46cf3f1`,
-descends from it. See [qualification](qualification.md). The rest of
+descends from it. The rest of
 this page is the offer as it was made.
 
 | Source role | Exact Tecos commit |
@@ -15,7 +15,7 @@ The current dependency is a sample-only child of `fe2097f4`. It reformats
 `SAMPLE.ASM` and retains the existing ROM and font. Its greeting is on line 193
 with edited cursor `L193 C33`; exact card-source and TAS/TED workflow checks
 pass for that update. The later page-policy source at `479a3b9` passes all 50
-current Viewer tests, as recorded in [qualification](qualification.md).
+current Viewer tests.
 
 Canonical962 differs from tested8b8664a only in two qualification record files.
 The later be144 descendant changes README.md and package.json to add a local

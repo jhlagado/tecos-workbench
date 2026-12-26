@@ -15,7 +15,8 @@ export function build() {
   execFileSync(process.execPath, [resolve(APP, "node_modules/vite/bin/vite.js"), "build", "--logLevel", "error"], { cwd: APP, stdio: ["ignore", "pipe", "pipe"] });
 }
 
-let built = false;
+// test/run.mjs has built app/dist already when APP_BUILT is set.
+let built = process.env.APP_BUILT === "1";
 /** Build app/dist once per test process. */
 export function web() {
   if (!built) build();

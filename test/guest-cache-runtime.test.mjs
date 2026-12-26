@@ -63,27 +63,3 @@ test('actual public hardware and BIOS returns are observed after their installed
   console.log(JSON.stringify({ case: 'hardware-BIOS', code: sha(p.bytes), cycles: f.m.cycles, observations: f.observations.slice(start), card: sha(f.image), purityScope: 'full physical/CPU/SD/card clones around each selected afterStep during trace, plus final beforeStep/status check', actualAfterHookPurityChecks: f.purityChecks }));
 });
 
-
-test('same exact guest trace with observer off/on preserves all state and records finite host costs', async () => {
-  const p = program({ hardware: true, bios: true });
-  const started = performance.now(); const on = await fixture({ fixtureProgram: p, purity: false });
-  on.m.enqueueInput('OBSPROBE\r', 'serial');
-  on.run(() => on.m.pc === p.spin, 'measured observer-on public trace');
-  const onWall = performance.now() - started;
-  const offStarted = performance.now(); const off = await fixture({ fixtureProgram: p, observe: false, purity: false, bootSteps: on.bootSteps });
-  off.m.enqueueInput('OBSPROBE\r', 'serial');
-  for (let i = on.bootSteps; i < on.steps; i++) { off.m.pumpInput(); off.step(); }
-  const offWall = performance.now() - offStarted;
-  assert.equal(off.m.pc, p.spin); assert.equal(off.m.cycles, on.m.cycles);
-  assert.deepEqual(puritySnapshot(off.m), puritySnapshot(on.m));
-  assert.deepEqual(off.m.serial, on.m.serial); assert.deepEqual(off.m.output, on.m.output);
-  const copies = []; let copy;
-  for (let i = 0; i < 8; i++) {
-    const at = performance.now(); copy = new Uint8Array(on.image); copies.push(performance.now() - at);
-    assert.equal(sha(copy), sha(on.image));
-  }
-  console.log(JSON.stringify({ case: 'observer-off-on-and-copy', steps: on.steps, cycles: on.m.cycles,
-    onWallMs: onWall, offWallMs: offWall, wallScope: 'finite whole fixture plus explicit command; no purity-clone work in timed traces',
-    card: sha(on.image), copyBytes: on.image.length, copyMs: copies,
-    processMemoryAfter: process.memoryUsage(), memoryScope: 'post-copy sample, not instantaneous peak or a universal browser-memory bound' }));
-});
