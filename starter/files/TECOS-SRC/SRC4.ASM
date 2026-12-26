@@ -1,8 +1,3 @@
-; Open the script named by the twelve
-; bytes at HL, drive first, its lines
-; of origin A. Carry: no file, and no
-; script open. Changes all.
-
 SCROPEN:
   ld (SORG),a
   ld de,SFCB
@@ -175,4 +170,14 @@ SCREND:
   scf
   ret
 
+
+; Wait for a key without echo. PAUSE
+; and the console pager both use it.
+ReadKey6:
+  ld e,$FF
+  ld c,6
+  call BDOS
+  or a
+  jr z,ReadKey6
+  ret
 

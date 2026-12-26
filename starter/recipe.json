@@ -1,7 +1,7 @@
 {
   "schema": "tecos-file-recipe-v1",
   "id": "starter",
-  "revision": "113",
+  "revision": "114",
   "name": "Tecos starter",
   "instruction": "Start on A:WORK with B:STORE. Both are empty. CD ? lists volumes. CD BASIC then BASE TIMES opens BASIC. F5 runs, F9 saves and builds, Ctrl-Q quits. BASE CAVERND opens Caverns with the room descriptions on disk. CD ASM then LIVE HELLO opens the LIVE example. CD CMDR-SRC, CD TED-SRC or CD TAS-SRC then BUILD assembles the project. BASIC-SRC, LIVE-SRC and TECOS-SRC contain indexed reference sources. C:SYSTEM holds the shell, tools and display services. Use CD WORK to return to WORK.",
   "profile": "tecos",
@@ -345,8 +345,8 @@
           "name": "BASE.COM",
           "url": "files/BASE.COM",
           "drive": "SYSTEM",
-          "bytes": 24165,
-          "sha256": "51857392defd573e9475fceee54816b8a13c37fc41f571e2c884ca70c383a3f2"
+          "bytes": 24202,
+          "sha256": "661048375722e459acec6d6a1c6f046408badaf03896ad6c9985725129ef07f4"
         }
       ]
     },
@@ -3439,8 +3439,8 @@
           "name": "KEYS.ASM",
           "url": "files/BASIC-SRC/KEYS.ASM",
           "drive": "BASIC-SRC",
-          "bytes": 1179,
-          "sha256": "b4af62b762c714efa9a44c72792ba50bacd799de9763d4640982bb09a7248a24"
+          "bytes": 1459,
+          "sha256": "c5d6292daf270a160bc35a6746e0af52d384fe125c495ca00faf09396969c612"
         }
       ]
     },
@@ -5609,8 +5609,8 @@
           "name": "CONSOLE.ASM",
           "url": "files/TECOS-SRC/CONSOLE.ASM",
           "drive": "TECOS-SRC",
-          "bytes": 10475,
-          "sha256": "7142e6a5f52a87c05cb912c2148f2a25d776d754ac1342b5513de2067605b298"
+          "bytes": 10578,
+          "sha256": "de784e9dbaf030ce583978ded80a5a0c409932421ac7e049632daa9487388c15"
         }
       ]
     },
@@ -5763,8 +5763,8 @@
           "name": "CCPCMD.ASM",
           "url": "files/TECOS-SRC/CCPCMD.ASM",
           "drive": "TECOS-SRC",
-          "bytes": 16312,
-          "sha256": "a194b814fbe3d23d028a3a592fc858c670b86155b8d5726bf7ae4964eb32c6e9"
+          "bytes": 16377,
+          "sha256": "90590fff852f2fdd38ea7900af6978cb389e34066c845a122ef01b96214eca38"
         }
       ]
     },
@@ -5777,8 +5777,8 @@
           "name": "SRC4.ASM",
           "url": "files/TECOS-SRC/SRC4.ASM",
           "drive": "TECOS-SRC",
-          "bytes": 3307,
-          "sha256": "83791bb6bca8f9a9a75b3c49a5595e87a15082e62d57986593f3a81b4ab3b5b7"
+          "bytes": 3315,
+          "sha256": "140b1821fe8e7872752d7fcd6ce10af3ce87830ff31fc01cf190d9854b8e4891"
         }
       ]
     },
@@ -5819,8 +5819,8 @@
           "name": "CCPTERM.ASM",
           "url": "files/TECOS-SRC/CCPTERM.ASM",
           "drive": "TECOS-SRC",
-          "bytes": 3617,
-          "sha256": "dce4463954dbf62c9dee3a87294ffb1125a3c827ec73d9aab2f09e9d6a97bd7b"
+          "bytes": 3504,
+          "sha256": "95ee2cad4363e23062c0fd9c4a1c4d5c65043e1c09dd61e4becd9e30702ef76f"
         }
       ]
     },
@@ -5862,7 +5862,7 @@
           "url": "files/TECOS-SRC/CONFIG.ASM",
           "drive": "TECOS-SRC",
           "bytes": 250,
-          "sha256": "a31c78d06bba66dd65e6ab5111d70f766ee6c962ecabc5db924aefe6676447bb"
+          "sha256": "df91ce53c8acad62e48ad7336be40bd1e8d85f5094b52f349158d801221f4c50"
         }
       ]
     },
@@ -5931,8 +5931,8 @@
           "name": "KEYBOARD.ASM",
           "url": "files/TECOS-SRC/KEYBOARD.ASM",
           "drive": "TECOS-SRC",
-          "bytes": 5874,
-          "sha256": "deb70d5b3d887eacf7479b16135a66c76091a4b654d9c0ea233e1a62930b0611"
+          "bytes": 6065,
+          "sha256": "abf383c8883cff44c85cac1e1365ed9d8820147f533e935f54ab683759d749d3"
         }
       ]
     },
@@ -5987,8 +5987,8 @@
           "name": "SRC5.ASM",
           "url": "files/TECOS-SRC/SRC5.ASM",
           "drive": "TECOS-SRC",
-          "bytes": 7925,
-          "sha256": "a37dfae41d730b78e481688fb22d2d9c9c53ec30939496f91789a6de008fabcf"
+          "bytes": 7802,
+          "sha256": "da6fd0003cf01af5ca927cf7c17de8124ec25fdce1a17b240955597eb63428fc"
         }
       ]
     },
@@ -6001,8 +6001,8 @@
           "name": "RAM.ASM",
           "url": "files/TECOS-SRC/RAM.ASM",
           "drive": "TECOS-SRC",
-          "bytes": 12462,
-          "sha256": "f26ed85e0f4b15aeca44daaad6267d11eb512ee0804101966ec46a1a7f1f1068"
+          "bytes": 12490,
+          "sha256": "2f39734f32f76b7f1cf10810d71caad9689626530108d7861484d0c0e8b0c9b5"
         }
       ]
     },
@@ -6085,8 +6085,8 @@
           "name": "TABLES.ASM",
           "url": "files/TECOS-SRC/TABLES.ASM",
           "drive": "TECOS-SRC",
-          "bytes": 4041,
-          "sha256": "395597aa0db8d07fceb36104d379abeb64dc3cef83b39ff52e2af465e8f57e13"
+          "bytes": 3973,
+          "sha256": "64aa29b7c09c384293e3a8bd94cba34be9dc0f84c9cafd82c24adae6e695199d"
         }
       ]
     },
@@ -6197,8 +6197,8 @@
           "name": "VOLSVC.ASM",
           "url": "files/TECOS-SRC/VOLSVC.ASM",
           "drive": "TECOS-SRC",
-          "bytes": 7940,
-          "sha256": "6cfd24e0628426801b3cc565809c7b5f6fd5ff80a3d7e231d6ee015df400c4a1"
+          "bytes": 7883,
+          "sha256": "ec1565eb0a203ea5d529eea63713844021feaa54dcfeb15c73a8484ed27df2a1"
         }
       ]
     },
@@ -6688,7 +6688,7 @@
           "url": "files/CMDR-SRC/BUILD.CMD",
           "drive": "CMDR-SRC",
           "bytes": 263,
-          "sha256": "43b36095cd5a411a9c8ca19efdf02ee2d8ba2059a5357ab14c0c26e989256001"
+          "sha256": "465b074b1500f3bbe6952d58b7a80d5800266f9edd328d4bb60f0e6e5745ec42"
         }
       ]
     },
@@ -7192,7 +7192,7 @@
           "url": "files/TED-SRC/BUILD.CMD",
           "drive": "TED-SRC",
           "bytes": 259,
-          "sha256": "283e122640c367a1d2c68bbf01dd97d9e8420d4a4dc5326647b8b51741d5a3cf"
+          "sha256": "05feec9c54ff9d68ef898af5478ef8805baf04629922d14efe40db2d9b1dcb1f"
         }
       ]
     },
@@ -7612,7 +7612,7 @@
           "url": "files/TAS-SRC/BUILD.CMD",
           "drive": "TAS-SRC",
           "bytes": 259,
-          "sha256": "52f5c5be6b5bfa2db77bfd96e0240cb9832812ab7706081e2e24b9441de0f0a3"
+          "sha256": "174dd936ee5103d7f1fefe826838a9bae520112c4382e360362e40b710403dbd"
         }
       ]
     }

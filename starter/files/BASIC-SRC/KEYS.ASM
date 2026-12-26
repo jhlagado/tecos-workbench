@@ -27,11 +27,12 @@ edCSI:
   jp z,edPgDn
   jp pEscape
 
-; A modifier must be exactly 1;2 or
-; 1;5. Drain unknown sequences through
-; their final byte without editing.
+; Recognise modified arrows and the
+; longer F5 and Save As sequences.
 edMod:
   call edMore
+  cp '1'
+  jr z,edSavKey
   cp '5'
   jr z,edFn5
   cp ';'
@@ -55,6 +56,24 @@ edIgnore:
   jp nc,pEscape
   call edMore
   jr edIgnore
+
+; Ctrl-Shift-S is CSI 115;6u.
+; Use the same draft commit as Ctrl-K.
+edSavKey:
+  call edMore
+  cp '5'
+  jr nz,edIgnore
+  call edMore
+  cp ';'
+  jr nz,edIgnore
+  call edMore
+  cp '6'
+  jr nz,edIgnore
+  call edMore
+  cp 'u'
+  jr nz,edIgnore
+  ld a,11        ; Ctrl-K
+  jp pKey
 
 ; F9 is CSI 20~, F5 is CSI 15~.
 ; Dispatch through the control table

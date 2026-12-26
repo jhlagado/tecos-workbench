@@ -108,16 +108,7 @@ EXF1:
   ld de,CMDFCB+1
   push bc        ; keep count, page
   ld b,8
-
-EXF2:
-  ld a,(de)      ; the command's name
-  cp (hl)
-  jr nz,EXF3     ; another name
-  inc de
-  inc hl
-  djnz EXF2      ; Z after all eight
-
-EXF3:
+  call tsMatch   ; compare B bytes
   pop bc
   jr nz,EXFN
   inc b          ; one more match

@@ -33,10 +33,10 @@ BIOSBAS:
 ; Keyboard lookups. KBTAILS holds the
 ; tails after ESC: the arrow keys 3-6
 ; (up, down, left, right) alone, with
-; Shift, with Ctrl and with Fn (Page Up,
+; Fn (Page Up,
 ; Page Down, Home and End), then Fn with
 ; digit keys 13h-1Ch (F10, F1-F9), then
-; Shift with Tab (back-tab). A
+; back-tab and Ctrl-Shift-S. A
 ; tail ends at its first byte from 40h
 ; after the first. KBSPEC has five
 ; key/plain/shifted triples. KBSHIFT
@@ -44,12 +44,11 @@ BIOSBAS:
 
 KBTAILS:
   DB "[A[B[D[C"
-  DB "[1;2A[1;2B[1;2D[1;2C"
-  DB "[1;5A[1;5B[1;5D[1;5C"
   DB "[5~[6~[H[F"
   DB "[21~OPOQOROS"
   DB "[15~[17~[18~[19~[20~"
   DB "[Z"          ; Shift with Tab
+  DB "[115;6u"
 KBSPEC: DB $0A,$0D,$0D, $0C,$1B,$1B, $0D,$20,$20, $0E,$27,$22, $3F,$5C,$7C
 KBFN:   DB $3E,'}', $11,']', $0E,'`', $3F,'~'
 KBSHIFT:

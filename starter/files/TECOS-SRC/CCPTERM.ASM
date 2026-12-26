@@ -107,12 +107,7 @@ pgNewLn:
   ld a,$0D       ; or a screen's block
   call LCPAUS
 
-.wait:
-  ld e,$FF       ; BDOS 6: a key, not
-  ld c,6         ; echoed, or 0
-  call BDOS
-  or a
-  jr z,.wait     ; none yet
+  call ReadKey6
   push af        ; the key, kept
   ld de,UnMore   ; [more] erased, or
   ld a,$0C       ; the block taken off

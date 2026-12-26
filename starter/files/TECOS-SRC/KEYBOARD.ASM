@@ -7,7 +7,8 @@
 ; Fn+0 send xterm's F1 to F10; Fn with
 ; an arrow sends Page Up, Page Down,
 ; Home and End, and Shift
-; or Ctrl with one the modified arrow.
+; or Ctrl or both modify the arrow.
+; Ctrl-Shift-S sends CSI 115;6u.
 ; Shift with Tab sends back-tab, ESC [ Z.
 ; Fn gives } with the key after Z, ] with
 ; period, ` with quote, ~ with backslash.
@@ -58,6 +59,16 @@ KBSBIT:
   srl d          ; lowest bit first
   jr nc,KBSN
   ld hl,(KBE)    ; KBD follows KBE
+  ; Prior keys 0 then 1 mean Shift
+  ; and Ctrl. Fold the pair into FEh.
+  ld b,a
+  ld a,l
+  dec a
+  or h
+  ld a,b
+  jr nz,KBSingle
+  ld l,$FE
+KBSingle:
   ld h,l         ; the prior key to KBD
   ld l,a         ; the new one to KBE
   ld (KBE),hl
@@ -74,15 +85,13 @@ KBSNEXT:
   inc hl
   ld a,(hl)
   add a,8        ; eight keys per row
+  and $38        ; wrap after row 7
   ld (hl),a
-  cp 64          ; past the last row
   jr z,KBEVAL
-  xor a          ; Z: nothing yet
+  xor a
   ret
 
 KBEVAL:
-  xor a
-  ld (hl),a      ; start at key 0
   ld hl,(KBE)    ; L: last, H: prior
   ld de,$FFFF    ; clear for next scan
   ld (KBE),de
@@ -90,30 +99,73 @@ KBEVAL:
   ld a,e
   ld hl,KBLAST   ; previous scan's key
   cp (hl)
-  jr z,KBNONE    ; still held
+  ret z          ; still held
   ld (hl),a      ; record releases too
   inc a
-  jr z,KBNONE    ; nothing pressed
-  ld a,d         ; second key, if any
-  cp 3           ; modifiers come first
+  ret z          ; nothing pressed
+  ld a,d
+  add a,2        ; FE,FF,0..2 -> 0..4
+  jr z,KBPair
+  cp 5
   jr c,KBMOD
-  inc a          ; FFh: no second key
-  jr nz,KBNONE   ; two ordinary keys
+KBNone1:
+  xor a
+  ret
+
+KBPair:
+  ld a,e
+  cp $36         ; S: CSI 115;6u
+  ld b,20
+  jr z,KBTAILN
+  cp 7
+  jr nc,KBNone1
 
 KBMOD:
   ld a,e
+  sub 3
+  jr c,KBNone1   ; modifier only
+  cp 4
+  jp z,KBCAPS
+  jr nc,KBNOARR
+  ld b,a         ; arrow index 0..3
+  ld a,d
+  inc a
+  jr z,KBArrow
   cp 3
-  jr c,KBNONE    ; modifier alone
-  cp 7           ; Caps Lock key
-  jr z,KBCAPS
-  jr nc,KBNOARR  ; Keys 3-6: ESC [ A-D
-  ld b,a         ; keys 3-6
-  ld a,d         ; FFh none, 0 Shift,
-  add a,a        ; 1 Ctrl, 2 Fn: four
-  add a,a        ; tails each, from
-  add a,b        ; 4(D+1) + key - 2,
-  add a,2        ; mod 256: arrow 1-4
+  jr nz,KBExt
+  ld a,4         ; Fn
+KBArrow:
+  add a,b
+  inc a
   ld b,a
+  jr KBTAILN
+
+; Form [1;mX in one shared buffer.
+KBExt:
+  ld c,'6'       ; Ctrl-Shift
+  jr nc,KBMake
+  ld c,'5'       ; Ctrl
+  dec a
+  jr nz,KBMake
+  ld c,'2'       ; Shift
+KBMake:
+  ld hl,KBTAILS+1
+  ld a,b
+  add a,a
+  call KBIDX
+  ld hl,KBSTR+4
+  ld (hl),a
+  dec hl
+  ld (hl),c
+  dec hl
+  ld (hl),';'
+  dec hl
+  ld (hl),'1'
+  dec hl
+  ld (hl),'['
+  ld (KBTP),hl
+  ld a,5
+  jr KBSend
 
 ; Queue tail B (1 the first) of KBTAILS
 ; and send ESC. CINTAKE gives the tail
@@ -136,17 +188,17 @@ KBSEEK1:
   inc hl
   djnz KBSEEK
   ld a,c
+KBSend:
   ld (KBTN),a
   ld a,$1B       ; deliver ESC now
   jr KBDELIV
 
 KBNOARR:
-  ld a,e
-  cp 9           ; Tab?
+  cp 6           ; Tab?
   jr nz,KBNOTAB
   inc d
   dec d          ; Z: Shift, back-tab
-  ld b,27        ; tail 27: [Z
+  ld b,19        ; tail 19: [Z
   jr z,KBTAILN
 
 KBNOTAB:
@@ -157,7 +209,7 @@ KBNOTAB:
   sub $13        ; digit keys 13h-1Ch
   cp 10
   jr nc,KBFNKEY  ; Fn with another key
-  add a,17       ; past the arrows' 16
+  add a,9        ; past eight arrows
   ld b,a
   jr KBTAILN
 
@@ -180,18 +232,12 @@ KBFNL:
 
 KBPLAIN:
   call KBASCII
-  or a
-  jr z,KBNONE    ; no character
 
 KBDELIV:
   ld (RXCHAR),a  ; publish the key
   ld a,$FF
   ld (RXFULL),a
   or a           ; NZ: key ready
-  ret
-
-KBNONE:
-  xor a          ; Z: no character
   ret
 
 KBCAPS:
@@ -211,9 +257,8 @@ KBCAPS:
 
 KBASCII:
   ld a,e
-  ld hl,KBSPEC   ; Return, Esc, space,
-                 ; quote and backslash
-  ld b,5         ; key, plain, shifted
+  ld hl,KBSPEC
+  ld b,5
 
 KBSP:
   cp (hl)
@@ -252,19 +297,18 @@ KBALPHA:
   dec a          ; Z: Ctrl (D=1)
   jr nz,KBNOCTL
   ld a,c         ; Ctrl makes 01h-1Ah
-  sub $60
+  and $1F
   ret
 
 KBNOCTL:
   inc a          ; D again, Z: Shift
-  jr z,KBUPPER
-  ld a,(LATCHV)  ; Caps Lock
-  rlca           ; bit 7 into carry
   ld a,c
-  ret nc         ; Caps off: lower case
+  jr z,KBUPPER
+  ld hl,LATCHV
+  bit 7,(hl)
+  ret z
 
 KBUPPER:
-  ld a,c
   sub $20
   ret
 

@@ -47,11 +47,7 @@ PAU0:
   call PUTZ
 
 PAU1:
-  ld e,$FF
-  ld c,6         ; 6: direct input
-  call BDOS
-  or a
-  jr z,PAU1      ; no key yet
+  call ReadKey6
   cp 3           ; ^C?
   jp nz,STARTED
   xor a
@@ -703,5 +699,10 @@ STBOOT:
   ret z          ; low: bypass startup
   ld hl,STFCB    ; STARTUP.CMD
   ld a,$FF       ; startup origin
+
+; Open the script named by the twelve
+; bytes at HL, drive first, its lines
+; of origin A. Carry: no file, and no
+; script open. Changes all.
 
 

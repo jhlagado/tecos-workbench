@@ -206,20 +206,15 @@ BCONSTC:
 ; Changes AF/BC/DE/HL.
 
 BCONST:
-  call CONSEL
-  call VTFLIP
-  ld a,(RXFULL)
-  or a
+  call KBRoute
   jr nz,CSTYES
-  ld a,(CONMOD)
-  rrca
   jr nc,CSTSER
 
 CSTMX:
   call KBPOLL
 
 CSTMXE:
-  jr nz,CSTYES
+  ret nz         ; KBDELIV set FFh
   xor a
   ret
 
@@ -276,13 +271,8 @@ HKBI3:
 
 BCONIN:
   call CKEY
-  call CONSEL
-  call VTFLIP
-  ld a,(RXFULL)
-  or a
+  call KBRoute
   jr nz,CINTAKE
-  ld a,(CONMOD)
-  rrca
   jr nc,CINLP
   call CURSHOW
 
@@ -295,6 +285,18 @@ CINME:
   push af
   call CURHIDE
   pop af
+  ret
+
+; NZ for a pending byte. Otherwise Z
+; with carry set for a matrix console.
+KBRoute:
+  call CONSEL
+  call VTFLIP
+  ld a,(RXFULL)
+  or a
+  ret nz
+  ld a,(CONMOD)
+  rrca           ; preserves Z
   ret
 
 ; Take the pending RXCHAR in A. With no

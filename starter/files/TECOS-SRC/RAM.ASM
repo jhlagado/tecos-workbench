@@ -9,6 +9,7 @@
 ; Other warm work can update kept state.
 
   ORG WSBASE
+KBSTR: DS 5      ; modified arrow tail
 
 ; Cache controls moved below the BIOS
 ; table to make room for TEC_SVC.
@@ -369,7 +370,7 @@ SvcJump: DS 3
 ; Matrix scan state and the pending tail
 ; of an escape sequence. An arrow or Fn
 ; key returns ESC first; KBTP then points
-; at the rest in ROM, KBTN bytes of it.
+; at KBTN bytes in ROM or KBSTR.
 
 KBMASK: DS 1     ; next row, one bit low
 KBBASE: DS 1     ; row's first key
@@ -378,7 +379,7 @@ KBE: DS 1        ; last scan key, FFh
                  ; none
 KBD: DS 1        ; prior key, FFh none
 KBTN: DS 1       ; pending tail bytes
-KBTP: DS 2       ; next tail byte, ROM
+KBTP: DS 2       ; next tail byte
 
 ; Console table pointers. VDVEC points
 ; to VDP.SVC's resident CRT table, 0 if

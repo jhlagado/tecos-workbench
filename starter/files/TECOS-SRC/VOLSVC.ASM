@@ -146,16 +146,7 @@ RSEQ:
   push de
   ld hl,RSLTMP
   ld b,DRVESZ
-
-RSEQ1:
-  ld a,(de)
-  cp (hl)
-  jr nz,RSEQ2
-  inc de
-  inc hl
-  djnz RSEQ1
-
-RSEQ2:
+  call tsMatch   ; compare B bytes
   pop de
   ret
 
