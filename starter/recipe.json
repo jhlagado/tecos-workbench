@@ -1,9 +1,9 @@
 {
   "schema": "tecos-file-recipe-v1",
   "id": "starter",
-  "revision": "105",
+  "revision": "106",
   "name": "Tecos starter",
-  "instruction": "Run LIVE HELLO from A:SYSTEM and watch the LCD. Rebuild older TBG files from source with TAS. LIVE GREET creates a project called GREET. In LIVE, E opens the Editor, where you can change, insert, move and delete lines, and S saves the source. LIVE refuses a line TAS could not build the same way and says why; change that line with TED and rebuild with TAS. Keep a copy of work that matters: this LIVE is a trial. F1 in LIVE opens its help. A: holds SYSTEM, the volume for the first chapters. CD ? lists the volumes; CD NAME puts one on the drive you are on and CD A:NAME on A: (CD A:ASM or CD A:BASIC), and CD A:SYSTEM brings this one back. Every A: volume has the shell, SHELL.COM, which STARTUP.CMD starts and EXIT leaves, TAS, TED, CMDR, LIVE, MON3.SVC, VDP.SVC and GLCD.SVC. The 20 x 4 LCD is the console until STARTUP.CMD loads a display: VDP.SVC where there is a VDP, else GLCD.SVC where there is a GLCD; CON LCD, CON GLCD and CON VDP change it. B: (WORK) is your work disk: type B:, copy an example and its includes there (COPY A:SAMPLE.ASM B:, then COPY A:DIGTONE.INC B:) and build and run it there; programs come from A:. C: and D: are spare drives: CD C:NAME or CD D:NAME puts a volume on one. The CMDR, TED and TAS volumes hold the source of those three programs. Type CD C:CMDR, then C:, to go to one. A:TED TC.ASM edits a file, BUILD makes CMDR.COM on that volume, with its debug record TC.TBG, and CMDR runs it. A build takes one and a half to two and a quarter minutes. Start the editor there as A:TED: a TED built on the volume and started by its name can't build there, and F9 ends with build did not finish. The copy on A: stays as it was. A power cycle takes the volume off C:, with its files kept. This version needs a new starter card: it refuses cards made from starters 97 to 101, and older cards have no CMDR, TED or TAS volume. At A:SYSTEM>, TAS SAMPLE then SAMPLE builds and runs a first program, and TED SAMPLE.ASM reads it. On ASM, TAS DEMO then DEMO shows the hardware (TED DEMO.ASM to read it), and TAS LIFE then LIFE runs Life in assembly. MON3.SVC loads the MON-3 service, and a .MN3 program then runs from any drive by its name. TAS SNAKE9 SNAKE9.MN3 then SNAKE9 plays Snake9 on the 8x8 matrix, and TAS HELLO3 HELLO3.MN3 then HELLO3 shows the LCD and digits. On BASIC, BASE TIMES opens the editor. Ctrl-R runs the listing. Ctrl-B saves and builds it and returns to the editor at any source error. Ctrl-Q quits. BASEC TIMES then TIMES builds and runs it from the shell. BASE CAVERNS opens the adventure. Press Ctrl-R to play. Keep BASE.COM on the same drive while BASE is running. BASEC CAVERNS then CAVERNS builds and plays the adventure (TYPE CAVERNS.TXT for instructions), and BASEC BOUNCE then BOUNCE a game on the VDP (tap W/A/S/D or the arrow keys, Q to quit; where VDP.SVC is not loaded, type VDP.SVC first). Pending block writes get priority at OS calls and key waits. Acknowledged data stays in RAM for retry if its card write fails. Follow the program’s normal Save workflow and resolve write errors; browser saving is separate. Power off (Power cycle on the page) gives the card's own drives again.",
+  "instruction": "Run LIVE HELLO from A:SYSTEM and watch the LCD. Rebuild older TBG files from source with TAS. LIVE GREET creates a project called GREET. In LIVE, E opens the Editor, where you can change, insert, move and delete lines, and S saves the source. LIVE refuses a line TAS could not build the same way and says why; change that line with TED and rebuild with TAS. Keep a copy of work that matters: this LIVE is a trial. F1 in LIVE opens its help. A: holds SYSTEM, the volume for the first chapters. CD ? lists the volumes; CD NAME puts one on the drive you are on and CD A:NAME on A: (CD A:ASM or CD A:BASIC), and CD A:SYSTEM brings this one back. Every A: volume has the shell, SHELL.COM, which STARTUP.CMD starts and EXIT leaves, TAS, TED, CMDR, LIVE, MON3.SVC, VDP.SVC and GLCD.SVC. The 20 x 4 LCD is the console until STARTUP.CMD loads a display: VDP.SVC where there is a VDP, else GLCD.SVC where there is a GLCD; CON LCD, CON GLCD and CON VDP change it. B: (WORK) is your work disk: type B:, copy an example and its includes there (COPY A:SAMPLE.ASM B:, then COPY A:DIGTONE.INC B:) and build and run it there; programs come from A:. C: and D: are spare drives: CD C:NAME or CD D:NAME puts a volume on one. The CMDR, TED and TAS volumes hold the source of those three programs. Type CD C:CMDR, then C:, to go to one. A:TED CMDR.ASM edits a file, BUILD makes CMDR.COM on that volume, with its debug record CMDR.TBG, and CMDR runs it. A build takes one and a half to two and a quarter minutes. Start the editor there as A:TED: a TED built on the volume and started by its name can't build there, and F9 ends with build did not finish. The copy on A: stays as it was. A power cycle takes the volume off C:, with its files kept. This version needs a new starter card: it refuses cards made from starters 97 to 101, and older cards have no CMDR, TED or TAS volume. At A:SYSTEM>, TAS SAMPLE then SAMPLE builds and runs a first program, and TED SAMPLE.ASM reads it. On ASM, TAS DEMO then DEMO shows the hardware (TED DEMO.ASM to read it), and TAS LIFE then LIFE runs Life in assembly. MON3.SVC loads the MON-3 service, and a .MN3 program then runs from any drive by its name. TAS SNAKE9 SNAKE9.MN3 then SNAKE9 plays Snake9 on the 8x8 matrix, and TAS HELLO3 HELLO3.MN3 then HELLO3 shows the LCD and digits. On BASIC, BASE TIMES opens the editor. Ctrl-R runs the listing. Ctrl-B saves and builds it and returns to the editor at any source error. Ctrl-Q quits. BASEC TIMES then TIMES builds and runs it from the shell. BASE CAVERNS opens the adventure. Press Ctrl-R to play. Keep BASE.COM on the same drive while BASE is running. BASEC CAVERNS then CAVERNS builds and plays the adventure (TYPE CAVERNS.TXT for instructions), and BASEC BOUNCE then BOUNCE a game on the VDP (tap W/A/S/D or the arrow keys, Q to quit; where VDP.SVC is not loaded, type VDP.SVC first). Pending block writes get priority at OS calls and key waits. Acknowledged data stays in RAM for retry if its card write fails. Follow the program’s normal Save workflow and resolve write errors; browser saving is separate. Power off (Power cycle on the page) gives the card's own drives again.",
   "profile": "tecos",
   "drives": 4,
   "volumes": [
@@ -1160,69 +1160,139 @@
       ]
     },
     {
-      "id": "cmdr-tc-asm",
-      "name": "TC.ASM",
+      "id": "cmdr-bar-asm",
+      "name": "BAR.ASM",
       "description": "CMDR's source",
       "files": [
         {
-          "name": "TC.ASM",
-          "url": "files/CMDR/TC.ASM",
+          "name": "BAR.ASM",
+          "url": "files/CMDR/BAR.ASM",
           "drive": "CMDR",
-          "bytes": 25391,
-          "sha256": "0508959ebbc3f98efb2545591a1bdf380ac0a6c898f8ba5121eeb3f6858b4da7"
+          "bytes": 4387,
+          "sha256": "6e03ab3ed33cca8d33656780fd8c6230753b61a55bbe28b799272c0ecf15f374"
         }
       ]
     },
     {
-      "id": "cmdr-tcclip-asm",
-      "name": "TCCLIP.ASM",
+      "id": "cmdr-batch-asm",
+      "name": "BATCH.ASM",
       "description": "CMDR's source",
       "files": [
         {
-          "name": "TCCLIP.ASM",
-          "url": "files/CMDR/TCCLIP.ASM",
+          "name": "BATCH.ASM",
+          "url": "files/CMDR/BATCH.ASM",
           "drive": "CMDR",
-          "bytes": 7562,
-          "sha256": "cb87b84f2f4cfd77b3d6c2044ada1016d2557482dc880ac5917e2ffa8304db9d"
+          "bytes": 7393,
+          "sha256": "e1fed99ad40dc27a5b7362bcc5e8be5e63b9b73a6e1eae882602a6108aff463b"
         }
       ]
     },
     {
-      "id": "cmdr-tccopy-asm",
-      "name": "TCCOPY.ASM",
+      "id": "cmdr-clip-asm",
+      "name": "CLIP.ASM",
       "description": "CMDR's source",
       "files": [
         {
-          "name": "TCCOPY.ASM",
-          "url": "files/CMDR/TCCOPY.ASM",
+          "name": "CLIP.ASM",
+          "url": "files/CMDR/CLIP.ASM",
           "drive": "CMDR",
-          "bytes": 18172,
-          "sha256": "bff696c5b50dfee5383954ec6dd3360d98f43b4c75efebccd0789da00c30a8fd"
+          "bytes": 7564,
+          "sha256": "5b13e61d5f11c0b5a8f55d9c97798999b117e4cf1d9eb4bcdc9c86292e1389b0"
         }
       ]
     },
     {
-      "id": "cmdr-tced-inc",
-      "name": "TCED.INC",
+      "id": "cmdr-cmdr-asm",
+      "name": "CMDR.ASM",
       "description": "CMDR's source",
       "files": [
         {
-          "name": "TCED.INC",
-          "url": "files/CMDR/TCED.INC",
+          "name": "CMDR.ASM",
+          "url": "files/CMDR/CMDR.ASM",
           "drive": "CMDR",
-          "bytes": 18523,
-          "sha256": "49b2b439823b9e32991d33637d53191645403e4a2bab340d0201198173d9ee3e"
+          "bytes": 9077,
+          "sha256": "1f23ad0a16b80e049911ddc72f79e98e22761ee53629aad1f033d00088b43278"
         }
       ]
     },
     {
-      "id": "cmdr-tcfind-asm",
-      "name": "TCFIND.ASM",
+      "id": "cmdr-copy-asm",
+      "name": "COPY.ASM",
       "description": "CMDR's source",
       "files": [
         {
-          "name": "TCFIND.ASM",
-          "url": "files/CMDR/TCFIND.ASM",
+          "name": "COPY.ASM",
+          "url": "files/CMDR/COPY.ASM",
+          "drive": "CMDR",
+          "bytes": 6108,
+          "sha256": "f89224f95531ff951f885ea0d9854ca8a30de5e3117d36e3354bb07db1ae3793"
+        }
+      ]
+    },
+    {
+      "id": "cmdr-dir-asm",
+      "name": "DIR.ASM",
+      "description": "CMDR's source",
+      "files": [
+        {
+          "name": "DIR.ASM",
+          "url": "files/CMDR/DIR.ASM",
+          "drive": "CMDR",
+          "bytes": 8306,
+          "sha256": "9e99d48169e8b7ec7f8d04b0fc50c1f6f00553c5329c6bdd9a589df639f13c09"
+        }
+      ]
+    },
+    {
+      "id": "cmdr-disk-asm",
+      "name": "DISK.ASM",
+      "description": "CMDR's source",
+      "files": [
+        {
+          "name": "DISK.ASM",
+          "url": "files/CMDR/DISK.ASM",
+          "drive": "CMDR",
+          "bytes": 7119,
+          "sha256": "34214acd6f37a9012fa4b5a509d657b749c53ed5e29831ab1b6d577d144aac58"
+        }
+      ]
+    },
+    {
+      "id": "cmdr-draw-asm",
+      "name": "DRAW.ASM",
+      "description": "CMDR's source",
+      "files": [
+        {
+          "name": "DRAW.ASM",
+          "url": "files/CMDR/DRAW.ASM",
+          "drive": "CMDR",
+          "bytes": 6198,
+          "sha256": "33b12c20e87fb2fd9409f44e853c4ee2562aa0049ad2fcf619ffe9e4aae1d815"
+        }
+      ]
+    },
+    {
+      "id": "cmdr-edit-asm",
+      "name": "EDIT.ASM",
+      "description": "CMDR's source",
+      "files": [
+        {
+          "name": "EDIT.ASM",
+          "url": "files/CMDR/EDIT.ASM",
+          "drive": "CMDR",
+          "bytes": 6920,
+          "sha256": "03ed0aad735c13869ae9ffd571b54976f1270c0ade1ef71d443417e95fcf3eee"
+        }
+      ]
+    },
+    {
+      "id": "cmdr-find-asm",
+      "name": "FIND.ASM",
+      "description": "CMDR's source",
+      "files": [
+        {
+          "name": "FIND.ASM",
+          "url": "files/CMDR/FIND.ASM",
           "drive": "CMDR",
           "bytes": 4032,
           "sha256": "ce404ea124cb6b8681dcbf38f9afb5552f5cb053bf613f121d2c065ae7c1a3d1"
@@ -1230,13 +1300,27 @@
       ]
     },
     {
-      "id": "cmdr-tchelp-asm",
-      "name": "TCHELP.ASM",
+      "id": "cmdr-glyphs-asm",
+      "name": "GLYPHS.ASM",
       "description": "CMDR's source",
       "files": [
         {
-          "name": "TCHELP.ASM",
-          "url": "files/CMDR/TCHELP.ASM",
+          "name": "GLYPHS.ASM",
+          "url": "files/CMDR/GLYPHS.ASM",
+          "drive": "CMDR",
+          "bytes": 2512,
+          "sha256": "16d7b66e52160aaf21966a1dc5c5b46dac5b58cfd3dbfce5a3ed0eef146a26b1"
+        }
+      ]
+    },
+    {
+      "id": "cmdr-help-asm",
+      "name": "HELP.ASM",
+      "description": "CMDR's source",
+      "files": [
+        {
+          "name": "HELP.ASM",
+          "url": "files/CMDR/HELP.ASM",
           "drive": "CMDR",
           "bytes": 3964,
           "sha256": "ed146f1b9abf6180429771be33a0d32497d5b7a7f9fa9523965cfc1989ec050c"
@@ -1244,184 +1328,268 @@
       ]
     },
     {
-      "id": "cmdr-tcinfo-asm",
-      "name": "TCINFO.ASM",
+      "id": "cmdr-info-asm",
+      "name": "INFO.ASM",
       "description": "CMDR's source",
       "files": [
         {
-          "name": "TCINFO.ASM",
-          "url": "files/CMDR/TCINFO.ASM",
+          "name": "INFO.ASM",
+          "url": "files/CMDR/INFO.ASM",
           "drive": "CMDR",
-          "bytes": 2291,
-          "sha256": "8aa8ec7f223d6f0a156b5839982a5377d202f6173902649ece7a11dc338844ef"
+          "bytes": 2293,
+          "sha256": "2bd0c96382941f61a27174ce016c724575e69e19ca552d4595be9f877a2f6be5"
         }
       ]
     },
     {
-      "id": "cmdr-tckey-asm",
-      "name": "TCKEY.ASM",
+      "id": "cmdr-keys-asm",
+      "name": "KEYS.ASM",
       "description": "CMDR's source",
       "files": [
         {
-          "name": "TCKEY.ASM",
-          "url": "files/CMDR/TCKEY.ASM",
+          "name": "KEYS.ASM",
+          "url": "files/CMDR/KEYS.ASM",
           "drive": "CMDR",
-          "bytes": 2680,
-          "sha256": "20cf22d0d445808b9b3135ca7b1b3342d1c693b2e22936477b1241da7627b78c"
+          "bytes": 2684,
+          "sha256": "7b795053eab656b92c97a326bfe6f070849ae9a5b0bdf2e3d7985183b81125ef"
         }
       ]
     },
     {
-      "id": "cmdr-tcload-asm",
-      "name": "TCLOAD.ASM",
+      "id": "cmdr-load-asm",
+      "name": "LOAD.ASM",
       "description": "CMDR's source",
       "files": [
         {
-          "name": "TCLOAD.ASM",
-          "url": "files/CMDR/TCLOAD.ASM",
+          "name": "LOAD.ASM",
+          "url": "files/CMDR/LOAD.ASM",
           "drive": "CMDR",
-          "bytes": 8870,
-          "sha256": "064860765bb3122e521d5569a22763f2119384c9c49f098809057bd1bdc0ca32"
+          "bytes": 5718,
+          "sha256": "516d0d083bff047726f6ab9c1b3b52b9bc54596afd52785664489764ad7ab3ce"
         }
       ]
     },
     {
-      "id": "cmdr-tcnew-asm",
-      "name": "TCNEW.ASM",
+      "id": "cmdr-messages-asm",
+      "name": "MESSAGES.ASM",
       "description": "CMDR's source",
       "files": [
         {
-          "name": "TCNEW.ASM",
-          "url": "files/CMDR/TCNEW.ASM",
+          "name": "MESSAGES.ASM",
+          "url": "files/CMDR/MESSAGES.ASM",
           "drive": "CMDR",
-          "bytes": 5720,
-          "sha256": "954ed73b39417033c83224b872f1f6dcc16766bd7599bcbe7d55cdf49658ca20"
+          "bytes": 342,
+          "sha256": "8af8b7e89fd90064a40f4a462628adb05790a8ac5ef4634ceffd0626def35eeb"
         }
       ]
     },
     {
-      "id": "cmdr-tcops-asm",
-      "name": "TCOPS.ASM",
+      "id": "cmdr-move-asm",
+      "name": "MOVE.ASM",
       "description": "CMDR's source",
       "files": [
         {
-          "name": "TCOPS.ASM",
-          "url": "files/CMDR/TCOPS.ASM",
+          "name": "MOVE.ASM",
+          "url": "files/CMDR/MOVE.ASM",
           "drive": "CMDR",
-          "bytes": 11175,
-          "sha256": "bea89a3c2b253d5b6b25709e7688b79ea2a2967c855b065a0646bdfda4a07e46"
+          "bytes": 6030,
+          "sha256": "2b73000df7dd7b7ac316424461cb68431171c3a175a392a152fe12969578423a"
         }
       ]
     },
     {
-      "id": "cmdr-tcrst-asm",
-      "name": "TCRST.ASM",
+      "id": "cmdr-new-asm",
+      "name": "NEW.ASM",
       "description": "CMDR's source",
       "files": [
         {
-          "name": "TCRST.ASM",
-          "url": "files/CMDR/TCRST.ASM",
+          "name": "NEW.ASM",
+          "url": "files/CMDR/NEW.ASM",
           "drive": "CMDR",
-          "bytes": 1212,
-          "sha256": "7af5db7825d61528041c4ccb097a4c05af9f569bb680286ae0eee773b3d5cf92"
+          "bytes": 5728,
+          "sha256": "ca7d64c0fcef6e50531fd366dccab6994be2221918f834b370c991f7dc2c278d"
         }
       ]
     },
     {
-      "id": "cmdr-tcrun-asm",
-      "name": "TCRUN.ASM",
+      "id": "cmdr-open-asm",
+      "name": "OPEN.ASM",
       "description": "CMDR's source",
       "files": [
         {
-          "name": "TCRUN.ASM",
-          "url": "files/CMDR/TCRUN.ASM",
+          "name": "OPEN.ASM",
+          "url": "files/CMDR/OPEN.ASM",
           "drive": "CMDR",
-          "bytes": 7265,
-          "sha256": "d8fba77daf8719c2b40c9a5a0da52ff1df418062348281581d46cc159ed659c3"
+          "bytes": 3157,
+          "sha256": "e124728f03fa74986eac5691e0fe04d7f3829b7a5ec07dd8f0aff65766c671e1"
         }
       ]
     },
     {
-      "id": "cmdr-tcsave-asm",
-      "name": "TCSAVE.ASM",
+      "id": "cmdr-panel-asm",
+      "name": "PANEL.ASM",
       "description": "CMDR's source",
       "files": [
         {
-          "name": "TCSAVE.ASM",
-          "url": "files/CMDR/TCSAVE.ASM",
+          "name": "PANEL.ASM",
+          "url": "files/CMDR/PANEL.ASM",
           "drive": "CMDR",
-          "bytes": 11382,
-          "sha256": "c643e177077bb1aad9085c40cb994b0a141a83b8e32c0979cbb0a9a3bf883ed4"
+          "bytes": 5404,
+          "sha256": "7c9d2d740c0e484f05afe76a44b1f72ec17c141751af3cbf4202aa2ab19617b4"
         }
       ]
     },
     {
-      "id": "cmdr-tcscr-asm",
-      "name": "TCSCR.ASM",
+      "id": "cmdr-recover-asm",
+      "name": "RECOVER.ASM",
       "description": "CMDR's source",
       "files": [
         {
-          "name": "TCSCR.ASM",
-          "url": "files/CMDR/TCSCR.ASM",
+          "name": "RECOVER.ASM",
+          "url": "files/CMDR/RECOVER.ASM",
           "drive": "CMDR",
-          "bytes": 5199,
-          "sha256": "c8137aa5c7da1386fe2892b2ded1a44d736f8c594c9e5a697cca75a5beb283c9"
+          "bytes": 5698,
+          "sha256": "d90b032c30aee186c5703d948ceb9b58c91bdfda53e0c7fbeaafba1afb53ef6a"
         }
       ]
     },
     {
-      "id": "cmdr-tcsel-asm",
-      "name": "TCSEL.ASM",
+      "id": "cmdr-rename-asm",
+      "name": "RENAME.ASM",
       "description": "CMDR's source",
       "files": [
         {
-          "name": "TCSEL.ASM",
-          "url": "files/CMDR/TCSEL.ASM",
+          "name": "RENAME.ASM",
+          "url": "files/CMDR/RENAME.ASM",
           "drive": "CMDR",
-          "bytes": 1626,
-          "sha256": "6655ceb3975da360599253734778ab2b5c555eb1065e547b100cdb222bdd24c0"
+          "bytes": 3787,
+          "sha256": "ff782c46ac7631977169ea178c6967637b311667bb688ac9049b5a555196b77c"
         }
       ]
     },
     {
-      "id": "cmdr-tctall-asm",
-      "name": "TCTALL.ASM",
+      "id": "cmdr-run-asm",
+      "name": "RUN.ASM",
       "description": "CMDR's source",
       "files": [
         {
-          "name": "TCTALL.ASM",
-          "url": "files/CMDR/TCTALL.ASM",
+          "name": "RUN.ASM",
+          "url": "files/CMDR/RUN.ASM",
           "drive": "CMDR",
-          "bytes": 10584,
-          "sha256": "f3b179614e42a17ba5809040020b964b76c3a5e27eaf9245468e5bffefdbecd6"
+          "bytes": 7281,
+          "sha256": "c076043a4cb56265329e852e1b7dd6e35b558dcf2a75d5addf88994b952e0641"
         }
       ]
     },
     {
-      "id": "cmdr-tcvol-asm",
-      "name": "TCVOL.ASM",
+      "id": "cmdr-save-asm",
+      "name": "SAVE.ASM",
       "description": "CMDR's source",
       "files": [
         {
-          "name": "TCVOL.ASM",
-          "url": "files/CMDR/TCVOL.ASM",
+          "name": "SAVE.ASM",
+          "url": "files/CMDR/SAVE.ASM",
           "drive": "CMDR",
-          "bytes": 8085,
-          "sha256": "cd88c8a6c490316b41cc20280f6664b22d5dccf8cab36ea577214150f174464f"
+          "bytes": 5693,
+          "sha256": "892ef630678c3e916bc72c6a7691eb7361732347c05d9c65286da89634e98ea8"
         }
       ]
     },
     {
-      "id": "cmdr-tcws-inc",
-      "name": "TCWS.INC",
+      "id": "cmdr-screen-asm",
+      "name": "SCREEN.ASM",
       "description": "CMDR's source",
       "files": [
         {
-          "name": "TCWS.INC",
-          "url": "files/CMDR/TCWS.INC",
+          "name": "SCREEN.ASM",
+          "url": "files/CMDR/SCREEN.ASM",
           "drive": "CMDR",
-          "bytes": 5276,
-          "sha256": "8fcd02c56f1e6b87e8974c98a2c434a4d2ff6487aa6e6807b7f631cdca40249f"
+          "bytes": 5201,
+          "sha256": "aa587545323155413f2f08656969d169d3467474c10dea611f9a8c89c1b4672b"
+        }
+      ]
+    },
+    {
+      "id": "cmdr-select-asm",
+      "name": "SELECT.ASM",
+      "description": "CMDR's source",
+      "files": [
+        {
+          "name": "SELECT.ASM",
+          "url": "files/CMDR/SELECT.ASM",
+          "drive": "CMDR",
+          "bytes": 1630,
+          "sha256": "fc05ef54954f28c883576ed534b89382e3496a8d5595adf6d82f5ca43f5cbeb0"
+        }
+      ]
+    },
+    {
+      "id": "cmdr-transfer-asm",
+      "name": "TRANSFER.ASM",
+      "description": "CMDR's source",
+      "files": [
+        {
+          "name": "TRANSFER.ASM",
+          "url": "files/CMDR/TRANSFER.ASM",
+          "drive": "CMDR",
+          "bytes": 4949,
+          "sha256": "a9c12854b8781b76b0e62d0d9b948f79e4fb0889b9d2df484ee4145b21fc3622"
+        }
+      ]
+    },
+    {
+      "id": "cmdr-vectors-asm",
+      "name": "VECTORS.ASM",
+      "description": "CMDR's source",
+      "files": [
+        {
+          "name": "VECTORS.ASM",
+          "url": "files/CMDR/VECTORS.ASM",
+          "drive": "CMDR",
+          "bytes": 1214,
+          "sha256": "9ddfb2ba93196e90447490a5819c3700c39807c666060508356091513c4e1764"
+        }
+      ]
+    },
+    {
+      "id": "cmdr-view-asm",
+      "name": "VIEW.ASM",
+      "description": "CMDR's source",
+      "files": [
+        {
+          "name": "VIEW.ASM",
+          "url": "files/CMDR/VIEW.ASM",
+          "drive": "CMDR",
+          "bytes": 5583,
+          "sha256": "d3ca7a39cda8646e99bc73d6b56dd51c8c91a6fcd24113f4f480f985cb905692"
+        }
+      ]
+    },
+    {
+      "id": "cmdr-volume-asm",
+      "name": "VOLUME.ASM",
+      "description": "CMDR's source",
+      "files": [
+        {
+          "name": "VOLUME.ASM",
+          "url": "files/CMDR/VOLUME.ASM",
+          "drive": "CMDR",
+          "bytes": 8095,
+          "sha256": "629fd43c454102ee65f0aca97a43fba4a83b2e0441f23b381e8575572006f89b"
+        }
+      ]
+    },
+    {
+      "id": "cmdr-work-inc",
+      "name": "WORK.INC",
+      "description": "CMDR's source",
+      "files": [
+        {
+          "name": "WORK.INC",
+          "url": "files/CMDR/WORK.INC",
+          "drive": "CMDR",
+          "bytes": 5282,
+          "sha256": "aa42ef19194ae924a19fbae8068aaf42274ce28becd408842db7e71453547c47"
         }
       ]
     },
@@ -1448,8 +1616,8 @@
           "name": "BUILD.CMD",
           "url": "files/CMDR/BUILD.CMD",
           "drive": "CMDR",
-          "bytes": 261,
-          "sha256": "3287fc263bc2dc7e897e34e19841c56fec32488cf3e16b55aa92df69a2bff489"
+          "bytes": 263,
+          "sha256": "37e59465fb1e9fd75fbd7a36ce633566d8f62b86a8a1d044922d8638c9c005ea"
         }
       ]
     },
@@ -1883,7 +2051,7 @@
           "url": "files/TED/BUILD.CMD",
           "drive": "TED",
           "bytes": 259,
-          "sha256": "e44d5f7ffa8f4f9b24926cd3a9ff66b50e27f45304b07ca7f3198382fc0fb284"
+          "sha256": "8126a805070327ea247a09d6faeda1a0e260cb4faee6bb48bd28e782f3c58af1"
         }
       ]
     },
@@ -2247,7 +2415,7 @@
           "url": "files/TAS/BUILD.CMD",
           "drive": "TAS",
           "bytes": 259,
-          "sha256": "2e3f398550542c292127b7015012ff6ac97d209999569cd63ffcf69d27d5b2b2"
+          "sha256": "ee2ff21979b69cfcb4be80a0208556a54a27dc28c44da633946f99fe4661bcf7"
         }
       ]
     }
