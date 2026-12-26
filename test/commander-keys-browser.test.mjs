@@ -4,7 +4,7 @@ import { card } from "./lib/assets.mjs";
 import { fromTecos } from "./lib/root.mjs";
 import { open, serve } from "./lib/serve.mjs";
 
-test("the Commander strip opens help and the command line and sends F10 to the guest", { timeout: 120_000 }, async (t) => {
+test("Commander handles modified F5, F8, help, commands and exit from the keyboard and touch controls", { timeout: 120_000 }, async (t) => {
   const image = await card();
   const server = await serve();
   const { chromium } = fromTecos("playwright");
@@ -27,6 +27,18 @@ test("the Commander strip opens help and the command line and sends F10 to the g
   const tap = (key) => pad.locator('[data-key="' + key + '"]').tap();
   assert.equal(await pad.locator("button").count(), 24);
   assert.ok(await pad.evaluate(el => el.scrollWidth <= el.clientWidth));
+  for (const [modifier, field] of [["Control", "to   STARTUP.CMD_"], ["Shift", "to   _"]]) {
+    await tap(modifier);
+    await tap("F5");
+    await waitForLcd(field);
+    await tap("Escape");
+    await waitForLcd("Cancelled");
+  }
+  await tap("F8");
+  await waitForLcd("Delete STARTUP.CMD");
+  await waitForLcd("Enter yes  Esc no");
+  await tap("Escape");
+  await waitForLcd("Cancelled");
   await tap("F1");
   await waitForLcd("F3 View");
   await tap("Escape");
@@ -61,12 +73,25 @@ test("the Commander strip opens help and the command line and sends F10 to the g
   await waitForLcd("→A:SYSTEM     B:WORK");
   await waitForLcd("STARTUP.CMD");
 
+  for (const [modifier, field] of [["Control", "to   STARTUP.CMD_"], ["Shift", "to   _"]]) {
+    await page.keyboard.press(modifier + "+F5");
+    await waitForLcd(field);
+    await page.keyboard.press("Escape");
+    await waitForLcd("Cancelled");
+  }
   await page.keyboard.press("Control+Enter");
   await waitForLcd("Enter yes  Esc no");
   await page.keyboard.press("Escape");
   await page.waitForFunction(() => !document.querySelector('[data-testid="lcd"]').textContent.includes("Enter yes  Esc no"));
 
   const command = keys.getByRole("button", { name: "Ctrl+Enter Command" });
+  await lcd.tap();
+  await tap("Control");
+  await keys.getByRole("button", { name: "F5 Copy" }).tap();
+  await waitForLcd("to   STARTUP.CMD_");
+  await tap("Escape");
+  await waitForLcd("Cancelled");
+  await tap("Shift");
   await command.tap();
   await waitForLcd("Enter yes  Esc no");
   assert.equal(await page.locator("textarea.phonekeys").evaluate((field) => document.activeElement === field), true);

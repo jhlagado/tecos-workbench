@@ -242,8 +242,8 @@ export function pumpKeys(m, hold = HOLD_CYCLES, startupHold = STARTUP_CYCLES) {
     return;
   }
   const matrix = head.via === "matrix";
-  if (matrix && head.down && !head.up && !head.stale && head.key === RETURN_KEY && head.mod === CTRL && taker(m, head)) {
-    // Commander reads Ctrl after taking the carriage return from the ROM.
+  if (matrix && head.down && !head.up && !head.stale && ((head.key === RETURN_KEY && head.mod === CTRL) || head.extra !== undefined) && taker(m, head)) {
+    // Commander samples modifiers after taking the ROM key sequence.
     head.releaseAt ??= m.cycles + SEEN_CYCLES;
     if (m.cycles < head.releaseAt) return;
   }
@@ -288,7 +288,10 @@ export function pumpKeys(m, hold = HOLD_CYCLES, startupHold = STARTUP_CYCLES) {
     }
   }
   const pressing = matrix && !head.down;
+  if (pressing && head.extra !== undefined) m.tec1g.applyMatrixKey(0, head.extra, true);
+  const releasing = matrix && head.down && !head.up && head.extra !== undefined;
   m.pumpInput();
+  if (releasing && head.up) m.tec1g.applyMatrixKey(0, head.extra, false);
   if (pressing && head.down) head.stale = taker(m, head);
 }
 
@@ -296,6 +299,7 @@ export function pumpKeys(m, hold = HOLD_CYCLES, startupHold = STARTUP_CYCLES) {
 function lift(m, head) {
   m.tec1g.applyMatrixKey(head.combo.row, head.combo.col, false);
   if (head.mod !== undefined) m.tec1g.applyMatrixKey(0, head.mod, false);
+  if (head.extra !== undefined) m.tec1g.applyMatrixKey(0, head.extra, false);
 }
 
 /** Whether KBLAST shows HEAD's key, as Tecos's scan leaves it once taken. */

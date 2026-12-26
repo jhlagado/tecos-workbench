@@ -47,7 +47,9 @@ highlighted modifier again to cancel it.
 Type `CMDR` at the LCD prompt to open Commander. Open **Commander
 keys** below the LCD to use its labelled function keys with a mouse or
 touch screen. **Command** sends Ctrl+Enter and **Mark** sends Space.
-The keys go to the TEC-1G matrix.
+The keys go to the TEC-1G matrix. Ctrl+F5 opens the destination field
+with the current name. Shift+F5 opens it blank. On the phone keypad,
+tap Ctrl or Shift, then F5. Plain F5 copies under the existing name.
 
 The emulated board has the 20 by 4 LCD and both displays, the GLCD and the
 VDP, each in a pane of its own. The LCD heads the right column, above the

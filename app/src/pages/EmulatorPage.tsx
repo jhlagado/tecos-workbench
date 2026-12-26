@@ -523,8 +523,8 @@ export function EmulatorPage() {
                       onClick={(e) => {
                         const pointer = e.detail > 0;
                         const touch = pointer && commanderTouch.current;
-                        const textEntry = touch && ["F2", "F4", "F8", "Enter"].includes(key);
-                        emulator.commanderKey(key, key === "Enter", textEntry);
+                        const textEntry = touch && ["F2", "F3", "F4", "F5", "F6", "F8", "Enter"].includes(key);
+                        emulator.commanderKey(key, key === "Enter" || (key.startsWith("F") && e.ctrlKey), textEntry, e.shiftKey);
                         if (pointer && !touch) giveKeys();
                       }}
                     >

@@ -1039,16 +1039,26 @@ function matrixKey(e) {
   if (!combo) return null;
   let mod = fn ? MODS.fn : MODS[combo.modifier];
   if (mod === undefined && (space || CONTROL_KEYS.has(e.key))) mod = e.shiftKey ? MODS.shift : e.ctrlKey ? MODS.ctrl : undefined;
-  return { key: combo.row * 8 + combo.col, mod };
+  // Fn occupies the normal modifier slot. Commander samples the
+  // additional modifier through TN_KEYS after reading the function key.
+  const extra = fn ? (e.shiftKey ? MODS.shift : e.ctrlKey ? MODS.ctrl : undefined) : undefined;
+  return { key: combo.row * 8 + combo.col, mod, extra };
+}
+
+function enqueueChord(chord) {
+  state.machine.enqueueKey(chord.key, chord.mod);
+  if (chord.extra !== undefined) state.machine.pending.at(-1).extra = chord.extra;
 }
 
 /** Send a Commander key exactly as a physical matrix chord. */
-export function commanderKey(key, ctrlKey = false, touch = false) {
+export function commanderKey(key, ctrlKey = false, touch = false, shiftKey = false) {
   if (!view || !state.machine || state.lifecyclePending) return;
-  const chord = matrixKey({ key, ctrlKey });
+  const chord = matrixKey(FUNCTION_KEY.test(key)
+    ? { key, ctrlKey: ctrlKey || phone.modifier === "Control", shiftKey: shiftKey || phone.modifier === "Shift" }
+    : { key, ctrlKey });
   if (!chord || chord.key === undefined) return;
   setModifier("");
-  state.machine.enqueueKey(chord.key, chord.mod);
+  enqueueChord(chord);
   if (touch) phoneFocus(view.el.lcd, "matrix");
 }
 
@@ -1071,7 +1081,7 @@ function onKeyDown(e) {
   e.preventDefault();
   if (e.repeat) return; // The matrix doesn't repeat; a key held is one press.
   if (k.input) return queueInput(state.machine, k.input);
-  state.machine.enqueueKey(k.key, k.mod);
+  enqueueChord(k);
   Object.assign(state.machine.pending.at(-1), { held: true, phys: e.code }); // Held until its keyup.
 }
 function onKeyUp(e) {
@@ -1107,7 +1117,7 @@ function phoneKey(key, ctrlHeld = false, shiftHeld = false) {
     const chord = matrixKey(event);
     if (chord?.key !== undefined) {
       const mod = shiftKey && /^[0-9]$/.test(key) ? MODS.shift : chord.mod;
-      state.machine.enqueueKey(chord.key, mod);
+      enqueueChord({ ...chord, mod });
     }
     return;
   }

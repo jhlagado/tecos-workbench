@@ -55,4 +55,4 @@ export function setWidth(width: Snapshot["width"]): Promise<void>;
 export function setDisplay(display: Snapshot["display"]): Promise<void>;
 export function setRunning(running: boolean): void;
 export function machineHasKeys(target?: Element | null): boolean;
-export function commanderKey(key: string, ctrlKey?: boolean, touch?: boolean): void;
+export function commanderKey(key: string, ctrlKey?: boolean, touch?: boolean, shiftKey?: boolean): void;
