@@ -77,7 +77,7 @@ for the recovery prompt and `SHELL.COM` to restart the shell.
 New cards start on A:WORK with B:STORE as a second empty volume.
 C:SYSTEM holds the shell, display drivers, TAS, TED, CMDR, LIVE, LIVEX,
 BASE and BASEC. Tecos looks there for commands, so leave C: mounted.
-Use `CD ?` to list volumes and `CD A:WORK` to return to WORK.
+Use `CD` to list volumes and `CD A:WORK` to return to WORK.
 Saved cards keep their mounts and files. On older cards with A:SYSTEM,
 use B: for other volumes and run `LIVE HELLO` on A:SYSTEM.
 
