@@ -253,15 +253,7 @@ MEMINIT:
   ld bc,$3FFF
   ld (hl),0
   ldir
-  ld hl,CTAB
-  ld de,CTAB+1
-
-  ld bc,NLINES*4-1
-  ld (hl),$FF
-  ldir
-  ld a,(LATCHV)
-  out (SYSLAT),a
-  ret
+  jp tagFill
 
 ; Probe latch-mask A at address HL with
 ; those bits clear in LATCHV. Write the
@@ -591,24 +583,33 @@ ALV10:
   or a
   jr z,ALVSKP
 
-; Record DRVSLOT: 0 none, 1 a vector.
-; Slots are fixed before retained
-; selection is restored.
+; Slot 0 carries the working size from
+; MOUNT. Keep it for B. Fixed C always
+; needs a large slot.
 
 ALVPUT:
+  ld a,c
+  cp 2
+  jr nz,.work
+  call sysDrv
+  jr z,.large
+
+.work:
+  ld a,(DRVSLOT)
+  cp 2
+  ld de,ALVSIZ
+  ld a,1
+  jr nz,.slot
+
+.large:
+  ld de,ALV8M
+  ld a,2
+
+.slot:
   ld hl,DRVSLOT
   ld b,0
   add hl,bc
-  ld (hl),1
-
-  ld de,ALVSIZ
-  ld a,c
-  cp 2
-  jr nz,.slot
-  call sysDrv
-  jr nz,.slot
-  ld de,256      ; 2048 blocks / 8
-.slot:
+  ld (hl),a
   pop hl         ; previous packed base
   or a
   sbc hl,de

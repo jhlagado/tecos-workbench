@@ -193,6 +193,7 @@ MNV2:
   ld (MNTPRV+2),hl
   xor a
   ld (MNTI),a
+  ld (DRVSLOT),a ; no large work disk
 
 MNDESC:
   ld a,(MNTI)
@@ -211,23 +212,28 @@ MNDESC:
   and $FF-DFREAD
   jr nz,MNDBNZ
 
-; Only the fixed C slot can take the
-; larger vector. Require three drives
-; and exactly 16384 sectors of 512 B.
+; Size working slots for every possible
+; selection, including unmounted disks.
+; The fixed C volume needs its own slot.
 
   ld a,(ix+DGEOM)
   ld b,HIGH(GEOLEN)
   cp GEO2M
   jr z,.length
-  cp SYS8M
+  cp GEO8M
   jr nz,MNDBNZ
+  ld b,HIGH(LEN8M)
   ld a,(ix+DMOUNT)
   cp 2
-  jr nz,MNDBNZ
+  jr nz,.work
   ld a,(MNTDRV)
   cp 3
   jr nz,MNDBNZ
-  ld b,64        ; 16384 / 256
+  jr .length
+
+.work:
+  ld a,2
+  ld (DRVSLOT),a
 .length:
   ld a,(ix+DLEN+1)
   cp b
@@ -613,9 +619,9 @@ MNZ:
   inc hl
   ld de,DPB
   ld a,c
-  cp SYS8M
+  cp GEO8M
   jr nz,.dpb
-  ld de,SysDPB
+  ld de,DPB8M
 .dpb:
   ld (hl),e
   inc hl
@@ -626,14 +632,14 @@ MNZ:
   ld (hl),HIGH(CSVDUM)
   ret
 
-; Return the FCB drive in A. SYS8M on
+; Return the FCB drive in A. GEO8M on
 ; C selects C (Z). All older cards use
 ; A (NZ), even if C holds a G2M volume.
 ; Preserve BC/DE/HL/IX/IY.
 
 sysDrv:
   ld a,(DRVTAB+2*DRVESZ+6)
-  cp SYS8M
+  cp GEO8M
   ld a,1
   ret nz
   ld a,3

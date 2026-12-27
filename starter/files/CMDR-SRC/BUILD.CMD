@@ -1,9 +1,9 @@
-; CMDR source, Tecos starter 116
+; CMDR source, Tecos starter 117
 ; Unchanged, it builds C:'s CMDR.COM.
-; SHA-256 of the program's 12219
+; SHA-256 of the program's 12220
 ; bytes, without the padding after
 ; them in the card file:
-; fc53d6e4637ae54ac57d150a813dacf0
-; 9e8c2e790837c14f9133a7a979918e06
+; f201437170c366c747179736e52e79c7
+; 35d0352c1498401f06c5623feb6a868d
 C:TAS CMDR CMDR.COM
 

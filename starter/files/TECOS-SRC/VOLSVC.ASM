@@ -15,7 +15,7 @@ RESEL:
   call sysDrv
   jr nz,.old
   ld a,(RSLBUF+2*DRVESZ+6)
-  cp SYS8M
+  cp GEO8M
   ret nz
 .old:
 
@@ -176,7 +176,7 @@ VSDSC:
   ld a,e
   ex de,hl
   call VDESC
-  jr nz,VBAD
+  jp nz,VBAD
   push ix
   pop hl
   ld bc,DSCSZ
@@ -192,8 +192,8 @@ VSDSC:
 ; Mount descriptor E on drive C,
 ; replacing its current volume. Reject
 ; any already-mounted descriptor,
-; including this drive. MOUNT.COM
-; handles already-there before calling.
+; including this drive. The shell
+; handles that case before calling.
 ; Check the slot and complete global
 ; VFLUSH before publication. Early
 ; failure keeps drive assignment, not
@@ -211,6 +211,15 @@ VMNT:
   ld a,c
   cp MAXDRV
   jr nc,VBAD
+  ld a,(SOPEN)
+  or a
+  jr z,.free
+  ld a,(SFCB)
+  dec a
+  cp c
+  jr z,VBAD
+
+.free:
   ld a,e
   call VDESC
   jr nz,VBAD
@@ -244,25 +253,43 @@ VMNT:
   jr VMNTRS
 
 ; Return carry if drive C (0..2) has no
-; allocation vector for IX. SYS8M
-; must stay on C. Keep C/DE/IX.
+; allocation vector for IX. Refuse the
+; retired geometries below GEO2M. No
+; slot is big enough for one above
+; GEO8M. A large volume with default C
+; goes only on C, any other only on A
+; or B. Keep C/DE/IX.
 ; Change AF/B/HL.
 
 VSLOT:
   ld a,(ix+DGEOM)
-  cp SYS8M
+  cp GEO2M
+  ret c          ; retired geometry
+  cp GEO8M
   jr nz,.normal
+  ld a,(ix+DMOUNT)
+  cp 2
+  jr z,.fixed
   ld a,c
   cp 2
-  jr z,.normal
+  jr nz,.normal
   scf
   ret
+
+.fixed:
+  ld a,c
+  cp 2
+  ret c          ; A or B
+
 .normal:
   ld hl,DRVSLOT
   ld b,0
   add hl,bc
+  ld a,(ix+DGEOM)
+  sub GEO2M-1    ; 1 small, 2 large
+  ld b,a
   ld a,(hl)
-  cp 1           ; carry: none
+  cp b
   ret
 
 ; Reset drive C for a mount: clear
@@ -314,12 +341,16 @@ VMNTRS:
   call BDOS
   pop de
   cp e
-  jr nz,VOK
+  jr nz,.done
   ld c,14
   call BDOS
   or a           ; FFh: login failed
-  ret z
-  jr VBAD
+  jr nz,VBAD
+
+.done:
+  ld hl,$FFFF    ; end any old search
+  ld (SRCHIDX),hl
+  jr VOK
 
 ; Set C=B and MNTCB=FFh, forcing the
 ; next metadata request to refill even
@@ -434,4 +465,49 @@ VDX:
 VDNO:
   or $FF
   ret
+
+; One absolute transfer for card
+; maintenance. Keep the flush and SD
+; transfer under one interrupt mask.
+; A failed write may change the card,
+; so discard clean tags before CMD24.
+
+rawBlock:
+  ld a,b
+  cp 2
+  jp nc,VBAD
+  push hl
+  push de
+  push bc
+  call CDI
+  call CFLALL
+  pop bc
+  pop hl         ; LBA pointer
+  pop de         ; buffer
+  jr nz,.end
+  push de
+  ld a,b
+  ld de,SDLBA
+  ld bc,4
+  ldir
+  or a
+  jr z,.read
+  call tagClear
+  xor a
+  ld (BUFOK),a
+  ld (SDXB),a
+  dec a
+  ld (MNTCB),a
+  pop hl
+  call SDWRITE
+  jr .end
+
+.read:
+  ld (SDXB),a
+  pop hl
+  call SDREAD
+.end:
+  call CEI
+  ret z
+  jp VBAD
 

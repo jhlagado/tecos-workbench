@@ -654,6 +654,23 @@ CWBOOT:
 CWBNOTE:
   jp HKREPORT
 
+; Discard all tags after a full flush.
+
+tagClear:
+  call CXON
+  out (SYSLAT),a
+
+tagFill:
+  ld hl,CTAB
+  ld de,CTAB+1
+
+  ld bc,NLINES*4-1
+  ld (hl),$FF
+  ldir
+  ld a,(LATCHV)
+  out (SYSLAT),a
+  ret
+
 CEND:
 
 ; Copy BC bytes forward from DE to HL.

@@ -1,5 +1,5 @@
 ; Generated from format/format.json. Do not edit.
-SysDPB: DW      64
+DPB8M: DW      64
         DB      5,31,1
         DW      2047,511
         DB      240,0

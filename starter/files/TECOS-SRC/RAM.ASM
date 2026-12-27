@@ -53,8 +53,8 @@ BUFBLK: DS 2
 DRVTAB: DS MAXDRV*DRVESZ
 
 ; DRVIDX: descriptor index+1, 0 for
-; none. DRVSLOT: 0 none, 1 an
-; allocation vector. Format 1.1 may
+; none. DRVSLOT: 0 none, 1 small,
+; 2 large. Format 1.1 may
 ; reserve one for an unmounted drive.
 
 DRVIDX: DS MAXDRV

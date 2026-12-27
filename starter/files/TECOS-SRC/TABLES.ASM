@@ -64,7 +64,7 @@ LCDROWS:
   DB $80,$C0,$94,$D4
 
 ; Services in abi.inc order: TN_INFO to
-; TN_UC1. Each retired number, TN_FONT
+; TN_BLOCK. Each retired number, TN_FONT
 ; (15) among them, is refused through
 ; HWSNO.
 
@@ -150,6 +150,7 @@ SVTAB: DW HWSINFO,HWSNO
 ; LCD's choice, ABI 6.13.
 
   DW newRow,svLcd
+  DW rawBlock    ; 34
 
 ; Initial stack room for services, in
 ; BDOS/BIOS/CCP order. The loader

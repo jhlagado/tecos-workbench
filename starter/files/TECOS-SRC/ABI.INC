@@ -1,4 +1,4 @@
-; Public Tecos ABI 6.13: TNA, major and
+; Public Tecos ABI 6.14: TNA, major and
 ; minor at C003h..C007h. Test TNA at
 ; ABITAB and major 6 at ABIMAJ before
 ; calling TEC_SVC. A new major may
@@ -132,8 +132,8 @@ TN_KEYS EQU 6
 ; MOUNT: B=drive 0..2, E=container
 ; index. Require valid descriptor,
 ; unmounted volume and sufficient fixed
-; vector slot. An existing mount on the
-; same drive is also refused. Flush
+; vector slot. Refuse the drive of an
+; open script or the same volume. Flush
 ; before publishing replacement, reset
 ; with BDOS 37 and reselect with 14 if
 ; default. Invalid input,
@@ -382,7 +382,16 @@ TN_LINE EQU 32
 
 TN_UC1 EQU 33
 
-TN_COUNT EQU 34
+; BLOCK: B=0 read, 1 write. DE points
+; to a four-byte LE absolute block,
+; HL to 512 bytes in classic RAM.
+; Flush first. Call outside BDOS only.
+; See docs/rom-services.md. ABI 6.14.
+; Stack bound 24.
+
+TN_BLOCK EQU 34
+
+TN_COUNT EQU 35
 
 TN_EBAD EQU 1
 

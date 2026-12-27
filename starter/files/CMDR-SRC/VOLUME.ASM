@@ -43,14 +43,14 @@ volKey:
   pop de
   ld a,NREAD
   jr c,.end      ; the last, or unread
-  ld hl,Desc+12
-  ld a,(hl)
-  inc hl
-  cp 4           ; SYS8M
+  ld a,(Desc+12) ; the geometry
+  ld hl,Desc+14  ; its drive
+  rrca           ; G8M's 4 to 2, C:
+  cp (hl)
   jr nz,.copy
-  rrca           ; 4 to 2: fixed C:
-  ld (SysVol),a
+  ld (SysVol),a  ; fixed SYSTEM
 .copy:
+  dec hl         ; from its flags
   ld bc,14
   ldir           ; flags to label
   ld a,(DescIx)
