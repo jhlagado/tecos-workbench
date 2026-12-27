@@ -6,7 +6,7 @@ import { card } from "./lib/assets.mjs";
 import { fromTecos } from "./lib/root.mjs";
 import { open, serve } from "./lib/serve.mjs";
 
-test("Commander handles modified F5, F8, help, commands and exit from the keyboard and touch controls", { timeout: 120_000 }, async (t) => {
+test("Commander handles Ctrl and Shift with F3 to F6, F8, help, commands and exit from the keyboard and touch controls", { timeout: 120_000 }, async (t) => {
   const image = await card();
   const work = findVolume(parseContainer(image), "WORK");
   new CpmVolume(volumePayload(image, work), work.g).write("STARTUP.CMD", Buffer.from("DIR\r\n\x1a"));
@@ -32,13 +32,19 @@ test("Commander handles modified F5, F8, help, commands and exit from the keyboa
   const tap = (key) => pad.locator('[data-key="' + key + '"]').tap();
   assert.equal(await pad.locator("button").count(), 24);
   assert.ok(await pad.evaluate(el => el.scrollWidth <= el.clientWidth));
-  for (const [modifier, field] of [["Control", "to   STARTUP.CMD_"], ["Shift", "to   _"]]) {
-    await tap(modifier);
-    await tap("F5");
-    await waitForLcd(field);
-    await tap("Escape");
-    await waitForLcd("Cancelled");
+  async function names(send, cancel) {
+    for (const key of ["F4", "F3", "F5", "F6"]) {
+      for (const modifier of ["Control", "Shift"]) {
+        const field = key === "F3" || key === "F4" ? "name " : "to   ";
+        await send(modifier, key);
+        if (key === "F4") await waitForLcd("Edit/New");
+        await waitForLcd(field + (modifier === "Control" ? "STARTUP.CMD_" : "_"));
+        await cancel();
+        await waitForLcd("Cancelled");
+      }
+    }
   }
+  await names(async (modifier, key) => { await tap(modifier); await tap(key); }, () => tap("Escape"));
   await tap("F8");
   await waitForLcd("Delete STARTUP.CMD");
   await waitForLcd("Enter yes  Esc no");
@@ -93,12 +99,17 @@ test("Commander handles modified F5, F8, help, commands and exit from the keyboa
   await waitForLcd("B:STORE");
   await waitForLcd("STARTUP.CMD");
 
-  for (const [modifier, field] of [["Control", "to   STARTUP.CMD_"], ["Shift", "to   _"]]) {
-    await page.keyboard.press(modifier + "+F5");
-    await waitForLcd(field);
-    await page.keyboard.press("Escape");
+  const named = [["F3", "View by name"], ["F4", "Edit by name"], ["F5", "Copy as"], ["F6", "Move as"]];
+  for (const [key, label] of named) {
+    const button = keys.getByRole("button", { name: "Ctrl+" + key + " " + label, exact: true });
+    if (key === "F4") await tap("Shift");
+    await button.tap();
+    await waitForLcd((key === "F3" || key === "F4" ? "name " : "to   ") + "STARTUP.CMD_");
+    await tap("Escape");
     await waitForLcd("Cancelled");
   }
+  await lcd.click();
+  await names((modifier, key) => page.keyboard.press(modifier + "+" + key), () => page.keyboard.press("Escape"));
   await page.keyboard.press("Control+Enter");
   await waitForLcd("A:>");
   await page.keyboard.press("Escape");
@@ -107,7 +118,7 @@ test("Commander handles modified F5, F8, help, commands and exit from the keyboa
   const command = keys.getByRole("button", { name: "Ctrl+Enter Command" });
   await lcd.tap();
   await tap("Control");
-  await keys.getByRole("button", { name: "F5 Copy" }).tap();
+  await keys.getByRole("button", { name: "F5 Copy", exact: true }).tap();
   await waitForLcd("to   STARTUP.CMD_");
   await tap("Escape");
   await waitForLcd("Cancelled");
@@ -120,5 +131,42 @@ test("Commander handles modified F5, F8, help, commands and exit from the keyboa
   await keys.getByRole("button", { name: "F10 Quit" }).click();
   await waitForLcd("A:WORK>");
   assert.equal(await page.locator("[data-console]").evaluate((machine) => document.activeElement === machine), true);
+  assert.deepEqual(errors, []);
+});
+
+test("desktop F4 edits immediately, Ctrl+F4 offers the selected name and Shift+F4 starts blank", { timeout: 90_000 }, async (t) => {
+  const image = await card();
+  const work = findVolume(parseContainer(image), "WORK");
+  new CpmVolume(volumePayload(image, work), work.g).write("NOTE.TXT", Buffer.from("FIRST LINE\r\n\x1a"));
+  const server = await serve();
+  const { chromium } = fromTecos("playwright");
+  const browser = await chromium.launch();
+  t.after(async () => { await browser.close(); server.close(); });
+  const { page, errors } = await open(browser, `http://127.0.0.1:${server.address().port}/`, image, "lcd", 40);
+  const lcd = page.getByTestId("lcd");
+  const shown = text => lcd.filter({ hasText: text }).waitFor();
+  await shown("A:WORK>");
+  await lcd.click();
+  await page.keyboard.type("cmdr\n");
+  await shown("NOTE.TXT");
+  await page.keyboard.press("F4");
+  await shown("FIRST LINE");
+  await page.keyboard.press("Escape");
+  await shown("NOTE.TXT");
+  await page.keyboard.press("Control+F4");
+  await shown("name NOTE.TXT_");
+  await page.keyboard.press("Enter");
+  await shown("FIRST LINE");
+  await page.keyboard.press("Escape");
+  await shown("NOTE.TXT");
+  await page.keyboard.press("Shift+F4");
+  await shown("name _");
+  await page.keyboard.press("Escape");
+  await shown("Cancelled");
+  await page.getByText("Commander keys", { exact: true }).click();
+  await page.getByRole("button", { name: "Ctrl+F4 Edit by name", exact: true }).click();
+  await shown("name NOTE.TXT_");
+  await page.keyboard.press("Escape");
+  await shown("Cancelled");
   assert.deepEqual(errors, []);
 });

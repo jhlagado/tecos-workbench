@@ -997,6 +997,13 @@ function matrixKey(e) {
 /** Send a Commander key exactly as a physical matrix chord. */
 export function commanderKey(key, ctrlKey = false, touch = false, shiftKey = false) {
   if (!view || !state.machine || state.lifecyclePending) return;
+  // A named Ctrl button sends its whole chord, even with Shift latched.
+  if (key.startsWith("Ctrl+")) {
+    key = key.slice(5);
+    ctrlKey = true;
+    shiftKey = false;
+    clearModifiers();
+  }
   const chord = matrixKey(FUNCTION_KEY.test(key)
     ? { key, ctrlKey: ctrlKey || phone.modifiers.has("Control"), shiftKey: shiftKey || phone.modifiers.has("Shift") }
     : { key, ctrlKey });

@@ -172,6 +172,8 @@ const COMMANDER_KEYS = [
   ["F1", "Help"], ["F2", "Rename"], ["F3", "View"], ["F4", "Edit"],
   ["F5", "Copy"], ["F6", "Move"], ["F7", "Volumes"], ["F8", "Delete"],
   ["F10", "Quit"], [" ", "Mark", "Space"], ["Enter", "Command", "Ctrl+Enter"],
+  ["F3", "View by name", "Ctrl+F3"], ["F4", "Edit by name", "Ctrl+F4"],
+  ["F5", "Copy as", "Ctrl+F5"], ["F6", "Move as", "Ctrl+F6"],
 ] as const;
 
 // The TEC-1G running Tecos: its screens, front panel and serial console, and
@@ -517,17 +519,17 @@ export function EmulatorPage() {
                 >
                   {COMMANDER_KEYS.map(([key, label, face = key]) => (
                     <Button
-                      key={key}
+                      key={face}
                       type="button"
                       variant="outline"
                       size="sm"
-                      className="h-10 min-w-0 justify-start gap-1 px-2"
+                      className="h-auto min-h-10 min-w-0 flex-wrap justify-start gap-1 px-2"
                       aria-label={`${face} ${label}`}
                       onClick={(e) => {
                         const pointer = e.detail > 0;
                         const touch = pointer && commanderTouch.current;
                         const textEntry = touch && ["F2", "F3", "F4", "F5", "F6", "F8", "Enter"].includes(key);
-                        emulator.commanderKey(key, key === "Enter" || (key.startsWith("F") && e.ctrlKey), textEntry, e.shiftKey);
+                        emulator.commanderKey(face.startsWith("Ctrl+") ? face : key, key.startsWith("F") && e.ctrlKey, textEntry, e.shiftKey);
                         if (pointer && !touch) giveKeys();
                       }}
                     >
@@ -536,6 +538,9 @@ export function EmulatorPage() {
                     </Button>
                   ))}
                 </div>
+                <p className="px-3 pb-3 text-sm text-muted-foreground">
+                  Ctrl fills in the selected filename. Use Shift instead with F3, F4, F5 or F6 to start with a blank name.
+                </p>
               </details>
             )}
           </PaneBox>
