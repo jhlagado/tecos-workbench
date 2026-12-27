@@ -1,7 +1,7 @@
 {
   "schema": "tecos-file-recipe-v1",
   "id": "starter",
-  "revision": "118",
+  "revision": "119",
   "name": "Tecos starter",
   "instruction": "Start on A:WORK with B:STORE. Both are empty. CD lists volumes. CD BASIC then BASE TIMES opens BASIC. F5 runs, F9 saves and builds, Ctrl-Q quits. BASE CAVERND opens Caverns with the room descriptions on disk. CD ASM then LIVE HELLO opens the LIVE example. CD CMDR-SRC, CD TED-SRC or CD TAS-SRC then BUILD assembles the project. BUILD on BASIC-SRC makes BASE.COM, BASEC.COM and BASEC.RTL. LIVE-SRC and TECOS-SRC contain indexed reference sources. C:SYSTEM holds the shell, tools and display services. Use CD WORK to return to WORK.",
   "profile": "tecos",
@@ -79,8 +79,8 @@
           "name": "SHELL.COM",
           "url": "files/SHELL.COM",
           "drive": "SYSTEM",
-          "bytes": 5034,
-          "sha256": "632b641d45ca18bf6a4a315fd51bb320e71292043b9a62331753d0c19fee5cf9"
+          "bytes": 5057,
+          "sha256": "5204d9627a9c1ee4c636c2996bf91aab108bd35eed35f235eefee74c588f8869"
         }
       ]
     },
@@ -3160,7 +3160,7 @@
           "url": "files/CMDR-SRC/BUILD.CMD",
           "drive": "CMDR-SRC",
           "bytes": 263,
-          "sha256": "51e297018f49653808b6d93d61a99af5d2beabb760affe1c83972d4f5e58a276"
+          "sha256": "f0b1bbddd4b265fef57c5d9ccec8c7ba9ed82f97afcbc878a7b78a72999ee4e4"
         }
       ]
     },
@@ -3664,7 +3664,7 @@
           "url": "files/TED-SRC/BUILD.CMD",
           "drive": "TED-SRC",
           "bytes": 259,
-          "sha256": "3e3ec24f032ee548bccba470d4ec9b7f902251ce786fada483369d9b53ac50f3"
+          "sha256": "c5a6b8906c5766bb328fd7e75c62a5df99ab1be1ee9011abeced62df3263bf6d"
         }
       ]
     },
@@ -4084,7 +4084,7 @@
           "url": "files/TAS-SRC/BUILD.CMD",
           "drive": "TAS-SRC",
           "bytes": 259,
-          "sha256": "53eefb6ddd3a6192c5caf2a6ce807f8e4b92cd57972aa1aa229be94fb1538b3c"
+          "sha256": "2760ce3340c7c6dc17419c90babdcca39a4a251d8b3d4641c40d77d6c3bb17cf"
         }
       ]
     },
