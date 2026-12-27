@@ -11,7 +11,7 @@ import { open, serve } from "./lib/serve.mjs";
 import { emulatorPage, go, prompt, storedImage, volumes } from "./lib/workbench.mjs";
 
 const STALLED = "/starter/files/CMDR.COM";
-const DEADLINE = 15_000;
+const DEADLINE = 90_000;
 const cardIs = (page, text, timeout = 60_000) =>
   page.waitForFunction((t) => document.querySelector("[data-testid=emulator-card]")?.textContent === t, text, { timeout });
 
@@ -44,7 +44,7 @@ test("saved and blank cards start without downloading starter programs, and the 
   const info = parseContainer(image);
   assert.equal(info.drives, 3);
   assert.deepEqual(info.volumes.map((v) => [v.drive, v.label, v.g.name]), [
-    ["A", "WORK", "G2M"], ["B", "STORE", "G2M"], ["C", "SYSTEM", "SYS8M"],
+    ["A", "WORK", "G2M"], ["B", "STORE", "G2M"], ["C", "SYSTEM", "G8M"],
   ]);
   for (const v of info.volumes) {
     const fs = new CpmVolume(volumePayload(image, v), v.g);
@@ -83,7 +83,7 @@ test("on a first visit a card asked for while the starter card downloads goes in
   await page.getByRole("menuitem", { name: "New blank card", exact: true }).click();
   await page.getByRole("heading", { name: "Blank card" }).waitFor();
   await page.getByRole("button", { name: "Run in emulator", exact: true }).click();
-  await cardIs(page, "Emulator: Blank card, running", DEADLINE);
+  await cardIs(page, "Emulator: Blank card, running", 15_000);
   assert.equal(await making.isVisible(), true, "running while the starter card still downloads");
 
   await making.waitFor({ state: "detached", timeout: DEADLINE + 5_000 });
@@ -92,7 +92,35 @@ test("on a first visit a card asked for while the starter card downloads goes in
   await new Promise((resolve) => setTimeout(resolve, 1_000));
   assert.equal(await page.getByTestId("emulator-card").textContent(), "Emulator: Blank card, running");
   await page.getByRole("link", { name: "Cards", exact: true }).first().click();
-  await page.getByText("the starter card's files took longer than 15 seconds to download").waitFor();
+  await page.getByText("the starter card's files took longer than 90 seconds to download").waitFor();
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test("New starter card boots on the first try when a file takes over 15 seconds", { timeout: 60_000 }, async (t) => {
+  web();
+  const { chromium } = fromTecos("playwright");
+  const server = await serve();
+  t.after(() => (server.closeAllConnections(), server.close()));
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const { context, page, errors } = await open(browser, `http://127.0.0.1:${server.address().port}/`, await card(), "vdp", "40");
+  await prompt(page);
+  await go(page, "#/");
+  const requested = page.waitForRequest("**" + STALLED);
+  await page.route("**" + STALLED, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 16_000));
+    await route.continue();
+  });
+  await page.getByRole("button", { name: "New starter card", exact: true }).click();
+  await requested;
+  const making = page.getByTestId("making-starter");
+  await making.waitFor();
+  assert.equal(await page.getByRole("button", { name: "Making starter card…" }).isDisabled(), true);
+  await making.waitFor({ state: "detached" });
+  await cardIs(page, "Emulator: Starter card, running", 10_000);
+  await prompt(page);
+  assert.equal(server.asked.filter((path) => path === "/starter/recipe.json").length, 1);
   assert.deepEqual(errors, []);
   await context.close();
 });

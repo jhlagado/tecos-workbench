@@ -121,12 +121,12 @@ export function blankCard() {
   return createContainer([
     { geometry: "G2M", label: "WORK", mount: "A" },
     { geometry: "G2M", label: "STORE", mount: "B" },
-    { geometry: "SYS8M", label: "SYSTEM", mount: "C" },
+    { geometry: "G8M", label: "SYSTEM", mount: "C" },
   ], { drives: 3 });
 }
 
 /** How long a starter card's recipe and files may take to download before the build gives up. */
-export const STARTER_MS = 15_000;
+export const STARTER_MS = 90_000;
 
 async function starterFetch(path: string, signal?: AbortSignal) {
   const response = await fetch(`starter/${path}`, { cache: "no-cache", signal });

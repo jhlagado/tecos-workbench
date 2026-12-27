@@ -14,7 +14,7 @@ const STUBS = {
   react: `export const useEffect = () => {}; export const useState = (v) => [v, () => {}];
     export const useSyncExternalStore = (_s, get) => get();`,
   "@/tecos/card": `const h = () => globalThis.__harness;
-    export const STARTER_MS = 15000;
+    export const STARTER_MS = 90000;
     export const starterCard = (...a) => h().starterCard(...a);
     export const blankCard = () => new Uint8Array(0);
     export const cardFromFile = (bytes) => bytes;`,

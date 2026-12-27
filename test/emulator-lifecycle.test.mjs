@@ -651,12 +651,12 @@ test("the card used last is chosen outside the lifecycle turns: while a first vi
 test("a card used last that can't be chosen says why, when nothing was asked for meanwhile", async () => {
   const store = stubLibrary({ a: card() });
   store.cardToRun = async () => {
-    throw new Error("the starter card's files took longer than 15 seconds to download");
+    throw new Error("the starter card's files took longer than 90 seconds to download");
   };
   const h = await emulatorHarness({ store });
   await h.emulator.insert();
   assert.equal(h.emulator.snapshot().power, "off");
-  assert.equal(h.emulator.snapshot().problem, "The card couldn't be started: the starter card's files took longer than 15 seconds to download");
+  assert.equal(h.emulator.snapshot().problem, "The card couldn't be started: the starter card's files took longer than 90 seconds to download");
 });
 
 test("a Discard is for the run it was refused for: once another card is in, it does nothing, and only one is made", async () => {
