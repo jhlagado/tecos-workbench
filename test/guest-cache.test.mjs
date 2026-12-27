@@ -27,7 +27,7 @@ function fixture() {
     transition(s.COLDZ + 31, s.COLDZ + 33, () => { r.b = r.c = 0; });
     r.sp = s.STKTOP;
     transition(s.COLDRT - 3, s.MEMINIT, () => { r.sp -= 2; word(r.sp, s.COLDRT); });
-    transition(s.MEMINIT + 38, s.COLDRT, () => { r.sp += 2; });
+    transition(s.TAGFILL + 18, s.COLDRT, () => { r.sp += 2; });
   };
   const queue = (ids = [1], blocks = [3]) => {
     put('HKCNT', ids.length); m.banks[0].fill(0, s.CDIRTY - 0x8000, s.CDIRTY - 0x8000 + 30);
@@ -56,7 +56,7 @@ test('full binding rejects old ROM, missing symbols and unregistered or unsuppor
 });
 
 test('only witnessed cold clear and MEMINIT return initialize; diagnostic numeric retry does not', () => {
-  const f = fixture(); f.transition(s.MEMINIT + 38, s.COLDRT); assert.equal(f.observer.initialized, false);
+  const f = fixture(); f.transition(s.TAGFILL + 18, s.COLDRT); assert.equal(f.observer.initialized, false);
   f.initialized(); assert.equal(f.observer.initialized, true);
 });
 
@@ -157,7 +157,7 @@ test('default input needs original caller, default hooks and a witnessed require
     for (const [offset, target] of [[6, s.HKBI2], [9, valid ? s.HKBI3 : s.BCONIN]]) { f.memory[s.RAMBIOS + offset] = 0xc3; f.word(s.RAMBIOS + offset + 1, target); }
     f.r.sp = 0xbe10; f.word(f.r.sp, 0x3456);
     f.transition(s.BCONIN, s.CKEY, () => { f.r.sp -= 2; f.word(f.r.sp, s.BCONIN + 3); });
-    f.transition(s.MEMINIT + 38, s.BCONIN + 3, () => { f.r.sp += 2; });
+    f.transition(s.TAGFILL + 18, s.BCONIN + 3, () => { f.r.sp += 2; });
     f.transition(s.BCONIN + 3, s.CINLP);
     assert.equal(f.observer.status().sample?.kind ?? null, valid ? 'default input' : null);
   }
@@ -183,7 +183,7 @@ test('silent report return retains the pending-error episode', () => {
 for (const ambiguous of [false, true]) test(`proved non-silent resolution preserves ambiguous error=${ambiguous}`, () => {
   const f = reportFixture({ ambiguous }); f.r.h = s.HKOKMSG >> 8; f.r.l = s.HKOKMSG & 255;
   f.transition(s.HKNCLR, s.HKNCLR + 1, () => { f.put('HKERR', 0); });
-  f.transition(s.MEMINIT + 38, s.HKNOTICE - 17, () => { f.r.sp += 2; });
+  f.transition(s.TAGFILL + 18, s.HKNOTICE - 17, () => { f.r.sp += 2; });
   assert.equal(f.observer.status().resolvedPending, true); assert.equal(f.observer.status().error, ambiguous);
 });
 
@@ -193,7 +193,7 @@ test('reporter callback new work is a new fact; nonlocal escape cannot fabricate
     f.transition(s.HKNCLR, s.HKNCLR + 1, () => { f.put('HKERR', 0); });
     f.queue(); f.put('HKERR', 1);
     if (escape) f.transition(s.WBOOTR, s.WBOOTR + 1);
-    f.transition(s.MEMINIT + 38, s.HKNOTICE - 17, () => { f.r.sp += 2; });
+    f.transition(s.TAGFILL + 18, s.HKNOTICE - 17, () => { f.r.sp += 2; });
     assert.equal(f.observer.status().error, true);
     assert.equal(f.observer.status().resolvedPending, false);
     if (escape) assert.equal(f.observer.status().sample, null);

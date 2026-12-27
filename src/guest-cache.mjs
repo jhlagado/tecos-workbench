@@ -49,7 +49,7 @@ export class GuestCacheObserver {
     const s = this.symbols;
     this.selected = new Set(['COLD', 'BENTRY', 'SVCDSP', 'HKBENTER', 'HKWORK', 'HKNOTICE',
       'HKNOK', 'HKNCLR', 'BCONIN', 'FNCIN', 'FNLINE', 'BDERR', 'CINMX', 'CINLP', 'WBOOTR', 'CPMINIT'].map(name => s[name]));
-    for (const at of [s.COLDZ + 31, s.COLDRT - 3, s.MEMINIT + 38, s.RETWORD + 9,
+    for (const at of [s.COLDZ + 31, s.COLDRT - 3, s.TAGFILL + 18, s.RETWORD + 9,
       s.SVGO - 1, s.HKBINEST - 1, s.HKAPIRET + 8, s.HKNOTICE - 20]) this.selected.add(at);
     this.reset();
   }
@@ -168,7 +168,8 @@ export class GuestCacheObserver {
     if (pre && (pre.serial !== this.serial - 1 || m.cycles <= pre.cycles)) { this.invalidate(); return; }
     if (pre?.pc === s.COLDZ + 31 && this.clearing && m.pc === pre.pc + 2 && (r.b << 8 | r.c) === 0) { this.cleared = true; this.clearing = false; }
     if (pre?.pc === s.COLDRT - 3 && this.cleared && m.pc === s.MEMINIT && r.sp === pre.sp - 2 && this.word(r.sp) === s.COLDRT) this.cold = { sp: r.sp };
-    if (pre?.pc === s.MEMINIT + 38 && this.cold && m.pc === s.COLDRT && r.sp === this.cold.sp + 2 && pre.back === s.COLDRT) {
+    // MEMINIT ends by jumping to tagFill, whose RET returns to COLDRT.
+    if (pre?.pc === s.TAGFILL + 18 && this.cold && m.pc === s.COLDRT && r.sp === this.cold.sp + 2 && pre.back === s.COLDRT) {
       this.initialized = true; this.cold = null;
     }
     const owner = this.owner;
