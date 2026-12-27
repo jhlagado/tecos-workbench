@@ -186,6 +186,17 @@ do:
   ld (hl),0      ; dropped unless the
   inc hl         ; key keeps it
   ld (hl),a      ; SelWas
+  ld a,b
+  sub KSUP
+  cp 8           ; Shift with any move
+  jr nc,.plain
+  push af
+  call selKeep
+  pop af
+  add a,KUP
+  ld b,a
+
+.plain:
   ld hl,EdKeys
   ld a,b
   jp keyIn       ; returns to loop
@@ -315,6 +326,7 @@ quit:
 ; and Escape resumes editing.
 
 askSave:
+  ld (ExitEd),a  ; KQUIT or 0 for Esc
   ld a,(Dirty)
   or a
   jr z,edDone    ; OSSAME
@@ -327,10 +339,10 @@ askSave:
   call text
   ld hl,EdAsk
   call footer
-  call rest      ; hide terminal cursor
+  call freshKey
 
 .key:
-  call key
+  call getKey    ; hide its cursor
   cp ESC
   jr nz,.answer
   call curShow

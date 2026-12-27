@@ -84,24 +84,14 @@ down:
   ret nz         ; this is the last
   jr colGo
 
-; Ctrl-Left and Ctrl-Right go to the
-; line's ends, and from there to the
-; text's.
+; Stay at an end on a repeated key.
 
 toHome:
   call gapSt
-  call subGap
-  add hl,de
-  jr nz,goto     ; the line's start
-  ld hl,(Buf)
   jr goto
 
 toEnd:
   call lineEnd
-  call subTail
-  add hl,de
-  jr nz,goto     ; the line's end
-  ld hl,(Lim)
   jr goto
 
 goLeft:
@@ -112,33 +102,6 @@ goLeft:
 goRight:
   call edAfter
   ret z          ; at the end
-  jr goto
-
-; Shift with Left or Right moves 20
-; characters, staying on the line.
-
-fastL:
-  call gapSt
-  ex de,hl       ; DE: the line start
-  ld hl,(Gap)
-  ld bc,-20
-  add hl,bc
-  rst subDE
-  add hl,de      ; CY: before the line
-  jr nc,goto
-  ex de,hl
-  jr goto
-
-fastR:
-  call lineEnd
-  ex de,hl       ; DE: the line end
-  ld hl,(Tail)
-  ld bc,20
-  add hl,bc
-  rst subDE
-  add hl,de      ; CY: before the end
-  jr c,goto
-  ex de,hl
   jr goto
 
 ; The gap back to the cursor in Cur.

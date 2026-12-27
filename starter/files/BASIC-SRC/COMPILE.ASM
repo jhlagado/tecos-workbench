@@ -1,4 +1,4 @@
-; Ctrl-B uses the same transactional
+; F9 uses the same transactional
 ; save as Ctrl-S. Only chain names the
 ; editor can parse back as one BAS file.
 

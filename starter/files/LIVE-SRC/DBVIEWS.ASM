@@ -164,9 +164,11 @@ KeyTab:
   DB KEYGROUP+KEYLIVE+KANY
   DB K_ENTER
   DW viewOpen    ; Open the selection.
+  DB KEYGROUP+KEYLIVE+KM_CTRL
   DB K_F
   DW symFind     ; Find a name or
                  ; address.
+  DB KEYGROUP+KEYLIVE+KANY
   DB K_P
   DW viewPc
 
@@ -177,25 +179,26 @@ KeyTab:
   DW viewAddr
   DB K_C
   DW memCode
-  DB KEYGROUP+0
+  DB KEYGROUP+KM_CTRL
+  DB K_Q
+  DW viewQuit
   DB K_S
   DW pairSave
-  DB K_L
+  DB K_O
   DW pairRead
   DB KEYGROUP+KANY
   DB K_E
   DW viewEdit
-  DB K_Q
-  DW viewQuit    ; Quit, once Y or Q
-                 ; confirms.
   DB K_ESC
   DW lcdEsc      ; Retrace a jump.
   DB KEYGROUP+KEYWAIT+KM_FN
   DB K_1
   DW lcdHelp
   DB K_0
-  DW viewRst     ; Fn+0: restart, once
-                 ; asked.
+  DW viewQuit
+  DB KEYGROUP+KEYWAIT+KM_FN+KM_CTRL
+  DB K_5
+  DW viewRst
   DB KEYGROUP+KM_SHIFT
   DB K_TAB
   DW viewPrev    ; The view before.
@@ -203,17 +206,33 @@ KeyTab:
 
 ; Finish the message row with the
 ; question after the call, show it and
-; read a key: zero when it is Y.
+; read a key: zero for Enter.
 ; Out A, Z.
 
 ask:
   pop hl         ; The question.
   call istr      ; Print it.
   push hl        ; Return past it.
+  call askName
   call lcdMsg    ; Shown.
-  call keyNext   ; The answer.
-  cp K_Y         ; Yes?
+  call keyFree   ; release after paint
+  call keyNext
+  cp K_ENTER
   ret            ; Return.
+
+; Row 2 identifies the project before
+; accepting a destructive choice.
+
+askName:
+  ld hl,SESSION+92
+  ld de,AskLine+8
+  ld bc,8
+  ldir
+  ld hl,AskLine
+  ld b,2
+  jp rowOut
+
+AskLine:  DB    "Project             "
 
 ; Zero when view A is unavailable.
 ; In A. Out Z. Keeps A.
@@ -337,11 +356,11 @@ TtlNames:
   ISTR "TEXT"
 TtlPad:   DB    8,5,7,7,2,8
 
-; Q confirms exit from the session.
+; Reload replaces the RAM pair.
 
 pairRead:
   call ask
-  ISTR "Reload? Lose all Y/N"
+  ISTR "Enter reloads disk"
   jp nz,lcdStop
   ld a,'R'
   jr pairExit
@@ -374,7 +393,7 @@ viewQuit:
   call isDirty
   jr z,.clean
   call ask
-  ISTR "Save? Y/N Esc stay"
+  ISTR "Save? Enter/N/Esc"
   jr nz,.discard
   ld a,'K'
   jr pairExit
@@ -385,12 +404,8 @@ viewQuit:
   jr .stay
 
 .clean:
-  call ask       ; Y quits, and so does
-                 ; Q again, as
-  ISTR "Quit LIVE? Y/N"
-  jr z,.yes      ; in TED. Any other key
-                 ; stays.
-  cp K_Q
+  call ask
+  ISTR "Quit LIVE? Enter"
   jr nz,.stay
 
 .yes:
@@ -408,7 +423,7 @@ viewQuit:
 
 viewRst:
   call ask
-  ISTR "Restart program? Y/N"
+  ISTR "Enter restarts RAM"
   jp nz,lcdStop
   call keyFree
   call startNew

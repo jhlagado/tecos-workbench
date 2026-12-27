@@ -1,331 +1,325 @@
-.long:
-  dec a
-  call gePut
-  ld a,(LnLen)
-  call gePut
-  ld a,(LnFlags)
-  call gePut
-  ld a,b
-  rlca
-  rlca
-  call gePut
-
-.slot:
-  ld a,b
+.trim:
+  ex de,hl
   or a
-  ret z
-  ld hl,LnSym
-  ld b,2
-
-geBytes:
-  ld a,(hl)
-  call gePut
-  inc hl
-  djnz geBytes
-  ret
-
-; The row's fields: read, and copied in
-; copy mode.
-
-geBody:
-  ld a,(LnFlags)
-  and 15
-  ret z
-  ld b,a
-
-.field:
-  push bc
-  call geMove
-  ld b,2         ; tag and slot
-  inc a
-  jr nz,.bytes
-  ld b,8
-
-.bytes:
-  call geMove
-  ld c,a
-  ld a,b
-  cp 5           ; the form
-  jr nz,.next
-  ld a,c
-  cp 6
-  jr nz,.next
-  ld hl,(geX)
-  inc hl
-  ld (geX),hl
-
-.next:
-  djnz .bytes
-  pop bc
-  djnz .field
-  ret
-
-; The new line's fields from AsRefs.
-
-geFields:
-  ld a,(AsRefN)
-  or a
-  ret z
-  ld b,a
-  ld hl,AsRefs
-
-.field:
-  push bc
-  push hl
-  ld a,(hl)
-  cp 16
-  jr nc,.full
-  ld c,a
-  inc hl
-  ld a,(hl)
-  rlca
-  rlca
-  rlca
-  rlca
-  or c
-  ld c,a
-  inc hl
-  inc hl
-  ld a,(hl)
-  dec a
-  jr nz,.full
-  ld a,c
-  inc hl
-  ld b,2
-  jr .put
-
-.full:
-  pop hl
-  push hl
-  ld a,255
-  ld b,8
-
-.put:
-  call gePut
-  call geBytes
-  pop hl
-  ld bc,REFSZ
-  add hl,bc
-  pop bc
-  djnz .field
-  ret
-
-; A, the next byte of the rows, written
-; again in copy mode. Keeps B and DE.
-
-geMove:
-  call geGet
-  ld c,a
-  ld a,(geMode)
-  or a
-  ld a,c
-  jr nz,gePut
-  ret
-
-; A, the next byte. Keeps the rest.
-
-geGet:
-  push hl
-  ld hl,(geIn)
-  ld a,l
-  and 127
-  call z,geLoad
-  inc hl
-  ld (geIn),hl
-  ld hl,rowBuf
-  add a,l
-  ld l,a
-  jr nc,.byte
-  inc h
-
-.byte:
-  ld a,(hl)
-  pop hl
-  ret
-
-; The record of byte HL to rowBuf. Keeps
-; all but flags.
-
-geLoad:
-  push hl
-  push de
-  push bc
-  push af
-  call geNum
-  ld de,Fcbs+36
-  ld bc,rowBuf
-  ld a,F_RREAD
-  call apIo
-  pop af
-  pop bc
-  pop de
-  pop hl
-  ret
-
-; HL divided by 128.
-
-geNum:
-  add hl,hl
-  ld l,h
-  ld h,0
-  rl h
-  ret
-
-; Append A. Keeps all but flags.
-
-gePut:
-  push hl
-  push de
-  push af
-  ld hl,(geOut)
-  push hl
-  ld a,h
-  and 1
-  ld h,a
-  ld de,CBuf
-  add hl,de
-  pop de
-  inc de
-  ld (geOut),de
-  pop af
-  ld (hl),a
-  push af
-  ld a,e
-  and 127
-  call z,geWrite
-  pop af
-  pop de
-  pop hl
-  ret
-
-; Write each full record the reader has
-; left behind.
-
-geWrite:
-  ld hl,(geDone)
-  ld de,(geIn)
-  call cpHD
-  ret nc         ; not read yet
-  ld de,128
+  sbc hl,de
   add hl,de
   ex de,hl
-  ld hl,(geOut)
-  call cpHD
-  ret c          ; not full yet
-  push de
-  ld hl,(geDone)
-  ld a,F_RWRITE
-  call geRec
-  pop hl
-  ld (geDone),hl
-  jr geWrite
+  jp z,synErr    ; Empty.
+  dec de
+  ld a,(de)
+  cp ' '
+  jr nz,.trimmed
+  xor a
+  ld (de),a
+  jr .trim
 
-; Transfer the record of byte HL between
-; the rows and its buffer. A the call.
-
-geRec:
-  push bc
-  push af
-  ld a,h
-  and 1
-  ld d,a
-  ld e,l
+.trimmed:
+  inc de
   push hl
-  ld hl,CBuf
-  add hl,de
-  ld b,h
-  ld c,l
-  pop hl
-  call geNum
-  pop af
-  ld de,Fcbs+36
-  call apIo
-  pop bc
-  ret
-
-geDirRd:
-  ld de,Fcbs+72
-  ld a,F_RREAD
-
-; Transfer A on record HL of the file at
-; DE by BC, until it succeeds. Keeps
-; BC, DE and HL.
-
-apIo:
-  push hl
-  push de
-  push bc
-  push af
-  call recIo
-  jr nc,.ok
-  call ioAsk
-  pop af
-  pop bc
+  ex de,hl
   pop de
-  pop hl
-  jr apIo
-
-.ok:
-  pop af
-  pop bc
-  pop de
-  pop hl
-  ret
-
-; Write every changed slot back, and
-; leave the cache empty.
-
-geFlush:
-  ld b,0
-
-.slot:
-  push bc
-  call cBack
-  pop bc
-  inc b
-  ld a,b
-  cp CACHEN
-  jr nz,.slot
-  jp cClear
-
-apValue:
-  call apPut
-  call vtAt
-  ld (hl),e
-  inc hl
-  ld (hl),d
-  ret
-
-; Store A. Preserve ordinary registers.
-
-apPut:
-  push hl
-  push bc
-  push af
-  bit 2,a        ; negative equate
-  jr z,.bank
-  ld a,2
-
-.bank:
-  call stAt
-  ld c,$FC
-  jr .test
-
-.shift:
-  rlca
-  rlca
-  rlc c
-  rlc c
-
-.test:
-  djnz .shift
-  ld b,a
+  or a
+  sbc hl,de
+  ld b,l         ; The length.
+  ex de,hl
+  call vZero
   ld a,(hl)
-  and c
-  or b
-  ld (hl),a
+  cp '$'
+  jr z,.dollar
+  cp '%'
+  jr z,.binary
+  cp $27
+  jr z,.char
+  cp '-'
+  jp z,.minus
+  call hexAll
+  jr z,.number
+  ld a,(hl)
+
+.name:
+  call nmStart
+  jp c,synErr
+  push hl
+  push ix
+  pop hl
+  ld de,5
+  add hl,de
+  ex de,hl
+  pop hl
+  call getNm
+  jp c,synErr
+  ld a,(hl)
+  or a
+  jp nz,synErr
+  ld (ix+0),1
+  ret
+
+.number:
+  ld a,(VDec)    ; Hex, or decimal in a
+  or a           ; displacement.
+  jr z,hexRun
+  jp decRun
+
+.dollar:
+  dec b
+  jr nz,.dist
+  ld hl,(AsAddr)    ; The line's
+                    ; address.
+  jr .at
+
+.dist:
+  inc hl         ; $+n or $-n, n in
+  ld a,(hl)      ; decimal.
+  ld c,a
+  dec b
+  jp z,synErr
+  cp '+'
+  jr z,.sign
+  cp '-'
+  jp nz,synErr
+
+.sign:
+  inc hl
+  push bc
+  call decRun
+  pop bc
+  ld a,(ix+2)
+  or a
+  jp nz,rngErr
+  ld e,(ix+3)
+  ld d,(ix+4)
+  ld hl,(AsAddr)
+  ld a,c
+  cp '-'
+  jr z,.less
+  add hl,de
+  jr .at
+
+.less:
+  or a
+  sbc hl,de
+
+.at:
+  ld (ix+3),l
+  ld (ix+4),h
+  ret
+
+.binary:
+  dec b
+  jp z,synErr
+  inc hl
+  jr binRun
+
+.char:
+  ld a,b
+  cp 3
+  jp nz,synErr
+  inc hl
+  ld e,(hl)
+  inc hl
+  ld a,(hl)
+  cp $27
+  jp nz,synErr
+  ld (ix+3),e
+  ret
+
+.minus:
+  dec b
+  jp z,synErr
+  inc hl
+  ld (ix+1),1
+  jr .number
+
+; Z if the B characters at HL are hex
+; digits. Keeps BC and HL.
+
+hexAll:
+  push bc
+  push hl
+
+.each:
+  ld a,(hl)
+  call hexVal
+  jr c,.no
+  inc hl
+  djnz .each
+  xor a
+  jr .out
+
+.no:
+  or 1
+
+.out:
+  pop hl
+  pop bc
+  ret
+
+; B digits at HL to value IX's number.
+
+hexRun:
+  ld c,16
+  jr digRun
+
+binRun:
+  ld c,2
+  jr digRun
+
+decRun:
+  ld c,10
+
+digRun:
+  ex de,hl
+  ld hl,0
+
+.next:
+  ld a,(de)
+  call hexVal
+  jp c,synErr    ; Not a digit, or not
+  cp c           ; one in this base.
+  jp nc,synErr
+  push de
+  call mulAdd
+  pop de
+  inc de
+  djnz .next
+  ld (ix+3),l
+  ld (ix+4),h
+  ret
+
+; HL = HL times C, plus A. An overflow
+; marks value IX too big. Keeps BC.
+
+mulAdd:
+  push bc
+  push af
+  ex de,hl       ; DE times C, a bit at
+  ld hl,0        ; a time from the top.
+  ld b,8
+
+.bit:
+  add hl,hl
+  call c,setBig
+  rl c
+  jr nc,.next
+  add hl,de
+  call c,setBig
+
+.next:
+  djnz .bit
   pop af
   pop bc
+  add a,l
+  ld l,a
+  ret nc
+  inc h
+  ret nz
+
+setBig:
+  ld (ix+2),1
+  ret
+
+; Digit A's value; carry if not one.
+
+hexVal:
+  sub '0'
+  ret c
+  cp 10
+  ccf
+  ret nc
+  sub 'A'-'0'
+  ret c
+  cp 6
+  ccf
+  ret c
+  add a,10
+  ret
+
+; Value IX to the number 0.
+
+vZero:
+  push af
+  push bc
+  push hl
+  push ix
+  pop hl
+  ld b,5
+  call zeroB
+  pop hl
+  pop bc
+  pop af
+  ret
+
+; Copy the name at HL to 8 bytes at DE,
+; padded with spaces; HL after it. Carry
+; if it is longer than 8.
+
+getNm:
+  push de
+  ld b,8
+  ld a,' '
+
+.pad:
+  ld (de),a
+  inc de
+  djnz .pad
+  pop de
+
+.char:
+  ld a,(hl)
+  call nmChar
+  jr c,.end
+  ld a,b
+  cp 8
+  jr nc,.over
+  ld a,(hl)
+  ld (de),a
+  inc de
+
+.over:
+  inc b
+  inc hl
+  jr .char
+
+.end:
+  ld a,b
+  cp 9
+  ccf
+  ret
+
+; NC if A may be in a name, or (nmStart)
+; begin one.
+
+nmChar:
+  cp '0'
+  ret c
+  cp '9'+1
+  ccf
+  ret nc
+
+nmStart:
+  cp '_'
+  ret z
+  cp 'A'
+  ret c
+  cp 'Z'+1
+  ccf
+  ret
+
+; DE at the zero that ends the text at
+; HL.
+
+strEnd:
+  push hl
+
+.find:
+  ld a,(hl)
+  or a
+  jr z,.end
+  inc hl
+  jr .find
+
+.end:
+  ex de,hl
   pop hl
   ret
 

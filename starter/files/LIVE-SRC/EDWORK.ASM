@@ -266,14 +266,10 @@ VwClip    EQU   VwHoff+1
 VwMine    EQU   VwClip+1
 VwR       EQU   VwMine+1
 
-; Draws.
+; Editing. Two bytes are spare, then
+; FdKey has two.
 
-VwN       EQU   VwR+1
-VwCnt     EQU   VwN+2
-
-; Editing.
-
-VwEd      EQU   VwCnt+2
+VwEd      EQU   VwR+5
 VwUp      EQU   VwEd+1
 VwCurR    EQU   VwUp+1
 VwMsgOn   EQU   VwCurR+1
@@ -331,5 +327,5 @@ XTRA      EQU   0
 ; Completion and Find are exclusive.
 
 FdSkip    EQU   CpStart
-FdKey     EQU   VwCnt
+FdKey     EQU   VwEd-2
 

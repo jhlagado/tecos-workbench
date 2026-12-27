@@ -1,455 +1,286 @@
-insShape:
-  ld a,(insState)
+.room:
+  ld (PjSyms),hl
+  ld hl,(InSlot)
+  push hl
+  call symAt
+  ex de,hl
+  ld bc,8
+  ldir
+  call cDirty
+  ld hl,nmNewN
+  ld a,(hl)
+  inc (hl)
+  add a,a
+  ld hl,nmNew
+  call plusA
+  pop de
+  ld (hl),e
+  inc hl
+  ld (hl),d
+  ex de,hl
   or a
-  jr z,.start
-  dec a
-  jr z,.org
-  dec a
-  jr nz,insBad
-  ld a,(ImKb)
-  or a           ; instruction
-  ret z
-  cp $2B         ; label
-  ret z
-  cp 13          ; file end
-  jr nz,insBad
+  ret
+
+; Undo symbol slots made for a refused
+; line, in reverse order. Keeps A, sets
+; carry.
+
+nmUndo:
+  push af
+  ld hl,nmNewN
+  ld b,(hl)
+  ld (hl),0
+  inc b
   jr .next
 
-.start:
-  ld a,(ImKb)
-  cp 12
-  jr nz,insBad
-  jr .next
-
-.org:
-  ld a,(ImKb)
-  cp 8
-  jr nz,insBad
+.slot:
+  push bc
+  ld a,b
+  add a,a
+  ld hl,nmNew-2
+  call plusA
+  ld e,(hl)
+  inc hl
+  ld d,(hl)
+  ex de,hl
+  call symAt
+  ld b,8
+  call zeroB
+  call cDirty
+  ld hl,(PjSyms)
+  dec hl
+  ld (PjSyms),hl
+  pop bc
 
 .next:
-  ld hl,insState
-  inc (hl)
+  djnz .slot
+  pop af
+  scf
   ret
 
-insBad:
-  ld a,255
-  ld (insState),a
-  ret
+; An equate has no colon, so TAS would
+; read one of its operations. One that
+; is an equate already is private, and
+; there .end is no operation. Keeps HL.
 
-; The count was read already. Both
-; file records must name file zero.
-
-insFile:
-  ld a,(insState)
-  inc a
-  jp z,sSkip
-  ld hl,(SEnd)
-  ld a,l
-  cp 4
-  jr c,.bad
-  ld hl,(SPos)
-  ld a,l
-  cp 3
-  jr nz,.bad
-  call sByte
-  or a
-  jp z,sSkip
-
-.bad:
-  call insBad
-  jp sSkip
-
-classify:
-  ld a,(RichSrc)
-  or a
-  ret nz
-  ld a,(Envelope)
-  or a
-  jr z,.first
-  dec a
-  jr z,.org
-  dec a
-  jp nz,rich
-  ld a,(ImKb)
-  cp 13
-  jr z,.last
-  cp 3
-  ret c
-  cp $2B
-  ret z
-  cp $2A
-  ret z
-  jp rich
-
-.first:
-  ld a,(OutBuf)
-  sub 10
-  cp 9
-  jp nc,rich
-  or a
-  jr z,rich
-  ld b,a
-  add a,4
-  ld hl,(OutBuf+1)
-  ld de,12
-  sbc hl,de
-  jr nz,rich
-  ld hl,OutBuf+3
-  ld c,a
+noOper:
+  push hl
+  ld de,AsDefN
+  ld hl,FmMnem
+  ld b,FMMNN
+  call wordId
+  ld hl,NoEqu
+  ld b,10
+  call c,wordId
+  jr c,.free
+  call intern
+  jp c,synErr
+  call symAt
+  ld de,8
+  add hl,de
   ld a,(hl)
-  or a
-  jr nz,rich
-  inc hl
-  ld a,(hl)
-  cp c
-  jr nz,rich
-  inc hl
-  ld de,TgtName
+  and 3
+  cp 2
+  jp nz,synErr
 
-.name:
-  ld a,(de)
-  cp (hl)
-  jr nz,rich
-  inc hl
-  inc de
-  djnz .name
-  ld a,(OutBuf)
-  cp 18
-  jr z,.suffix
-  ld a,(de)
-  cp ' '
-  jr nz,rich
-
-.suffix:
-  ld de,Suffix
-  ld b,13
-
-.match:
-  ld a,(de)
-  cp (hl)
-  jr nz,rich
-  inc hl
-  inc de
-  djnz .match
-
-.org:
-  ld hl,Envelope
-  inc (hl)
+.free:
+  pop hl
   ret
 
-.last:
-  ld hl,(SEnd)
-  ld de,4
-  or a
-  sbc hl,de
-  jr nz,rich
-  ld hl,(StLen)
-  dec hl
-  dec hl         ; count and file ID
-  ld a,(StHigh)
-  or h
-  or l
-  jr nz,rich
+NoName:          ; ends with bit 7
+  DB "IX",200,"IX",204,"IY",200,"IY",204
 
-; Read the count and file ID, even
-; across a record, then replay both
-; from the buffer to the statement.
+; TAS's directives. DB is hex, as a
+; name.
 
-  call sByte
-  ld c,a
-  call sByte
-  ld b,a
-  ld hl,OutBuf
-  ld (SPtr),hl
-  ld (hl),c
-  inc hl
-  ld (hl),b
-  ld hl,2
-  ld (SPos),hl
-  ld (StLen),hl
-  ld a,l
-  ld (SLeft),a
-  ld a,b
-  or c
-  jr z,.org
+NoEqu:
+  DB "OR",199,"D",211,"D",215,"EQ",213
+  DB "EN",196
+  DB "ALIG",206,"INCBI",206,"CST",210
+  DB "PST",210,"IST",210
 
-rich:
+; vParse for mnemonic C's immediate, in
+; decimal after F3 unless C jumps.
+
+vImm:
+  ld a,c
+  sub FMJP
+  cp 2           ; JP or CALL
+  jr c,vParse
+  ld a,c
+  or 2
+  cp 10          ; JR or DJNZ
+  jr z,vParse
+  ld a,(VwSource)
+  and 2
+  jr z,vParse    ; Hex.
+  ld (VDec),a
+  call vParse
   push af
-  ld a,1
-  ld (RichSrc),a
+  xor a
+  ld (VDec),a
   pop af
   ret
 
-; A creation leaves no project and
-; fails LIVE. A save keeps the stopped
-; session and reports Save failed.
+; vParse in decimal.
 
-lost:
-  ld a,(ix+101)  ; image end, high
-  or a
-  jp z,failed
-  jp ioErr
-Count:    DW    0
-Context:  DW    0
-Ceiling:  DW    0
-Action:   DB    0
-Ask:      DB    "One RET at 0100     "
-          DB    "Create project? Y/N "
-Reserved: DB    "TEALIVLINREFSYM"
-OldC:     DB    "X09"
-OldT:     DB    "X10"
-
-; A new session reserves the union.
-; Old markers own X06 and Scratch.
-
-AllFiles: DB    "X21X22X23X24X25X34X31"
-          DB    "X35"
-RamType:  DB    "X06"
-Scratch:  DB    "X01X02X03X04"
-Breaks:   DB    "X05"
-Source:   DB    "X14"
-Original: DB    "X11"
-Copy:     DB    "X15"
-          DB    "$$$"
-NextC:    DB    "X07"
-NextT:    DB    "X08",0
-Run:      DB    "X12"
-Txn:      DB    "X13",0
-
-flags:
-  ld hl,(Context)
-  ld de,134
-  add hl,de
+vDecimal:
+  ld a,1
+  ld (VDec),a
+  call vParse
+  xor a
+  ld (VDec),a
   ret
 
-; Keep the debugger's checked record
-; as an optional final TBG section.
-; The source comparison excludes it.
+; Value IX from the text at HL,
+; zero-ended: a number, $ for the line's
+; address, or a name. The text is
+; trimmed in place.
 
-LastRec:  DW    0
-
-header:
-  ld de,ImFcb
-  call imOpen
-  ret c
-  ld de,ImFcb
-  ld c,F_SIZE
-  call BDOS
-  ld hl,(ImFcb+33)
-  dec hl
-  ld (LastRec),hl
-  ld de,ImFcb
-  ld bc,NmRec
-  jp recRead
-
-slot:
-  ld l,a
-  ld h,0
-  add hl,hl
-  add hl,hl
-  add hl,hl
-  ld de,NmRec+16
-  add hl,de
-  ret
-
-unpack:
-  ld hl,TbgType
-  call header
-  ret c
-  ld a,(NmRec+12)
-  dec a
-  call slot
+vParse:
+  call skipSp
+  call strEnd
+  call trimEnd
+  jp z,synErr
+  ld b,a
+  call vZero
   ld a,(hl)
-  cp $42
-  jr nz,.plain
-  push hl
-  pop ix
-  ld hl,(LastRec)
-  dec hl
-  ld (LastRec),hl
-  ld a,(ix+2)
-  cp l
-  scf
-  ret nz
-  ld a,(ix+3)
-  cp h
-  scf
-  ret nz
-  ld a,(ix+4)
-  cp 128
-  scf
-  ret nz
-  ld a,(ix+1)
-  or (ix+5)
-  or (ix+6)
-  or (ix+7)
-  scf
-  ret nz
-  ld de,ImFcb
-  ld bc,LineBuf
-  call recRead
-  ret c
-  ld hl,(LineBuf)
-  ld de,$014C
-  or a
-  sbc hl,de
-  scf
-  ret nz
-  ld hl,NmRec+12
-  dec (hl)
+  cp '$'
+  jr z,.dollar
+  cp '%'
+  jr z,.binary
+  cp $27
+  jr z,.char
+  cp '-'
+  jr z,.minus
+  call hexAll
+  jr z,.number
   ld a,(hl)
-  call slot
-  ld b,8
-  call zeroB
-  call wrOpen
-  ret c
-  ld bc,LineBuf
-  call wrRec
-  ret c
-  ld hl,Breaks
-  call wrClose
-  ret c
-  call flags
-  inc hl
-  ld (hl),1
 
-.plain:
-  call wrOpen
-  ret c
-
-.copy:
-  ld hl,(SvRec)
-  ld de,(LastRec)
-  or a
-  sbc hl,de
-  jr z,.end
+.name:
+  call nmStart
+  jp c,synErr
+  push hl
+  push ix
+  pop hl
+  ld de,5
   add hl,de
-  ld de,ImFcb
-  ld bc,LineBuf
-  call recRead
-  ret c
-  ld bc,LineBuf
-  call wrRec
-  ret c
-  jr .copy
-
-.end:
-  ld bc,NmRec
-  call wrRec
-  ret c
-  ld hl,Source
-  jp wrClose
-
-; Inspect the actual installed files
-; before releasing either backup.
-
-verify:
-  ld hl,TbgType
-  call header
-  ret c
-  ld hl,NmRec
-  ld de,TbgHead
-  ld b,5
-
-.mark:
-  ld a,(de)
-  cp (hl)
-  scf
-  ret nz
-  inc hl
-  inc de
-  djnz .mark
-  ld hl,ComType
-  ld de,ImFcb
-  call imOpen
-  ret c
-  ld c,F_SIZE
-  ld de,ImFcb
-  call BDOS
-  ld hl,(NmRec+8)
-  ld de,$100
-  or a
-  sbc hl,de
-  ret c
-  ld (Count),hl
-  ld de,127
-  add hl,de
-  add hl,hl
-  ld a,(ImFcb+33)
-  cp h
-  scf
-  ret nz
-  ld hl,(ImFcb+34)
-  ld a,h
-  or l
-  scf
-  ret nz
-  ld hl,0
-  ld de,0
-
-.rec:
-  push hl
-  push de
-  ld bc,LineBuf
-  ld de,ImFcb
-  call recRead
-  pop de
+  ex de,hl
   pop hl
-  ret c
-  inc hl
-  push hl
-  ld hl,LineBuf
-  ld b,128
-
-.byte:
-  ld a,(hl)
-  inc hl
-  add a,e
-  ld e,a
-  jr nc,.low
-  inc d
-
-.low:
-  push hl
-  ld hl,(Count)
-  dec hl
-  ld (Count),hl
-  ld a,h
-  or l
-  pop hl
-  jr z,.end
-  djnz .byte
-  pop hl
-  jr .rec
-
-.end:
-  pop hl
-  ld hl,(NmRec+10)
-  or a
-  sbc hl,de
+  call getNm
+  jp c,synErr
+  ld (ix+0),1
+  call skipSp
   ret z
-  scf
+  call vConst    ; NAME+n or NAME-n
+  jr .at
+
+.number:
+  ld a,(VDec)    ; Hex, or decimal in a
+  or a           ; displacement.
+  jp z,hexRun
+  jp decRun
+
+.dollar:
+  ld (ix+0),1    ; as a name, with n of
+  ld (ix+5),a    ; $+n or $-n in
+  dec b          ; decimal.
+  ret z
+  inc hl
+  call vConst
+
+.at:
+  ld (ix+3),l
+  ld (ix+4),h
   ret
 
-wOrder:
-  ld a,(NmRec+12)
-  cp 5
-  ret nz
-  ld hl,NmRec+16
-  ld de,WKinds
-  ld b,5
+.binary:
+  dec b
+  jp z,synErr
+  inc hl
+  jp binRun
 
-.order:
+.char:
+  ld a,b
+  cp 3
+  jp nz,synErr
+  inc hl
+  ld e,(hl)
+  inc hl
+  ld a,(hl)
+  cp $27
+  jp nz,synErr
+  ld (ix+3),e
+  ret
+
+.minus:
+  dec b
+  jp z,synErr
+  inc hl
+  ld (ix+1),1
+  jr .number
+
+; Copy the name at HL to 8 bytes at DE,
+; padded with spaces; HL after it. Carry
+; if it is longer than 8.
+
+getNm:
+  push hl
+  ld b,0
+
+.char:
+  ld a,(hl)
+  call nmChar
+  jr c,.end
+  inc b
+  inc hl
+  jr .char
+
+.end:
+  ex (sp),hl
+  ld a,b
+  cp 9
+  ccf
+  push af        ; length and overflow
+  call nc,cpPad
+  pop af
+  pop hl
+  ret
+
+; Strip trailing spaces between HL
+; and DE. LineBuf holds 126 bytes,
+; so low-byte subtraction suffices.
+; Return A length and Z if empty.
+
+trimEnd:
+  ld a,e
+  sub l
+  ret z
+  dec de
+  ld b,a
   ld a,(de)
-  cp (hl)
+  cp ' '
+  ld a,b
   ret nz
-  inc de
-  push de
-  ld de,8
-  add hl,de
-  pop de
-  djnz .order
-  ret
+  xor a
+  ld (de),a
+  jr trimEnd
 
-WKinds:   DB    4,3,5,1,2
+; DE at the zero that ends the text at
+; HL.
+
+strEnd:
+  push hl
+
+.find:
+  ld a,(hl)
+  or a
+  jr z,.end
+  inc hl
+  jr .find
+
+.end:
+  ex de,hl
+  pop hl
+  ret
 

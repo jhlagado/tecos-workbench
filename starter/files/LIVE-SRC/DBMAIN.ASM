@@ -4,7 +4,7 @@
 ; page zero's BDOS vector and the
 ; restart vector, loads the program and
 ; its labels, and reads LCD keys until
-; Q.
+; quit.
 
 ; The program's BDOS entry.
 
@@ -60,7 +60,7 @@ tdbBody:
 
   ld hl,VECTOR   ; Keep the vector's
                  ; three bytes.
-  ld de,OVector  ; For Q.
+  ld de,OVector  ; For quit.
   call copy3     ; Copied.
   ld a,$C3       ; The vector jumps to
                  ; the handler.
@@ -103,6 +103,33 @@ tdbOnce:
 
 .show:
   call showStop  ; Show where it stands.
+
+; A validated Editor handoff may have
+; requested a Debugger command. Consume
+; it before a save can return here.
+
+  ld hl,Pick
+  ld a,(hl)
+  ld (hl),0
+  ld hl,cmdLoop
+  push hl
+  cp 'X'
+  jp z,viewQuit
+  cp 'W'
+  jp z,pairSave
+  cp 'O'
+  jp z,pairRead
+  cp 'F'
+  jp z,viewRst
+  cp '5'
+  jr nz,.plain
+  call whyA
+  ret nz
+  call keyFree
+  jp lcdRun
+
+.plain:
+  pop hl
   ld hl,PairStat
   ld a,(hl)
   ld (hl),0
@@ -116,9 +143,9 @@ tdbOnce:
 
 .normal:
   call say
-  ISTR "DEBUG  E Edit"
+  ISTR "DEBUG E Edit"
   call say
-  ISTR " S Save"
+  ISTR " ^S Save"
   ld a,(PairMod)
   or a
   jr z,liveHint
@@ -128,7 +155,7 @@ tdbOnce:
 liveHint:
   call ttlShow
 
-; Read and run commands until Q.
+; Read and run commands until quit.
 
 cmdLoop:
   ld sp,TdbStk   ; A fresh stack each

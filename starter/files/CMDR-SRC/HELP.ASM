@@ -176,7 +176,6 @@ ViewTx:   DB    "View    F4 Edi",'t'+80h
   DB "Space Mar",'k'+80h
   DB "Shift+",LCDUP,"/",LCDDOWN
   DB " Selec",'t'+80h
-  DB "A Replace al",'l'+80h
   DB "Enter Open/"
 
 ; The command line's title too.
@@ -197,10 +196,9 @@ HelpEd:
   DB "Esc Exi",'t'+80h
 EdAsk:
   DB "Enter Save N Discar",'d'+80h
-  DB "Enter Split BS Eras",'e'+80h
+  DB "Enter Split BS De",'l'+80h
   DB "^X Cut   ^V Past",'e'+80h
-  DB "^Y Delete line(s",')'+80h
-  DB "Type replaces line",'s'+80h
+  DB "Type over mark",'s'+80h
   DB "^S Sav",'e'+80h
   DB "^R Replac",'e'+80h
 
@@ -212,10 +210,8 @@ HelpView:
   DB " Pag",'e'+80h
   DB "^",LCDLEFT,"/^",LCDARR
   DB " End",'s'+80h
-  DB "Shift+",LCDLEFT,"/",LCDARR
-  DB " 2",'0'+80h
-  DB "Shift+",LCDUP,"/",LCDDOWN
-  DB " Selec",'t'+80h
+  DB "Shift mark line",'s'+80h
+  DB "^Q/F10 Qui",'t'+80h
   DB "^C Copy line(s",')'+80h
   DB "^F "
 

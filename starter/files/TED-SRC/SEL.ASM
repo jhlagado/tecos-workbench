@@ -12,6 +12,24 @@
 ; cursor. TED.CLP is plain text with a
 ; ^Z after the last byte.
 
+; Start at zero with the far end fixed.
+; Redraw the whole selected range.
+
+selAll:
+  ld hl,(Length)
+  ld a,h
+  or l
+  jp z,comRen
+  ld (SelAnc),hl
+  ld (SelOld),hl
+  ld hl,0
+  ld (Cursor),hl
+  ld a,1
+  ld (SelOn),a
+  call selAft
+  call navHorDo
+  jp comRen
+
 ; Before a move: hold the anchor when
 ; Shift starts a selection, or drop the
 ; selection on a plain move. E is kept.

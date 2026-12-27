@@ -9,16 +9,18 @@
 ; closes the range. Escape clears the
 ; active panel's marks.
 
-shUpKey:
-  call anchor
-  ret z          ; no files
-  call upKey
-  jr range
+; Use the same movement as an unshifted
+; key, including page and list ends.
 
-shDnKey:
+shMove:
+  push af
   call anchor
+  pop bc         ; B the key
   ret z          ; no files
-  call downKey
+  ld a,b
+  sub SHIFT
+  ld hl,MoveTab
+  call keyIn
 
 ; The marks from Base, then the files
 ; from the anchor to the cursor marked.

@@ -109,7 +109,7 @@ K_A       EQU   36  ; Row 4: A to F,
 K_C       EQU   38
 K_E       EQU   40
 K_K       EQU   46
-K_L       EQU   47
+K_O       EQU   50
 K_N       EQU   49
 K_F       EQU   41
 K_M       EQU   48
@@ -118,7 +118,6 @@ K_Q       EQU   52
 K_R       EQU   53
 K_S       EQU   54
 K_T       EQU   55
-K_Y       EQU   60
 
 ; Modifier bits, as they sit in row 0.
 

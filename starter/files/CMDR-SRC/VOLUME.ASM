@@ -377,6 +377,7 @@ confirm:
 
 askKey:
   call entRow
+  call freshKey
 
 .key:
   call getKey

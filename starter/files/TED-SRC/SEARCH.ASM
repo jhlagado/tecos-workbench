@@ -18,9 +18,13 @@ seaBeg:
   ld de,SeaPro
   call litInp
   jr c,.can
+  cp 'A'
+  jp z,seaPrv
+  cp 'B'
+  jp z,seaRep
   ld a,(QueLen)
   or a
-  jr nz,seaAcc
+  jp nz,seaAcc
 
 ; EditorSearchCancel
 
@@ -142,6 +146,18 @@ litFst:
 .inpCa:
   call escDrain
   ret c          ; Only a lone Escape.
+
+; Up and Down repeat a search only
+; inside Find. Keep the final byte.
+
+  ld hl,(RenPoi)
+  ld de,QueLen
+  rst $28
+  jr nz,.inpRe
+  cp 'A'
+  ret z
+  cp 'B'
+  ret z
   jr .inpRe
 
 ; EditorSearchAccepted
@@ -432,17 +448,6 @@ seaFai:
   ld (Status),a
   scf
   ret
-
-; Ctrl+Up: the last query searched for
-; back from the cursor, past the start
-; to the end, as Ctrl+Down searches
-; forward.
-
-seaPrk:
-
-  call selClr
-  call seaPrv
-  jp comCom
 
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorSearchPrevious

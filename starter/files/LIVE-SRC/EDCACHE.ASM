@@ -229,7 +229,7 @@ cIo:
   jr cIo
 
 ; N retries the interrupted transfer.
-; Only Y abandons the whole session.
+; Only Enter abandons the whole session.
 ; Changed blocks to the card. Ask until
 ; it takes them.
 
@@ -244,16 +244,18 @@ ioAsk:
   ld (IxCount),a
   ld c,48        ; what was written
   call BDOS
-  call keyPoll   ; ignore a held key
   ld hl,IoMsg
   ld bc,$0302
   call TEC_SVC
+  call keyFree
 
 .key:
   call keyPoll   ; no buffered answers
   jr z,.key
-  cp K_Y
+  cp K_ENTER
   jr z,.quit
+  cp K_ESC
+  jr z,ioFlush
   cp K_N
   jr nz,.key
   jr ioFlush
@@ -262,7 +264,7 @@ ioAsk:
   ld sp,StackTop
   ld a,'Q'
   jp endEdit
-IoMsg:    DB    "N Retry Y lose edits"
+IoMsg:    DB    "N Retry Enter drops "
 
 ; HL to slot B's tag. Keeps BC, DE.
 

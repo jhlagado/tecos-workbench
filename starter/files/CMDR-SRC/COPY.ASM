@@ -100,6 +100,7 @@ yesNo:
   cp 2
   jp z,askKey
   call entRow
+  call freshKey
 
 .key:
   call getKey
@@ -148,10 +149,6 @@ askRep:
   ld de,Scr+40   ; batch choices
   ld hl,AllTx
   call text
-
-.drop:
-  call poll
-  jr nz,.drop
   call other
   call yesNo     ; IX active again
   ret nc

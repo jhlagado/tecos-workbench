@@ -7,17 +7,8 @@
 ; form LIVE keeps: lines ending CR LF,
 ; then 1Ah.
 
-; Shift with Up or Down: keep the
-; selection or begin one here, then
-; move.
-
-selUp:
-  call selKeep
-  jp up
-
-selDown:
-  call selKeep
-  jp down
+; Shift extends from the same line
+; with every movement.
 
 selKeep:
   ld hl,SelOn
@@ -83,8 +74,7 @@ span:
   add hl,de
   ret
 
-; Ctrl-Y, and Backspace on a selection:
-; delete the lines.
+; Backspace deletes selected lines.
 
 delSpan:
   call mayCut

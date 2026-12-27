@@ -45,9 +45,10 @@ gate:
   ret
 active:   DB    0
 
-fetch:
-  jp loadBank
-  DB 1,$C9       ; never reached
+; Bank 3 is in at every key: vwRun draws
+; before each one. A key's handler calls
+; bank 3 directly until it may have
+; brought in another.
 
 toLoadNo:
   call gate
@@ -74,30 +75,20 @@ toVwLoad:
   DB 3
   jp vwLoad
 
+toFault:
+  call gate
+  DB 3
+  jp vwFault
+
 toVwDraw:
   call gate
   DB 3
   jp vwDraw
 
-toEdHelp:
-  call gate
-  DB 3
-  jp edHelp
-
-toEdBegi:
-  call gate
-  DB 3
-  jp edBegin
-
 toEdNew:
   call gate
   DB 3
   jp edNew
-
-toClCopy:
-  call gate
-  DB 3
-  jp clCopy
 
 toSpDel:
   call gate
@@ -109,11 +100,6 @@ toClPast:
   DB 1
   jp clPaste
 
-toFdStep:
-  call gate
-  DB 3
-  jp fdStep
-
 toPjPass:
   call gate
   DB 2
@@ -124,30 +110,10 @@ toNextAd:
   DB 2
   jp NextAddr
 
-toFdRun:
+toFit:
   call gate
   DB 3
-  jp fdRun
-
-toEdBack:
-  call gate
-  DB 3
-  jp edBack
-
-toCpNext:
-  call gate
-  DB 3
-  jp cpNext
-
-toCpUndo:
-  call gate
-  DB 3
-  jp cpUndo
-
-toVwRows:
-  call gate
-  DB 3
-  jp vwRows
+  jp fitSel
 
 toEdLine:
   call gate
@@ -159,11 +125,6 @@ toClNext:
   DB 1
   jp clNext
 
-toFdTail:
-  call gate
-  DB 3
-  jp fdTail
-
 TN_RES    EQU   29
 RES_UNLD  EQU   1
 RES_TOP   EQU   2
@@ -173,7 +134,7 @@ BOTTOM    EQU   Hdr-13*256
 ; The gateway clears active before a
 ; transfer. Use a fresh FCB each time.
 
-loadBank:
+fetch:
   ld (choice),a
   add a,'0'
   ld (fcb+7),a

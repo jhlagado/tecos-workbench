@@ -8,11 +8,21 @@
 
 getKey:
   call rest
+
+; The editor's: its cursor shows.
+
+key:
   call conIn
 
 ; The key that byte A begins.
 
 keySeq:
+  cp 17          ; Ctrl-Q
+  jr nz,.test
+  ld a,KQUIT
+  ret
+
+.test:
   cp ESC
   ret nz
   call escIn
@@ -102,7 +112,7 @@ keySeq:
 ; its code from KUP. CSI arrow
 ; modifiers: 2 adds SHIFT for range
 ; marking, 5 adds 4 for paging and
-; ends.
+; ends, 6 combines both.
 
 .final:
   sub 'A'
@@ -120,6 +130,9 @@ keySeq:
   jr z,.arrow
   ld c,KPGUP
   cp 5
+  jr z,.arrow
+  ld c,KPGUP+SHIFT
+  cp 6
   jr z,.arrow
 
 .none:
@@ -175,6 +188,25 @@ poll:
   ld c,6
   call dosCall
   or a
+  ret
+
+; Call after showing a question.
+; Drop queued bytes and repeat events.
+; Only a matrix has a release to wait
+; for. Row 1, bit 2 is Enter.
+
+; The caller's wait clears any block.
+
+freshKey:
+  call poll
+  jr nz,freshKey
+  ld a,($0003)   ; CON in IOBYTE
+  rrca
+  ret nc         ; serial
+  ld a,$FD
+  in a,($FE)
+  bit 2,a
+  jr z,freshKey
   ret
 
 ; A sequence's next byte. Carry when

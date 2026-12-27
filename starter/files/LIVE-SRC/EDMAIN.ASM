@@ -72,7 +72,7 @@ entry:
   ld (HlpName),a ; and the guide
   ld hl,LiveTag
   bit 7,(hl)
-  jr z,.fail
+  jp z,.fail
   res 7,(hl)
 
 ; LIVE writes its copy of the vectors as
@@ -117,8 +117,14 @@ endEdit   EQU   $
   ld hl,Pick
   ld e,(hl)      ; incoming handoff
   ld (hl),a
-  cp 'T'         ; F2 keeps selection
-  jr nz,.back
+  cp 'U'         ; reload after a fault
+  jr z,.back
+  cp 'Q'         ; failed I/O, abandon
+  jr z,.back
+  or a
+  jr z,.back
+  cp 'T'         ; ordinary return
+  jr nz,.normal
   dec e
   jr nz,.normal
   ld a,(RcOk)
@@ -154,7 +160,6 @@ endEdit   EQU   $
   call ptReset
   pop af
   jp finish
-  DB $F9,$C9     ; never reached
 
 .fail:
   xor a
@@ -306,7 +311,7 @@ EditPair: DB    "LIVE    "
 EditMsg:  DB    "EDIT  Esc to exit",0
 HelpMsg:  DB    "No help file",0
 
-; Only Y ends the stop. Carry and
+; Only Enter ends the stop. Carry and
 ; zero in A cancel before mutation.
 
 endAsk:
@@ -330,6 +335,7 @@ askRow:
   push hl
   push bc
   call TEC_SVC
+  call keyFree
 
 .key:
   call keyNext
@@ -359,7 +365,7 @@ askRow:
 .answer:
   pop bc
   pop hl
-  cp K_Y
+  cp K_ENTER
   ret z
   cp K_N
   jr z,.no
@@ -371,8 +377,8 @@ askRow:
   scf
   ret
 
-EndMsg:   DB    "End run? Y/N        "
-DropMsg:  DB    "Lose all edits? Y/N "
+EndMsg:   DB    "End run? Enter/Esc  "
+DropMsg:  DB    "Enter drops edits   "
 
 ; Console output and line input through
 ; the BDOS. Each keeps BC, DE and HL

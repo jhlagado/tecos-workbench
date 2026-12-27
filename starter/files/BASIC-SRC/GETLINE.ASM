@@ -67,7 +67,16 @@ getNext:
   call getEcho
   jr getNext
 getEsc:
+  ld a,(Running)
+  or a
+  jr nz,getRun
+  call edMore
+  cp 255
+  jp z,getBreak  ; Esc cancels editing.
+  jr getPfx
+getRun:
   call getRead
+getPfx:
   cp 'O'
   jr z,getSeq
   cp '['

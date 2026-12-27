@@ -2,18 +2,19 @@
 ; selection.
 pAt:
   ld (Pos),a
+  ld a,(KeyArg)
+  bit 1,a        ; Shift (2 or 6)
+  jr z,pPlain
+  call pFlush
+  call pAnchor
+  jp pPage
+pPlain:
   ld hl,(Anchor)
   ld a,h
   or l
   jp z,pPlace
   call pClear
   jp pRedraw
-
-; To row HL, at either end.
-pGo:
-  ld (Cursor),hl
-  call pClear
-  jp pPage
 
 ; Crossing a row end moves as Up or
 ; Down would, to the end or the start
@@ -35,19 +36,7 @@ pAcross:
   ld (WantCol),a
   ld a,b
   ld (NavKey),a
-  xor a
-  ld (KeyArg),a
   jr pWant
-
-edPgUp:
-  ld a,'A'
-  jr pPaging
-edPgDn:
-  ld a,'B'
-pPaging:
-  ld (NavKey),a
-  ld a,5
-  ld (KeyArg),a
 
 ; Vertical moves keep WantCol. A plain
 ; step with nothing selected, changed or
@@ -77,7 +66,7 @@ pWant:
   call pFlush
   ld a,(KeyArg)
   cp 5
-  jp z,pPaged
+  jp nc,pPaged
   or a
   push af
   call pUnshift
@@ -479,8 +468,23 @@ pColumn0:
 ; in common. Up moves the top as far as
 ; the first row, Down only while rows
 ; remain below the page.
+pAnchor:
+  ld hl,(Anchor)
+  ld a,h
+  or l
+  ret nz
+  ld hl,(Cursor)
+  ld (Anchor),hl
+  ret
 pPaged:
+  ld a,(KeyArg)
+  cp 6
+  jr z,pSelPage
   call pClear
+  jr pPageAt
+pSelPage:
+  call pAnchor
+pPageAt:
   ld a,(WantCol)
   ld (Pos),a
   ld hl,(Cursor)
@@ -587,28 +591,23 @@ pHeadOn:
   ret z
   jp pPage
 
-; Control keys and their commands. The
-; eight from Ctrl-R to Ctrl-T commit a
-; changed row first.
+; The six commands after Return commit
+; the current draft before acting.
 Keys:     DB    8
           DW    pRub
           DB    13
           DW    pSplit
-          DB    18
-          DW    pRun
           DB    3
           DW    pYank
           DB    22
           DW    pPaste
           DB    24
           DW    pCut
-          DB    25
-          DW    pKill
-          DB    2
-          DW    bcLaunch
+          DB    1
+          DW    pAll
           DB    6
           DW    pFind
-          DB    20
+          DB    18
           DW    pReplace
           DB    15
           DW    edOpen
@@ -616,9 +615,18 @@ Keys:     DB    8
           DW    edQuit
           DB    19
           DW    edSave
-          DB    11
-          DW    edSavAs
-KeyTotal  EQU   14
+KeyTotal  EQU   11
+
+pAll:
+  ld hl,(TextEnd)
+  call pPrior
+  ld (Anchor),hl
+  ld hl,(Win)
+  ld (Cursor),hl
+  xor a
+  ld (Pos),a
+  jp pPage
+
 ; Nonzero while TN_ROW draws the rows.
 ; The first page row out of date, and
 ; nonzero to draw only selected rows.

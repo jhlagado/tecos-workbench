@@ -7,8 +7,8 @@
 
 ExitLcd:
   ISTR "Program ended"
-  ISTR "F10 restart"
-  ISTR "Q Quit LIVE"
+  ISTR "Ctrl+F5 restart"
+  ISTR "F10 Quit LIVE"
   ISTR "E Edit"
 
 ; Write B rows of text at HL into the

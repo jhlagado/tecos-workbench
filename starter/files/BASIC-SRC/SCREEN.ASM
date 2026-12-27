@@ -62,7 +62,7 @@ pWait:
 ; A key the editor does not use changes
 ; nothing. Any other but an escape
 ; sequence drops the preferred column.
-; The eight commands after Return in
+; The row commands after Return in
 ; Keys commit a changed row first.
 pKey:
   cp 27
@@ -93,8 +93,8 @@ pCommand:
   push de
   ld c,a
   ld a,b
-  sub 5
-  cp 8
+  sub 4
+  cp 6
   ld a,c
   jp c,pFlush    ; then the command
   ret
@@ -509,34 +509,13 @@ edArrow:
   ld a,(KeyArg)
   cp 5
   ld a,b
-  jr nz,pNormal
+  jr c,pNormal
   cp 'D'
-  jr z,pToStart
-  cp 'C'
-  jr nz,pNormal
-  ld a,(Len)
-  ld b,a
-  ld a,(Pos)
-  cp b
-  jr nz,pLast
-  call pFlush
-  ld hl,(TextEnd)
-  call pPrior
-  ld a,255
-  ld (Pos),a
-  jr pGo
-pToStart:
-  ld a,(Pos)
-  or a
-  jr nz,pHome
-  call pFlush
-  ld hl,(Win)
-  jr pGo
-pNormal:
-  cp 'H'
   jr z,pHome
-  cp 'F'
+  cp 'C'
   jr z,pLast
+  jp pEscape
+pNormal:
   cp 'C'
   jr z,pRight
   cp 'D'

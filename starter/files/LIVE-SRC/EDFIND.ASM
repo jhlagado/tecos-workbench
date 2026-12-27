@@ -262,6 +262,16 @@ ftRead:
   ld (FtPos),hl
   jr .slot
 
+; Z if HL is FtEnd, carry if below it.
+; BC is FtEnd.
+
+ftAtEnd:
+  ld bc,(FtEnd)
+  or a
+  sbc hl,bc
+  add hl,bc
+  ret
+
 ; Insert row DE and the letters at HL.
 
 ftAdd:
@@ -269,10 +279,7 @@ ftAdd:
   ld hl,FtTab
 
 .look:
-  ld bc,(FtEnd)
-  or a
-  sbc hl,bc
-  add hl,bc
+  call ftAtEnd
   jr z,.place
   ld a,e
   sub (hl)
@@ -482,7 +489,7 @@ fdRunRes:
 
 .top:
   scf
-  call toFdTail
+  call fdTail
   jp z,fdBad
 
 fdGo:

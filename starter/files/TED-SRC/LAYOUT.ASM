@@ -151,7 +151,7 @@ layCount:
 ; LayOriTo to the old Top, so that
 ; layPre sees Top move and rebuilds,
 ; setting LayOriTo to Top before any
-; layTopup runs. edTop, for ^L and the
+; layTopup runs. edTop, for ^G and the
 ; start, sets LayTopLi and LayOriTo
 ; together from the line it knows, and
 ; clears the rows so that layPre

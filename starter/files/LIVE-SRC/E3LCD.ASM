@@ -48,9 +48,7 @@ edBack:
   or a
   ret z
   ld e,a
-  ld d,0
-  ld hl,EdBuf
-  add hl,de      ; HL at the cursor.
+  call edAt      ; HL at the cursor.
   ld a,(EdLen)
   sub e
   ld d,h
@@ -118,12 +116,9 @@ edHelp:
   sub K_LEFT
   cp 2
   jr nc,.key
-  ld hl,OutBuf
-  or a
-  jr z,.link
-  inc hl
-
-.link:
+  ld hl,OutBuf   ; not a page's last
+  add a,l
+  ld l,a
   ld a,(hl)
   cp $FF
   jr z,.key
@@ -179,8 +174,7 @@ vwRows:
 ; Draw the view: the rows into LcdMem,
 ; then to the LCD, with the message and
 ; the cursor. VwClip is set if a
-; selected row is cut off; VwN counts
-; the draws.
+; selected row is cut off.
 
 vwDraw:
   ld hl,LcdMem
@@ -213,10 +207,9 @@ vwDraw:
   ld a,(VwR)
   cp VWHIGH
   jr nc,.show
-  ld a,(VwEd)    ; Not Ctrl+F's.
-  dec a
-  cp ED_FIND-1
-  jr nc,.rows
+  ld a,(VwEd)
+  or a
+  jr z,.rows
   ld hl,(LsLine)    ; The line edited?
   ld de,(VwSel)
   or a
@@ -239,11 +232,12 @@ vwDraw:
   call .one
   pop hl
   ld (VwSel),hl
-  jr nc,.line
-  jr .show
+  jr .next
 
 .rows:
   call .one
+
+.next:
   jr nc,.line
 
 .show:
@@ -284,22 +278,16 @@ showRows  EQU   $
   cp VWHIGH
   jr nc,.cursor
   ld hl,LcdLines
-  add a,l
-  ld l,a
-  jr nc,.base
-  inc h
-
-.base:
+  call plusA
+  call vwWidth
+  ld b,a
   ld a,(EdScr)
+  add a,b
   ld b,a
   ld a,(EdCur)
   sub b
   add a,(hl)
-  ld b,a
-  call vwWidth
-  neg
   add a,$80+20
-  add a,b
   ld b,a
   ld c,TN_LCMD
   call TEC_SVC
@@ -313,14 +301,9 @@ showRows  EQU   $
 
   ld c,TN_LWAIT
   call TEC_SVC   ; keeps BC and DE
-  jr c,.drawn    ; no send on timeout
+  ret c          ; no send on timeout
   ld a,b
   out (LCDCMD),a
-
-.drawn:
-  ld hl,(VwN)
-  inc hl
-  ld (VwN),hl
   ret
 
 ; One line's rows, or the end's. Carry
@@ -369,11 +352,10 @@ edCells:
   sub c
   ret z
   cp b
-  jr c,.copy
-  ld a,b
+  jr nc,.copy
+  ld b,a
 
 .copy:
-  ld b,a
   ld a,c
   ld c,b
   ld b,0
@@ -474,17 +456,7 @@ vwOpen:
   ld a,VWHIGH
 
 .row:
-  ld hl,LcdMem
-  ld de,20
-  or a
-  jr z,.at
-  ld b,a
-
-.step:
-  add hl,de
-  djnz .step
-
-.at:
+  call lcdRow
   ld a,(VwMkOn)  ; * if line LsLine is
   or a           ; selected.
   jr z,.unmarked
@@ -562,6 +534,19 @@ vwOpen:
   ld (LcdEnd),hl
   ret
 
+; LCD row A to HL. Keeps A and C.
+
+lcdRow:
+  ld hl,LcdMem-20
+  ld de,20
+  ld b,a
+  inc b
+
+.step:
+  add hl,de
+  djnz .step
+  ret
+
 ; Close the row: putc goes to the
 ; console again.
 
@@ -598,9 +583,8 @@ lcdHex:
 
 .digit:
   and $0F
-  add a,$90
-  daa
-  adc a,$40
+  cp 10          ; as putHex2
+  sbc a,$69
   daa
   ld (de),a
   inc de

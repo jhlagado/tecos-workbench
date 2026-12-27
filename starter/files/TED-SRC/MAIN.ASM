@@ -98,9 +98,13 @@ mainLoop:
   jp z,selCut
   cp 22
   jp z,selPst
-  cp 25          ; ^Y deletes the line,
-  jp z,edDln     ; ^L goes to a line.
-  cp 12
+  cp 1
+  jp z,selAll
+  cp 14
+  jp z,newFile
+  cp 15
+  jp z,comOpn
+  cp 7
   jp z,edGoto
   cp 19
   jr z,comSav
@@ -171,14 +175,6 @@ comSea:
   call seaBeg
   jr comCom
 
-; EditorCommandSearchRepeat
-
-comSeaRe:
-  call selClr
-  ld a,OPFINNEX
-  call sesExe
-  jr comCom
-
 ; EditorCommandReplace
 
 comRep:
@@ -221,14 +217,9 @@ comArr:
   ld e,OPLEFT
   cp 'D'
   jr z,comOpe
-  ld e,OPHOME    ; Home and End, as
-  cp 'H'         ; ESC [ H and ESC [ F
-  jr z,comOpe
-  cp 'Z'         ; ESC [ Z, Shift-Tab:
-  jp z,edOutd    ; outdent.
-  ld e,OPEND
-  cp 'F'
-  jr nz,comUns
+  cp 'Z'         ; Shift-Tab
+  jp z,edOutd
+  jr comUns
 
 ; A key's operation in E.
 
@@ -259,16 +250,13 @@ comRen:
   call present
   jp mainLoop
 
-; ESC O: F1 is help and F3 open. An
-; arrow in this form moves as usual.
+; SS3 F1 or an arrow.
 
 comSs3:
   call reaEscBy
   jr c,comUns
   cp 'P'
   jp z,comHelp
-  cp 'R'
-  jp z,comOpn
   jr comArr
 
 ; F1 borrows the shadow screen. HelpPg
@@ -350,7 +338,7 @@ comHelp:
   jr z,.key
   ld a,(TexRows)
   ld c,a
-  ld a,20        ; Number of help rows.
+  ld a,19        ; Number of help rows.
   sub c
   ld c,a
   ld a,(HelpPg)
@@ -382,45 +370,7 @@ comHelp:
 ; EditorCommandQuit
 
 comQui:
-  ld hl,Flags
-  bit 0,(hl)     ; Dirty document?
-  jr z,.exi
-  ld a,STADIS
-  ld (Status),a
-  call present
-  call trmFlu
-
-.drain:
-  ld de,$00FF
-  ld c,6
-  call callBdos
-  or a
-  jr nz,.drain
-
-.ask:
-  call readByte
-  cp 27
-  jr z,.esc
-  and $DF        ; Accept either case.
-  cp 'N'
-  jr z,.exi
-  cp 'Y'
-  jr nz,.ask
-  call keySav    ; Continues only
-  jr .exi        ; after a good save.
-
-.esc:
-  call escDrain
-  jr nc,.ask
-
-.stay:
-  ld a,STAREA
-  ld (Status),a
-  jp comRen
-
-; EditorCommandExit
-
-.exi:
+  call askSave
   call sesWri
 
 ; Callable exit suffix. comExi writes
@@ -440,6 +390,102 @@ comEx1:
   call trmOff
   ld de,CleHom
   jp outTex
+
+; Show the question, drain typeahead
+; and wait for Enter (key 10) to come
+; up on a matrix console. Serial has
+; no release event. Return Z on Enter,
+; NZ on N and carry on Escape.
+
+confirm:
+  call trmFlu
+
+.drain:
+  ld e,$FF
+  ld c,6
+  call callBdos
+  or a
+  jr nz,.drain
+  ld a,($0003)   ; IOBYTE CON bit 0
+  rrca
+  jr nc,.ask
+  ld a,$FD       ; row 1, bit 2
+  in a,($FE)
+  bit 2,a
+  jr z,.drain
+
+.ask:
+  call readByte
+  cp 13
+  ret z
+  cp 27
+  jr z,.esc
+  and $DF
+  cp 'N'
+  jr nz,.ask
+  or a
+  ret
+
+.esc:
+  call escDrain
+  jr nc,.ask
+  ret
+
+; New, Open and Quit share one choice.
+; A cancelled or failed save drops the
+; caller and returns to the draft.
+
+askSave:
+  ld hl,Flags
+  bit 0,(hl)
+  ret z
+  ld a,STADIS
+  ld (Status),a
+  call present
+  call confirm
+  jr c,.stay
+  jp nz,reaRet   ; N discards.
+  jp keySav
+
+.stay:
+  pop hl
+  call reaRet
+  jp comRen
+
+newFile:
+  call askSave
+  ld a,(Fcb+1)
+  cp ' '
+  call nz,keyPrv
+  ld hl,DefNam
+  ld de,Fcb
+  call buildFcb
+  call docRes
+  ld (SelOn),a
+  ld (SelDp),a
+  ld (QueLen),a
+  ld a,FLAGNEW
+  call loaRes
+  call render
+  jp mainLoop
+
+loaRes:
+
+  ld hl,0
+
+; Adjacent high bytes of horizontal and
+; desired columns.
+
+  ld (HorHig),hl
+  ld (Cursor),hl
+  ld (Top),hl
+  ld (Hor),hl
+  ld (DesCol),hl
+  ld l,a
+  ld (Flags),hl
+  ld hl,LayFla
+  res 2,(hl)     ; Top line cache.
+  ret
 
 ; EditorRunError
 
@@ -476,7 +522,7 @@ readByte:
 ; EditorReadByteLoop
 
 reaBytLo:
-  ld de,$00FF
+  ld e,$FF
   ld c,6
   call callBdos
   or a
@@ -493,7 +539,7 @@ reaEscBy:
 ; EditorReadEscapeLoop
 
 .escLo:
-  ld de,$00FF
+  ld e,$FF
   ld c,6
   call callBdos
   or a

@@ -102,7 +102,7 @@ StaMsg:
 ; Prompt for confirmation before
 ; discarding a changed buffer.
 
-  DB "Save? Y/N/Esc",0
+  DB "Save? Enter/N/Esc",0
 
 ; A prompt gave a name that cannot be
 ; used.
@@ -138,23 +138,22 @@ StaMsg:
 
 HelpText:
   DB "TED Help",0
-  DB "F3 Open / flip file",0
-  DB "F5 Build and run",0
-  DB "F9 Build with TAS",0
-  DB "Fn+1/3/5/9 = F keys",0
-  DB "^S Save  ^Q Quit",0
-  DB "^F Find  ^L Go line",0
-  DB "^Up/^Dn Prev/Next",0
-  DB "^R Replace at match",0
+  DB "^N New  ^O Open",0
+  DB "^S Save",0
+  DB "Ctrl-Shift-S Save as",0
+  DB "F5 Run  F9 Build",0
+  DB "F10 or ^Q Quit",0
+  DB "^F Find  ^R Replace",0
+  DB "Find: Up/Dn Back/Fwd",0
+  DB "^G Go to line",0
   DB "Arrows Move",0
-  DB "Fn+Up/Dn Page",0
-  DB "Fn+Left/Right Ends",0
+  DB "^Up/Dn Page",0
+  DB "^Left/Right Ends",0
   DB "Shift+move Select",0
-  DB "Esc Drop selection",0
+  DB "^A All  Esc Clear",0
   DB "^C Copy  ^X Cut",0
-  DB "^V Paste  ^Y Del row",0
-  DB "Enter Split line",0
-  DB "BS Left  Del Forward",0
+  DB "^V Paste Enter Split",0
+  DB "BS Back  Del Forward",0
   DB "Tab Indent",0
   DB "Shift+Tab Outdent",0
   DB 0
@@ -183,6 +182,7 @@ RepPro:   DB    "Replace: ",0
 
 ; EditorSavePrompt
 
+RepAsk:   DB    "Replace ",0
 SavPro:   DB    "Save as: ",0
 
 ; The front of every TED.xxx Fcb: the
@@ -223,7 +223,7 @@ TplBld:   DB    3,"TAS ",4,1
 TplTed:   DB    3,"TED ",4
 TplNam:   DB    1,0
 
-; The F3 prompt, read the way Save as:
+; The ^O prompt, read the way Save as:
 ; is, and F9's and F5's when the
 ; buffer isn't the root.
 

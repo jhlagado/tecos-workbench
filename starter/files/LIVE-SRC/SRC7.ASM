@@ -1,352 +1,331 @@
-xPop:
-  ld a,(XDepth)
-  or a
-  jp z,xBad
+.long:
   dec a
-  ld (XDepth),a
-  dec ix
-  dec ix
-  dec ix
-  ld l,(ix+0)
-  ld h,(ix+1)
-  ld c,(ix+2)
+  call gePut
+  ld a,(LnLen)
+  call gePut
+  ld a,(LnFlags)
+  call gePut
   ld a,b
-  ret
+  rlca
+  rlca
+  call gePut
 
-; B 10 complements C:HL, any other
-; opcode negates it. Keeps B and DE.
-
-xNeg:
-  ld a,h
-  cpl
-  ld h,a
-  ld a,l
-  cpl
-  ld l,a
-  ld a,c
-  cpl
-  ld c,a
+.slot:
   ld a,b
-  cp 10
+  or a
   ret z
+  ld hl,LnSym
+  ld b,2
+
+geBytes:
+  ld a,(hl)
+  call gePut
   inc hl
-  ld a,h
-  or l
-  ret nz
-  inc c
+  djnz geBytes
   ret
 
-; C:HL by (IX+5):DE, magnitudes with the
-; sign put back. Opcode 5 in B
-; multiplies, 6 divides toward zero and
-; 13 gives the remainder, signed as the
-; left value. A product past 24 bits is
-; refused, as is a zero divisor.
+; The row's fields: read, and copied in
+; copy mode.
 
-xMul:
-  ld a,c
-  bit 3,b
-  jr nz,.sign
-  xor (ix+5)
-
-.sign:
-  push af
-  bit 7,c
-  call nz,xNeg
-  ld (ix+0),l
-  ld (ix+1),h
-  ld (ix+2),c
-  ex de,hl
-  ld c,(ix+5)
-  bit 7,c
-  call nz,xNeg
-  ld (ix+5),c
-  ex de,hl
-  ld a,b
-  push af
-  ld hl,0        ; Work in C:HL.
-  ld b,24
-  cp 5
-  ld a,c
-  ld c,h
-  jr z,.times
-  or d
-  or e
-  jr z,xRng
-
-.bit:
-  call .shl
-  adc hl,hl
-  rl c
-  sbc hl,de      ; C is clear.
-  ld a,c
-  sbc a,(ix+5)
-  jr c,.less
-  ld c,a
-  inc (ix+0)     ; A quotient bit.
-  jr .round
-
-.less:
-  add hl,de
-
-.round:
-  djnz .bit
-  pop af
-  cp 6
-  jr nz,.signed
-  ld l,(ix+0)
-  ld h,(ix+1)
-  ld c,(ix+2)
-  jr .signed
-
-.times:
-  add hl,hl
-  rl c
-  jp c,xRng
-  call .shl
-  jr nc,.none
-  add hl,de
-  ld a,c
-  adc a,(ix+5)
-  jp c,xRng
-  ld c,a
-
-.none:
-  djnz .times
-  pop af
-
-.signed:
-  pop af
-  rla
-  ret nc
-  ld b,0         ; Negate.
-  jp xNeg
-
-; The left value a bit left, to carry.
-
-.shl:
-  sla (ix+0)
-  rl (ix+1)
-  rl (ix+2)
-  ret
-
-xRecon:          ; xWalk already cleared
-                 ; A and RcOk.
-  ld h,a         ; A is zero after RcOk
-  ld l,a
-  ld a,(XPass)
-  dec a
-  jr z,.kept
-  ld (PjFlt),hl
-
-.kept:
-  call walkZero
-  ld a,(XPass)
-  dec a
-  ld b,a         ; zero on pass 1
-  ld (CkVals),a
-  jr z,.quick
-  call ckReset
-  jr .line
-
-.quick:
-  ld hl,(PjRefs)
-  ld a,h
-  or l
-  or b
-  jp z,.done     ; pass 1, no fields
-
-.line:
-  ld hl,(WkLine)
-  call spinLine
-  call cpLines
-  jp nc,.done
-  add hl,de      ; WkLine again.
-  call lnGet
-  jp c,xBad
-  ld a,(CkVals)
-  or a
-  call nz,ckRow
-  call xBind
+geBody:
   ld a,(LnFlags)
   and 15
-  ld (RcN),a
+  ret z
+  ld b,a
 
-.ref:
-  ld hl,RcN      ; One reference fewer
-  ld a,(hl)      ; to do.
-  or a
-  jp z,.next
-  dec (hl)
-  ld hl,(WkRef)
-  ld de,(PjRefs)
-  call cpBad
-  push hl
-  inc hl
-  ld (WkRef),hl
-  pop hl
-  ld a,(LnFlags)
-  and 15
-  ld hl,RcN
-  sub (hl)
-  dec a          ; field within row
-  add a,a
-  add a,a
-  add a,a
-  ld e,a
-  ld d,0
-  ld hl,rowData+4
-  add hl,de
-  ld e,(hl)      ; The site.
-  inc hl
-  ld d,0
-  push hl
-  ld hl,(WkOff)
-  add hl,de
-  inc h          ; COM origin
-  ld (RcSite),hl
-  pop hl
-  call xField
-  jr c,.ref
-
-.value:
-  ld h,a         ; H not 0: negative.
-  ld a,b
-  cp 2
-  jr nz,.range
-  ld a,h         ; Relative: a target
-  or a           ; 0 to 65535, then the
-  jr nz,.rng     ; distance.
-  ld hl,(RcSite)
-  inc hl
-  ex de,hl
-  or a
-  sbc hl,de
-  ex de,hl
-  ld a,d
-  rla
-  sbc a,a
-  ld h,a
-
-.range:
-  ld a,b         ; DE and H against
-  dec a          ; the field's range.
-  jr nz,.small
-  or h
-  jr z,.put
-  bit 7,d
-  jr nz,.put
-  jr .rng
-
-.small:
-  ld a,h
-  or a
-  jr z,.pos
-  ld a,b
-  cp 3
-  jr nz,.near
-  ld a,(LnFlags)
-  and $F0
-  jr z,.rng
-
-.near:
-  ld a,d
+.field:
+  push bc
+  call geMove
+  ld b,2         ; tag and slot
   inc a
-  jr nz,.rng
-  bit 7,e
-  jr nz,.put
-  jr .rng
+  jr nz,.bytes
+  ld b,8
 
-.pos:
-  or d
-  jr nz,.rng
+.bytes:
+  call geMove
+  ld c,a
   ld a,b
-  cp 3
-  jr z,.put      ; A byte: to 255.
-  bit 7,e
-  jr z,.put
-
-.rng:
-  ld a,2
-  dec h          ; sign 1 from xSym
-  jr nz,.fault
-
-.undef:
-  dec a          ; undefined name
-
-.fault:
-  call xFault
-  ld de,0
-
-.put:
+  cp 5           ; the form
+  jr nz,.next
   ld a,c
-  and 1
-  ld h,a
-  ld a,(RcFlt)
-  add a,a
-  or h
-  cp c
-  ld c,a         ; Proposed fault byte.
-  push af
-  ld a,(PjPend)
-  bit 7,a
-  jr z,.write
-  bit 0,a        ; Allow pending fields.
-  jr z,.check
-  pop af
-  jp .ref
-
-.check:
-  pop af
-  jr nz,.bad
-  ld hl,(RcSite)
-  ld a,(hl)
-  cp e
-  jr nz,.bad
-  dec b
-  jp nz,.ref
+  cp 6
+  jr nz,.next
+  ld hl,(geX)
   inc hl
-  ld a,(hl)
-  cp d
-  jp z,.ref
-
-.bad:
-  scf
-  ret
-
-.write:
-  pop af
-  ld hl,(RcSite)
-  ld (hl),e
-  dec b
-  jp nz,.ref
-  inc hl
-  ld (hl),d
-  jp .ref
+  ld (geX),hl
 
 .next:
-  xor a          ; The references are
-  ld (LnFlags),a    ; counted already.
-  ld hl,WkLine   ; WkLine and WkOff.
-  call lnStep
-  ld a,(CkVals)
-  or a
-  call nz,ckMark
-  jp .line
+  djnz .bytes
+  pop bc
+  djnz .field
+  ret
 
-.done:
-  ld a,(CkVals)
-  or a
-  call nz,ckEnd
-  jp c,xBad
-  ld hl,PjPend
-  bit 7,(hl)
-  jr nz,.checked
-  ld (hl),0      ; clear pending on
-                 ; apply
+; The new line's fields from AsRefs.
 
-.checked:
-  inc hl         ; RcOk follows PjPend
-  ld (hl),1      ; carry already clear
+geFields:
+  ld a,(AsRefN)
+  or a
+  ret z
+  ld b,a
+  ld hl,AsRefs
+
+.field:
+  push bc
+  push hl
+  ld a,(hl)
+  cp 16
+  jr nc,.full
+  ld c,a
+  inc hl
+  ld a,(hl)
+  rlca
+  rlca
+  rlca
+  rlca
+  or c
+  ld c,a
+  inc hl
+  inc hl
+  ld a,(hl)
+  dec a
+  jr nz,.full
+  ld a,c
+  inc hl
+  ld b,2
+  jr .put
+
+.full:
+  pop hl
+  push hl
+  ld a,255
+  ld b,8
+
+.put:
+  call gePut
+  call geBytes
+  pop hl
+  ld bc,REFSZ
+  add hl,bc
+  pop bc
+  djnz .field
+  ret
+
+; A, the next byte of the rows, written
+; again in copy mode. Keeps B and DE.
+
+geMove:
+  call geGet
+  ld c,a
+  ld a,(geMode)
+  or a
+  ld a,c
+  jr nz,gePut
+  ret
+
+; A, the next byte. Keeps the rest.
+
+geGet:
+  push hl
+  ld hl,(geIn)
+  ld a,l
+  and 127
+  call z,geLoad
+  inc hl
+  ld (geIn),hl
+  ld hl,rowBuf
+  add a,l
+  ld l,a
+  jr nc,.byte
+  inc h
+
+.byte:
+  ld a,(hl)
+  pop hl
+  ret
+
+; The record of byte HL to rowBuf. Keeps
+; all but flags.
+
+geLoad:
+  push hl
+  push de
+  push bc
+  push af
+  call geNum
+  ld de,Fcbs+36
+  ld bc,rowBuf
+  ld a,F_RREAD
+  call apIo
+  pop af
+  pop bc
+  pop de
+  pop hl
+  ret
+
+; HL divided by 128.
+
+geNum:
+  add hl,hl
+  ld l,h
+  ld h,0
+  rl h
+  ret
+
+; Append A. Keeps all but flags.
+
+gePut:
+  push hl
+  push de
+  push af
+  ld hl,(geOut)
+  push hl
+  ld a,h
+  and 1
+  ld h,a
+  ld de,CBuf
+  add hl,de
+  pop de
+  inc de
+  ld (geOut),de
+  pop af
+  ld (hl),a
+  push af
+  ld a,e
+  and 127
+  call z,geWrite
+  pop af
+  pop de
+  pop hl
+  ret
+
+; Write each full record the reader has
+; left behind.
+
+geWrite:
+  ld hl,(geDone)
+  ld de,(geIn)
+  call cpHD
+  ret nc         ; not read yet
+  ld de,128
+  add hl,de
+  ex de,hl
+  ld hl,(geOut)
+  call cpHD
+  ret c          ; not full yet
+  push de
+  ld hl,(geDone)
+  ld a,F_RWRITE
+  call geRec
+  pop hl
+  ld (geDone),hl
+  jr geWrite
+
+; Transfer the record of byte HL between
+; the rows and its buffer. A the call.
+
+geRec:
+  push bc
+  push af
+  ld a,h
+  and 1
+  ld d,a
+  ld e,l
+  push hl
+  ld hl,CBuf
+  add hl,de
+  ld b,h
+  ld c,l
+  pop hl
+  call geNum
+  pop af
+  ld de,Fcbs+36
+  call apIo
+  pop bc
+  ret
+
+geDirRd:
+  ld de,Fcbs+72
+  ld a,F_RREAD
+
+; Transfer A on record HL of the file at
+; DE by BC, until it succeeds. Keeps
+; BC, DE and HL.
+
+apIo:
+  push hl
+  push de
+  push bc
+  push af
+  call recIo
+  jr nc,.ok
+  call ioAsk
+  pop af
+  pop bc
+  pop de
+  pop hl
+  jr apIo
+
+.ok:
+  pop af
+  pop bc
+  pop de
+  pop hl
+  ret
+
+; Write every changed slot back, and
+; leave the cache empty.
+
+geFlush:
+  ld b,0
+
+.slot:
+  push bc
+  call cBack
+  pop bc
+  inc b
+  ld a,b
+  cp CACHEN
+  jr nz,.slot
+  jp cClear
+
+apValue:
+  call apPut
+  call vtAt
+  ld (hl),e
+  inc hl
+  ld (hl),d
+  ret
+
+; Store A. Preserve ordinary registers.
+
+apPut:
+  push hl
+  push bc
+  push af
+  bit 2,a        ; negative equate
+  jr z,.bank
+  ld a,2
+
+.bank:
+  call stAt
+  ld c,$FC
+  jr .test
+
+.shift:
+  rlca
+  rlca
+  rlc c
+  rlc c
+
+.test:
+  djnz .shift
+  ld b,a
+  ld a,(hl)
+  and c
+  or b
+  ld (hl),a
+  pop af
+  pop bc
+  pop hl
   ret
 

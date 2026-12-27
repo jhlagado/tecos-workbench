@@ -5,9 +5,24 @@
 ; SETUP /R goes back, as REVERT does
 ; SETUP /C deletes the builds, as CLEAN
 ;
-; Each installed NAME.COM first becomes
-; NAME.OLD on C:. FILES.INC lists the
-; programs.
+; FILES.INC lists the programs. On C:
+; each has up to four names:
+;
+; NAME.COM  the one in use
+; NAME.OLD  the one before it
+; NAME.NEW  a copy of a build, not yet
+;           checked or in use
+; NAME.SWP  the one before it, while
+;           REVERT swaps the two
+;
+; A single directory entry per file
+; keeps each rename to one write. Each
+; step is one rename or delete,
+; and it's on the card before the next.
+; A cut at any point leaves each program
+; whole under one of the other names, or
+; only a copy to delete. The next run
+; asks before finishing a swap.
 
 %INCLUDE "../../src/abi.inc"
   ORG $0100
@@ -17,6 +32,7 @@ CR        EQU   13
 LF        EQU   10
 ESC       EQU   27
 SYSDRV    EQU   3
+LDRIVE    EQU   $0050 ; ROM loader
 
 ; Polls with no key before Enter counts,
 ; about 0.1 s at the matrix and 1 s at a
@@ -30,11 +46,33 @@ start:
   ld e,$FF
   ld c,45        ; return errors
   call BDOS
+  ld hl,CardMsg
+  call onFail
+  xor a
+  ld (Seen),a
+  ld (Count),a
+  ld hl,Flags
+  ld b,32
+
+.none:
+  ld (hl),a      ; no marks yet
+  inc hl
+  djnz .none
   ld c,25        ; the drive we're on
   call BDOS
   cp SYSDRV-1
-  ld de,OnC
+  ld de,NotC
   jp z,fail      ; that is SYSTEM
+  inc a          ; A: is 1
+  ld b,a
+  ld a,(LDRIVE)
+  or a           ; 0 means current
+  jr z,.home
+  cp b
+  ld de,Away
+  jp nz,fail
+
+.home:
   ld a,($83)     ; the letter after /
   cp 'I'
   jr z,install
@@ -51,31 +89,40 @@ start:
 ; card leaves the old programs in place.
 
 install:
+  call resume
   ld hl,changed
   ld de,InstQ
   call choose    ; list and ask
+  ld hl,KeptMsg
+  call onFail
   ld hl,copyNew
   call each
+  ld hl,StopMsg
+  call onFail
   ld hl,putNew
   call each
   ld de,DoneMsg
   jr finish
 
 ; Swap each program with its NAME.OLD.
+; A run that finds a swap cut short only
+; finishes it.
 
 revert:
+  call resume
+  ld de,BackMsg
+  jr nz,finish
   ld hl,hasOld
   ld de,BackQ
   call choose
-  ld hl,putOld
-  call each
+  ld hl,StopMsg
+  call onFail
+  ld a,1
+  ld (Broken),a  ; keep swap markers
+  call exchange
   ld de,BackMsg
 
 finish:
-  push de
-  ld c,48        ; flush all writes
-  call BDOS
-  pop de
   call say
   jp 0
 
@@ -83,6 +130,9 @@ finish:
 ; and SETUP itself.
 
 clean:
+  ld (Broken),a  ; C: needs no repair
+  ld hl,DelMsg
+  call onFail
   ld hl,delHere
   call each
   ld hl,SetName
@@ -91,20 +141,105 @@ clean:
   ld de,GoneMsg
   jr finish
 
-; Mark and list files with the job at
-; HL, then ask the question at DE.
+; Finish a swap or an install that was
+; cut short. NZ: it was a swap.
+
+resume:
+  ld a,1
+  ld (Broken),a  ; no repair on error
+  ld de,BufA
+  ld c,26        ; directory searches
+  call BDOS
+  ld hl,check
+  call each      ; before any repair
+  ld hl,StopMsg
+  call onFail
+  ld hl,pending
+  call each
+  ld a,(Seen)
+  or a
+  jr z,.mend
+  ld de,ResumeQ
+  call confirm   ; .SWP may be foreign
+  call exchange
+
+.mend:
+  xor a
+  ld (Broken),a
+  ld hl,mend
+  call each
+  ld hl,CardMsg
+  call onFail
+  ld a,(Seen)
+  or a
+  ret
+
+; Mark files with the job at HL, list
+; them, then ask the question at DE.
+; Four names and the question fill a
+; 20 x 4 display, so it waits after each
+; four if there are more.
 
 choose:
   push de
-  xor a
-  ld (Count),a   ; none marked yet
+  push hl
+  ld de,Checking
+  call say
+  pop hl
   call each
-  pop de
   ld a,(Count)
   or a
-  jp nz,ask      ; some to change
   ld de,NoneMsg
-  jp fail
+  jp z,fail
+  pop de
+
+confirm:
+  push de
+  xor a
+  ld (Shown),a
+  ld hl,list
+  call each
+  ld a,(Shown)
+  rra
+  ld de,Crlf
+  call c,say     ; end a short row
+  pop de
+  call ask
+  ld de,Wait
+  jp say
+
+; Job: list a marked file.
+
+list:
+  call marked
+  ret z
+  ld hl,Shown
+  ld a,(hl)
+  inc (hl)
+  or a
+  jr z,.name     ; the first
+  and 3
+  jr nz,.name
+  ld de,More     ; four are on show
+  call ask
+  ld de,Crlf
+  call say
+
+.name:
+  call putName
+  ld a,(Shown)
+  rra
+  ld de,Crlf
+  jp nc,say      ; two to a row
+  ld a,' '
+  jp putChar
+
+; Print this message at HL if a step
+; fails.
+
+onFail:
+  ld (Trouble),hl
+  ret
 
 ; Call the job at HL for each file, with
 ; its name at (Entry) and its mark at
@@ -136,7 +271,7 @@ each:
   jp (hl)
 
 ; Job: mark a build here that differs
-; from C:'s.
+; from C:'s, and count those that don't.
 
 changed:
   xor a
@@ -144,7 +279,6 @@ changed:
   call ownName
   call open
   jr z,noMark    ; not built
-  call putName
   ld a,SYSDRV
   ld de,FcbB
   call ownName
@@ -152,38 +286,105 @@ changed:
   ld de,FcbA
   call ownName
   call same      ; against C:'s
-  ld de,NewMsg
   jr nz,mark
-  ld de,SameMsg
-  call say
+  ld hl,SameNum
+  inc (hl)
 
 noMark:
   xor a
   jr setMark
 
+; Check every name on C: and, for
+; INSTALL, the local build as well.
+
+check:
+  ld hl,0
+  call locked
+  ld hl,OldType
+  call locked
+  ld hl,NewType
+  call locked
+  ld hl,SwpType
+  call locked
+  ld a,($83)
+  cp 'I'
+  ret nz
+  xor a
+  ld de,FcbA
+  call ownName
+  jp single
+
 mark:
-  call say
   ld hl,Count
   inc (hl)       ; one more
   ld a,1
 
 setMark:
   ld hl,(Flag)
-  ld (hl),a      ; 1 to change it
+  ld (hl),a      ; 0 skips it
   ret
 
 ; Job: mark a program with a .OLD.
 
 hasOld:
+  ld hl,OldType
+  call onC
+  jr z,noMark
+  jr mark
+
+; A rename writes each directory entry
+; separately. Search for every extent,
+; including those past the first 32 KiB
+; on both card formats. Reject a second
+; entry or a stranded higher extent.
+
+locked:
   ld a,SYSDRV
   ld de,FcbA
-  ld hl,OldType
   call typeName
-  call open
-  jr z,noMark
-  call putName
-  ld de,Crlf
-  jr mark
+
+single:
+  ld a,'?'
+  ld (FcbA+12),a ; all extents
+  ld c,17        ; search first
+  call file
+  ret z          ; absent
+  dec a          ; slot 0 to 3
+  rrca
+  rrca
+  rrca           ; times 32
+  ld e,a
+  ld d,0
+  ld hl,BufA+9
+  add hl,de
+  ld a,(FcbA)
+  or a           ; local may be locked
+  jr z,.extent
+  bit 7,(hl)
+  jr z,.extent
+  call putFcb
+  ld de,LockMsg
+  jp fail
+
+.extent:
+  ld de,3
+  add hl,de      ; EX
+  ld a,(hl)
+  and $1E        ; only 0 or 1
+  jr nz,.large
+  inc hl
+  inc hl         ; S2
+  ld a,(hl)
+  and $3F
+  jr nz,.large
+  ld c,18        ; search next
+  call file
+  ret z
+
+.large:
+  call putFcb
+  ld de,SizeMsg
+  jp fail
 
 ; Job: copy a marked build to C:NAME.NEW
 ; and compare the two.
@@ -191,18 +392,15 @@ hasOld:
 copyNew:
   call marked
   ret z
+  ld hl,NewType
+  call delSys    ; a stray one
   call pair      ; fresh FCBs
-  ld de,FcbB
-  ld c,19        ; a stray one
-  call BDOS
-  call pair
   call open
-  jp z,.bad
+  jp z,broke
   ld de,FcbB
   ld c,22        ; make
-  call BDOS
-  inc a
-  jp z,.bad
+  call file
+  jr z,.full
 
 .next:
   ld hl,BufA
@@ -214,25 +412,24 @@ copyNew:
   call BDOS
   or a
   jr z,.next     ; more to copy
-  jr .bad
+  inc a
+  jp z,broke     ; FFh: an error
+
+.full:
+  ld hl,FullMsg
+  call onFail
+  jp broke
 
 .end:
-  dec a          ; 1 is the end
-  jr nz,.bad
   ld de,FcbB
   ld c,16
-  call BDOS
-  inc a
-  jr z,.bad
+  call file      ; close
+  jp z,broke
+  call flush
   call pair
   call same
   ret z
-
-.bad:
-  ld hl,dropNew
-  call each
-  ld de,KeptMsg
-  jp fail
+  jp broke
 
 ; Name the build in FcbB and FcbA, the
 ; copy on C: first. DE = FcbA.
@@ -260,61 +457,97 @@ dropNew:
 putNew:
   call marked
   ret z
+  ld hl,NewType
+  call onC       ; before OLD goes
+  jp z,broke
+  call present
+  jr z,.in       ; nothing to keep
   ld hl,OldType
   call delSys
   ld hl,0
   ld de,OldType
   call rename
-  call present   ; it must be gone
-  jr nz,stop     ; it is not
+
+.in:
   ld hl,NewType
-  ld de,0
-  call rename
-  ret nz         ; the new one is in
-  ld hl,OldType  ; put it back
-  ld de,0
-  call rename
 
-; Name the file that would not change.
-; Copies of the rest are dropped.
+; The type at HL becomes the one in use.
 
-stop:
-  call putName
-  ld de,Crlf
-  call say
-  ld hl,dropNew
+toOwn:
+  ld de,0
+  jp rename
+
+; Stage the whole set before swapping.
+
+exchange:
+  ld hl,stage
   call each
-  ld de,StopMsg
-  jp fail
+  ld hl,swap
+  jp each
 
-; Job: swap NAME.COM and NAME.OLD, by
-; way of NAME.NEW.
+; Job: a marked NAME.OLD becomes
+; NAME.SWP. All do before any is
+; swapped.
 
-putOld:
+stage:
   call marked
   ret z
-  ld hl,NewType
-  call delSys
-  ld hl,0
-  ld de,NewType
-  call rename
-  call present
-  ld de,StopMsg
-  jp nz,fail
+  cp 2           ; already .SWP
+  ret z
   ld hl,OldType
-  ld de,0
-  call rename
-  jr z,.back     ; undo the first
-  ld hl,NewType
-  ld de,OldType
-  jp rename      ; the other way
+  ld de,SwpType
+  jp rename
 
-.back:
-  ld hl,NewType
-  ld de,0
-  call rename
-  ld de,StopMsg
-  jp fail
+; Job: find swaps cut short. REVERT
+; works in the list's order, so after a
+; NAME.SWP any NAME.OLD still waits for
+; its new name. One before it is done.
+
+pending:
+  ld hl,SwpType
+  call onC
+  jr z,.none
+  ld a,1
+  ld (Seen),a
+  inc a          ; show, skip stage
+  jp setMark
+
+.none:
+  ld a,(Seen)
+  or a
+  ret z
+  ld hl,OldType
+  call onC
+  ret z
+  ld a,1         ; show and stage
+  jp setMark
+
+; Job: swap NAME.COM and a NAME.SWP.
+
+swap:
+  call marked
+  ret z
+  call present
+  ld hl,0
+  ld de,OldType
+  call nz,rename
+  ld hl,SwpType
+  jr toOwn
+
+; Job: put back a program that has only
+; its other names.
+
+mend:
+  call present
+  ret nz
+  ld hl,OldType
+  call onC
+  ret z
+  ld hl,OldType
+  call toOwn
+  call putName
+  ld de,PutBack
+  jp say
 
 ; Job: delete a build here and its .TBG.
 
@@ -322,15 +555,14 @@ delHere:
   xor a
   ld de,FcbA
   call ownName
-  ld c,19
-  call BDOS
+  call delete
   xor a
   ld de,FcbA
   ld hl,TbgType
   jr delType
 
 ; Delete the file on C: with the type at
-; HL.
+; HL, if there is one.
 
 delSys:
   ld a,SYSDRV
@@ -338,8 +570,90 @@ delSys:
 
 delType:
   call typeName
+
+delete:
+  push de
+  call open
+  pop de
+  ret z          ; already absent
   ld c,19
-  jp BDOS
+  call file
+  jr z,broke
+  jr flush
+
+; Rename the file on C: from the type at
+; HL to the type at DE, 0 its own. The
+; new name must be free. Returns NZ.
+
+rename:
+  push de
+  ld a,SYSDRV
+  ld de,FcbA
+  call typeName
+  pop hl
+  push hl
+  ld a,SYSDRV
+  ld de,FcbB
+  call typeName
+  call open
+  jr nz,broke
+  pop hl
+  xor a
+  ld de,FcbA+16
+  call typeName
+  ld de,FcbA
+  ld c,23
+  call file
+  jr z,broke
+
+; Put every write on the card. NZ.
+
+flush:
+  ld c,48
+  call BDOS
+  or a
+  jr nz,broke
+  inc a
+  ret
+
+; Open FCB DE. Z: no file.
+
+open:
+  ld c,15
+
+; Call the BDOS for a file. Z: no such
+; file, or no room to make it.
+
+file:
+  call BDOS
+  inc a
+  ret nz
+  or h           ; the error's code
+  ret z
+
+; A step failed. Name its file, put back
+; any program left without its name and
+; drop the copies, then say so. A second
+; failure stops at once.
+
+broke:
+  ld sp,Top
+  ld hl,Broken
+  ld a,(hl)
+  ld (hl),1
+  or a
+  jr nz,.say
+  call putFcb
+  ld de,Crlf
+  call say
+  ld hl,mend
+  call each
+  ld hl,dropNew
+  call each
+
+.say:
+  ld de,(Trouble)
+  jp fail
 
 ; NZ: this file is marked.
 
@@ -349,39 +663,17 @@ marked:
   or a
   ret
 
-; NZ: C: has the program.
+; NZ: C: has the program, or its file
+; with the type at HL.
 
 present:
-  ld a,SYSDRV
-  ld de,FcbA
-  call ownName
+  ld hl,0
 
-; Open FCB DE. Z: no file.
-
-open:
-  ld c,15
-  call BDOS
-  inc a
-  ret
-
-; Rename the file on C: from the type at
-; HL to the type at DE, 0 its own. Z: it
-; failed.
-
-rename:
-  push de
+onC:
   ld a,SYSDRV
   ld de,FcbA
   call typeName
-  pop hl
-  xor a
-  ld de,FcbA+16
-  call typeName
-  ld de,FcbA
-  ld c,23
-  call BDOS
-  inc a
-  ret
+  jr open
 
 ; This file on drive A in FCB DE with
 ; its own type, or the type at HL if it
@@ -467,7 +759,7 @@ same:
   ret
 
 ; The next record of FCB DE to HL. NZ:
-; none, A = 1 at the end.
+; there is none.
 
 read:
   push de
@@ -478,6 +770,10 @@ read:
   ld c,20
   call BDOS
   or a
+  ret z
+  inc a
+  jp z,broke     ; FFh: an error
+  dec a
   ret
 
 ; Ask DE and return only for Enter
@@ -487,8 +783,6 @@ read:
 ; answer. Esc and Ctrl+C cancel.
 
 ask:
-  call say
-  ld de,Hint
   call say
   ld c,TN_INFO
   call TEC_SVC
@@ -540,8 +834,7 @@ ask:
   call key
   cp CR
   jr nz,.enter
-  ld de,Wait
-  jr say
+  ret
 
 ; A key in A, or Z for none.
 
@@ -573,25 +866,32 @@ fail:
   call BDOS
   jp 0
 
-; Print this file's name.
+; Print the name in FcbA or this file's.
+
+putFcb:
+  ld hl,FcbA+1
+  jr putHL
 
 putName:
   ld hl,(Entry)
+
+putHL:
   ld b,8
   call .part     ; the name
   ld a,'.'
-  call .char
+  call putChar
   ld b,3
 
 .part:
   ld a,(hl)
+  and $7F        ; no attribute
   inc hl
   cp ' '
-  call nz,.char  ; no padding
+  call nz,putChar
   djnz .part
   ret
 
-.char:
+putChar:
   push hl
   push bc
   ld e,a
@@ -608,14 +908,19 @@ say:
   jp BDOS
 
 Use:      DB    "SETUP /I, /R or /C$"
-OnC:      DB    "Not from C:$"
-NewMsg:   DB    " new"
+NotC:     DB    "Not from C:$"
+Away:     DB    "Use CD to go to",CR,LF
+          DB    "SETUP's volume$"
+Checking: DB    "Checking"
 Crlf:     DB    CR,LF,"$"
-SameMsg:  DB    " same",CR,LF,"$"
 NoneMsg:  DB    "Nothing to change$"
-InstQ:    DB    "Install on C:?$"
-BackQ:    DB    "Swap with .OLD?$"
-Hint:     DB    CR,LF
+More:     DB    "Enter: more Esc: no$"
+InstQ:    DB    "Install? ("
+SameNum:  DB    "0 same)",CR,LF
+          DB    "Enter: yes  Esc: no$"
+ResumeQ:  DB    "Finish .SWP revert?",CR,LF
+          DB    "Enter: yes  Esc: no$"
+BackQ:    DB    "Swap with .OLD?",CR,LF
           DB    "Enter: yes  Esc: no$"
 Wait:     DB    CR,LF
           DB    "Please wait",CR,LF,"$"
@@ -623,28 +928,43 @@ NoMsg:    DB    CR,LF,"Cancelled$"
 DoneMsg:  DB    "Installed",CR,LF
           DB    "REVERT goes back$"
 BackMsg:  DB    "Swapped$"
+PutBack:  DB    " put back",CR,LF,"$"
 GoneMsg:  DB    "Builds deleted$"
+SizeMsg:  DB    CR,LF,"One entry only",CR,LF
+          DB    "32 KiB maximum$"
+LockMsg:  DB    CR,LF
+          DB    "is read-only",CR,LF
+          DB    "Nothing changed$"
+CardMsg:  DB    "Card error$"
 KeptMsg:  DB    "Copy failed",CR,LF
+          DB    "Old programs kept$"
+FullMsg:  DB    "C: is full",CR,LF
           DB    "Old programs kept$"
 StopMsg:  DB    "Rename failed",CR,LF
           DB    "See README.TXT$"
+DelMsg:   DB    "Delete failed$"
 SetName:  DB    "SETUP   COM"
 NewType:  DB    "NEW"
 OldType:  DB    "OLD"
+SwpType:  DB    "SWP"
 TbgType:  DB    "TBG"
 Files:
 
 %INCLUDE "files.inc"
 
-; Workspace. An FCB has room for the new
-; name of a rename.
+; Workspace follows the image. An FCB
+; has room for the new name of a rename.
 
 Flags     EQU   $
 Job       EQU   Flags+32
 Entry     EQU   Job+2
 Flag      EQU   Entry+2
-Count     EQU   Flag+2
-Quiet     EQU   Count+1
+Trouble   EQU   Flag+2
+Count     EQU   Trouble+2
+Shown     EQU   Count+1
+Seen      EQU   Shown+1
+Broken    EQU   Seen+1
+Quiet     EQU   Broken+1
 Matrix    EQU   Quiet+2
 Keys      EQU   Matrix+1
 FcbA      EQU   Keys+8

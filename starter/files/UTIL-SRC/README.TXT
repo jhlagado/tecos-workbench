@@ -54,10 +54,19 @@ as NAME.OLD. Reset
 to start new
 services.
 
-REVERT swaps every
-.OLD file on C: with
-its program. Run it
-again to swap back.
+REVERT swaps each
+listed program with
+its .OLD file on C:.
+Run it again to
+swap back.
+
+Each build and each
+copy on C: must fit
+one directory entry
+(32 KiB at most).
+INSTALL and REVERT
+stop before changing
+a larger file.
 
 CLEAN deletes the
 builds here. It
@@ -65,27 +74,57 @@ leaves C: alone.
 
 IF IT GOES WRONG
 
-INSTALL copies and
-checks every file as
-NAME.NEW first. If
-that fails, nothing
-has changed.
+INSTALL copies each
+build to C: as .NEW
+and checks it before
+replacing anything.
 
-If the power fails
-while names change,
-a program may be
-missing. Rename its
-.OLD file with CMDR.
-The ROM starts CMDR
-if SHELL.COM is
-missing.
+Rename failed
 
-If the new shell is
-faulty, hold a key
-through reset. Then
-type CMDR. Delete
-SHELL.COM and rename
-SHELL.OLD on C:.
+Some programs may
+have changed. Check
+the card. If a file
+is read-only, make
+it writable first.
+
+After this error or
+a power cut, run the
+same command again.
+Keep .OLD and .SWP
+files for recovery.
+
+Finish .SWP revert?
+
+Check the names.
+Press Enter only if
+REVERT was cut short
+and you want to swap
+these files. If you
+do not recognise a
+.SWP file, press Esc
+and inspect it with
+CMDR.
+
+Check the result
+first if REVERT may
+have finished. A
+second REVERT swaps
+the programs back.
+
+If SHELL.COM is
+missing, the ROM
+starts CMDR. If the
+shell is faulty,
+hold a keypad key
+through reset. Type
+CMDR at the prompt.
+
+On C: check that
+SHELL.OLD is there.
+Move a faulty shell
+to SHELL.BAD, then
+rename SHELL.OLD to
+SHELL.COM.
 
 THE FILES
 

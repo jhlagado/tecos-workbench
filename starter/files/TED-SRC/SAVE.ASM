@@ -12,7 +12,7 @@ savCodSt:
 save:
   ld a,(Fcb+1)
   cp ' '
-  jp z,.unnam
+  jp z,saveAs
   call savRolDo
   call savCopSe
   call savReqAb
@@ -140,49 +140,71 @@ save:
   scf
   ret
 
-; savUnnam prompts for a filename on
-; the status row and validates it using
-; the command-line rules. The save
-; preserves an existing file of that
-; name. Escape leaves the buffer
-; unnamed. An invalid name produces
-; No name and rings the bell.
-; EditorSaveUnnamed
+; The save path uses the first twelve
+; Fcb bytes only. Keep the old name in
+; its unused tail until installation.
+; PdFcb still reads the original text.
 
-.unnam:
+saveAs:
   ld hl,Dma
   ld (hl),0
   ld de,SavPro
   call litInp
-  jr c,.unCan
+  jp c,reaRet
+  ld hl,Fcb
+  ld de,Fcb+12
+  ld bc,12
+  ldir
+  ld a,(Flags)
+  push af
   ld hl,Dma
   ld b,(hl)
   inc hl
   call comSkiSp
-  jr z,.unBad
+  jr z,.bad
   call comName
-  jr c,.unBad
+  jr c,.bad
+  call savCopSe
+  call savReqAb
+  ld hl,Flags
+  set 7,(hl)     ; New name by default.
+  jr nc,.write
+  res 7,(hl)     ; Replace only after
+                 ; a fresh Enter.
+  xor a
+  ld (DisStaVa),a
+  ld de,RepAsk
+  call staBeg
+  ld e,8
+  call staName
+  call staFil
+  call confirm
+  jr c,.cancel
+  jr nz,.cancel
+
+.write:
   call save
-  ret nc
-  ld a,' '       ; Retry asks for the
-  ld (Fcb+1),a   ; name again.
+  jr c,.restore
+  pop hl         ; Drop the old flags.
   ret
 
-; EditorSaveUnnamedBad
-
-.unBad:
-  ld a,' '       ; still unnamed
-  ld (Fcb+1),a
+.bad:
   ld a,STAUNNAM
   ld (Status),a
   scf
-  ret
+  jr .restore
 
-; EditorSaveUnnamedCancel
+.cancel:
+  call reaRet
 
-.unCan:
-  xor a
-  ld (Status),a
+.restore:
+  pop bc
+  ld a,b
+  ld (Flags),a
+  ld hl,Fcb+12
+  ld de,Fcb
+  ld bc,12
+  ldir
   ret
 
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL

@@ -6,7 +6,9 @@ edEsc:
   jr z,edCSI
   cp 'O'
   jp nz,pEscape
-  call edMore    ; SS3 arrows only
+  call edMore
+  cp 'P'
+  jp z,edHelp
   jr edFinal
 edCSI:
   call edMore
@@ -16,16 +18,7 @@ edCSI:
   jr z,edMod
   cp '2'
   jr z,edFn9
-  ld (KeyArg),a
-  call edMore
-  cp '~'
-  jr nz,edIgnore
-  ld a,(KeyArg)
-  cp '5'
-  jp z,edPgUp
-  cp '6'
-  jp z,edPgDn
-  jp pEscape
+  jr edIgnore
 
 ; Recognise modified arrows and the
 ; longer F5 and Save As sequences.
@@ -41,6 +34,8 @@ edMod:
   cp '2'
   jr z,edModOk
   cp '5'
+  jr z,edModOk
+  cp '6'
   jr nz,edIgnore
 edModOk:
   sub '0'
@@ -58,9 +53,11 @@ edIgnore:
   jr edIgnore
 
 ; Ctrl-Shift-S is CSI 115;6u.
-; Use the same draft commit as Ctrl-K.
+; CSI 11~ is F1.
 edSavKey:
   call edMore
+  cp '~'
+  jp z,edHelp
   cp '5'
   jr nz,edIgnore
   call edMore
@@ -72,29 +69,34 @@ edSavKey:
   call edMore
   cp 'u'
   jr nz,edIgnore
-  ld a,11        ; Ctrl-K
-  jp pKey
+  jp edSavAs
 
-; F9 is CSI 20~, F5 is CSI 15~.
-; Dispatch through the control table
-; so both commit the draft row first.
+; F5 and F9 commit a changed row.
+; F10 uses the normal quit question.
 
 edFn9:
   call edMore
+  cp '1'
+  jr z,edFn10
   cp '0'
   jr nz,edIgnore
-  ld c,2         ; Ctrl-B
+  ld de,bcLaunch
   jr edFnEnd
-
 edFn5:
-  ld c,18        ; Ctrl-R
-
+  ld de,pRun
 edFnEnd:
-  push bc
+  push de
   call edMore
-  pop bc
+  pop de
   cp '~'
   jr nz,edIgnore
-  ld a,c
-  jp pKey
+  ld hl,WantCol
+  ld (hl),255
+  push de
+  jp pFlush
+edFn10:
+  call edMore
+  cp '~'
+  jr nz,edIgnore
+  jp edQuit
 

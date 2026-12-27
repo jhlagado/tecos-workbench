@@ -2,9 +2,7 @@
 ; ESC [ n ~, as terminals send F5 to F12
 ; and Tecos sends Fn with a digit. A is
 ; n's first digit. F5 (15) runs and F9
-; (20) builds. Any other key is read to
-; its ~ and rings. Leaves as those keys
-; do.
+; (20) builds. F10 (21) quits.
 
 comFkey:
   sub '0'
@@ -46,71 +44,75 @@ comFkey:
   jp z,comRun
   cp 20
   jp z,comBld
-  ld e,OPPGUP    ; ESC [ 5 ~ and 6 ~,
-  cp 5           ; Page Up and Down;
-  jr z,.op       ; 1 or 7 Home, 4 or 8
-  ld e,OPPGDN    ; End.
-  cp 6
-  jr z,.op
-  ld e,OPHOME
-  cp 1
-  jr z,.op
-  cp 7
-  jr z,.op
-  ld e,OPEND
-  cp 4
-  jr z,.op
-  cp 8
-  jr nz,.uns
-
-.op:
-  jp comOpe
+  cp 21
+  jp z,comQui
 
 .uns:
   jp comUns
 
-; The modifier: ESC [ 1 ; 2 A, Shift
-; with an arrow, moves and selects, and
-; ESC [ 5 ; 2 ~ pages and selects.
-; ESC [ 1 ; 5 B and A, Ctrl with Down
-; and Up, go to the next and previous
-; match. Other modifiers move as the key
-; does. D holds the modifier's last
-; byte, 1 after a 2.
+; CSI 1;m followed by an arrow.
+; CSI 115;6u is Save As.
 
 .mod:
+  push de
+  call reaEscBy
+  pop de
+  jr c,.uns
   ld d,a
   push de
   call reaEscBy
   pop de
   jr c,.uns
-  cp '0'
-  jr c,.modend
-  cp '9'+1
-  jr nc,.modend
-  cp '2'         ; 2 is Shift: the move
-  jr nz,.mod     ; selects.
-  ld a,1
-  ld (SelShf),a
-  jr .mod
-
-.modend:
-  cp '~'
-  jr z,.end
-  ld e,a         ; The key's letter.
-  ld a,d
-  cp '5'         ; 5 is Ctrl.
+  ld c,a
   ld a,e
-  jr nz,.arr
-  cp 'A'         ; Ctrl+Up: the
-  jp z,seaPrk    ; previous match.
-  cp 'B'         ; Ctrl+Down: the next.
-  jp z,comSeaRe
+  cp 115
+  jr nz,.move
+  ld a,d
+  cp '6'
+  jr nz,.uns
+  ld a,c
+  cp 'u'
+  jr nz,.uns
+  call saveAs
+  jp comCom
 
-.arr:
-  jp comArr
+.move:
+  dec a
+  jr nz,.uns
+  ld a,d
+  cp '5'
+  jr z,.ctrl
+  cp '2'
+  jr z,.shift
+  cp '6'
+  jr nz,.uns
 
-; F3: saves, asks, and chains TED NAME,
+.shift:
+  ld hl,SelShf
+  inc (hl)
+  ld a,c
+  bit 2,d        ; '6' also has Ctrl.
+  jp z,comArr
+
+.ctrl:
+  ld a,c
+  ld e,OPPGUP
+  cp 'A'
+  jr z,.op
+  inc e
+  cp 'B'
+  jr z,.op
+  ld e,OPEND
+  cp 'C'
+  jr z,.op
+  dec e
+  cp 'D'
+  jr nz,.uns
+
+.op:
+  jp comOpe
+
+; ^O: ask to save, then chain TED NAME,
 ; the buffer becoming the previous file.
 ; The answer starts as the previous
 ; file's name, and that name unchanged
@@ -120,7 +122,7 @@ comFkey:
 ; message. Changes all.
 
 comOpn:
-  call keySav
+  call askSave
   call sesWri    ; The buffer's place,
                  ; kept before the
                  ; chain.
@@ -300,7 +302,7 @@ keyPrv:
   ld (hl),d
   ret
 
-; F3 with the name unchanged: the
+; ^O with the name unchanged: the
 ; previous file by chain, the buffer
 ; taking its record. A source comes
 ; back at its place, as the place flag

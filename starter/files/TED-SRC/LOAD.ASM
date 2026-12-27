@@ -240,25 +240,7 @@ loaClo:
   jr z,loaSto
   xor a
 
-; EditorLoadReset
-
-loaRes:
-
-  ld hl,0
-
-; Adjacent high bytes of horizontal and
-; desired columns.
-
-  ld (HorHig),hl
-  ld (Cursor),hl
-  ld (Top),hl
-  ld (Hor),hl
-  ld (DesCol),hl
-  ld l,a
-  ld (Flags),hl
-  ld hl,LayFla
-  res 2,(hl)     ; Top line cache.
-  ret
+  jp loaRes
 
 ; EditorLoadNotFound
 
@@ -266,7 +248,7 @@ loaNotFo:
 
   ld a,FLADIR|FLAGNEW
   or a
-  jr loaRes
+  jp loaRes
 
 ; EditorLoadStorage
 

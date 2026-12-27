@@ -1,286 +1,352 @@
-.room:
-  ld (PjSyms),hl
-  ld hl,(InSlot)
-  push hl
-  call symAt
-  ex de,hl
-  ld bc,8
-  ldir
-  call cDirty
-  ld hl,nmNewN
-  ld a,(hl)
-  inc (hl)
-  add a,a
-  ld hl,nmNew
-  call plusA
-  pop de
-  ld (hl),e
-  inc hl
-  ld (hl),d
-  ex de,hl
+xPop:
+  ld a,(XDepth)
   or a
+  jp z,xBad
+  dec a
+  ld (XDepth),a
+  dec ix
+  dec ix
+  dec ix
+  ld l,(ix+0)
+  ld h,(ix+1)
+  ld c,(ix+2)
+  ld a,b
   ret
 
-; Undo symbol slots made for a refused
-; line, in reverse order. Keeps A, sets
-; carry.
+; B 10 complements C:HL, any other
+; opcode negates it. Keeps B and DE.
 
-nmUndo:
-  push af
-  ld hl,nmNewN
-  ld b,(hl)
-  ld (hl),0
-  inc b
-  jr .next
-
-.slot:
-  push bc
+xNeg:
+  ld a,h
+  cpl
+  ld h,a
+  ld a,l
+  cpl
+  ld l,a
+  ld a,c
+  cpl
+  ld c,a
   ld a,b
-  add a,a
-  ld hl,nmNew-2
-  call plusA
-  ld e,(hl)
+  cp 10
+  ret z
   inc hl
-  ld d,(hl)
-  ex de,hl
-  call symAt
-  ld b,8
-  call zeroB
-  call cDirty
-  ld hl,(PjSyms)
-  dec hl
-  ld (PjSyms),hl
-  pop bc
+  ld a,h
+  or l
+  ret nz
+  inc c
+  ret
 
-.next:
-  djnz .slot
+; C:HL by (IX+5):DE, magnitudes with the
+; sign put back. Opcode 5 in B
+; multiplies, 6 divides toward zero and
+; 13 gives the remainder, signed as the
+; left value. A product past 24 bits is
+; refused, as is a zero divisor.
+
+xMul:
+  ld a,c
+  bit 3,b
+  jr nz,.sign
+  xor (ix+5)
+
+.sign:
+  push af
+  bit 7,c
+  call nz,xNeg
+  ld (ix+0),l
+  ld (ix+1),h
+  ld (ix+2),c
+  ex de,hl
+  ld c,(ix+5)
+  bit 7,c
+  call nz,xNeg
+  ld (ix+5),c
+  ex de,hl
+  ld a,b
+  push af
+  ld hl,0        ; Work in C:HL.
+  ld b,24
+  cp 5
+  ld a,c
+  ld c,h
+  jr z,.times
+  or d
+  or e
+  jr z,xRng
+
+.bit:
+  call .shl
+  adc hl,hl
+  rl c
+  sbc hl,de      ; C is clear.
+  ld a,c
+  sbc a,(ix+5)
+  jr c,.less
+  ld c,a
+  inc (ix+0)     ; A quotient bit.
+  jr .round
+
+.less:
+  add hl,de
+
+.round:
+  djnz .bit
   pop af
+  cp 6
+  jr nz,.signed
+  ld l,(ix+0)
+  ld h,(ix+1)
+  ld c,(ix+2)
+  jr .signed
+
+.times:
+  add hl,hl
+  rl c
+  jp c,xRng
+  call .shl
+  jr nc,.none
+  add hl,de
+  ld a,c
+  adc a,(ix+5)
+  jp c,xRng
+  ld c,a
+
+.none:
+  djnz .times
+  pop af
+
+.signed:
+  pop af
+  rla
+  ret nc
+  ld b,0         ; Negate.
+  jp xNeg
+
+; The left value a bit left, to carry.
+
+.shl:
+  sla (ix+0)
+  rl (ix+1)
+  rl (ix+2)
+  ret
+
+xRecon:          ; xWalk already cleared
+                 ; A and RcOk.
+  ld h,a         ; A is zero after RcOk
+  ld l,a
+  ld a,(XPass)
+  dec a
+  jr z,.kept
+  ld (PjFlt),hl
+
+.kept:
+  call walkZero
+  ld a,(XPass)
+  dec a
+  ld b,a         ; zero on pass 1
+  ld (CkVals),a
+  jr z,.quick
+  call ckReset
+  jr .line
+
+.quick:
+  ld hl,(PjRefs)
+  ld a,h
+  or l
+  or b
+  jp z,.done     ; pass 1, no fields
+
+.line:
+  ld hl,(WkLine)
+  call spinLine
+  call cpLines
+  jp nc,.done
+  add hl,de      ; WkLine again.
+  call lnGet
+  jp c,xBad
+  ld a,(CkVals)
+  or a
+  call nz,ckRow
+  call xBind
+  ld a,(LnFlags)
+  and 15
+  ld (RcN),a
+
+.ref:
+  ld hl,RcN      ; One reference fewer
+  ld a,(hl)      ; to do.
+  or a
+  jp z,.next
+  dec (hl)
+  ld hl,(WkRef)
+  ld de,(PjRefs)
+  call cpBad
+  push hl
+  inc hl
+  ld (WkRef),hl
+  pop hl
+  ld a,(LnFlags)
+  and 15
+  ld hl,RcN
+  sub (hl)
+  dec a          ; field within row
+  add a,a
+  add a,a
+  add a,a
+  ld e,a
+  ld d,0
+  ld hl,rowData+4
+  add hl,de
+  ld e,(hl)      ; The site.
+  inc hl
+  ld d,0
+  push hl
+  ld hl,(WkOff)
+  add hl,de
+  inc h          ; COM origin
+  ld (RcSite),hl
+  pop hl
+  call xField
+  jr c,.ref
+
+.value:
+  ld h,a         ; H not 0: negative.
+  ld a,b
+  cp 2
+  jr nz,.range
+  ld a,h         ; Relative: a target
+  or a           ; 0 to 65535, then the
+  jr nz,.rng     ; distance.
+  ld hl,(RcSite)
+  inc hl
+  ex de,hl
+  or a
+  sbc hl,de
+  ex de,hl
+  ld a,d
+  rla
+  sbc a,a
+  ld h,a
+
+.range:
+  ld a,b         ; DE and H against
+  dec a          ; the field's range.
+  jr nz,.small
+  or h
+  jr z,.put
+  bit 7,d
+  jr nz,.put
+  jr .rng
+
+.small:
+  ld a,h
+  or a
+  jr z,.pos
+  ld a,b
+  cp 3
+  jr nz,.near
+  ld a,(LnFlags)
+  and $F0
+  jr z,.rng
+
+.near:
+  ld a,d
+  inc a
+  jr nz,.rng
+  bit 7,e
+  jr nz,.put
+  jr .rng
+
+.pos:
+  or d
+  jr nz,.rng
+  ld a,b
+  cp 3
+  jr z,.put      ; A byte: to 255.
+  bit 7,e
+  jr z,.put
+
+.rng:
+  ld a,2
+  dec h          ; sign 1 from xSym
+  jr nz,.fault
+
+.undef:
+  dec a          ; undefined name
+
+.fault:
+  call xFault
+  ld de,0
+
+.put:
+  ld a,c
+  and 1
+  ld h,a
+  ld a,(RcFlt)
+  add a,a
+  or h
+  cp c
+  ld c,a         ; Proposed fault byte.
+  push af
+  ld a,(PjPend)
+  bit 7,a
+  jr z,.write
+  bit 0,a        ; Allow pending fields.
+  jr z,.check
+  pop af
+  jp .ref
+
+.check:
+  pop af
+  jr nz,.bad
+  ld hl,(RcSite)
+  ld a,(hl)
+  cp e
+  jr nz,.bad
+  dec b
+  jp nz,.ref
+  inc hl
+  ld a,(hl)
+  cp d
+  jp z,.ref
+
+.bad:
   scf
   ret
 
-; An equate has no colon, so TAS would
-; read one of its operations. One that
-; is an equate already is private, and
-; there .end is no operation. Keeps HL.
-
-noOper:
-  push hl
-  ld de,AsDefN
-  ld hl,FmMnem
-  ld b,FMMNN
-  call wordId
-  ld hl,NoEqu
-  ld b,10
-  call c,wordId
-  jr c,.free
-  call intern
-  jp c,synErr
-  call symAt
-  ld de,8
-  add hl,de
-  ld a,(hl)
-  and 3
-  cp 2
-  jp nz,synErr
-
-.free:
-  pop hl
-  ret
-
-NoName:          ; ends with bit 7
-  DB "IX",200,"IX",204,"IY",200,"IY",204
-
-; TAS's directives. DB is hex, as a
-; name.
-
-NoEqu:
-  DB "OR",199,"D",211,"D",215,"EQ",213
-  DB "EN",196
-  DB "ALIG",206,"INCBI",206,"CST",210
-  DB "PST",210,"IST",210
-
-; vParse for mnemonic C's immediate, in
-; decimal after F3 unless C jumps.
-
-vImm:
-  ld a,c
-  sub FMJP
-  cp 2           ; JP or CALL
-  jr c,vParse
-  ld a,c
-  or 2
-  cp 10          ; JR or DJNZ
-  jr z,vParse
-  ld a,(VwSource)
-  and 2
-  jr z,vParse    ; Hex.
-  ld (VDec),a
-  call vParse
-  push af
-  xor a
-  ld (VDec),a
+.write:
   pop af
-  ret
-
-; vParse in decimal.
-
-vDecimal:
-  ld a,1
-  ld (VDec),a
-  call vParse
-  xor a
-  ld (VDec),a
-  ret
-
-; Value IX from the text at HL,
-; zero-ended: a number, $ for the line's
-; address, or a name. The text is
-; trimmed in place.
-
-vParse:
-  call skipSp
-  call strEnd
-  call trimEnd
-  jp z,synErr
-  ld b,a
-  call vZero
-  ld a,(hl)
-  cp '$'
-  jr z,.dollar
-  cp '%'
-  jr z,.binary
-  cp $27
-  jr z,.char
-  cp '-'
-  jr z,.minus
-  call hexAll
-  jr z,.number
-  ld a,(hl)
-
-.name:
-  call nmStart
-  jp c,synErr
-  push hl
-  push ix
-  pop hl
-  ld de,5
-  add hl,de
-  ex de,hl
-  pop hl
-  call getNm
-  jp c,synErr
-  ld (ix+0),1
-  call skipSp
-  ret z
-  call vConst    ; NAME+n or NAME-n
-  jr .at
-
-.number:
-  ld a,(VDec)    ; Hex, or decimal in a
-  or a           ; displacement.
-  jp z,hexRun
-  jp decRun
-
-.dollar:
-  ld (ix+0),1    ; as a name, with n of
-  ld (ix+5),a    ; $+n or $-n in
-  dec b          ; decimal.
-  ret z
-  inc hl
-  call vConst
-
-.at:
-  ld (ix+3),l
-  ld (ix+4),h
-  ret
-
-.binary:
+  ld hl,(RcSite)
+  ld (hl),e
   dec b
-  jp z,synErr
+  jp nz,.ref
   inc hl
-  jp binRun
+  ld (hl),d
+  jp .ref
 
-.char:
-  ld a,b
-  cp 3
-  jp nz,synErr
-  inc hl
-  ld e,(hl)
-  inc hl
-  ld a,(hl)
-  cp $27
-  jp nz,synErr
-  ld (ix+3),e
-  ret
-
-.minus:
-  dec b
-  jp z,synErr
-  inc hl
-  ld (ix+1),1
-  jr .number
-
-; Copy the name at HL to 8 bytes at DE,
-; padded with spaces; HL after it. Carry
-; if it is longer than 8.
-
-getNm:
-  push hl
-  ld b,0
-
-.char:
-  ld a,(hl)
-  call nmChar
-  jr c,.end
-  inc b
-  inc hl
-  jr .char
-
-.end:
-  ex (sp),hl
-  ld a,b
-  cp 9
-  ccf
-  push af        ; length and overflow
-  call nc,cpPad
-  pop af
-  pop hl
-  ret
-
-; Strip trailing spaces between HL
-; and DE. LineBuf holds 126 bytes,
-; so low-byte subtraction suffices.
-; Return A length and Z if empty.
-
-trimEnd:
-  ld a,e
-  sub l
-  ret z
-  dec de
-  ld b,a
-  ld a,(de)
-  cp ' '
-  ld a,b
-  ret nz
-  xor a
-  ld (de),a
-  jr trimEnd
-
-; DE at the zero that ends the text at
-; HL.
-
-strEnd:
-  push hl
-
-.find:
-  ld a,(hl)
+.next:
+  xor a          ; The references are
+  ld (LnFlags),a    ; counted already.
+  ld hl,WkLine   ; WkLine and WkOff.
+  call lnStep
+  ld a,(CkVals)
   or a
-  jr z,.end
-  inc hl
-  jr .find
+  call nz,ckMark
+  jp .line
 
-.end:
-  ex de,hl
-  pop hl
+.done:
+  ld a,(CkVals)
+  or a
+  call nz,ckEnd
+  jp c,xBad
+  ld hl,PjPend
+  bit 7,(hl)
+  jr nz,.checked
+  ld (hl),0      ; clear pending on
+                 ; apply
+
+.checked:
+  inc hl         ; RcOk follows PjPend
+  ld (hl),1      ; carry already clear
   ret
 

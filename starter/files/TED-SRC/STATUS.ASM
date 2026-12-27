@@ -146,19 +146,7 @@ renSta:
   ld a,e
   or a
   jr z,.namDo
-  ld hl,Fcb+1
-  ld b,8
-  ld c,e
-  call staNamPa
-  ld a,(Fcb+9)
-  cp ' '
-  jr z,.namSp
-  ld a,'.'
-  rst $10
-  ld hl,Fcb+9
-  ld b,3
-  ld c,255
-  call staNamPa
+  call staName
 
 ; EditorStatusNameSpace
 
@@ -217,6 +205,24 @@ renSta:
 
 .hintDone:
   jp staFil
+
+; Print the name with up to E stem
+; characters, then the extension.
+
+staName:
+  ld hl,Fcb+1
+  ld b,8
+  ld c,e
+  call staNamPa
+  ld a,(Fcb+9)
+  cp ' '
+  ret z
+  ld a,'.'
+  rst $10
+  ld hl,Fcb+9
+  ld b,3
+  ld c,255
+  jp staNamPa
 
 ; Count the non-space bytes among the B
 ; Fcb name bytes at HL into C.

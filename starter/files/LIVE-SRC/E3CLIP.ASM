@@ -99,6 +99,8 @@ clCopy:
 
 .fail:
   scf
+
+.done:
   jp clDone
 
 .last:
@@ -133,10 +135,9 @@ clCopy:
   jr nz,.end
   ld a,(ClErr)
   rra
-  jp c,clDone
   ld hl,ClpType
-  call wrClose
-  jp clDone
+  call nc,wrClose
+  jr .done
 
 ; Tab with the cursor at the end of the
 ; line edited puts in place of the word
@@ -329,10 +330,9 @@ cpPut:
   ld (EdLen),a
   ld (EdCur),a
   ld a,c
-  push hl
+  ex de,hl
   call edAt
   ex de,hl
-  pop hl
   ld a,b
   or a
   ret z

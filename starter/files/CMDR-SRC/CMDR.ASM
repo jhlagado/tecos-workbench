@@ -14,7 +14,7 @@
 ; F6 asks for the name first. F8
 ; deletes files. Enter
 ; opens a file and Ctrl-Enter opens a
-; command line. F10 quits.
+; command line. F10 or Ctrl-Q quits.
 ; A directory that fails to
 ; read shows Read error and nothing of
 ; what was read. Picking that panel
@@ -64,7 +64,7 @@ KPGUP     EQU   KUP+4      ; with Ctrl
 KPGDN     EQU   KDOWN+4
 KEND      EQU   KRIGHT+4
 KHOME     EQU   KLEFT+4
-SHIFT     EQU   12
+SHIFT     EQU   8
 KSUP      EQU   KUP+SHIFT
 KSDN      EQU   KDOWN+SHIFT
 KHELP     EQU   $90
@@ -292,7 +292,7 @@ start:
 ; Draw, then act on one key. Any key
 ; takes the orientation row off; Tab,
 ; Left and Right put it back. A key but
-; Shift with Up or Down ends a range.
+; Shift with a move ends a range.
 
 main:
   call draw
@@ -309,9 +309,19 @@ main:
   ld (Left1),hl  ; and Bat
   ld (Keys),hl   ; no chord yet
   cp KSUP
-  jr z,.key
+  jr z,.mark
   cp KSDN
-  jr z,.key
+  jr z,.mark
+  cp KPGUP+SHIFT
+  jr c,.plain
+  cp KHELP
+  jr nc,.plain
+
+.mark:
+  call shMove
+  jr main
+
+.plain:
   ld hl,AncOn
   ld (hl),0
 

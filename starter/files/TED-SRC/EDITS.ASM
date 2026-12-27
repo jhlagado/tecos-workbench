@@ -1,7 +1,6 @@
 ; More editing keys: Enter keeps the
 ; line's indent, Tab inserts two spaces,
-; ^Y deletes the line and ^L goes to a
-; line by its number.
+; ^G goes to a line by number.
 
 ; Enter: CR LF and the leading blanks of
 ; the line before the cursor, in one
@@ -86,48 +85,7 @@ edTab:
   call edIns
   jp comCom
 
-; ^Y: the cursor's line goes, its line
-; end with it; the cursor stays at the
-; start of the line that follows.
-
-edDln:
-
-  call selClr
-  ld hl,(Cursor)
-  call navLinSt
-  push hl
-  call navNexLi
-  jr nc,.dln1
-
-; On the last line, to the end.
-
-  ld hl,(Length)
-
-; EditorDeleteLineRange
-
-.dln1:
-
-  pop de
-  rst $28
-  jp z,comUns    ; nothing to delete
-  ex de,hl
-  push hl
-  call bufDelRg
-  pop hl
-  jr c,.fail
-  ld (Cursor),hl
-  call navHorDo
-  call bufCha
-  jp comCom
-
-; EditorEditFailed
-
-.fail:
-
-  call bufDocFa
-  jp comCom
-
-; ^L: the line number asked on the
+; ^G: the line number asked on the
 ; status row; Enter goes there, its line
 ; in the middle of the screen, past the
 ; end to the last. A count starts from
@@ -277,7 +235,7 @@ edGoto:
 
 ; Top C lines above the line at HL,
 ; whose number is DE, or at the first
-; line. ^L and the start know the line
+; line. ^G and the start know the line
 ; they reach, so a Top that moves takes
 ; the top-line cache with it: LayTopLi
 ; from Top's line, LayOriTo at Top, bit
@@ -286,7 +244,7 @@ edGoto:
 ; lines to count. The document's change
 ; count is acknowledged, since the start
 ; leaves it pending and layTopch would
-; drop the cache for it; ^L has none. A
+; drop the cache for it; ^G has none. A
 ; Top already at LayOriTo keeps the
 ; cache as it is.
 

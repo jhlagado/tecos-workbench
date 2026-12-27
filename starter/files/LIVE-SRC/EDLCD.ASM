@@ -27,8 +27,8 @@
 ; opens a new line below, Enter on an
 ; empty new line ends; an error shows
 ; and the line stays. Esc abandons the
-; draft. Ctrl+Y deletes the current
-; line. Esc returns to Debug for file
+; draft. BS deletes selected lines.
+; Esc returns to Debug for file
 ; and execution keys. F3 shows and takes
 ; immediates, data and equates in
 ; decimal, or in hex. Shift+Up and
@@ -74,7 +74,9 @@ K_F       EQU   41
 K_N       EQU   49
 K_V       EQU   57
 K_X       EQU   59
-K_Y       EQU   60
+K_O       EQU   50
+K_Q       EQU   52
+K_S       EQU   54
 KM_SHIFT  EQU   1
 KM_CTRL   EQU   2
 KM_FN     EQU   4
@@ -129,22 +131,25 @@ vwRun:
 ; Any chord with no action changes
 ; nothing.
 
+  ld a,c
+  and KM_CTRL+KM_FN
+  jr z,.dispatch
+  call action
+  jp nz,.action
   bit 2,c
   jr z,.ctrl
   ld a,b
   cp K_5-4
-  jp z,toEdHelp  ; F1
+  jp z,edHelp  ; F1
   sub K_5-3      ; F2 0, F3 1
   cp 2
   ret nc
 
 .ctrl:
-  ld a,c
-  and KM_CTRL+KM_FN
-  jr z,.dispatch
   ld a,(VwEd)
   or a
-  ret nz         ; edit, draft or Find
+  jr z,.dispatch
+  jp lineEnd
 
 .dispatch:
   ld a,(VwMsgOn)
@@ -160,7 +165,7 @@ vwRun:
   jr nz,.chord
   ld a,b
   cp K_ENTER
-  jp z,toEdBegi
+  jp z,edBegin
   sub K_UP       ; Up or Down.
   cp 2
   jp c,.vert
@@ -191,7 +196,7 @@ vwRun:
   jr .started
 
 .plain:
-  call toEdBegi
+  call edBegin
 
 .started:
   ld a,(VwEd)
@@ -202,9 +207,7 @@ vwRun:
   jp .char
 
 .bs:             ; Backspace deletes the
-  ld a,(VwMkOn)  ; lines selected.
-  or a
-  ret z
+                 ; selected lines.
   call mkSpan
   jr .del
 
@@ -237,57 +240,27 @@ vwRun:
 .chord:          ; Ctrl chords, as
   ld a,b         ; the Debugger's,
   bit 2,c        ; and F2 and F3.
-  jr nz,.view
+  jp nz,edView
   cp K_ENTER     ; Ctrl+Enter: a new
                  ; line
-  jr nz,.ctrlY   ; above.
+  jr nz,.ctrlC   ; above.
   ld a,ED_NEW
   jp toEdNew
-
-; F2 shows or hides addresses and F3
-; switches hex and decimal: bits 0 and
-; 1 of VwSource, which Code shares.
-
-.view:
-  sub K_5-4      ; F2 1, F3 2
-  ld hl,VwSource
-  xor (hl)
-  ld (hl),a
-  xor a
-  ld (VwHoff),a
-  ld a,b
-  cp K_5-2       ; F3 says which.
-  ret nz
-  bit 1,(hl)
-  ld hl,HexMsg
-  jr z,.say
-  ld hl,DecMsg
-
-.say:
-  jp msgStr
-
-.ctrlY:
-  cp K_Y         ; Ctrl+Y: delete the
-  jr nz,.ctrlC   ; line, unless the end.
-  xor a
-  ld (VwMkOn),a
-  call mkSpan
-  jr .del
 
 .ctrlC:
   cp K_C         ; Ctrl+C: copy.
   jr nz,.ctrlX
-  call toClCopy
+  call clCopy
   jr c,.clErr
   ld hl,CopyMsg
-  jr .say
+  jp msgStr
 
 .ctrlX:
   cp K_X         ; Ctrl+X: copy, then
   jr nz,.ctrlV   ; delete.
   call endAsk
   ret c
-  call toClCopy
+  call clCopy
   jr c,.clErr
 
 .del:
@@ -326,21 +299,35 @@ helpHint  EQU   $
   jp toEdNew
 
 .refs:
-  sub K_UP       ; Ctrl+Up or Ctrl+Down
+  sub K_UP
   cp 2
-  jr c,.walk
-  ld a,d         ; No action: the
-  ld (VwMsgOn),a    ; message stays.
+  jp c,.vert
+  ld a,d
+  ld (VwMsgOn),a
   ret
 
-.walk:
-  dec a          ; Z for next, NZ for
-                 ; previous
-  or a           ; NC for a reference
-                 ; walk
+.action:
+  push af
+  ld a,(VwEd)
+  or a
+  jr z,.ok
+  cp ED_FIND
+  jr z,.off
+  cp ED_AUTO
+  jr z,.off
+  call edCommit
+  jr c,.failed
 
-.step:
-  call toFdStep
+.off:
+  call edOff
+
+.ok:
+  pop af
+  jr .prepare
+
+.failed:
+  pop af
+  ret
 
 .found:
   jp nc,.fit
@@ -387,7 +374,7 @@ helpHint  EQU   $
   cp E_FAULT
   jp nz,edErr
   call edErr     ; select the fault
-  call toVwDraw
+  call toFault
   ld hl,DropMsg
   ld bc,$0202    ; leave error below
   call askRow
@@ -428,10 +415,23 @@ helpHint  EQU   $
   jr z,.cancel
   cp K_ENTER
   jr nz,.hitKey
-  call toFdRun
+  call fdRun
   jr .found
 
 .hitKey:
+  sub K_UP
+  cp 2
+  ld a,b
+  jr nc,.query
+  ld a,(EdLen)
+  or a
+  ld a,b
+  jr nz,.matches
+  cp K_DOWN
+  call fdStep
+  jp .found
+
+.matches:
   ld hl,(FdSkip)
   cp K_UP
   jr nz,.downHit
@@ -457,7 +457,7 @@ helpHint  EQU   $
   ld hl,0
   ld (FdSkip),hl
   cp K_BS
-  jp z,toEdBack
+  jp z,edBack
   call keyAsc
   ret c
   call wdChar
@@ -480,7 +480,7 @@ helpHint  EQU   $
   ld hl,EdCur
   cp (hl)
   jr nz,.ecomp
-  call toCpNext
+  call cpNext
   jr .moved
 
 .ecomp:
@@ -492,7 +492,7 @@ helpHint  EQU   $
   jr z,.eesc
   cp K_BS
   jr nz,.eesc
-  call toCpUndo
+  call cpUndo
   jr .moved
 
 .eesc:
@@ -521,7 +521,7 @@ helpHint  EQU   $
 .ebs:
   cp K_BS
   jr nz,.ecommit
-  call toEdBack
+  call edBack
   jr .moved
 
 .ecommit:
@@ -575,6 +575,24 @@ helpHint  EQU   $
 
 .drop:
   ld (VwMkOn),a
+  bit 1,c
+  jr z,.single
+  ld hl,(VwSel)
+  ld de,VWHIGH
+  ld a,b
+  cp K_UP
+  jr z,.pageUp
+  add hl,de
+  jr .move
+
+.pageUp:
+  or a
+  sbc hl,de
+  jr nc,.move
+  ld hl,0
+  jr .move
+
+.single:
   ld a,b
   cp K_UP
   jr z,.up
@@ -596,47 +614,8 @@ helpHint  EQU   $
   xor a
   ld (VwHoff),a
 
-.fit:            ; The selection inside
-  ld hl,(VwSel)  ; the lines, at or
-                 ; below
-  call cpLines
-  jr c,.top
-  ld (VwSel),de
-
-; Walk back to the old top or the
-; first line that cannot fit. B is
-; the remaining LCD row count.
-
-.top:
-  ld hl,(VwSel)
-  ld b,VWHIGH
-
-.fitRow:
-  push hl
-  push bc
-  call toVwRows
-  pop bc
-  pop hl
-  ld c,a
-  ld a,b
-  sub c
-  jr c,.below
-  ld b,a
-  ld de,(VwTop)
-  or a
-  sbc hl,de
-  ret z          ; old top fits
-  add hl,de      ; carry above top
-  jr c,.setTop
-  dec hl
-  jr .fitRow
-
-.below:
-  inc hl
-
-.setTop:
-  ld (VwTop),hl
-  ret
+.fit:
+  jp toFit
 
 ; No edit, and the rows unscrolled. A 0.
 
@@ -692,10 +671,8 @@ edChar:
   cp TEXTMAX
   ccf            ; Carry on full only.
   ret c
-  ld hl,EdBuf    ; Move the rest right.
-  ld e,a
-  ld d,0
-  add hl,de      ; HL past the end.
+  ld e,a         ; Move the rest right.
+  call edAt      ; HL past the end.
   ld a,(EdCur)
   ld b,a
   ld a,e
@@ -913,65 +890,5 @@ msgClose:
   ld (VwMsgOn),a
   ret
 
-; A, the character of key B with the
-; modifiers C, or carry if it has none.
-
-keyAsc:
-
-; Both callers have dispatched Ctrl
-; and Fn already. Only Shift remains.
-
-  ld d,c
-  ld e,b
-  ld c,TN_ASCII
-  jp TEC_SVC
-
-; From putc, with HL pushed: A into the
-; open row. The first LcdSkip characters
-; are dropped, as scrolled off; one past
-; the last cell sets LcdClip and puts
-; an arrow in the last. Keeps all.
-
-lcdPut:
-
-; A row, message or draft spans at
-; most 80 bytes. The first matching
-; low byte is the end, even over a
-; page boundary. HL is saved by putc.
-
-  push af
-  ld hl,LcdSkip
-  ld a,(hl)
-  or a
-  jr z,.put
-  dec (hl)
-  jr .done
-
-.put:
-  ld hl,(LcdOut)
-  ld a,(LcdEnd)
-  cp l
-  jr z,.clip
-  pop af
-  ld (hl),a
-  inc hl
-  ld (LcdOut),hl
-  pop hl
-  ret
-
-.clip:
-  dec hl
-  ld (hl),CUTCH
-  ld a,1
-  ld (LcdClip),a
-
-.done:
-  pop af
-  pop hl
-  ret
-
-; A, the lowest key held other than
-; Shift, Ctrl and Fn, or KNONE with Z; C
-; those three held.
-
+%INCLUDE "edkeys.asm"
 

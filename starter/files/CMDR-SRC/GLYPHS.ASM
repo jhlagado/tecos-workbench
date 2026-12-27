@@ -118,12 +118,12 @@ KeyTab:   DB    SPACE
   DW leftKey
   DB KRIGHT
   DW rightKey
-  DB KSUP
-  DW shUpKey
-  DB KSDN
-  DW shDnKey
   DB ESC
   DW escKey
+  DB 14          ; Ctrl-N
+  DW byName
+  DB 15          ; Ctrl-O
+  DW byName
   DB KVIEW
   DW f3Key
   DB KEDIT

@@ -72,6 +72,7 @@ search:
 
 .draw:
   call show
+  call freshKey  ; each new match
 
 .key:
   call key
@@ -82,7 +83,17 @@ search:
   cp KDOWN
   jr z,.step
   cp CR
+  jr z,.accept
+  and $DF
+  cp 'N'
   jr nz,.key
+  ld a,(FndHow)
+  or a
+  jr z,.key
+  ld a,KDOWN     ; skip one replacement
+  jr .step
+
+.accept:
   ld a,(FndHow)
   or a
   jr z,.leave
@@ -233,8 +244,7 @@ findIn:
   ld a,(FndInp)
   call fldTx
   call entRow
-  call rest      ; hide terminal cursor
-  call key
+  call getKey    ; hide terminal cursor
   cp ESC
   jr z,.cancel
   cp CR
@@ -265,7 +275,7 @@ RepTx:    DB    "Replace wit",'h'+80h
 FindNav:  DB    "Match   "
 BackKey:  DB    "Esc Bac"
   DB 'k'+80h
-RepNav:   DB    "Enter Replace Esc N",'o'+80h
+RepNav:   DB    "Enter Replace N Ski",'p'+80h
 NoMatch:  DB    "No matc",'h'+80h
 NoMore:   DB    "No more hit",'s'+80h
 RepDone:  DB    "Replace",'d'+80h

@@ -111,7 +111,7 @@ offer:
   call nz,transfer
   ld a,(Change)
   or a
-  jr z,givePts
+  jp z,givePts
   ld b,a
   xor a
   ld (Pick),a
@@ -127,23 +127,48 @@ offer:
   inc b          ; one more row
   call lcdText
   call lcdShow
+  call askName
   call keyFree
 
 .key:
-  call keyHeld   ; Q cannot answer
-                 ; Discard
+  call keyHeld
+  cp K_ESC
+  jr nz,.exit
+
+; Cancel the Editor visit. The vectors
+; are back and the stop is still here.
+
+  ld a,(StopTag)
+  or a
+  jp z,beginDbg
+  ld a,'R'
+  ld (StopTag),a
+  jp beginDbg
+
+.exit:
+  cp K_0
+  jr nz,.ctrl
+  bit 2,c
+  jr z,.key
+  jr .quit
+
+.ctrl:
   cp K_Q
   jr nz,.choice
+  bit 1,c
+  jr z,.key
+
+.quit:
   call isDirty
   jr z,quitIO
 ioDrop    EQU   $
   call ask
-  ISTR "Discard? YN"
+  ISTR "Enter drops"
   jr z,quitIO
-  jr offer
+  jp offer
 
 .choice:
-  cp K_Y
+  cp K_ENTER
   jr nz,.other
   ld a,(Change)
   dec a
@@ -189,9 +214,9 @@ reopen:
   ret z
   jp ioFail
 
-Keep:     ISTR  "Keep RAM data? Y/N"
+Keep:     ISTR  "Keep RAM data? Enter"
 Changed:  ISTR  "Code or refs changed"
-Leave:    ISTR  "N revert RAM Q quit"
+Leave:    ISTR  "N revert RAM ^Q quit"
 DbgRoute: DB    "TBUG    TEA     "
 TeaExt    EQU   SESSION+119
 Files     EQU   TeaExt+3

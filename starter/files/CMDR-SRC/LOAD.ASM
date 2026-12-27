@@ -36,6 +36,7 @@ edit:
 ; A new file joins here with A zero.
 
 edJoin:
+  ld (ExitEd),a  ; return to panels
   ld (Wrote),a   ; nothing written
   ld (Own),a     ; no NAME.$$$ made
   ld (Pend),a    ; no rename to finish
@@ -49,6 +50,9 @@ edJoin:
   ld (Shown),a
   call clear     ; its text
   call user      ; and the DMA
+  ld a,(ExitEd)
+  or a
+  jp nz,quitKey
   ld a,(Wrote)
   or a
   call nz,edFresh    ; the saved volume

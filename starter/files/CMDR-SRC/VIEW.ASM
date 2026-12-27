@@ -263,21 +263,6 @@ toStop:
   pop de
   ret
 
-; One key as getKey has it, with the
-; editor's own wait. The function keys
-; but F1 do nothing here.
-
-key:
-  call edConIn
-  jp keySeq
-
-; Wait for a console byte.
-
-edConIn:
-  call poll
-  jr z,edConIn
-  ret
-
 ; Messages of up to twenty cells, each
 ; ending as a Help row does.
 
@@ -306,10 +291,6 @@ EdKeys:   DB    KUP
   DW toHome
   DB KEND
   DW toEnd
-  DB KLEFT+SHIFT
-  DW fastL
-  DB KRIGHT+SHIFT
-  DW fastR
   DB CR
   DW split
   DB TAB
@@ -318,18 +299,14 @@ EdKeys:   DB    KUP
   DW rubout
   DB DELCH
   DW rubout
-  DB KSUP
-  DW selUp
-  DB KSDN
-  DW selDown
-  DB 3           ; Ctrl-C, X, V and Y
+  DB 3           ; Ctrl-C, X and V
   DW clipOut
   DB 24
   DW clipCut
   DB 22
   DW clipIn
-  DB 25
-  DW delSpan
+  DB KQUIT
+  DW askSave
   DB 6           ; Ctrl-F
   DW findKey
   DB 18          ; Ctrl-R

@@ -67,11 +67,14 @@ docPrm:
   ret z
   jp ioError
 docRep:
-  ld de,RepFile
+  ld hl,FileFCB
+  ld de,INBUF
+  call docText
+  ld de,INBUF
   call pNote
-  call pDismiss
-  call upper
-  cp 'Y'
+  ld de,RepFile
+  call edPrompt
+  call edAnswer
   ret z
   jp edShow
 
@@ -81,6 +84,11 @@ docRep:
 
 docSet:
   ld de,DocName
+  call docText
+  xor a
+  ld (Dirty),a
+  ret
+docText:
   ld a,(hl)
   or a
   jr z,docBase
@@ -106,8 +114,6 @@ docBase:
 docEnd:
   ld a,'$'
   ld (de),a
-  xor a
-  ld (Dirty),a
   ret
 docPart:
   ld a,(hl)
@@ -121,7 +127,7 @@ docNext:
   djnz docPart
   ret
 OpenMsg:  DB    "Open: $"
-RepFile:  DB    "Replace file? Y/N$"
+RepFile:  DB    "Replace? Enter/Esc$"
 SaveMsg:  DB    "File:$"
 BasType:  DB    "BAS"
 

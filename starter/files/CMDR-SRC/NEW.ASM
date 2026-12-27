@@ -31,6 +31,15 @@ NPFULL    EQU   27
 ; Ctrl or Shift with F3 or F4: a file
 ; to view or edit, by name.
 
+; Ctrl-N starts blank, Ctrl-O offers
+; the selected name. Both allow edits.
+
+byName:
+  cpl            ; bit zero for Shift
+  ld (Keys),a
+  ld a,OMEDIT
+  ld (Mode),a
+
 newKey:
   rst panLd
   ld (Src),hl    ; the cursor's file

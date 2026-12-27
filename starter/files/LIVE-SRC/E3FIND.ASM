@@ -113,8 +113,7 @@ fdWalk:
 .refs:
   ld a,b
   or a
-  jr nz,.ref
-  jr .mark
+  jr z,.mark
 
 .ref:
   ld a,b
@@ -122,10 +121,8 @@ fdWalk:
   add a,a
   add a,a
   add a,a
-  ld hl,rowData+4
+  ld hl,rowData+6
   call plusA
-  inc hl
-  inc hl
   bit 0,(hl)     ; skip numeric data
   jr nz,.next
   inc hl
@@ -219,10 +216,7 @@ ftFill:
   ld e,l
 
 .entry:
-  ld bc,(FtEnd)
-  or a
-  sbc hl,bc
-  add hl,bc
+  call ftAtEnd
   jr z,.end
   push hl
   push de
@@ -231,8 +225,7 @@ ftFill:
   pop hl
   ld bc,8
   jr nz,.drop
-  ldir
-  jr .entry
+  ldir           ; leaves BC zero
 
 .drop:
   add hl,bc
@@ -308,11 +301,11 @@ fdList:
 .names:
   ld a,(EdBuf)
   cp 'A'
-  jp c,.done
+  jr c,.done
   call ftFill
 
 .at:
-  jp c,.done     ; a key came
+  jr c,.done     ; a key came
   pop hl
   push hl        ; matches to pass
   ld de,(FtBase)
@@ -355,10 +348,7 @@ fdList:
   jr .at
 
 .draw:
-  ld de,(FtEnd)
-  or a
-  sbc hl,de
-  add hl,de
+  call ftAtEnd
   jr nc,.done
   push hl
   inc hl
@@ -370,20 +360,14 @@ fdList:
   ld hl,VwR
   ld a,(hl)
   inc (hl)
-  ld hl,LcdMem+1
-  ld de,20
+  call lcdRow
   or a
-  jr nz,.row
+  jr nz,.addr
   ld a,SELMARK
   ld (LcdMem+5),a
-  jr .addr
-
-.row:
-  add hl,de
-  dec a
-  jr nz,.row
 
 .addr:
+  inc hl
   ex de,hl
   pop hl
   push hl
@@ -424,14 +408,15 @@ LoadRow:  DB    "Loading...          "
 ; own order. FtTab keeps the matches in
 ; source order, the first FTMAX: the row
 ; of the definition plus one, the slot
-; and the next four characters. It takes
-; the place of code that runs only on
-; entry. A fresh copy of the bank has
-; FFh at FtLen, longer than a query, so
-; the names are read again. The bytes
-; after it are not in the file.
+; and the next four characters. Nothing
+; else in the bank may follow FtLen. The
+; build checks that. A fresh copy of the
+; bank has FFh at FtLen, longer than a
+; query, so the names are read again.
+; The bytes after it are not in the
+; file.
 
-FTMAX     EQU   148
+FTMAX     EQU   135
 
 ; its query letters kept next slot
 

@@ -12,7 +12,7 @@
 
   DB 255,31,$A5
   DB "CODE        HELP 1/6"
-  DB "E Edit   F Find     "
+  DB "E Edit   ^F Find    "
   DB "Space breakpoint    "
   DB "<> pages    Esc back"
   DS 45,$1A
@@ -30,7 +30,7 @@
 
   DB 255,36,$A5
   DB "NAMES       HELP 1/2"
-  DB "F Find   Enter jump "
+  DB "^F Find   Enter jump"
   DB "M Memory  C Code    "
   DB "<> pages    Esc back"
   DS 45,$1A
@@ -49,7 +49,7 @@
   DB 255,37,$A5
   DB "MEMORY      HELP 1/4"
   DB "Enter type hex pairs"
-  DB "T Text  F Find      "
+  DB "T Text  ^F Find     "
   DB "<> pages    Esc back"
   DS 45,$1A
 
@@ -58,7 +58,7 @@
   DB 255,40,$A5
   DB "TEXT        HELP 1/3"
   DB "Enter type  Esc end "
-  DB "M Hex C Code F Find "
+  DB "M Hex C Code ^F Find"
   DB "<> pages    Esc back"
   DS 45,$1A
 
@@ -66,9 +66,9 @@
 
   DB 255,255,$A5
   DB "ENDED       HELP 1/1"
-  DB "F10 restart from RAM"
-  DB "S Save L Load Q Quit"
-  DB "Esc back            "
+  DB "Ctrl+F5 restart     "
+  DB "^S Save  ^O Reload  "
+  DB "F10 Quit  Esc back  "
   DS 45,$1A
 
 ; Page 7.
@@ -272,7 +272,7 @@
 ; Page 29.
 
   DB 255,255,$A6
-  DB "Y reloads disk. Esc "
+  DB "Enter discards edits"
   DB "                    "
   DB "                    "
   DB "                    "
@@ -281,7 +281,7 @@
 ; Page 30.
 
   DB 255,255,$A6
-  DB "Y ends run. Esc back"
+  DB "Enter ends run      "
   DB "                    "
   DB "                    "
   DB "                    "
@@ -300,8 +300,8 @@
 
   DB 31,33,$A5
   DB "CODE        HELP 3/6"
-  DB "S Save  * unsaved   "
-  DB "L Reload   Q Quit   "
+  DB "^S Save  * unsaved  "
+  DB "^O Reload  ^Q Quit  "
   DB "<> pages    Esc back"
   DS 45,$1A
 
@@ -318,7 +318,7 @@
 
   DB 33,35,$A5
   DB "CODE        HELP 5/6"
-  DB "P PC   F10 restart  "
+  DB "P PC Ctrl+F5 restart"
   DB "M Memory  Tab views "
   DB "<> pages    Esc back"
   DS 45,$1A
@@ -364,7 +364,7 @@
   DB 38,255,$A5
   DB "MEMORY      HELP 4/4"
   DB "At the RAM prompt   "
-  DB "N revert RAM  Q quit"
+  DB "N revert RAM ^Q quit"
   DB "<> pages    Esc back"
   DS 45,$1A
 
@@ -382,7 +382,7 @@
   DB 40,255,$A5
   DB "TEXT        HELP 3/3"
   DB "At the RAM prompt   "
-  DB "N revert RAM  Q quit"
+  DB "N revert RAM ^Q quit"
   DB "<> pages    Esc back"
   DS 45,$1A
 
@@ -400,7 +400,7 @@
   DB 12,44,$A6
   DB "EDIT        HELP 2/4"
   DB "Ctrl+Enter add above"
-  DB "Ctrl+Y delete line  "
+  DB "BS delete line      "
   DB "<> pages    Esc back"
   DS 45,$1A
 
@@ -436,7 +436,7 @@
   DB 16,255,$A6
   DB "FIND        HELP 2/2"
   DB "Enter go  Esc cancel"
-  DB "Ctrl Up/Down refs   "
+  DB "                    "
   DB "<> pages    Esc back"
   DS 45,$1A
 
