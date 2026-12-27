@@ -48,16 +48,30 @@ test("Commander handles modified F5, F8, help, commands and exit from the keyboa
   await waitForLcd("F3 View");
   await tap("Escape");
   await waitForLcd("STARTUP.CMD");
+  for (const mode of ["F3", "F4"]) {
+    await tap(mode);
+    await waitForLcd("Esc Back");
+    await page.keyboard.press("Control+q");
+    await tap("F10");
+    await tap("F1");
+    await waitForLcd(mode === "F3" ? "Page" : "Enter Save");
+    await tap("Escape");
+    await waitForLcd("DIR");
+    await tap("Escape");
+    await waitForLcd("STARTUP.CMD");
+  }
   await tap("Shift");
   assert.equal(await pad.locator('[data-key="Shift"]').getAttribute("aria-pressed"), "true");
   await tap("Control");
+  assert.equal(await pad.locator('[data-key="Shift"]').getAttribute("aria-pressed"), "true");
+  await tap("Shift");
   assert.equal(await pad.locator('[data-key="Shift"]').getAttribute("aria-pressed"), "false");
   await tap("Enter");
-  await waitForLcd("Enter yes  Esc no");
+  await waitForLcd("A:>");
   assert.equal(await pad.locator('[data-key="Control"]').getAttribute("aria-pressed"), "false");
   assert.ok(await page.locator("textarea.phonekeys").evaluate(el => el === document.activeElement));
   await tap("Escape");
-  await page.waitForFunction(() => !document.querySelector('[data-testid="lcd"]').textContent.includes("Enter yes  Esc no"));
+  await page.waitForFunction(() => !document.querySelector('[data-testid="lcd"]').textContent.includes("A:>"));
   await waitForLcd("STARTUP.CMD");
   await tap("F10");
   await waitForLcd("A:WORK>");
@@ -73,7 +87,7 @@ test("Commander handles modified F5, F8, help, commands and exit from the keyboa
   assert.equal(await help.evaluate((button) => document.activeElement === button), true);
   await lcd.click();
   await page.keyboard.press("ArrowDown");
-  await waitForLcd("F10 Exit");
+  await waitForLcd("F10 Quit");
   await page.keyboard.press("Escape");
   await waitForLcd("→A:WORK");
   await waitForLcd("B:STORE");
@@ -86,9 +100,9 @@ test("Commander handles modified F5, F8, help, commands and exit from the keyboa
     await waitForLcd("Cancelled");
   }
   await page.keyboard.press("Control+Enter");
-  await waitForLcd("Enter yes  Esc no");
+  await waitForLcd("A:>");
   await page.keyboard.press("Escape");
-  await page.waitForFunction(() => !document.querySelector('[data-testid="lcd"]').textContent.includes("Enter yes  Esc no"));
+  await page.waitForFunction(() => !document.querySelector('[data-testid="lcd"]').textContent.includes("A:>"));
 
   const command = keys.getByRole("button", { name: "Ctrl+Enter Command" });
   await lcd.tap();
@@ -99,10 +113,10 @@ test("Commander handles modified F5, F8, help, commands and exit from the keyboa
   await waitForLcd("Cancelled");
   await tap("Shift");
   await command.tap();
-  await waitForLcd("Enter yes  Esc no");
+  await waitForLcd("A:>");
   assert.equal(await page.locator("textarea.phonekeys").evaluate((field) => document.activeElement === field), true);
   await page.getByTestId("touchkeys").getByRole("button", { name: "Esc", exact: true }).tap();
-  await page.waitForFunction(() => !document.querySelector('[data-testid="lcd"]').textContent.includes("Enter yes  Esc no"));
+  await page.waitForFunction(() => !document.querySelector('[data-testid="lcd"]').textContent.includes("A:>"));
   await keys.getByRole("button", { name: "F10 Quit" }).click();
   await waitForLcd("A:WORK>");
   assert.equal(await page.locator("[data-console]").evaluate((machine) => document.activeElement === machine), true);
