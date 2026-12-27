@@ -2,7 +2,6 @@
 ; NAME.TBG. LIVE loads it after the Disk
 ; makes a new project and for each save.
 
-          ORG   $0100
 DISK      EQU   0
 SAVE      EQU   1
 LIVEX     EQU   0

@@ -1210,4 +1210,5 @@ wPlaced:
   jp nz,wBad
   ret
 
+%INCLUDE "SVSRC1B.ASM"
 

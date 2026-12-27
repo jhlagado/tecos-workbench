@@ -1148,4 +1148,5 @@ gePutH:
   call gePut
   jr .slot
 
+%INCLUDE "E4ROWS2.ASM"
 

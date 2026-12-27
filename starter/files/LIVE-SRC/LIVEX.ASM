@@ -4,7 +4,6 @@
 ; 0200h. A list of the words to adjust
 ; follows it, ended by 0000h.
 
-          ORG   $0100
 DISK      EQU   0
 SAVE      EQU   0
 LIVEX     EQU   1

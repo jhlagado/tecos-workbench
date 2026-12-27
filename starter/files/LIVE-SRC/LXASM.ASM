@@ -1230,4 +1230,5 @@ vParse:
   call skipSp
   call strEnd
 
+%INCLUDE "LXASM2.ASM"
 

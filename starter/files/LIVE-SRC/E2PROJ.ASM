@@ -1219,4 +1219,5 @@ xRng:
 
 ; B opcode. Preserve DE and B.
 
+%INCLUDE "E2PROJ2.ASM"
 

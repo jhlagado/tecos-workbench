@@ -7,7 +7,6 @@
 ; room of the window here and the build
 ; moves its addresses.
 
-          ORG   $0100
 DISK      EQU   0
 SAVE      EQU   0
 LIVEX     EQU   0

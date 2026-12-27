@@ -1204,4 +1204,5 @@ wFresh:
 .byte:
   ld d,$30
 
+%INCLUDE "SVSRC3.ASM"
 

@@ -728,4 +728,5 @@ fixA:
 ; unless QUIET.
 ; In A, B, DE. Keeps BC, HL.
 
+%INCLUDE "DBDECOD2.ASM"
 

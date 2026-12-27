@@ -4,7 +4,6 @@
 ; leaving the console and the 9918 to
 ; the program.
 
-          ORG   $0100
 TEC_SVC   EQU   $BF40
 TN_LSAV   EQU   27  ; LCD save and
                     ; restore.

@@ -28,7 +28,6 @@ SPACE     EQU   32
 
 MinPage   EQU   $7A+47
 
-          ORG   $0100
 HDR:      DB    'D',SVCFMT,0,1
           DW    0,0,0,0
           DB    0,0,0

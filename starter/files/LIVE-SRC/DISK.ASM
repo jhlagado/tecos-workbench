@@ -1,4 +1,3 @@
-          ORG   $0100
 DISK      EQU   1
 SAVE      EQU   0
 LIVEX     EQU   0

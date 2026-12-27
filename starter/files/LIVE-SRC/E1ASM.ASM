@@ -1184,4 +1184,5 @@ nmSlot:
   scf
   ret nz
 
+%INCLUDE "E1ASM2.ASM"
 
