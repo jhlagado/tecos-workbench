@@ -7,9 +7,9 @@
 ; space. A move without Shift, ESC, Find
 ; or Replace drops it; typing, Enter and
 ; the deletions replace it. ^C copies it
-; to TED.CLP on TED's load drive, ^X
+; to CLIP.TXT on SYSTEM, ^X
 ; cuts it, ^V pastes the file at the
-; cursor. TED.CLP is plain text with a
+; cursor. CLIP.TXT is plain text with a
 ; ^Z after the last byte.
 
 ; Start at zero with the far end fixed.
@@ -167,13 +167,13 @@ selEsc:
   or a
   jp comCom
 
-; ^C: the selection to TED.CLP, then
-; dropped. ^X: to TED.CLP, then deleted.
+; ^C: the selection to CLIP.TXT, then
+; dropped. ^X: to CLIP.TXT, then deleted.
 ; With none, or failing, the bell.
 
 selCpy:
 
-  call selWri
+  call selSave
   jp c,comUns
   call selClr
   or a
@@ -183,232 +183,200 @@ selCpy:
 
 selCut:
 
-  call selWri
+  call selSave
   jp c,comUns
   call selDel
   or a
   jp comCom
 
 ; ^V: a selection is replaced by
-; TED.CLP's text. No file, or no room,
+; CLIP.TXT's text. No file, or no room,
 ; rings.
 
 selPst:
 
+  call selMode
   call selRea
+  call selNorm
   jp comCom
 
-; The clipboard's Fcb: TED.CLP on the
-; load drive.
-;@ROUTINE clobbers A,carry,zero,sign,parity,halfCarry,BC,DE,HL
+; Return disk faults only for the
+; clipboard. Restore TED's normal
+; error policy before the next key.
 
-selFcb:
+selSave:
+  call selMode
+  call selWri
 
-  ld hl,SelTyp
-  call thoFcb
-  ld a,(LdrVl)
-  ld (TraFcb),a
+selNorm:
+  push af
+  ld e,0
+  call selSet
+  pop af
   ret
 
-; Write the selection to TED.CLP, ending
-; it with ^Z. Carry with no selection or
-; when the card refuses.
-;@ROUTINE out carry clobbers A,zero,sign,parity,halfCarry,BC,DE,HL
+selMode:
+  ld e,$FF
+
+selSet:
+  ld c,45
+  jp callBdos
+
+CbHad:    DB    0
+CbPos:    DB    0
+CbCr:     DB    0
+%INCLUDE "clipio.asm"
+
+; A file still backing document pieces
+; must never be replaced by a copy.
+; CY if the open name is reserved.
+
+selOwn:
+  ld a,(Fcb)
+  or a
+  jr nz,.drive
+  ld c,25
+  call callBdos
+  inc a
+
+.drive:
+  ld hl,CbSys
+  cp (hl)
+  jr nz,.ok
+  ld de,CbName
+  ld c,3
+
+.name:
+  ld hl,Fcb+1
+  ld b,11
+
+.byte:
+  ld a,(de)
+  inc de
+  xor (hl)
+  inc hl
+  and $7F
+  jr nz,.skip
+  djnz .byte
+  scf
+  ret
+
+.rest:
+  inc de
+
+.skip:
+  djnz .rest
+  dec c
+  jr nz,.name
+
+.ok:
+  or a
+  ret
+
+; Publish only after all source pages
+; have been read. A CR LF is one end.
 
 selWri:
-
   ld a,(SelOn)
   or a
   scf
   ret z
-  call selFcb
-  ld c,19        ; the old one goes
-  rst $18
-  call selFcb
-  ld c,22
-  rst $18
-  inc a
+  call selOwn
+  ret c
+  call cbStart
+  ret c
+  ld hl,(SelLo)
+
+.byte:
+  ld de,(SelHi)
+  rst $28
+  jp z,cbFinish
+  add hl,de
+  rst $20
+  jp c,cbAbort
+  inc hl
+  cp 13
+  jr z,.byte
+  cp 10
+  jr nz,.put
+  call cbEnd
+  jr .next
+
+.put:
+  call cbPut
+
+.next:
+  jr nc,.byte
+  jp cbAbort
+
+; Stage in unused added-text space.
+; Until the single splice succeeds,
+; PdTop and all pieces stay unchanged.
+
+selRea:
+  call cbOpen
+  ret c
+  ld hl,(PdTop)
+  ld de,PDADD0
+  add hl,de
+  ld (DocInp),hl
+
+.read:
+  push hl
+  call cbGet
+  pop hl
+  jr c,.end
+  cp 10
+  jr nz,.put
+  ld a,13
+  call .put
+  ret c
+  ld a,10
+
+.put:
+  ld de,(TexLim)
+  rst $28
+  ccf
+  ret c
+  add hl,de
+  ld (hl),a
+  inc hl
+  cp 13
+  jr nz,.read
+  or a
+  ret
+
+.end:
+  or a
   scf
-  ret z          ; the directory full
+  ret nz
+  ld de,(DocInp)
+  rst $28
+  ret z
+  ld (DocIns),hl
+  ld hl,(Cursor)
+  ld de,0
+  ld a,(SelOn)
+  or a
+  jr z,.splice
   ld hl,(SelHi)
   ld de,(SelLo)
   rst $28
   ex de,hl
-  push de
-  call savWriRg  ; the last record
-  pop de         ; ^Z-filled
-  jr c,.abort
 
-; A whole last record, or none, gets a
-; record of ^Z after it.
-
-  ld a,e
-  and 127
-  jr nz,.wrCl
-  call savZfl
-  call setDma
-  call savWriRe
-  jr c,.abort
-
-; EditorSelectionWriteClose
-
-.wrCl:
-
-  ld c,16
-  rst $18
-  inc a
-  jr z,.drop
-  or a
-  ret
-
-; Discard a partial clipboard. Cut
-; keeps the selection on this return.
-
-.abort:
-
-  ld c,16
-  rst $18
-
-.drop:
-
-  call selFcb
-  ld c,19
-  rst $18
-  scf
-  ret
-
-; Insert TED.CLP at the cursor, up to
-; its ^Z or its last record. A CR at a
-; record's end waits for the LF that
-; starts the next. Carry with no file or
-; no room.
-;@ROUTINE out carry clobbers A,zero,sign,parity,halfCarry,BC,DE,HL,IX
-
-selRea:
-
-  call selFcb
-  ld c,15
-  rst $18
-  inc a
-  scf
-  ret z          ; keep the selection
-  ld de,Dma
-  call setDma
-  xor a
-  ld (SelCr),a
-
-; EditorSelectionReadRecord
-
-.re1:
-
-  ld c,20
-  rst $18
-  or a
-  jr z,.read
-  dec a
-  ret z          ; no record to paste
-  scf            ; returning disk error
-  ret
-
-.read:
-
-  call selDel    ; first readable record
-  ret c
-  ld hl,Dma
-  ld b,128
-  ld c,0
-
-; EditorSelectionReadCount
-
-.re2:
-
-  ld a,(hl)
-  cp 26
-  jr z,.re3
-  inc hl
-  inc c
-  djnz .re2
-
-; C bytes before any ^Z; B 0 when the
-; record has none.
-
-.re3:
-
-  push bc
-  ld hl,Dma
-  ld a,(SelCr)
-  or a
-  jr z,.re4
-  xor a
-  ld (SelCr),a
-  ld a,c
-  or a
-  jr z,.re4
-  ld a,(hl)
-  cp 10
-  jr nz,.re4     ; a CR alone is lost
-  push bc
-  call bufInsNe  ; the CR and this LF
-  pop bc
-  jr c,.reF
-  ld hl,Dma+1
-  dec c
-
-; EditorSelectionReadInsert
-
-.re4:
-
-  ld a,c
-  or a
-  jr z,.re6
-  push hl
-  ld e,c
-  ld d,0
-  add hl,de
-  dec hl
-  ld a,(hl)
-  pop hl
-  cp 13
-  jr nz,.re5
-  pop af         ; B: 0 when no ^Z
-  push af
-  or a
-  jr nz,.re5     ; the end: kept
+.splice:
+  ld (DocSta),hl
+  ld (DocRem),de
   ld a,1
-  ld (SelCr),a
-  dec c
-  jr z,.re6
-
-; EditorSelectionReadSplice
-
-.re5:
-
-  push hl
-  ld l,c
-  ld h,0
-  ld (DocIns),hl
-  pop hl
-  call bufInsCu
-  jr c,.reF
-
-; EditorSelectionReadNext
-
-.re6:
-
-  pop bc
-  ld a,b
-  or a
-  jp z,.re1      ; no ^Z yet
-  or a
-  ret
-
-; EditorSelectionReadFull
-
-.reF:
-
-  pop bc
-  scf
-  ret
+  call docStage
+  ret c
+  xor a
+  ld (SelOn),a
+  ld hl,(DocSta)
+  ld de,(DocIns)
+  add hl,de
+  ld (Cursor),hl
+  jp bufCha
 
 ; The selection in A's cell: bit 7 set
 ; when RenPoi is in it. C is used.
@@ -583,8 +551,4 @@ selXtr:
   ld (DisEndRo),a
   or a
   ret
-
-; The clipboard's type.
-
-SelTyp:   DB    "CLP"
 

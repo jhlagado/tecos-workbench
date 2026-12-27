@@ -1,0 +1,36 @@
+Suite     EQU   2
+  DB "LIVE    SVC"
+  DB "LIVE_ED SVC"
+  DB "LIVE_OV1SVC"
+  DB "LIVE_OV2SVC"
+  DB "LIVE_OV3SVC"
+  DB "LIVE_OV4SVC"
+  DB "LIVE_DBGSVC"
+  DB "LIVE_DSKSVC"
+  DB "LIVE_SAVSVC"
+  DB "LIVE    HLP"
+  DB "LIVEX   COM"
+  DB 0
+
+Journal:  DB    "STLIVE     "
+Scratch:
+  DB "LOW     BIN"
+  DB "HIGH    BIN"
+  DB "LVPACK  COM"
+  DB "LVPACK  TBG"
+  DB "LIVE    TBG"
+  DB "HLIVE   TBG"
+  DB "DEBUG   TBG"
+  DB "HDEBUG  TBG"
+  DB "DISK    TBG"
+  DB "HDISK   TBG"
+  DB "SAVE    TBG"
+  DB "HSAVE   TBG"
+  DB "EDITOR  TBG"
+  DB "HEDITOR TBG"
+  DB "LIVEX   TBG"
+  DB "HLIVEX  TBG"
+  DB "HELP    TBG"
+  DB 0
+%INCLUDE "suite.inc"
+

@@ -78,7 +78,7 @@ WriteOut  EQU   EdVars+106
 WasCR     EQU   EdVars+107
 Sum       EQU   EdVars+108
 NewTail   EQU   EdVars+110
-ClipAt    EQU   EdVars+112
+CellsAt    EQU   EdVars+112
 Replace   EQU   EdVars+114
 FindLen   EQU   EdVars+115
 HitRow    EQU   EdVars+116

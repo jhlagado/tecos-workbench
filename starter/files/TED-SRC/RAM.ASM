@@ -608,8 +608,8 @@ RmJ       EQU   RmI+1
 
 SelOn     EQU   RmJ+1
 SelShf    EQU   SelOn+1
-SelCr     EQU   SelShf+1
-SelDp     EQU   SelCr+1
+PdStage     EQU   SelShf+1
+SelDp     EQU   PdStage+1
 SelXp     EQU   SelDp+1
 SelX1     EQU   SelXp+1
 SelX2     EQU   SelX1+1
@@ -670,4 +670,7 @@ SesFl2    EQU   SesRec+SOFL2
 SesDrv    EQU   SesRec+SODRV
 SesTln    EQU   SesRec+SOTLEN
 SesTxt    EQU   SesRec+SOTEXT
+
+CbFcb     EQU   TraFcb
+CbDma     EQU   Dma
 

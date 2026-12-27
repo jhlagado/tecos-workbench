@@ -1,15 +1,5 @@
-; The span and the clipboard. The span
-; is the lines from the mark to the
-; selected line, or that line alone with
-; no mark; the end is never in it. The
-; clipboard is LIVE.CLP on the current
-; drive: the span's lines as the Editor
-; shows them, in hex, each ending CR LF,
-; and ^Z after the last. A paste types
-; them again.
-
-ClName    EQU   EditPair
-ClpType:  DB    "CLP"
+; Whole-row selections. Copy renders
+; the selected rows in hexadecimal.
 
 ; The span: EdFirst its first line and
 ; EdRemove its lines, perhaps none.
@@ -45,51 +35,6 @@ mkSpan:
   or a
   sbc hl,de
   ld (EdRemove),hl
-  ret
-
-; Start a copy or a paste: the mark
-; cleared, decimal kept in ClDec and
-; cleared, so the lines are in hex, and
-; use ClName instead of TgtName so
-; the file calls name LIVE.CLP.
-
-clBeg:
-  xor a
-  ld (VwMkOn),a
-  ld hl,VwSource
-  ld a,(hl)
-  ld (ClDec),a
-  res 1,(hl)
-  xor a          ; A 0 after.
-
-  ld hl,ClName
-  ld (TgtName),hl
-  ret
-
-; HL at the clipboard's next byte in its
-; record, at OutBuf; E its place, which
-; moves on.
-
-clAt:
-  ld hl,ClOff
-  ld e,(hl)
-  inc (hl)
-  ld d,0
-  ld hl,OutBuf
-  add hl,de
-  ret
-
-; End a copy or a paste: TgtName and
-; decimal again. Keeps the carry.
-
-clDone:
-  ld hl,SESSION+92
-  ld (TgtName),hl
-  ld a,(ClDec)
-  bit 1,a
-  ret z
-  ld hl,VwSource
-  set 1,(hl)
   ret
 
 ; HL at EdBuf+A.

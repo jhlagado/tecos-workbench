@@ -18,7 +18,6 @@ ov1R:
 ov1B:
 %INCLUDE "e1main.asm"
 %INCLUDE "e1asm.asm"
-%INCLUDE "e1clip.asm"
 
 ov1E:
   DS 31-((ov1E-ov1B+7)&31)

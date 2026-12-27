@@ -233,6 +233,8 @@ marked:
 .byte:
   ld a,(hl)
   inc hl
+  or a
+  jr z,.next
 
 .bit:
   add a,a
@@ -241,6 +243,8 @@ marked:
 
 .zero:
   jr nz,.bit     ; bits left
+
+.next:
   djnz .byte
   ex de,hl
   ld a,h

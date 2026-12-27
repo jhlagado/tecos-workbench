@@ -269,7 +269,7 @@ wrClose:
 
 ; The old name has gone. On failure
 ; retry before reusing NAME.$$$ for
-; a save, export or clipboard copy.
+; a save or export.
 
 wrRetry:
   ld de,WrFcb
@@ -294,7 +294,7 @@ Magic:    DB    "TEA1"
 PjOrg:    DW    TARGET
 Types     EQU   SESSION+119
 
-; Make the FCB at DE for TgtName and the
+; Make the FCB at DE for the project and the
 ; type at HL. HL is left after the type;
 ; DE is kept.
 
@@ -308,7 +308,7 @@ mkSized:
   ld l,e
   call zeroB
   inc de         ; Current drive.
-  ld hl,(TgtName)
+  ld hl,SESSION+92
   ld bc,8
   ldir
   pop hl

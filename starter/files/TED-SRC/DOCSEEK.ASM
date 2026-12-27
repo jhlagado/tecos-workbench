@@ -145,6 +145,14 @@ docMatLi:
 
 docSpl:
   xor a
+
+; Only selRea enters with A=1. Its
+; validated input is already at the
+; unused end of the added text.
+
+docStage:
+  ld (PdStage),a
+  xor a
   ld (DocChaFl),a
   ld hl,(DocSta)
   ld de,(Length)
@@ -204,7 +212,9 @@ docSpl:
   or c
   jr z,.inpVa
   ld hl,(DocInp)
-  call docCheEx
+  ld a,(PdStage)
+  or a
+  call z,docCheEx
   ret c
   ld hl,(DocInp)
   ld d,0
@@ -427,7 +437,12 @@ pdEdit:
   ex de,hl
   ld hl,(DocInp)
   ld bc,(DocIns)
+  ld a,(PdStage)
+  or a
+  jr nz,.staged
   ldir
+
+.staged:
 
 ; A piece of added text that ends where
 ; these begin grows instead.

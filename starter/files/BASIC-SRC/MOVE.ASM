@@ -223,18 +223,12 @@ pRun:
   call lklink
   or a
   jp nz,pLinkErr
-; The clipboard and the loader's stack
-; go over the row index.
+; The loader stack uses the row index.
   ld (PkIndexV),a
 
-; The clipboard waits below the names and
-; the strings start below it. If it clears
-; what KeepTop bounds, the editor stays in
-; memory during the run, below the cells.
-; If not, they start above the stack.
-  call pClipLen
+; String space ends just below names.
   ld hl,(MemTop)
-  sbc hl,bc
+  or a
   push hl
   ld de,KeepTop
   sbc hl,de
@@ -242,9 +236,9 @@ pRun:
   jr nc,pStart
   ld hl,RunFoot
 pStart:
-  ld (ClipAt),hl
+  ld (CellsAt),hl
 
-; The cells must fit below the clipboard.
+; The cells must fit below the names.
 ; The arrays, the frames and the strings
 ; share what is left.
   call pVars
@@ -260,15 +254,12 @@ pStart:
 ; without the editor in memory, as the card
 ; may fail before the run ends. If it is
 ; not saved, it does not run.
-  ld a,(ClipAt+1)
+  ld a,(CellsAt+1)
   cp HIGH(RunFoot)
   ld a,(Dirty)
   call z,pRunSave
-  call pClipLen
   pop de
   ld (Clip),de
-  ld hl,(Base)
-  call pMove
 
 ; Set the variables here, as the editor
 ; has the room for it.
@@ -331,7 +322,7 @@ pFramed:
 ; card has it. Find where the editor can
 ; go for the load: to where it waits
 ; during the run, or up against the
-; clipboard, clear of what must be there
+; names, clear of what must be there
 ; when the program starts.
   call pHeld
   jp z,goKept
@@ -372,7 +363,7 @@ pRunSave:
 ; DE where the cells start, BC where those
 ; of strings start and HL where they end.
 pVars:
-  ld hl,(ClipAt)
+  ld hl,(CellsAt)
   push hl
   ld bc,(nNum)   ; numbers and strings
   ld a,b
@@ -389,33 +380,6 @@ pVars:
   pop bc
   pop de
   ret
-
-; BC, the length of the clipboard while
-; editing, with carry clear.
-pClipLen:
-  ld hl,(Clip)
-  ld bc,(Base)
-  or a
-  sbc hl,bc
-  ld b,h
-  ld c,l
-  ret
-
-; Bring the clipboard back to Base.
-pClipDn:
-  ld hl,(MemTop)
-  ld de,(Clip)
-  or a
-  sbc hl,de
-  ld b,h
-  ld c,l
-  ld hl,(Base)
-  push hl
-  add hl,bc
-  ld (Clip),hl
-  pop hl
-  ex de,hl
-  jp pMove
 
 ; A link error moves to column 0 of
 ; the row. Run committed any draft.

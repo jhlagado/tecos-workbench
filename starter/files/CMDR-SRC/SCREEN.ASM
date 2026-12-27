@@ -14,24 +14,17 @@ FF        EQU   12
 ; panel's rows in Height.
 
 scrSet:
-  ld c,TN_INFO
-  call TEC_SVC   ; B: the devices
   ld (Size),hl   ; columns, then rows
   xor a
   ld (CurOn),a   ; no editor's cursor
   ld a,b
   and HWBGLCD+HWBVDC
   ld (Term),a
-  ld a,h         ; a terminal's rows
-  jr nz,.t
-  ld a,4         ; the LCD's
-
-.t:
-  and $FC        ; whole bands of rows
+  ld a,h         ; 4, 8 or 24 rows
   ld (Height),a
 
 ; Page and LastB from Height: one band
-; pages by 4, more by the rows less 2.
+; pages by 4, GLCD by 6 and VDP by 21.
 ; Changes A.
 
 pgSet:
@@ -42,7 +35,8 @@ pgSet:
   ld a,2         ; one band: page 4
 
 .pg:
-  add a,2
+  cp 20          ; VDP: reserve a row
+  adc a,1
   ld (Page),a
   ret
 
@@ -196,6 +190,25 @@ tRows:
   ld a,(OutCol)
   ld d,b
   ld e,a         ; row D, column E
+
+; Only GLCD file rows start at column
+; one. Names then start within the
+; second 16-pixel word, saving redraws.
+
+  ld a,(Size)
+  rrca           ; only 21 is odd
+  jr nc,.cols
+  ld a,(BarOn)
+  dec a
+  jr z,.cols
+  ld a,b
+  dec a
+  cp 6
+  jr nc,.cols
+  inc e
+
+.cols:
+  ld a,e
   ld hl,RowBuf
   ld bc,20*256+TN_ROW
   or a

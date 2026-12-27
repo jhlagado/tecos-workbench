@@ -301,12 +301,10 @@ coGood:
   or a
   ret
 
-TgtName:  DW    SESSION+92
 DecMsg:   DB    "Decimal",0
 HexMsg:   DB    "Hex",0
 CopyMsg:  DB    "Copied",0
 
-EditPair: DB    "LIVE    "
 
 EditMsg:  DB    "EDIT  Esc to exit",0
 HelpMsg:  DB    "No help file",0

@@ -41,7 +41,14 @@ Mon3Msg:  DB    "MON3 unavailable$"
 ; place of the rest of this one, as
 ; typed.
 
+; Private bit 1 lasts for this BDOS 47
+; line, including warm boots.
+
+SHB_CHN   EQU   1
+
 newLine:
+  ld hl,SH_STATE
+  set SHB_CHN,(hl)
   xor a
   ld (SH_EVENT),a
   ld (SH_ORG),a
@@ -83,6 +90,7 @@ nextCmd:
 nextPart:
   ld hl,(SH_NEXT)
   call split
+  call cmdBack
   ld a,(SH_ORG)  ; quiet startup
   or a
   jp nz,runPart
@@ -92,6 +100,8 @@ nextPart:
   jp runPart
 
 nextLine:
+  ld hl,SH_STATE
+  res SHB_CHN,(hl)
   call scrLine
   jr c,askLine   ; no script line
   call firstWd
@@ -455,4 +465,139 @@ UseAmp:   DB    "command &command$"
 Title:    DB    "Tecos $"
 Hint:     DB    " HELP CMDR",CR,LF,"$"
 Room:     DB    " bytes free  CD$"
+
+; A final D:CMDR L:file R: or
+; D:CMDR L: R:file followed by a space
+; and 1Eh (edited) or 1Fh (association).
+; split left DE just past the piece.
+; All of SH_LINE is on the same page.
+
+cmdBack:
+  ld hl,SH_STATE
+  bit SHB_CHN,(hl)
+  ret z
+  ld a,(SH_NEXT+1)
+  or a
+  ret nz
+  ld hl,(PIECE)
+  ld a,e
+  sub l
+  cp 15          ; shortest: file is ?
+  ret c
+  cp 27          ; twelve characters
+  ret nc
+  dec de
+  ld a,(de)
+  and $FE
+  cp $1E
+  ret nz
+  dec de
+  ld a,(de)
+  cp SPACE
+  ret nz
+  call backDrv
+  ret nz
+  ld bc,BackCmd
+
+.name:
+  ld a,(bc)
+  inc bc
+  cp (hl)
+  ret nz
+  inc hl
+  cp SPACE
+  jr nz,.name
+
+; Exactly one panel has a name. Keep
+; that drive's address in BC.
+
+  ld b,h
+  ld c,l
+  call backDrv
+  ret nz
+  ld a,(hl)
+  cp SPACE
+  jr nz,.left
+  inc hl
+  ld c,l
+  call backDrv
+  ret nz
+  call backFile
+  ret nz
+  jr .atEnd
+
+.left:
+  call backFile
+  ret nz
+  ld a,l
+  cp e
+  ret nc
+  inc hl
+  call backDrv
+  ret nz
+
+.atEnd:
+  ld a,l
+  cp e
+  ret nz
+
+.back:
+  xor a
+  ld (de),a      ; strip before echo
+  ld a,(SH_SOPEN)
+  and 9          ; open and line read
+  cp 1           ; new script only
+  jp z,nextCmd   ; SP reset, script next
+  inc de
+  ld a,(de)
+  rrca
+  ret c          ; immediate association
+  pop hl         ; bypass echo
+  ld a,(CURDSK)
+  add a,'A'
+  ld (bc),a      ; follow drive changes
+  call drain
+  ld de,BackMsg
+  call PUTS
+
+.wait:
+  call poll
+  or a
+  jr z,.wait
+  call drain     ; rest of an arrow
+  jp runPart
+
+backDrv:
+  ld a,(hl)
+  sub 'A'
+  cp 16
+  jr nc,.bad
+  inc hl
+  ld a,(hl)
+  inc hl
+  cp ':'
+  ret
+
+.bad:
+  or 1
+  ret
+
+backFile:
+  ld a,(hl)
+  cp SPACE+1
+  jr c,.bad
+
+.next:
+  inc hl
+  ld a,(hl)
+  cp SPACE
+  ret z
+  jr nc,.next
+
+.bad:
+  or 1
+  ret
+
+BackCmd:  DB    "CMDR "
+BackMsg:  DB    "[key]$"
 

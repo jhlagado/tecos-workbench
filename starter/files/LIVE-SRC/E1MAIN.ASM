@@ -1,6 +1,3 @@
-; Point at the session name except
-; during clipboard file operations.
-
 IxCount   EQU   SESSION+217
 
 ; Z for the plain checks: a plain

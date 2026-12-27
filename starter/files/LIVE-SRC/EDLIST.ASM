@@ -274,15 +274,15 @@ lsData:
 datB:
   ld l,a
   ld h,0
-  ld a,(VwSource)
-  and 2
+  ld a,(VwBase)
+  or a
   jp nz,putDec
   ld a,l
   jp putHex2
 
 datW:
-  ld a,(VwSource)
-  and 2
+  ld a,(VwBase)
+  or a
   jp nz,putDec
   jp putHex4
 
@@ -833,12 +833,11 @@ lsOper:
   push af
   and $FB        ; 2 nn or 6 n
   cp 2
-  ld a,(VwSource)
+  ld a,(VwBase)
   jr z,.imm
   xor a
 
 .imm:
-  and 2
   ld (VwDec),a
   pop af
   call opMap
@@ -1111,4 +1110,36 @@ refShow:
 EquTxt:   DB    " EQU ",0
 DbTxt:    DB    "DB ",0
 DwTxt:    DB    "DW ",0
+
+; Read line LsLine, its references, and
+; its address in the target, LnAddr.
+
+lnLoad:
+  call lnRead
+  call refLoad
+  call lsAddr
+  ld (LnAddr),hl
+  ret
+
+; Render the loaded descriptor into HL.
+; A length, Z empty, carry clipped.
+
+lnRender:
+  ld de,TEXTMAX
+  push hl
+  ld (LcdOut),hl
+  add hl,de
+  ld (LcdEnd),hl
+  ld hl,0
+  ld (LcdSkip),hl   ; and LcdClip
+  call lsText
+  ld hl,(LcdOut)
+  pop de
+  or a
+  sbc hl,de
+  ld a,(LcdClip)
+  rra
+  ld a,l
+  ex de,hl
+  ret
 

@@ -95,9 +95,14 @@ toSpDel:
   DB 4
   jp spDel
 
+toClCopy:
+  call gate
+  DB 4
+  jp clCopy
+
 toClPast:
   call gate
-  DB 1
+  DB 4
   jp clPaste
 
 toPjPass:
@@ -122,7 +127,7 @@ toEdLine:
 
 toClNext:
   call gate
-  DB 1
+  DB 4
   jp clNext
 
 TN_RES    EQU   29

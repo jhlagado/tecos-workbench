@@ -132,10 +132,9 @@ swByte:
 ; for the shell instead, but not the one
 ; that begins an arrow or function key,
 ; which counts as any other key. The
-; program, its names and the clipboard
-; stay in memory all the while. A load may
-; stop part way, so all that this uses is
-; in the core, with its stack.
+; program and its names stay in memory.
+; A load may stop part way. The code
+; and stack stay in the core.
 ldPart:
   push hl
   call ldTry

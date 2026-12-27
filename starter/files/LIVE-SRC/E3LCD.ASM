@@ -1,13 +1,3 @@
-; Read line LsLine, its references, and
-; its address in the target, LnAddr.
-
-lnLoad:
-  call lnRead
-  call refLoad
-  call lsAddr
-  ld (LnAddr),hl
-  ret
-
 ; Edit the selected line: its text, the
 ; cursor at its end; on the end, a new
 ; line.
@@ -36,6 +26,10 @@ edStart:
   ld (VwEd),a
   ld (EdLen),hl
   ld (FdSkip),hl
+  ld b,a
+  ld a,(VwBase)  ; typed as shown
+  ld (EdDec),a
+  ld a,b
   cp ED_FIND
   jp z,edClear
   jp edScr0
@@ -124,28 +118,6 @@ edHelp:
   jr z,.key
   jr .page
 
-; Render the loaded descriptor into HL.
-; A length, Z empty, carry clipped.
-
-lnRender:
-  ld de,TEXTMAX
-  push hl
-  ld (LcdOut),hl
-  add hl,de
-  ld (LcdEnd),hl
-  ld hl,0
-  ld (LcdSkip),hl   ; and LcdClip
-  call lsText
-  ld hl,(LcdOut)
-  pop de
-  or a
-  sbc hl,de
-  ld a,(LcdClip)
-  rra
-  ld a,l
-  ex de,hl
-  ret
-
 ; HL line to A rows. A label with
 ; bytes takes two. EOF takes one.
 ; Fitting needs only the descriptor
@@ -177,6 +149,9 @@ vwRows:
 ; selected row is cut off.
 
 vwDraw:
+  ld a,(VwSource)
+  and 2
+  ld (VwBase),a
   ld hl,LcdMem
 
 ; The spare row absorbs overflow.

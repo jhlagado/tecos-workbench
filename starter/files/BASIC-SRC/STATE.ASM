@@ -10,10 +10,8 @@ Home:     DB    0
 Cursor:   DW    0
 Pos:      DB    0
 TextEnd:  DW    0
-; While editing, the end of the clipboard
-; that starts at Base. During a run, the
-; top of the string space, below the
-; clipboard, which waits under the names.
+; Base while editing, the string
+; ceiling during a run.
 Clip:     DW    0
 ; KeepTop while both the editor and the
 ; interpreter are in memory. Foot, where

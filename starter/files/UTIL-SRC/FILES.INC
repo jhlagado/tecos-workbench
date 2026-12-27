@@ -1,3 +1,4 @@
+Suite     EQU   0
 ; The programs BUILD makes here, as 8.3
 ; names without the dot. SETUP installs
 ; those that exist and differ from C:'s.

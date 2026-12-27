@@ -250,7 +250,7 @@ vwRun:
 .ctrlC:
   cp K_C         ; Ctrl+C: copy.
   jr nz,.ctrlX
-  call clCopy
+  call toClCopy
   jr c,.clErr
   ld hl,CopyMsg
   jp msgStr
@@ -260,7 +260,7 @@ vwRun:
   jr nz,.ctrlV   ; delete.
   call endAsk
   ret c
-  call clCopy
+  call toClCopy
   jr c,.clErr
 
 .del:

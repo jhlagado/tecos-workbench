@@ -5,24 +5,10 @@
 ; SETUP /R goes back, as REVERT does
 ; SETUP /C deletes the builds, as CLEAN
 ;
-; FILES.INC lists the programs. On C:
-; each has up to four names:
-;
-; NAME.COM  the one in use
-; NAME.OLD  the one before it
-; NAME.NEW  a copy of a build, not yet
-;           checked or in use
-; NAME.SWP  the one before it, while
-;           REVERT swaps the two
-;
-; A single directory entry per file
-; keeps each rename to one write. Each
-; step is one rename or delete,
-; and it's on the card before the next.
-; A cut at any point leaves each program
-; whole under one of the other names, or
-; only a copy to delete. The next run
-; asks before finishing a swap.
+; FILES.INC names this volume's files.
+; SUITE.INC keeps a matched set together.
+; Each rename must fit one directory
+; write. Flush before the next step.
 
 %INCLUDE "SETABI.INC"
   ORG $0100
@@ -40,6 +26,10 @@ LDRIVE    EQU   $0050 ; ROM loader
 
 KEYWAIT   EQU   60
 SERWAIT   EQU   450
+
+  jp start
+Files:
+%INCLUDE "files.inc"
 
 start:
   ld sp,Top
@@ -74,6 +64,9 @@ start:
 
 .home:
   ld a,($83)     ; the letter after /
+%IF Suite
+  jp suiteRun
+%ELSE
   cp 'I'
   jr z,install
   cp 'R'
@@ -174,6 +167,8 @@ resume:
   or a
   ret
 
+%ENDIF
+
 ; Mark files with the job at HL, list
 ; them, then ask the question at DE.
 ; Four names and the question fill a
@@ -199,10 +194,12 @@ confirm:
   ld (Shown),a
   ld hl,list
   call each
+%IF Suite == 0
   ld a,(Shown)
   rra
   ld de,Crlf
   call c,say     ; end a short row
+%ENDIF
   pop de
   call ask
   ld de,Wait
@@ -218,8 +215,14 @@ list:
   inc (hl)
   or a
   jr z,.name     ; the first
+%IF Suite
+  cp 2           ; one name per row
+  jr nz,.name
+  ld (hl),1
+%ELSE
   and 3
   jr nz,.name
+%ENDIF
   ld de,More     ; four are on show
   call ask
   ld de,Crlf
@@ -227,12 +230,17 @@ list:
 
 .name:
   call putName
+%IF Suite
+  ld de,Crlf
+  jp say
+%ELSE
   ld a,(Shown)
   rra
   ld de,Crlf
   jp nc,say      ; two to a row
   ld a,' '
   jp putChar
+%ENDIF
 
 ; Print this message at HL if a step
 ; fails.
@@ -643,6 +651,9 @@ broke:
   ld (hl),1
   or a
   jr nz,.say
+%IF Suite
+  call dropCopy
+%ELSE
   call putFcb
   ld de,Crlf
   call say
@@ -650,6 +661,7 @@ broke:
   call each
   ld hl,dropNew
   call each
+%ENDIF
 
 .say:
   ld de,(Trouble)
@@ -690,6 +702,13 @@ typeName:
   ld hl,(Entry)
   ld bc,11
   ldir
+%IF Suite
+  pop hl
+  push hl
+  ld a,h
+  or l
+  call nz,alias
+%ENDIF
   ld b,24        ; the rest is zero
   xor a
 
@@ -948,9 +967,6 @@ NewType:  DB    "NEW"
 OldType:  DB    "OLD"
 SwpType:  DB    "SWP"
 TbgType:  DB    "TBG"
-Files:
-
-%INCLUDE "files.inc"
 
 ; Workspace follows the image. An FCB
 ; has room for the new name of a rename.

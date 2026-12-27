@@ -318,8 +318,7 @@ pAgain:
   jp pStage
 ; The room that the interpreter takes may
 ; be enough. Give it up and stage again
-; from the same caller, which may hold
-; addresses in the clipboard.
+; from the same caller.
 pNoRoom:
   ld a,(Staging)
   or a
@@ -365,7 +364,7 @@ pSpareN:
   ex de,hl
 
 ; Give up the interpreter. What the gap
-; holds up to HL, the clipboard and the
+; holds up to HL, including any
 ; rows an Open has staged, moves down to
 ; Foot. The next Run needs the card.
 pLetGo:

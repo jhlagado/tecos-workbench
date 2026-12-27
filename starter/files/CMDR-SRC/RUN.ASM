@@ -7,18 +7,20 @@
 ; B:!PROG.COM!A:CMDR B:PROG.COM A:
 ; The type is given so that no other
 ; file or command of the name runs.
-; Ctrl-Enter opens a line on the
-; active drive. A program gets the
+; Type on the active drive. With
+; Ctrl-Enter a program gets the
 ; other panel's file as its parameter.
-; A script cannot come back: its
-; lines run after the line's own, so
-; its line ends at the script.
+; Direct Enter on a script stops
+; there. SHELL skips a marked return
+; when an earlier piece opened one.
 ; Enter on any other file runs the
 ; command TC.EXT gives its type, and
 ; comes back to the file, or with none
 ; edits it.
 ; The line is built in the default
 ; DMA record, which function 47 takes.
+; At most 3 prefix, 39 command, 27
+; return and 1 terminator bytes.
 
 RUNTXT    EQU   DEFDMA+3
 RUNMAX    EQU   39
@@ -27,35 +29,35 @@ EXTCAP    EQU   1024
 runKey:
   call modOn     ; Mode: OMEDIT, CR odd
   and 2          ; Ctrl with Enter
-  ld (RunAsk),a
+  push af        ; Ctrl until resolved
   rst panLd
   jr nz,.file
-  ld a,(RunAsk)
-  or a
+  pop af
   ret z          ; plain Enter, empty
-  jp .blank
+  jr .blank
 
 .file:
   call entAddr
   push hl        ; its entry
   ld de,8
   add hl,de
-  ld de,Nm
-  ld bc,3
-  ldir           ; Nm: the type
-  ld hl,Nm
-  ld de,ComTx    ; to Mn3Tx
-  ld c,4
-  call typeIn
+  ld (Nm),hl     ; type in the table
+  ld de,ComTx    ; CMD last
+  ld bc,3*256+4
+  call nameIn
   jr nz,.data
 
 .prog:
-  call runPre
+  ld de,RUNTXT
   pop hl
   call nameAt    ; the file, typed
-  ld a,(RunAsk)
-  or a
-  jp z,.submit
+  pop af
+  jr nz,.args
+  dec c          ; CMD last in nameIn
+  jp z,runEnd    ; also at ROM prompt
+  jp runGo       ; A zero
+
+.args:
 
 ; The other panel's file, with its
 ; drive, as the parameter offered.
@@ -70,16 +72,14 @@ runKey:
   jr nz,.none    ; not read
   rst panLd
   jr z,.none     ; no files
-  call entAddr
   pop de
-  call runDrv
-  call nameAt
+  call runName
   push de
 
 .none:
   pop de
   call act
-  jr .ask
+  jr runFld
 
 ; Another file: the command TC.EXT
 ; gives its type, each $ the file with
@@ -90,14 +90,11 @@ runKey:
   pop hl
   call assoc
   jr c,.noCmd
-  push hl
-  call runPre
-  pop hl
+  ld de,RUNTXT
 
 .cmd:
   ld a,e
-  sub LOW(RUNTXT)
-  cp RUNMAX+1
+  cp LOW(RUNTXT)+RUNMAX+1
   jr nc,.noCmd   ; too long
   ld a,(hl)
   inc hl
@@ -116,56 +113,59 @@ runKey:
 
 .name:
   push hl
-  call runDrv
-  push de
-  call curEnt
-  pop de
-  call nameAt
+  call runName
   pop hl
   jr .cmd
 
 .built:
   ld a,e
-  sub LOW(RUNTXT)
+  cp LOW(RUNTXT)
   jr z,.noCmd    ; no command at all
-  ld a,(RunAsk)
-  or a
-  jr z,.submit
-  jr .ask
+  pop af
+  jr nz,runFld
+  ld a,$1F       ; immediate association
+  jr runGo
 
 .noCmd:
-  ld a,(RunAsk)
-  or a
+  pop af
   jp z,edit      ; Shift or not
 
 .blank:
-  call runPre    ; no preset command
+  ld de,RUNTXT   ; no preset command
+  jr runFld
 
-.ask:
+runText:
+  ld de,RUNTXT
+  ld (de),a
+  inc de
+
+runFld:
   ld a,e
   sub LOW(RUNTXT)
   ld (InpLen),a  ; the text so far
+  call draw      ; clear the last note
 
 .key:
+  ld a,(InpLen)
+  inc a          ; include the cursor
   call runScr
-  call getKey
+  call panKey
+  jr z,.key      ; Help closed
   cp ESC
   ret z          ; nothing run
   ld hl,InpLen
+  ld de,RUNTXT
   cp CR
   jr z,.typed
-  ld de,RUNTXT
   ld c,RUNMAX
   call fldKey
   jr .key
 
 .typed:
   ld a,(hl)
-  add a,LOW(RUNTXT)
-  ld e,a
-  ld d,0         ; DE: the text's end
+  add a,e
+  ld e,a         ; DE: the text's end
 
-.submit:
   xor a
   ld (de),a      ; inspect the line
   ld hl,RUNTXT
@@ -177,15 +177,15 @@ runKey:
   jr z,.space
   or a
   ret z          ; no command to run
-  dec hl
-  call runType
+  ld a,$1E       ; hold typed output
 
 ; End the line at DE with CMDR and both
 ; drives, give the screen back and
 ; hand the line over. Function 47
 ; returns only for a line it refuses.
 
-  jr c,.end      ; a script: no CMDR
+runGo:
+  push af        ; marker or zero
   ld a,'!'
   ld (de),a
   inc de
@@ -203,10 +203,24 @@ runKey:
   inc de
   ld a,1
   call runPan    ; and the right
+  pop af
+  or a
+  jr z,runEnd
+  ex de,hl
+  ld (hl),SPACE
+  inc hl
+  ld (hl),a
+  inc hl
+  ex de,hl
 
-.end:
+runEnd:
   xor a
   ld (de),a      ; the line's end
+  call act
+  ld de,DEFDMA
+  call runDrv
+  ld a,'!'
+  ld (de),a
   call leave
   call dmaDef
   ld c,47
@@ -224,6 +238,14 @@ runPan:
   ld a,(Active)
   cp b
   ret nz
+  jr runCur
+
+; The current file with its drive.
+
+runName:
+  call runDrv
+
+runCur:
   push de
   rst panLd
   jr z,.empty
@@ -235,63 +257,6 @@ runPan:
   pop de
   ld a,'?'       ; select this panel
   jr putA        ; without a file
-
-; An explicitly named .CMD runs after
-; the command line. Leave it without
-; a CMDR return, as on a selected script.
-; HL is the first word. CY: a .CMD.
-; Keeps DE.
-
-runType:
-  ld b,0
-
-.word:
-  ld a,(hl)
-  cp '!'+1       ; the end, a space, !
-  jr c,.end
-  cp '&'
-  jr z,.end
-  inc hl
-  inc b
-  jr .word
-
-.end:
-  ld a,4
-  cp b           ; name and .CMD
-  ret nc
-  push de
-  ld de,-4
-  add hl,de
-  ld de,CmdTx
-  ld b,3
-  ld a,(hl)
-  xor '.'
-  jr nz,.done
-
-.type:
-  inc hl
-  ld a,(hl)
-  call upper
-  ld c,a
-  ld a,(de)
-  xor c
-  jr nz,.done    ; NC
-  inc de
-  djnz .type
-  scf
-
-.done:
-  pop de
-  ret
-
-; Start the line with IX's drive made
-; current. DE: RUNTXT.
-
-runPre:
-  ld de,DEFDMA
-  call runDrv
-  ld a,'!'
-  jr putA
 
 ; At DE IX's drive letter and a colon.
 
@@ -313,7 +278,7 @@ putA:
 
 ; Read TC.EXT from CMDR's own drive to
 ; WsEnd, EXTCAP bytes at most, and
-; find the line for the type at Nm:
+; find the line for the type at (Nm):
 ; TYP=command, or *=command for any
 ; type. NC: HL at the command. CY: no
 ; file, no line or no room to read.
@@ -381,7 +346,7 @@ assoc:
   jr .eq
 
 .key:
-  ld de,Nm
+  ld de,(Nm)
   ld b,3
 
 .ch:
@@ -433,22 +398,53 @@ assoc:
   scf
   ret
 
-; The line's screen: the text so far
-; on rows 1 and 2 with a _ after it.
+; A is zero at rest, otherwise the
+; length including the cursor. Leave
+; the last cell for the busy mark.
 
 runScr:
-  ld hl,RunTx
-  call title     ; Run
-  ld hl,RUNTXT
-  ld de,Scr+20
-  ld a,(InpLen)
+  push af
+  call clrScr
+  call runDrv
+  ld a,'>'
+  ld (de),a
+  inc de
+  pop af
+  or a
+  jr z,.send
+  dec a
+  ld c,a         ; text length
+  ld a,(Size)
+  sub 5          ; available cells
+  cp c
+  jr c,.tail
+  ld a,c
+
+.tail:
+  ld b,a         ; visible byte count
+  ld a,c
+  sub b
+  add a,LOW(RUNTXT)
+  ld l,a
+  ld h,0
+  ld a,b
   call fldTx
-  jp entRow
+
+.send:
+  ld bc,(Size)
+  dec b
+  ld a,c
+  cp 32
+  jr c,.row
+  dec b          ; above the key bar
+
+.row:
+  jp edSend
 
 ComTx:    DB    "COM"
-CmdTx:    DB    "CMD"
 SvcTx:    DB    "SVC"
 Mn3Tx:    DB    "MN3"
+CmdTx:    DB    "CMD"
 ExtName:  DB    "TC      EXT"
 BackTx:   DB    ":CMDR "
 

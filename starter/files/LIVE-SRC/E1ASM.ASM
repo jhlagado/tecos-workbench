@@ -116,8 +116,7 @@ asLine:
   jr z,.notdef
   call .named
   call noOper
-  ld a,(VwSource)
-  and 2
+  ld a,(EdDec)
   ld (VDec),a
   ld ix,Val1
   call vParse
@@ -294,8 +293,7 @@ tryM:
   jp fmMatch
 
 asData:
-  ld a,(VwSource)   ; Decimal after F3.
-  and 2
+  ld a,(EdDec)   ; the draft's base
   ld (VDec),a
   ld a,c
   ld (AsKind),a

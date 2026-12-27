@@ -160,28 +160,25 @@ text:
 ; Rows end at the byte with bit 7 set.
 
 HelpTC:
-  DB "F1 Help    F2 Renam",'e'+80h
+  DB "F1 Help F2 Renam",'e'+80h
   DB "F3 "
 
 ; newScr's title too, eight bytes.
 
 ViewTx:   DB    "View    F4 Edi",'t'+80h
-  DB "F5 Copy    F6 Mov",'e'+80h
-  DB "F7 Volume  F8 Delet",'e'+80h
-  DB "F9 Info    F10 Exi",'t'+80h
+  DB "F5 Copy F6 Mov",'e'+80h
+  DB "F7 Vol F8 De",'l'+80h
+  DB "F9 Info F10 Qui",'t'+80h
   DB "^/Shift+F3-F6 Nam",'e'+80h
-  DB "Tab Switch pane",'l'+80h
+  DB "Tab Swa",'p'+80h
   DB LCDLEFT,"/",LCDARR
   DB " Pane",'l'+80h
   DB "Space Mar",'k'+80h
   DB "Shift+",LCDUP,"/",LCDDOWN
   DB " Selec",'t'+80h
-  DB "Enter Open/"
-
-; The command line's title too.
-
-RunTx:    DB    "Ru",'n'+80h
-  DB "^Enter Comman",'d'+80h
+  DB "Enter Ope",'n'+80h
+  DB "Type to ru",'n'+80h
+  DB "^Enter Prefil",'l'+80h
   DB "Esc Clear/Cance",'l'+80h
   DB "^",LCDUP,"/^",LCDDOWN
   DB " Pag",'e'+80h

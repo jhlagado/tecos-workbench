@@ -82,10 +82,10 @@ endAt:
 ; HL's when HL is out of view.
 
 panTo:
-  ld c,(ix+PTOP)
-  ld b,(ix+PTOP+1)
   push hl
-  or a
+  rst panLd      ; BC top, NC
+  pop hl
+  push hl
   sbc hl,bc
   call past
   pop hl
@@ -105,8 +105,10 @@ panAt:
 
 panFix:
   push hl
-  ld l,(ix+PCNT)
-  ld h,(ix+PCNT+1)
+  push bc
+  rst panLd
+  pop bc
+  ex de,hl       ; count
   call less4     ; the highest top
   or a
   sbc hl,bc
@@ -220,11 +222,7 @@ drawRow:
   ex (sp),hl     ; keep the name cells
   call entAddr   ; HL: the file's entry
   pop de         ; DE: the name cells
-  push hl
-  call nameAt
-  pop hl
-  ld bc,11
-  add hl,bc
+  call nameAt    ; HL past all 11
 
 ; The size of the records at HL, three
 ; bytes, in the last cells of row
@@ -350,10 +348,12 @@ nameAt:
   call copyNs    ; the name
   ld a,(hl)
   cp SPACE
-  ret z          ; no type
+  jr z,.type     ; padded with spaces
   ld a,'.'
   ld (de),a
   inc de
+
+.type:
   ld b,3
 
 ; B bytes from HL to DE, spaces left

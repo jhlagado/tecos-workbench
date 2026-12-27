@@ -15,6 +15,7 @@ docSave:
   call saveDoc
   jp edShow
 saveDoc:
+  call pOwn
   call ioWrite
   call pSave
 edSaved:

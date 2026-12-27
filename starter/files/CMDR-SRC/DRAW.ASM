@@ -156,6 +156,7 @@ draw:
   rst panLd
   ld h,b
   ld l,c
+  ld b,4
   call .four
   ld a,(Shown)
   cp NREAD
@@ -203,6 +204,19 @@ draw:
 
 .one:
   ld a,(Shown)
+  call .pan
+  ld a,(Size)
+  cp 32
+  jr nc,.prompt  ; above a VDP note
+  ld a,(BarOn)
+  or a
+  ret z          ; GLCD note instead
+
+.prompt:
+  ld a,(Left)    ; keep recovery name
+  or a
+  ret nz
+  jp runScr
 
 .pan:
   ld (NoteNo),a
@@ -237,15 +251,16 @@ draw:
 ; Row A of IX's files.
 
 .cur:
-  ld (Band),a
+  push af
   rst panLd
-  ld a,(Band)
+  pop af
+  push af
   ld l,a
   ld h,0
   add hl,bc
   call clrScr    ; DE: Scr
   call drawRow
-  ld a,(Band)
+  pop af
   inc a          ; under the volume
   jp rowOut
 
@@ -256,18 +271,27 @@ draw:
   dec hl
 
 .band:
-  ld (Band),a
+  ld c,a         ; first row
+  ld a,(LastB)
+  cp c
+  ld b,4
+  jr nz,.full
+  dec b          ; leave the bar alone
+
+.full:
+  push bc
   call .four
-  push hl        ; the next band's
-  ld a,(Band)
+  ex (sp),hl     ; H: rows, L: first
+  ld a,l
   or a
+  push hl
   call z,topRow
-  ld a,(Band)
-  ld hl,LastB
-  cp (hl)
-  ld c,4
+  pop bc
+  ld a,c
+  push af
+  ld c,b
+  bit 2,c
   jr nz,.send
-  dec c          ; the bar's row stays
   ld a,(NoteNo)
   cp NREAD
   jr c,.send
@@ -275,15 +299,13 @@ draw:
   ld c,4
 
 .send:
-  ld a,(Band)
+  pop af
   call scrTo
   pop hl
-  ld bc,(Band)   ; B: LastB
-  ld a,c
-  cp b
-  jr z,.rec      ; the last band sent
-  add a,4
-  jr .band
+  ld a,(LastB)
+  cp b           ; scrTo advanced B
+  ld a,b
+  jr nc,.band
 
 ; The cursor's row kept, when no note
 ; shows: the next key takes one off,
@@ -307,14 +329,15 @@ draw:
   call note
   jp remains
 
-; Scr: the four files from HL, HL past
+; Scr: B files from HL, HL past
 ; them. With no files the panel's note
 ; is where the first would be: on row 0
 ; for file 0, row 1 for file -1.
 
 .four:
+  push bc
   call clrScr
-  ld b,4
+  pop bc
   ld a,(ix+PCNT)
   or (ix+PCNT+1)
   jr z,.none

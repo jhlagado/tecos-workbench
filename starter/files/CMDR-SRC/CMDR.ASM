@@ -13,8 +13,9 @@
 ; other panel. Ctrl or Shift with F3 to
 ; F6 asks for the name first. F8
 ; deletes files. Enter
-; opens a file and Ctrl-Enter opens a
-; command line. F10 or Ctrl-Q quits.
+; opens a file. Type for a command or
+; Ctrl-Enter to prefill it. F10 or
+; Ctrl-Q quits.
 ; A directory that fails to
 ; read shows Read error and nothing of
 ; what was read. Picking that panel
@@ -167,6 +168,8 @@ start:
   and HWBLCD+HWBGLCD+HWBVDC
   ld de,TtyMsg
   jr z,.no       ; no display console
+  push hl        ; display dimensions
+  push bc        ; and devices
   ld hl,VecTab   ; the vectors
   ld de,isTerm
   ld bc,VECLEN
@@ -175,6 +178,8 @@ start:
   ld c,VEC3LEN
   ldir           ; the other three
   call wsRoom    ; HL: the room left
+  pop bc
+  pop hl
   ld de,MemMsg
   jr nc,.fits    ; tables fit
 
@@ -219,13 +224,10 @@ start:
 ; start as with no tail at all.
 
 .plain:
-  xor a
-  ld (ARG1),a
-  dec a
-  ld (ARG2),a
-  ld a,SPACE
-  ld (ARG1+1),a
-  ld (ARG2+1),a
+  ld hl,SPACE*256  ; no file, current
+  ld (ARG1),hl
+  dec l          ; FFh: no right drive
+  ld (ARG2),hl
   call vols
   ld de,VolMsg
   ld a,(Pan0+PIDX)
@@ -296,12 +298,10 @@ start:
 
 main:
   call draw
-  call getKey
-  cp KHELP
-  jr nz,.act
-  ld hl,HelpTC   ; browser key list
-  call help
-  jr main        ; redraw as before
+
+.keyWait:
+  call panKey
+  jr z,.keyWait
 
 .act:
   ld hl,0
@@ -329,6 +329,21 @@ main:
   call dispatch
   jr main
 
+; F10 and Help also work in a command.
+; Z: Help has redrawn the panels.
+
+panKey:
+  call getKey
+  cp KQUIT
+  jr z,quitKey
+  cp KHELP
+  ret nz
+  ld hl,HelpTC
+  call help
+  call draw
+  xor a
+  ret
+
 ; Run key A's handler from KeyTab, or
 ; from table HL at keyIn, with IX the
 ; active panel and A the key. The entry
@@ -336,6 +351,12 @@ main:
 ; other key: here they only redraw.
 
 dispatch:
+  cp SPACE+1
+  jr c,.panel
+  cp $7F
+  jp c,runText
+
+.panel:
   ld hl,KeyTab
 
 keyIn:

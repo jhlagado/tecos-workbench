@@ -51,8 +51,7 @@ pInSel:
   add hl,de
   ret
 
-; Count ASCII bytes before replacing
-; the clipboard, at Base.
+; Cut deletes only after publication.
 pYank:
   call pCopyAll
   jp pPlace
@@ -98,98 +97,94 @@ pRemade:
   call pStar
   jp pPage
 
-; Each row is counted and, while there is
-; a page clear for it above the staged
-; ones, kept there. The kept rows move
-; down to Base. If any had no room all
-; are expanded again, straight to Base.
-; No sweep helps the clipboard fit.
+CbFcb     EQU   FileFCB
+CbDma     EQU   Record
+CbHad:    DB    0
+CbPos:    DB    0
+CbCr:     DB    0
+%include "CLIPIO.ASM"
+
+; The FCB and record are idle between
+; Open and Save. DocName survives them.
 pCopyAll:
-  call pStage
+  ld a,(DocName+1)
+  cp 'n'         ; Untitled
+  jr z,pNewClip
+  call docFile
+  call pOwn
+pNewClip:
   call pRange
-  ld hl,(Base)
-  ld (ClipAt),hl
-  ld hl,(Low)
-pCount:
-  call pExpand
-  push hl
-  ld hl,1-PkLine
-  add hl,de      ; the length
-  ld de,(ClipAt)
-  add hl,de
-  ld (ClipAt),hl
-  ld de,(MemTop)
-  scf
-  sbc hl,de
-  jp nc,pNoRoom
-  ld a,d
-  ld de,(NewTail)
-  sub d
-  jr c,pNoKeep
-  cp 2
-  call nc,pRowCopy
-  jr nc,pKeep
-pNoKeep:
-  xor a
-  ld (Stage+1),a
-pKeep:
-  ld (NewTail),de
-  pop hl
-  call pPastHi
-  jr nz,pCount
-  ld de,(Base)
-  ld hl,(Stage)
-  ld a,h
-  or a
-  jr nz,pKept
+  call cbStart
+  jp c,pClipErr
   ld hl,(Low)
 pCopyRow:
-  push de
   call pExpand
-  pop de
   push hl
-  call pRowCopy
+  ld hl,PkLine
+pCopyChr:
+  ld a,(hl)
+  inc hl
+  cp 13
+  jr z,pCopyEnd
+  call cbPut
+  jr nc,pCopyChr
+  jr pAbort
+pCopyEnd:
+  call cbEnd
   pop hl
-  push de
-  call pPastHi
-  pop de
-  jr nz,pCopyRow
-  jr pCopied
-pKept:
-  push hl
-  ld hl,(ClipAt)
-  or a
-  sbc hl,de
-  ld b,h
-  ld c,l
-  pop hl
-  ldir
-pCopied:
-  ld (Clip),de
-  xor a
-  ld (Staging),a
-  ret
-
-; Z if the row at HL is the first past
-; the selection.
-pPastHi:
+  jr c,pAbort
   ld de,(High)
   or a
   sbc hl,de
   add hl,de
+  jr nz,pCopyRow
+  call cbFinish
+  ret nc
+  jr pClipErr
+pAbort:
+  call cbAbort
+pClipErr:
+  ld de,ClipMsg
+  jp edError
+ClipMsg:  DB    "Clipboard error$"
+
+; Protect the shared text and both
+; recovery names on SYSTEM.
+pOwn:
+  ld a,(FileFCB)
+  or a
+  jr nz,pOwnDrv
+  ld a,(Home)
+  inc a
+pOwnDrv:
+  ld hl,CbSys
+  cp (hl)
+  ret nz
+  ld de,CbName
+  ld c,3
+pOwnName:
+  ld hl,FileFCB+1
+  ld b,11
+pOwnByte:
+  ld a,(de)
+  inc de
+  xor (hl)
+  inc hl
+  and $7F
+  jr nz,pOwnSkip
+  djnz pOwnByte
+  jr pClipErr
+pOwnRest:
+  inc de
+pOwnSkip:
+  djnz pOwnRest
+  dec c
+  jr nz,pOwnName
   ret
 
-; Copy the row at PkLine with its CR.
-pRowCopy:
-  ld hl,PkLine
-  jp pCopyCh
-
+; Stage native token rows. A retry
+; after a sweep reopens at record 0.
 pPaste:
-  ld hl,(Clip)
-  ld de,(Base)
-  or a
-  sbc hl,de
-  jp z,pPlace
   call pRange
   ld hl,(Anchor)
   ld a,h
@@ -199,18 +194,43 @@ pPaste:
   ld (High),hl
 pRepRows:
   call pStage
-  ld hl,(Base)
+  call cbOpen
+  jr c,pClipErr
 pPasteR:
-  call pCopy
+  ld hl,PkLine
+pPasteCh:
   push hl
-  call pAppend
+  call cbGet
   pop hl
-  ld de,(Clip)
+  jr c,pPasteE
+  cp 10
+  jr z,pPasteLn
+  ld (hl),a
+  ld de,PkLine+255
   or a
   sbc hl,de
+  jp nc,pLong
   add hl,de
-  jr nz,pPasteR
-  jp pDrop
+  inc hl
+  jr pPasteCh
+pPasteLn:
+  ld (hl),13
+  call pAppend
+  jr pPasteR
+pPasteE:
+  or a
+  jr nz,pClipErr
+  ld (hl),13
+  ld de,PkLine
+  sbc hl,de
+  call nz,pAppend
+  ld hl,(NewTail)
+  ld de,(Stage)
+  or a
+  sbc hl,de
+  jp nz,pDrop
+  call pRevert
+  jp pPlace
 
 ; Search through the active suffix,
 ; later rows and the wrapped prefix.

@@ -100,7 +100,7 @@ NoEqu:
   DB "PST",210,"IST",210
 
 ; vParse for mnemonic C's immediate, in
-; decimal after F3 unless C jumps.
+; the draft's base unless C jumps.
 
 vImm:
   ld a,c
@@ -111,8 +111,8 @@ vImm:
   or 2
   cp 10          ; JR or DJNZ
   jr z,vParse
-  ld a,(VwSource)
-  and 2
+  ld a,(EdDec)
+  or a
   jr z,vParse    ; Hex.
   ld (VDec),a
   call vParse

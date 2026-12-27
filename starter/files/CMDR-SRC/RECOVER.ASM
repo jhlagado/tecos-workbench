@@ -297,14 +297,21 @@ mkTmp:
   ld a,NWRIT
   ret
 
-; Read the saved volume's panels again,
-; their marks and cursors by name.
+; Read the changed volume's panels
+; again, their marks and cursors by
+; name. The other panel also reads when
+; it shows the drive in Clip, used once.
 
 fresh:
   call renew     ; IX: the file's panel
   call other
-  call oneVol
-  call z,renew   ; the same volume
+  ld hl,Clip
+  ld a,(hl)
+  ld (hl),0
+  dec a          ; SYSTEM, or FFh
+  cp (ix+PDRV)
+  call nz,oneVol
+  call z,renew   ; changed too
   jp act
 
 Dollar    EQU   OwnTy

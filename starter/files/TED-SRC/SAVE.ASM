@@ -13,6 +13,9 @@ save:
   ld a,(Fcb+1)
   cp ' '
   jp z,saveAs
+  call selOwn
+  ld a,STASAVRD
+  jp c,.fail
   call savRolDo
   call savCopSe
   call savReqAb

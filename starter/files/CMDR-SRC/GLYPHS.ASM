@@ -140,8 +140,6 @@ KeyTab:   DB    SPACE
   DW volKey
   DB KINFO
   DW infoKey
-  DB KQUIT
-  DW quitKey
   DB CR
   DW runKey
 MoveTab:  DB    KUP

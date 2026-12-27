@@ -79,10 +79,6 @@ TopWas    EQU   CurWas+2
 InpLen    EQU   TopWas+2
 Inp       EQU   InpLen+1
 
-; Launch and rename use this field at
-; different times.
-
-RunAsk    EQU   Inp+1
 Pend      EQU   Inp+12
 PNm       EQU   Pend+1
 PTmp      EQU   PNm+11
@@ -113,12 +109,10 @@ CurOn     EQU   Size+2
 XLim      EQU   CurOn+1
 
 ; The panel's rows, a multiple of 4,
-; the band being drawn, the row of the
-; last band and the rows a page moves.
+; last band and rows per page.
 
 Height    EQU   XLim+1
-Band      EQU   Height+1
-LastB     EQU   Band+1
+LastB     EQU   Height+1
 Page      EQU   LastB+1
 
 ; The panel being drawn: its cursor's

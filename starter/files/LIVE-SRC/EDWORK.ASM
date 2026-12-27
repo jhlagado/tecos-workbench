@@ -266,7 +266,13 @@ VwClip    EQU   VwHoff+1
 VwMine    EQU   VwClip+1
 VwR       EQU   VwMine+1
 
-; Editing. Two bytes are spare, then
+; The listing's number base: 2 decimal,
+; 0 hex. Each draw takes it from
+; VwSource and a copy makes it hex.
+
+VwBase    EQU   VwR+1
+
+; Editing. One byte is spare, then
 ; FdKey has two.
 
 VwEd      EQU   VwR+5
@@ -287,8 +293,13 @@ VwMark    EQU   VwMkOn+1
 
 ClRec     EQU   VwMark+2
 ClOff     EQU   ClRec+2
-ClDec     EQU   ClOff+1
-ClErr     EQU   ClDec+1
+
+; The draft's number base, set when it
+; opens: 2 decimal, 0 hex. Pasted rows
+; are hex and stay so if refused.
+
+EdDec     EQU   ClOff+1
+ClErr     EQU   EdDec+1
 
 ; 1 names, 2 opcodes
 

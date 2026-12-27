@@ -279,11 +279,14 @@ dupEnd:
   ld de,DNm
   jr onName
 
-; After a save the saved volume's
-; panels read again, and the cursor
-; goes to a new file.
+; After a save or a clipboard write the
+; panels changed read again, given room
+; for their names, and the cursor goes
+; to a new file.
 
 edFresh:
+  call roomy
+  ret c
   call fresh     ; IX: the active panel
   ld a,(NewOn)
   or a

@@ -9,7 +9,8 @@ edBack:
   ld c,14
   call 5
   call edReset
-  call pClipDn
+  ld hl,(Base)
+  ld (Clip),hl
   ld a,(errCode)
   cp RanOff
   jr z,edDone
@@ -74,7 +75,7 @@ edNoRun:
   call edReset
   ld hl,Foot
   ld (Base),hl
-  call pClipDn
+  ld (Clip),hl
   ld de,NoBase
   jp edError
 

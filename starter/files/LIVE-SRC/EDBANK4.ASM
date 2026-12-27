@@ -17,6 +17,7 @@ ov4R:
 
 ov4B:
 %INCLUDE "e4rows.asm"
+%INCLUDE "e4clip.asm"
 
 ov4E:
   DS 31-((ov4E-ov4B+7)&31)

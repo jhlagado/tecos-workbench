@@ -25,7 +25,8 @@ f3Key:
 ; in (Mode), then give DMA, user
 ; and glyphs back and show a note on
 ; the bottom row. After any write the
-; saved volume's panels read again.
+; saved volume's panels read again, and
+; SYSTEM's after a clipboard write.
 
 edit:
   rst panLd
@@ -39,6 +40,7 @@ edJoin:
   ld (ExitEd),a  ; return to panels
   ld (Wrote),a   ; nothing written
   ld (Own),a     ; no NAME.$$$ made
+  ld (Clip),a    ; no CLIP.TXT
   ld (Pend),a    ; no rename to finish
   cpl
   ld (Op),a      ; not a copy
@@ -54,8 +56,9 @@ edJoin:
   or a
   jp nz,quitKey
   ld a,(Wrote)
-  or a
-  call nz,edFresh    ; the saved volume
+  ld hl,Clip
+  or (hl)
+  call nz,edFresh    ; what changed
   jp cgPut       ; slots 2, 4 and 6
 
 ; A new file from Ctrl or Shift with F4,

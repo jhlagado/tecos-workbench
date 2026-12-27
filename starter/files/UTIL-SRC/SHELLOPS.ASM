@@ -287,18 +287,7 @@ showName:
 ask:
   push de        ; keep choice text
 
-.drain:
-  ld c,TN_INFO
-  call TEC_SVC
-  ld a,l         ; width, 0 on serial
-  or a
-  ld bc,1        ; one idle poll
-  jr nz,.idle
-  ld b,2         ; 513, a ms each
-
-.idle:
-  call within
-  jr nz,.drain   ; start again
+  call drain
   pop de
   call PUTS      ; show choices
   ld de,EscTxt
@@ -343,6 +332,20 @@ ask:
 .yes:
   call CRLF      ; answer complete
   or a           ; NC confirms
+  ret
+
+drain:
+  ld c,TN_INFO
+  call TEC_SVC
+  ld a,l         ; width, 0 on serial
+  or a
+  ld bc,1        ; one idle poll
+  jr nz,.idle
+  ld b,2         ; 513, a ms each
+
+.idle:
+  call within
+  jr nz,drain    ; start again
   ret
 
 ; A key within some 40 ms. Z for none.

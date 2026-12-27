@@ -14,9 +14,6 @@ run:
   and 1          ; OMVIEW or OMEDIT
 
 .enter:
-  ld hl,Dd
-  ld b,(ix+PDRV)
-  ld (hl),b      ; TC.CLP's drive
   ld hl,WsEnd
   ld bc,(Len)
   ld de,(TxtCap)
@@ -32,15 +29,6 @@ run:
 
 .note:
   add a,NSAME    ; or NCANC
-  push af
-  ld a,(Clip)
-  or a
-  jr z,.same
-  call roomy     ; room for the names
-  call nc,fresh  ; TC.CLP was written
-
-.same:
-  pop af
   ret
 
 .edit:
@@ -67,37 +55,48 @@ run:
   jr .enter
 
 ; CY when the file in Fcb is one CMDR
-; keeps for itself: TC.CLP or a $$$,
+; keeps for itself: CLIP.TXT or a $$$,
 ; $$0, BAK or BA0 type. It opens to
 ; view and is never saved.
 
 mine:
-  ld de,ClpName
-  ld hl,Fcb+1
-  ld b,11
-  call nameEq
+  call ownClip
   scf
-  ret z          ; the clipboard
+  ret z
   ld de,OwnTy
-  ld c,4
+  ld bc,3*256+4
   ld hl,Fcb+9
-  call typeIn
+  call nameIn
   scf
   ret z
   or a           ; NC: any other file
   ret
 
-; Z when the type at HL is one of the C
-; at DE, flag bits left out.
+; Z for the clipboard or either
+; recovery name on SYSTEM. The viewer
+; checks this again before copying.
 
-typeIn:
+ownClip:
+  ld a,(CbSys)
+  dec a
+  cp (ix+PDRV)
+  ret nz
+  ld de,CbName
+  ld bc,11*256+3
+  ld hl,Fcb+1
+
+; Z when the B bytes at HL are one of
+; the C names at DE, flag bits left out.
+
+nameIn:
   push hl
-  ld b,3
-  call nameEq    ; DE: the next type
+  push bc
+  call nameEq    ; DE: the next name
+  pop bc
   pop hl
   ret z
   dec c
-  jr nz,typeIn
+  jr nz,nameIn
   inc c          ; NZ
   ret
 

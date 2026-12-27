@@ -38,7 +38,34 @@ A:BASC
 The new message should appear. Keep
 all three files on this drive.
 The compiler opens the library beside
-itself. No step installs on SYSTEM.
+itself. BUILD leaves SYSTEM unchanged.
+
+Installing BASIC
+
+After a complete BUILD, test A:BASC
+and A:BASIC. Run INSTALL here to put
+BASIC.COM, BASC.COM and BASC.RTL on
+C: together. Enter advances the list,
+then confirms. Esc cancels. Reset and
+try C:BASC. REVERT asks before swapping
+both versions. Repeat to swap back.
+
+Reserve .NEW, .OLD and .SWP on C:
+for BASIC, BASC and BASC_R (the RTL).
+Keep STBASIC.SET or .BAK with them.
+Each file must fit one directory entry
+of up to 32 KiB. Leave room on C: for
+all three copies and STBASIC.INS.
+
+After a cut, rerun INSTALL or REVERT.
+Confirm the recovery before using
+BASIC. With a SYSTEM warning, keep a
+copy of the card. If STBASIC.INS is
+empty or absent after a failed copy,
+check that the installed set is intact.
+Move only the abandoned .NEW files and
+empty STBASIC.INS aside. Keep all other
+files for recovery. Try INSTALL again.
 
 The compiler
 
