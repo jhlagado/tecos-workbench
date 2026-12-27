@@ -151,8 +151,6 @@ export function tecosAssets() {
         format: "tecos-workbench-build-v1",
         workbench: { commit: after.workbench.commit, clean: clean("workbench") },
         tecos: { commit: after.tecos.commit, clean: clean("tecos") },
-        // LIVE source for the trial files at tecos-live 40c389f.
-        live: "131369875cc111f8d08da6c55869499e6ad7a57e",
         files: outputHashes(outDir),
       };
       writeFileSync(resolve(outDir, "build.json"), JSON.stringify(record, null, 2) + "\n");

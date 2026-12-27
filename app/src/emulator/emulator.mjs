@@ -21,7 +21,6 @@ import { bindGuestProfile, GuestCacheObserver } from "@core/guest-cache.mjs";
 import { isText80, renderText80, renderVdp } from "@core/vdp.mjs";
 import { createLcdRenderer } from "@core/lcd.mjs";
 import { beginRun, cardToRun, endRun, provideRunningImage, readImage, saveRun } from "@/cards/store";
-import { STARTER_MS, starterCard, starterRecipe } from "@/tecos/card";
 import { LIBRARY } from "@/edition";
 
 const CPU_HZ = 4_000_000;
@@ -59,7 +58,6 @@ const state = {
   saved: null, // The running card's bytes as the library last stored them.
   machine: null,
   observer: null,
-  starter: null, // { key, card }: the starter card this site serves, built once for each recipe.
   card: null, // The running image.
   run: null, // { id, version, name }: the library card in the machine.
   driveCount: 3,
@@ -240,67 +238,15 @@ async function loadRom() {
   }
 }
 
-/** RECIPE with only the volumes the running card has, the ones a refresh can write to. */
-function forCard(recipe) {
-  const has = new Set(state.volumes.map((v) => v.label.toUpperCase()));
-  const lacks = new Set(recipe.volumes.map((v) => v.label).filter((label) => !has.has(label)));
-  return {
-    ...recipe,
-    volumes: recipe.volumes.filter((v) => !lacks.has(v.label)),
-    components: recipe.components.map((c) => ({ ...c, files: c.files.filter((f) => !lacks.has(f.drive)) })),
-  };
-}
-
-/**
- * The starter card this site serves, with the volumes the running card has,
- * built once for each recipe, or null with a note if it can't be had within
- * STARTER_MS. It is null with no note if the two share no volume. Its recipe is fetched at every
- * power-on, so a page open across a release builds the new one. A build past
- * the deadline is abandoned: its downloads are aborted, and whatever it
- * finishes with is never kept or used.
- */
-async function currentStarter() {
-  const abort = new AbortController();
-  let timer;
-  const deadline = new Promise((_, fail) => {
-    timer = setTimeout(() => {
-      const error = new Error(`it took longer than ${STARTER_MS / 1000} seconds`);
-      abort.abort(error);
-      fail(error);
-    }, STARTER_MS);
-  });
-  const build = (async () => {
-    const recipe = forCard(await starterRecipe(abort.signal));
-    const key = JSON.stringify(recipe);
-    if (state.starter?.key === key) return state.starter;
-    return { key, card: recipe.volumes.length ? await starterCard(recipe, abort.signal) : null };
-  })();
-  build.catch(() => {}); // A build that loses the race fails or finishes unheard.
-  try {
-    state.starter = await Promise.race([build, deadline]);
-    return { starter: state.starter.card, note: null };
-  } catch (error) {
-    return {
-      starter: null,
-      note: `The Workbench couldn't build the current starter card (${error.message}), so this card's programs weren't brought up to date. The next power-on tries again.`,
-    };
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
 async function powerOnNow(options) {
   const staged = state.card.slice();
-  // Power on brings the card's programs and services up to the starter
-  // card's and sets its display line. Its sources, its own files and its
-  // choice of shell stay as they are.
-  const { starter, note: unfetched } = await currentStarter();
+  // A saved card owns its programs. Only prepare its display line.
   const loaded = await loadRom();
   // Fence old frame continuations before preparation or publication.
   state.machine = null;
   state.machineGeneration++;
   // Tecos names the VDP board "tms".
-  const prepared = prepareCard(staged, options.display === "vdp" ? "tms" : options.display, options.width, starter);
+  const prepared = prepareCard(staged, options.display === "vdp" ? "tms" : options.display, options.width);
   if (prepared.changed) {
     // Preparation is usable in memory even when browser storage fails.
     await persistence.exclusive(() => {
@@ -335,7 +281,7 @@ async function powerOnNow(options) {
   state.drives = null;
   state.serialSeen = 0;
   appendSerial("\n[power on]\n");
-  for (const words of [prepared.problem, prepared.note, unfetched]) if (words) appendSerial(`[${words}]\n`);
+  for (const words of [prepared.problem, prepared.note]) if (words) appendSerial(`[${words}]\n`);
   // Why the card didn't start where it was asked shows on the page, not only on the serial terminal.
   if (state.problem && state.problem === state.prepareProblem) state.problem = null;
   state.prepareProblem = prepared.problem;

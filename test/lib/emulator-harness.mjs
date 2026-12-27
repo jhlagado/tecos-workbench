@@ -27,9 +27,6 @@ const STUBS = {
     export const provideRunningImage = (...a) => h().store.provideRunningImage(...a);
     export const readImage = (...a) => h().store.readImage(...a);
     export const saveRun = (...a) => h().store.saveRun(...a);`,
-  "@/tecos/card": `export const STARTER_MS = 15000;
-    export const starterCard = (...a) => globalThis.__harness.starterCard(...a);
-    export const starterRecipe = (...a) => globalThis.__harness.starterRecipe(...a);`,
   "@tecos/host/machine.mjs": `export class Machine { constructor(options) { return globalThis.__harness.createMachine(options); } }
     export const symbolsFromD8 = (d8) => new Map(d8.symbols.map((s) => [s.name, s.address]));`,
   "@tecos/host/card.mjs": `export const prepareCard = (...a) => globalThis.__harness.prepareCard(...a);`,
@@ -144,9 +141,8 @@ export function stubLibrary(cards, { save = async () => {}, read = async (id) =>
 
 /**
  * A fresh copy of the emulator module. OVERRIDES replace the stand-ins:
- * store, createMachine, prepareCard, starterRecipe, starterCard, observer,
- * localStorage, setTimeout and clearTimeout. By default there is no starter card: power-on prepares the
- * card's display alone. Gives the module's exports, its internals, and the timers it
+ * store, createMachine, prepareCard, observer,
+ * localStorage, setTimeout and clearTimeout. Gives the module's exports, its internals, and the timers it
  * set: intervals, by function, and animation frames, which don't run on their own.
  */
 export async function emulatorHarness(overrides = {}) {
@@ -158,8 +154,6 @@ export async function emulatorHarness(overrides = {}) {
     store: stubLibrary({}),
     createMachine: stubMachine,
     prepareCard: () => ({ changed: false, problem: null, note: null }),
-    starterRecipe: async () => ({ volumes: [], components: [] }),
-    starterCard: async () => null,
     setTimeout: (fn, ms) => setTimeout(fn, ms),
     clearTimeout: (id) => clearTimeout(id),
     observer: (machine, _binding, _profile, image) => ({ machine, image, beforeStep() {}, afterStep() {}, reset() {}, invalidate() {}, status: () => ({ supported: false }) }),

@@ -23,6 +23,7 @@ test("a build records both commits, whether each tree was clean, and every file'
   build();
   const record = JSON.parse(readFileSync(RECORD, "utf8"));
   assert.equal(record.format, "tecos-workbench-build-v1");
+  assert.equal(Object.hasOwn(record, "live"), false, "LIVE ships in the Tecos tree");
   assert.deepEqual(record.workbench, state(ROOT));
   assert.deepEqual(record.tecos, state(resolve(ROOT, "tec-os")));
   assert.deepEqual(record.files, outputHashes(DIST), "every file beside it, and no other");

@@ -122,23 +122,16 @@ The firmware tests include a complete quest, a 54-room tour and the exact TED
 copy/edit/save/build/run/reopen exercise; these are emulator results.
 Physical-board and author gameplay review remain separate.
 
-## Keeping a card current
+## Personal cards
 
-Each power-on brings a saved card's programs and services up to the
-starter card the site serves. Every `.COM`, `.SVC`, `.HLP` and `.RTL` file
-the starter card ships is written onto each volume that ships it, where the
-card lacks it or holds other bytes. A writable program of your own with
-one of those names, on a volume that ships it, is replaced too: your own
-build of `TED.COM` on SYSTEM, say. Mark it read-only to keep it. Sources, text
-files, `STARTUP.CMD`, edited HELLO projects, files marked read-only and
-files with other names stay as they are. If the starter card can't be
-fetched within 15 seconds, the card boots with its own programs, the serial
-terminal says why and the next power-on tries again. On a first visit the
-same deadline applies to the visit's own starter card, and a card put in
-meanwhile goes in at once.
+Powering on a saved or imported card keeps your installed programs and
+services, including your own build of TED.COM. Files you removed stay
+removed. Workbench adjusts the display line in STARTUP.CMD and preserves
+your shell choice.
 
-A card keeps its shell choice when the display changes, and a card that
-started at the bare prompt still does so.
+Create a new starter card to try the current release alongside your own
+card. On a first visit Workbench creates one automatically. The download
+has a 15 second limit. You can choose another card while it downloads.
 
 ## Running a card
 

@@ -11,7 +11,6 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createContainer, parseContainer, volumePayload } from "../tec-os/tools/lib/container.mjs";
 import { CpmVolume } from "../tec-os/tools/lib/cpmfs.mjs";
-import { buildRecipe } from "../tec-os/tools/lib/recipe.mjs";
 import { prepareCard } from "../tec-os/host/card.mjs";
 import { emulatorHarness, gate, stubLibrary, tick } from "./lib/emulator-harness.mjs";
 
@@ -21,9 +20,6 @@ const fs = (image) => {
   return new CpmVolume(volumePayload(image, v), v.g);
 };
 const withFile = (name, bytes = Uint8Array.of(65)) => (image) => (fs(image).write(name, bytes), image);
-
-/** A starter recipe of REVISION with the one volume those cards have. */
-const release = (revision) => ({ revision, volumes: [{ geometry: "G2M", label: "SYSTEM", mount: "A" }], components: [] });
 
 /** A harness with card "a" (and "b") in the library, "a" running. */
 async function running(options = {}) {
@@ -122,129 +118,44 @@ test("a card whose power-on fails goes back to the library", async () => {
   assert.match(h.emulator.snapshot().problem, /preparation failed/);
 });
 
-// ---- The starter card's programs
-
-test("power-on hands preparation the starter card, built once for each recipe the site serves", async () => {
-  const starters = [];
-  const handed = [];
-  let recipe = release("47");
-  const h = await running({
-    starterRecipe: async () => recipe,
-    starterCard: async (r) => (starters.push(r.revision), { revision: r.revision }),
-    prepareCard: (_bytes, _display, _width, starter) => (handed.push(starter?.revision), { changed: false, problem: null, note: null }),
-  });
+test("a customised TED and a removed tool survive power-on and a second boot", async () => {
+  const image = new Uint8Array(readFileSync(new URL("../tec-os/dist/starter.img", import.meta.url)));
+  const system = (bytes) => {
+    const v = parseContainer(bytes).volumes.find(v => v.label === "SYSTEM");
+    return new CpmVolume(volumePayload(bytes, v), v.g);
+  };
+  const tools = system(image);
+  const custom = tools.read("TED.COM").slice();
+  custom[0] ^= 1;
+  tools.write("TED.COM", custom);
+  tools.erase("LIVEX.COM");
+  const h = await running({ cards: { a: image }, prepareCard });
+  const check = () => {
+    const disk = system(h.state.machine.options.sdImage);
+    assert.deepEqual(disk.read("TED.COM"), custom);
+    assert.equal(disk.find("LIVEX.COM"), undefined);
+  };
+  check();
   await h.emulator.powerCycle();
-  await h.emulator.insert("b");
-  assert.deepEqual(starters, ["47"], "built once");
-  assert.deepEqual(handed, ["47", "47", "47"], "and handed to every power-on");
-  recipe = release("48");
-  await h.emulator.powerCycle();
-  assert.deepEqual(starters, ["47", "48"], "a new release's recipe builds its card");
-  assert.deepEqual(handed.at(-1), "48");
+  check();
 });
 
-test("a starter card that can't be built leaves the card's programs to it, says why on the serial terminal and tries again at the next power-on", async () => {
-  let fail = true;
-  const handed = [];
+test("a display change reaches the machine and the next save", async () => {
   const h = await running({
-    starterRecipe: async () => {
-      if (fail) throw new Error("starter/recipe.json: 503");
-      return release("47");
-    },
-    starterCard: async (r) => ({ revision: r.revision }),
-    prepareCard: (_bytes, _display, _width, starter) => (handed.push(starter), { changed: false, problem: null, note: null }),
-  });
-  assert.deepEqual(handed, [null], "the display alone");
-  assert.equal(h.emulator.snapshot().power, "on", "the card still starts");
-  assert.match(h.state.serialText, /\[The Workbench couldn't build the current starter card \(starter\/recipe\.json: 503\), so this card's programs weren't brought up to date\. The next power-on tries again\.\]/);
-  fail = false;
-  await h.emulator.powerCycle();
-  assert.deepEqual(handed.at(-1), { revision: "47" });
-});
-
-test("a starter card past its deadline is abandoned: the card boots with its own programs, a card switch works, and the late build is never used", async () => {
-  const deadlines = [];
-  const builds = [];
-  const handed = [];
-  const store = stubLibrary({ a: card(), b: card() });
-  const h = await emulatorHarness({
-    store,
-    setTimeout: (fn, ms) => (deadlines.push({ fn, ms }), deadlines.length),
-    clearTimeout: () => {},
-    starterRecipe: async () => release("47"),
-    // Each build stalls until the test finishes it.
-    starterCard: (_recipe, signal) => new Promise((resolve) => builds.push({ resolve, signal })),
-    prepareCard: (_bytes, _display, _width, starter) => (handed.push(starter), { changed: false, problem: null, note: null }),
-  });
-  const state = h.internals.state;
-  const first = h.emulator.insert("a");
-  await tick();
-  assert.equal(deadlines.length, 1);
-  assert.equal(deadlines[0].ms, 15_000, "fifteen seconds for the whole starter card");
-  deadlines[0].fn();
-  await first;
-  assert.equal(h.emulator.snapshot().power, "on", "the machine starts");
-  assert.deepEqual(handed, [null], "with the card's own programs");
-  assert.ok(builds[0].signal.aborted, "the stalled downloads are aborted");
-  assert.match(state.serialText, /\[The Workbench couldn't build the current starter card \(it took longer than 15 seconds\)/);
-  builds[0].resolve({ revision: "late" });
-  await tick();
-  assert.equal(state.starter, null, "the late build isn't kept");
-  const second = h.emulator.insert("b");
-  await tick();
-  deadlines[1].fn();
-  await second;
-  assert.equal(state.run.id, "b", "the card switch works");
-  assert.deepEqual(handed, [null, null], "and the late build is never handed to preparation");
-});
-
-test("power-on asks only for the files of volumes the saved card has, so a source volume's that fails can't stop its refresh", async () => {
-  const dist = new URL("../tec-os/dist/", import.meta.url);
-  const recipe = JSON.parse(readFileSync(new URL("starter.recipe.json", dist), "utf8"));
-  const old = card(); // A saved G2M card with only A:SYSTEM.
-  const fresh = readFileSync(new URL("files/TED.COM", dist));
-  fs(old).write("TED.COM", Uint8Array.of(0xc9));
-  const other = createContainer([{ geometry: "G2M", label: "NOTES", mount: "A" }]);
-  const asked = [];
-  const h = await running({
-    cards: { a: old, b: other },
-    prepareCard,
-    starterRecipe: async () => recipe,
-    starterCard: (r) => buildRecipe(r, async (url) => {
-      asked.push(url);
-      if (/^files\/(CMDR|TED|TAS)\//.test(url)) throw new Error(`${url}: 404`);
-      return new Uint8Array(readFileSync(new URL(url, dist)));
-    }),
-  });
-  const system = recipe.components.flatMap((c) => c.files).filter((f) => f.drive === "SYSTEM").map((f) => f.url);
-  assert.deepEqual(asked.toSorted(), system.sort(), "SYSTEM's files, each once, and no other");
-  assert.ok(fresh.equals(fs(h.state.card).read("TED.COM").subarray(0, fresh.length)), "TED.COM is the starter card's");
-  assert.doesNotMatch(h.state.serialText, /couldn't build/);
-  asked.length = 0;
-  await h.emulator.insert("b");
-  assert.deepEqual(asked, [], "a card with none of its volumes asks for nothing");
-  assert.doesNotMatch(h.state.serialText, /couldn't build/);
-});
-
-test("a preparation that changes the card publishes the prepared bytes to the machine and to the next save", async () => {
-  const starter = { revision: "47" };
-  const h = await running({
-    starterRecipe: async () => release("47"),
-    starterCard: async () => starter,
     prepareCard: (bytes, _display, _width, given) => {
-      assert.equal(given, starter);
-      fs(bytes).write("CMDR.COM", Uint8Array.of(0xc9, 2));
+      assert.equal(given, undefined);
+      fs(bytes).write("STARTUP.CMD", Uint8Array.of(67, 79));
       return { changed: true, problem: null, note: null };
     },
   });
   const image = h.state.card;
   assert.equal(h.state.machine.options.sdImage, image, "the machine runs the card's own image");
-  assert.deepEqual(fs(image).read("CMDR.COM").subarray(0, 2), Uint8Array.of(0xc9, 2), "holding the refreshed bytes");
+  assert.deepEqual(fs(image).read("STARTUP.CMD").subarray(0, 2), Uint8Array.of(67, 79), "holding the prepared bytes");
   assert.equal(h.persistence.status().saved, false, "a change to save");
   await h.autosave();
   const saved = h.store.saves.at(-1);
   assert.equal(saved.id, "a");
-  assert.deepEqual(fs(saved.image).read("CMDR.COM").subarray(0, 2), Uint8Array.of(0xc9, 2), "the save has the refreshed bytes");
+  assert.deepEqual(fs(saved.image).read("STARTUP.CMD").subarray(0, 2), Uint8Array.of(67, 79), "the save has the prepared bytes");
   assert.equal(h.persistence.status().saved, true);
 });
 
@@ -470,16 +381,16 @@ test("a three-drive card only reads A, B and C from the live drive table", async
 test("the drives aren't read while Tecos moves a volume, so the drop to none between its writes isn't shown", async () => {
   const h = await running();
   let waiting = true;
-  const selected = [1, 2, 3, 0];
+  const selected = [1, 2, 3];
   const m = { symbols: new Map([["DRVIDX", 100], ["STPOS", 10]]), sysCtrl: 0, waitingForInput: () => waiting, read: (at) => (at === 10 ? 0x80 : selected[at - 100]) };
-  assert.deepEqual(Array.from(h.internals.liveDrives(m)), [1, 2, 3, 0]);
+  assert.deepEqual(Array.from(h.internals.liveDrives(m)), [1, 2, 3]);
   waiting = false;
   selected[0] = 0;
   assert.equal(h.internals.liveDrives(m), null);
   selected[0] = 4;
   assert.equal(h.internals.liveDrives(m), null);
   waiting = true;
-  assert.deepEqual(Array.from(h.internals.liveDrives(m)), [4, 2, 3, 0]);
+  assert.deepEqual(Array.from(h.internals.liveDrives(m)), [4, 2, 3]);
 });
 
 test("whether the card takes changes follows the prompt, the drives and lifecycle turns, even while paused", async () => {

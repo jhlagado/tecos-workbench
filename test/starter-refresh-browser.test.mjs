@@ -1,10 +1,4 @@
-// A saved card powered on in Chromium gets the starter card's current
-// programs and services: CMDR.COM is installed or updated and a missing
-// LIVEX.COM comes back. TC.COM and TECO.COM, its earlier names, are retired. The user's own files, an edited
-// source and LIVE's HELLO project stay as they were. The page builds
-// the starter card from its own starter/ and saves the refreshed card. When
-// the starter card can't be had, the card boots with its own programs and the
-// serial terminal says why. Run npm run tecos first.
+// A saved card keeps the programs its owner chose, including deliberate removals.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -38,7 +32,7 @@ async function savedCard() {
   asm.write("HELLO.COM", Uint8Array.of(0xc9));
   system.write("MINE.COM", Uint8Array.of(0xc9));
   volume(image, "WORK").write("NOTES.TXT", text("mine\n"));
-  return { starter, image, cmdr, older, sample };
+  return { image, older, sample };
 }
 
 async function browse(t) {
@@ -53,44 +47,31 @@ async function browse(t) {
 
 const saved = (page) => page.waitForFunction(() => document.querySelector("[data-testid=saving]")?.textContent === "Saved", null, { timeout: 60_000 });
 
-test("power-on brings a saved card's programs up to the starter card's and keeps the user's files and edited sources", { timeout: 180_000 }, async (t) => {
+test("power-on preserves personal programs, deleted tools and edited sources", { timeout: 180_000 }, async (t) => {
   const { browser, url } = await browse(t);
-  const { starter, image, cmdr, sample } = await savedCard();
-  const { context, page, errors, id } = await open(browser, url, image, "vdp", "40");
+  const { image, older, sample } = await savedCard();
+  const requests = [];
+  const setup = (context) => {
+    context.on("request", (r) => {
+      if (new URL(r.url()).pathname.startsWith("/starter/")) requests.push(r.url());
+    });
+  };
+  const { context, page, errors, id } = await open(browser, url, image, "vdp", "40", { setup });
   await prompt(page);
   await saved(page);
   const stored = await storedImage(page, id);
   const asm = volume(stored, "ASM");
   const system = volume(stored, "SYSTEM");
-  assert.deepEqual(system.read("CMDR.COM"), cmdr);
-  assert.equal(system.find("TECO.COM"), undefined);
-  assert.deepEqual(system.read("LIVEX.COM"), volume(starter, "SYSTEM").read("LIVEX.COM"));
-  for (const label of ["ASM", "BASIC"]) assert.equal(volume(stored, label).find("CMDR.COM"), undefined);
-  assert.equal(system.find("TC.COM"), undefined, "SYSTEM's TC.COM was retired");
+  assert.deepEqual(requests, []);
+  assert.equal(system.find("CMDR.COM"), undefined);
+  assert.equal(system.find("LIVEX.COM"), undefined);
+  assert.deepEqual(system.read("TC.COM"), older);
+  assert.deepEqual(system.read("TECO.COM"), older);
   assert.deepEqual(asm.read("SAMPLE.ASM"), sample, "the edited source stays");
   assert.deepEqual(asm.read("HELLO.COM").slice(0, 1), Uint8Array.of(0xc9), "LIVE's HELLO project stays");
   assert.ok(system.find("MINE.COM"), "the user's program stays");
   assert.ok(volume(stored, "WORK").find("NOTES.TXT"), "the user's file stays");
   assert.doesNotMatch(await serial(page), /starter card|update /, "nothing to report");
-  assert.deepEqual(errors, []);
-  await context.close();
-});
-
-test("a card whose starter card can't be fetched boots with its own programs, and the serial terminal says why", { timeout: 180_000 }, async (t) => {
-  const { browser, url } = await browse(t);
-  const { image, older } = await savedCard();
-  const setup = (context) => context.route(/\/starter\/recipe\.json$/, (r) => r.fulfill({ status: 503 }));
-  const { context, page, errors, id } = await open(browser, url, image, "vdp", "40", { setup });
-  await prompt(page);
-  await page.waitForFunction(() => /couldn't build the current starter card/.test(document.querySelector("[data-testid=serial]")?.textContent ?? ""));
-  assert.match(await serial(page), /starter\/recipe\.json: 503/, "the reason");
-  await saved(page);
-  const stored = await storedImage(page, id);
-  const system = volume(stored, "SYSTEM");
-  assert.deepEqual(system.read("TC.COM"), older, "SYSTEM's TC.COM stays");
-  assert.equal(system.find("CMDR.COM"), undefined, "there was no update on SYSTEM");
-  assert.deepEqual(system.read("TECO.COM"), older);
-  assert.equal(system.find("LIVEX.COM"), undefined);
   assert.deepEqual(errors, []);
   await context.close();
 });
