@@ -729,26 +729,4 @@ badEnd:
   ld e,'?'
   call PUTCHAR
   jp STCRLF
-
-; Load CMDFCB through public BDOS
-; FCB/DMA calls. Open with function 15:
-; Classify FFh open as carry/Z without
-; inspecting H. Other results start at
-; 0100h.
-; Read 128-byte records through READSRC,
-; saving the destination pointer. Stop
-; at the page-aligned BDOS ceiling from
-; 0007h. LOADLIM probes in scratch.
-; Nonzero read status enters LOADEND.
-; Success publishes LOADTOP through
-; LOADOK. Changes BC/DE/HL. A/flags
-; follow the result path.
-
-LOADCOM:
-  call openCmd
-  ret c
-  ld hl,TPA      ; TPA first record
-
-LOADLOOP:
-
 
