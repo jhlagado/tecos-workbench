@@ -144,7 +144,7 @@ test("Commander handles Ctrl and Shift with F3 to F6, F8, help, commands and exi
   assert.deepEqual(errors, []);
 });
 
-test("desktop F4 edits immediately, Ctrl+F4 offers the selected name and Shift+F4 starts blank", { timeout: 90_000 }, async (t) => {
+test("desktop F4 name prompts and single-Enter F7 switches from WORK to BASIC and back", { timeout: 90_000 }, async (t) => {
   const image = await card();
   const work = findVolume(parseContainer(image), "WORK");
   new CpmVolume(volumePayload(image, work), work.g).write("NOTE.TXT", Buffer.from("FIRST LINE\r\n\x1a"));
@@ -178,5 +178,20 @@ test("desktop F4 edits immediately, Ctrl+F4 offers the selected name and Shift+F
   await shown("name NOTE.TXT_");
   await page.keyboard.press("Escape");
   await shown("Cancelled");
+  await lcd.click();
+  await page.keyboard.press("F7");
+  await shown("C:SYSTEM");
+  for (let i = 0; i < 4; ++i) await page.keyboard.press("ArrowDown");
+  await shown("BASIC");
+  await page.keyboard.press("Enter");
+  await shown("A:BASIC");
+  await shown("B:STORE");
+  await page.keyboard.press("F7");
+  await page.keyboard.press("Control+ArrowLeft");
+  await page.keyboard.press("Enter");
+  await shown("A:WORK");
+  await shown("NOTE.TXT");
+  await page.keyboard.press("F3");
+  await shown("FIRST LINE");
   assert.deepEqual(errors, []);
 });
