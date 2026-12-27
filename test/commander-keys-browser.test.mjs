@@ -40,7 +40,7 @@ test("Commander handles Ctrl and Shift with F3 to F6, F8, help, commands and exi
         if (key === "F4") await waitForLcd("Edit/New");
         await waitForLcd(field + (modifier === "Control" ? "STARTUP.CMD_" : "_"));
         await cancel();
-        await waitForLcd("Cancelled");
+        await lcd.filter({ hasText: "STARTUP.CMD", hasNotText: /Cancelled|Enter OK/ }).waitFor();
       }
     }
   }
@@ -116,7 +116,7 @@ test("Commander handles Ctrl and Shift with F3 to F6, F8, help, commands and exi
     await button.tap();
     await waitForLcd((key === "F3" || key === "F4" ? "name " : "to   ") + "STARTUP.CMD_");
     await tap("Escape");
-    await waitForLcd("Cancelled");
+    await lcd.filter({ hasText: "STARTUP.CMD", hasNotText: /Cancelled|Enter OK/ }).waitFor();
   }
   await lcd.click();
   await names((modifier, key) => page.keyboard.press(modifier + "+" + key), () => page.keyboard.press("Escape"));
@@ -131,7 +131,7 @@ test("Commander handles Ctrl and Shift with F3 to F6, F8, help, commands and exi
   await keys.getByRole("button", { name: "F5 Copy", exact: true }).tap();
   await waitForLcd("to   STARTUP.CMD_");
   await tap("Escape");
-  await waitForLcd("Cancelled");
+  await lcd.filter({ hasText: "STARTUP.CMD", hasNotText: /Cancelled|Enter OK/ }).waitFor();
   await tap("Shift");
   await command.tap();
   await waitForLcd("A:>");
@@ -144,10 +144,12 @@ test("Commander handles Ctrl and Shift with F3 to F6, F8, help, commands and exi
   assert.deepEqual(errors, []);
 });
 
-test("desktop F4 name prompts and single-Enter F7 switches from WORK to BASIC and back", { timeout: 90_000 }, async (t) => {
+test("desktop name fields, Ctrl+R, single-file replacement and F7 from WORK to BASIC and back", { timeout: 90_000 }, async (t) => {
   const image = await card();
   const work = findVolume(parseContainer(image), "WORK");
   new CpmVolume(volumePayload(image, work), work.g).write("NOTE.TXT", Buffer.from("FIRST LINE\r\n\x1a"));
+  const store = findVolume(parseContainer(image), "STORE");
+  new CpmVolume(volumePayload(image, store), store.g).write("NOTE.TXT", Buffer.from("OTHER\r\n\x1a"));
   const server = await serve();
   const { chromium } = fromTecos("playwright");
   const browser = await chromium.launch();
@@ -161,8 +163,19 @@ test("desktop F4 name prompts and single-Enter F7 switches from WORK to BASIC an
   await shown("NOTE.TXT");
   await page.keyboard.press("F4");
   await shown("FIRST LINE");
+  await page.keyboard.press("Control+r");
+  await shown("Find");
+  await page.keyboard.type("absent\n");
+  await shown("No match");
   await page.keyboard.press("Escape");
   await shown("NOTE.TXT");
+  await page.keyboard.press("F5");
+  await shown("Replace NOTE.TXT");
+  await shown("Enter yes  Esc no");
+  assert.doesNotMatch(await lcd.textContent(), /N skip|A all/);
+  await page.keyboard.type("na");
+  await page.keyboard.press("Escape");
+  await shown("Cancelled");
   await page.keyboard.press("Control+F4");
   await shown("name NOTE.TXT_");
   await page.keyboard.press("Enter");
@@ -172,12 +185,12 @@ test("desktop F4 name prompts and single-Enter F7 switches from WORK to BASIC an
   await page.keyboard.press("Shift+F4");
   await shown("name _");
   await page.keyboard.press("Escape");
-  await shown("Cancelled");
+  await lcd.filter({ hasText: "NOTE.TXT", hasNotText: /Cancelled|Enter OK/ }).waitFor();
   await page.getByText("Commander keys", { exact: true }).click();
   await page.getByRole("button", { name: "Ctrl+F4 Edit by name", exact: true }).click();
   await shown("name NOTE.TXT_");
   await page.keyboard.press("Escape");
-  await shown("Cancelled");
+  await lcd.filter({ hasText: "NOTE.TXT", hasNotText: /Cancelled|Enter OK/ }).waitFor();
   await lcd.click();
   await page.keyboard.press("F7");
   await shown("C:SYSTEM");
