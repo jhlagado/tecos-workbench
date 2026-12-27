@@ -83,14 +83,15 @@ newKey:
 
 newScr:
   call clrScr
+  ld bc,8
   ld hl,NewTx    ; Edit/New
   ld a,(Mode)
   or a
   jr nz,.title
-  ld hl,ViewTx   ; View
+  ld hl,ViewMsg  ; first four bytes
+  ld c,4
 
 .title:
-  ld bc,8
   ldir
   ld hl,NewTx+8  ; name
   jp fldScr

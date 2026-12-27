@@ -50,9 +50,9 @@ bar:
   ld (de),a
   jr .gap
 
-; Each Help key starts with F, digits
-; and a space. Its name ends at the
-; next space or the end of that row.
+; The first ten F rows give the full
+; names. Skip the scrolling hints and
+; copy the word after the key.
 
 .wide:
   ld a,(hl)
@@ -65,21 +65,14 @@ bar:
   inc hl
   cp SPACE
   jr nz,.digit
-
-.name:
-  ld a,(hl)
-  and $7F
-  ld (de),a
-  inc de
-  cp (hl)
-  inc hl
-  jr nz,.gap
-  ld a,(hl)
-  cp SPACE
-  jr nz,.name
+  call text
+  cp SPACE       ; F1 has its own gap
+  jr z,.next
 
 .gap:
   inc de
+
+.next:
   djnz .key
 
 .send:

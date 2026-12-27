@@ -13,9 +13,9 @@ sources start in
 CMDR.ASM.
 
 In HELP.ASM on line
-163 change F1 Help
+143 change F1 Help
 to F1 HELP. Keep the
-spaces after it.
+rest of the line.
 
 BUILD
 

@@ -7,16 +7,19 @@
 ; Up and Down scroll a row when there
 ; are more. Esc and F1 go back.
 
-LCDUP     EQU   0
-LCDDOWN   EQU   1
-LCDLEFT   EQU   $7F
+HCTRL     EQU   0
+HSHIFT    EQU   1
+HSCROLL   EQU   2
+HBACK     EQU   3
+HPAGE     EQU   4
+HENDS     EQU   5
+HCOPY     EQU   6
+HMOVE     EQU   7
 ENDROW    EQU   $80
 
 help:
   push hl
   call listBox
-  ld hl,HelpArw
-  call .glyphs
   pop hl
   ld c,0         ; rows above the view
 
@@ -24,8 +27,7 @@ help:
   push hl
   push bc
   ld a,c
-  call skipTx
-  ld b,0
+  call skipTx    ; B starts at zero
 
 .row:
   push bc
@@ -70,49 +72,27 @@ help:
   jr .draw
 
 .done:
-  call act       ; restore panel IX
-  ld hl,CgBuf    ; restore slots 0, 1
+  jp act         ; restore panel IX
 
-.glyphs:
-  ld d,$40       ; first CGRAM byte
-  ld bc,16*256+LCDDAT
-  jp cgSlots
-
-; The row at HL to DE, HL past it. A
-; terminal has no arrows and gets words.
+; A byte below space names a shared
+; phrase. Bit 7 ends the row on either
+; a phrase or the last literal byte.
+; DE advances through Scr. Keep HL on
+; the row while textA reads a phrase.
 
 helpTx:
-  rst isTerm
-  jr z,text
-
-.ch:
   ld a,(hl)
-  and 7Fh
-  cp LCDARR
-  jr nc,.arrow
-  cp LCDDOWN+1
-  jr c,.arrow
-  ld (de),a
-  inc de
-
-.next:
-  bit 7,(hl)
-  inc hl
-  jr z,.ch
-  ret
-
-.arrow:
+  and $7F
+  cp SPACE
+  jr nc,text     ; literal tail
   push hl
-  and 3          ; 7Eh right, 7Fh left
-  ld hl,ArrowTx
+  ld hl,HWords
   call textA
   pop hl
-  jr .next
-
-ArrowTx:  DB    "U",'p'+80h
-  DB "D",'n'+80h
-  DB "Righ",'t'+80h
-  DB "Lef",'t'+80h
+  bit 7,(hl)
+  inc hl
+  jr z,helpTx
+  ret
 
 ; HL past A texts that end at a byte
 ; with bit 7 set. B ends 0.
@@ -160,69 +140,79 @@ text:
 ; Rows end at the byte with bit 7 set.
 
 HelpTC:
-  DB "F1 Help F2 Renam",'e'+80h
-  DB "F3 "
-
-; newScr's title too, eight bytes.
-
-ViewTx:   DB    "View    F4 Edi",'t'+80h
-  DB "F5 Copy F6 Mov",'e'+80h
-  DB "F7 Vol F8 De",'l'+80h
-  DB "F9 Info F10 Qui",'t'+80h
-  DB "Ctrl+F3 Vie",'w'+80h
-  DB "Ctrl+F4 Edi",'t'+80h
-  DB "Ctrl+F5 Copy a",'s'+80h
-  DB "Ctrl+F6 Move a",'s'+80h
-  DB "Ctrl fills nam",'e'+80h
-  DB "Shift starts blan",'k'+80h
+  DB "F1 Help",SPACE+80h
+  DB HSCROLL+80h
+  DB HBACK+80h
+  DB "F2 Renam",'e'+80h
+  DB "F3 Vie",'w'+80h
+  DB "F4 Edi",'t'+80h
+  DB "F5 Cop",'y'+80h
+  DB "F6 Mov",'e'+80h
+  DB "F7 Volume",'s'+80h
+  DB "F8 Delet",'e'+80h
+  DB "F9 Inf",'o'+80h
+  DB "F10 Qui",'t'+80h
+  DB "Ctrl: selected nam",'e'+80h
+  DB HCTRL,"F3 View by nam",'e'+80h
+  DB HCTRL,"F4 Edit by nam",'e'+80h
+  DB HCTRL,HCOPY+80h
+  DB HCTRL,HMOVE+80h
+  DB "Shift: blank nam",'e'+80h
+  DB HSHIFT,"F3 View fil",'e'+80h
+  DB HSHIFT,"F4 Edit or ne",'w'+80h
+  DB HSHIFT,HCOPY+80h
+  DB HSHIFT,HMOVE+80h
   DB "Tab Swa",'p'+80h
-  DB LCDLEFT,"/",LCDARR
-  DB " Pane",'l'+80h
+  DB "Left/Right Pane",'l'+80h
   DB "Space Mar",'k'+80h
-  DB "Shift+",LCDUP,"/",LCDDOWN
-  DB " Selec",'t'+80h
+  DB HSHIFT,"Up/Dn Mar",'k'+80h
   DB "Enter Ope",'n'+80h
   DB "Type to ru",'n'+80h
-  DB "^Enter Prefil",'l'+80h
-  DB "Esc Clear/Cance",'l'+80h
-  DB "^",LCDUP,"/^",LCDDOWN
-  DB " Pag",'e'+80h
-  DB "^",LCDLEFT,"/^",LCDARR
-  DB " End",'s'+80h
+  DB HCTRL,"Enter Prefil",'l'+80h
+  DB "Esc Clear mark",'s'+80h
+  DB HCTRL,HPAGE+80h
+  DB HCTRL,HENDS+80h
   DB ENDROW
 
-; The editor has these, then the
-; viewer's.
+; The editor shares the viewer keys.
 
 HelpEd:
-EdAsk:
-  DB "Enter Save N Discar",'d'+80h
-  DB "Enter Split BS De",'l'+80h
-  DB "^X Cut ^V Past",'e'+80h
+  DB HSCROLL+80h
+  DB HBACK+80h
+  DB HCTRL,"S Sav",'e'+80h
+  DB HCTRL,"X Cu",'t'+80h
+  DB HCTRL,"V Past",'e'+80h
+  DB HCTRL,"R Replac",'e'+80h
+  DB "Enter Spli",'t'+80h
+  DB "Bksp Delet",'e'+80h
   DB "Type over mark",'s'+80h
-  DB "^S Sav",'e'+80h
-  DB "^R Replac",'e'+80h
 
 HelpView:
-  DB "Esc Bac",'k'+80h
-  DB LCDUP,"/",LCDDOWN,"/"
-  DB LCDLEFT,"/",LCDARR
-  DB " G",'o'+80h
-  DB "^",LCDUP,"/^",LCDDOWN
-  DB " Pag",'e'+80h
-  DB "^",LCDLEFT,"/^",LCDARR
-  DB " End",'s'+80h
-  DB "Shift mark line",'s'+80h
-  DB "^C Copy line(s",')'+80h
-  DB "^F "
-
-; The search's title too.
-
+  DB HSCROLL+80h
+  DB HBACK+80h
+  DB "Arrows Mov",'e'+80h
+  DB HCTRL,HPAGE+80h
+  DB HCTRL,HENDS+80h
+  DB HSHIFT,"arrows Selec",'t'+80h
+  DB HCTRL,"C Copy line",'s'+80h
+  DB HCTRL,"F "
 FindTx:   DB    "Fin",'d'+80h
   DB ENDROW
 
-; A00 supplies the horizontal arrows.
+; Only the save question uses this.
 
-HelpArw:  DB    0,4,14,21,4,4,0,0
-  DB 0,4,4,21,14,4,0,0
+EdAsk:    DB    "Enter Save N Discar"
+  DB 'd'+80h
+
+; In order from HCTRL to HMOVE.
+
+HWords:
+  DB "Ctrl",'+'+80h
+  DB "Shift",'+'+80h
+  DB "Up/Down Scrol",'l'+80h
+  DB "Esc Bac",'k'+80h
+  DB "Up/Dn Pag",'e'+80h
+  DB "Left/Right End",'s'+80h
+  DB "F5 Copy a",'s'+80h
+  DB "F6 Move a",'s'+80h
 
