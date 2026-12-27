@@ -7,7 +7,7 @@ import { untilLcd } from "./lib/lcd.mjs";
 import { open, serve } from "./lib/serve.mjs";
 import { cardPage, chooseVolume, drives, emulatorPage, fileRow, prompt, serial, type, volumes, waitForDrives } from "./lib/workbench.mjs";
 
-const SOURCE = ["CMDR-SRC", "TED-SRC", "TAS-SRC", "BASIC-SRC", "LIVE-SRC", "TECOS-SRC"];
+const SOURCE = ["CMDR-SRC", "TED-SRC", "TAS-SRC", "BASIC-SRC", "UTIL-SRC", "LIVE-SRC", "TECOS-SRC"];
 const OWN = ["A: WORK", "B: STORE", "C: SYSTEM", "ASM", "BASIC", ...SOURCE];
 
 async function start(t) {
