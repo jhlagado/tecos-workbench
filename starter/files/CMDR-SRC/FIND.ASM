@@ -31,20 +31,38 @@ search:
   ld a,(FndStr)
   or a
   jr z,findBack  ; empty search
+  xor a          ; include the cursor
+  call findRaw
+  jr nc,.found
+  ld hl,NoMatch
+  jr msgBack
+
+.found:
   ld a,(FndHow)
   or a
-  jr z,.seek
+  jr z,.move
+  push hl        ; first hit, text packed
   ld hl,RepTx
   ld de,RepStr
   call findIn
-  jr c,findBack
+  jr c,.back
+  ld hl,FndStr
+  ld de,RepStr
+  ld b,(hl)
+  inc b          ; lengths and text
+  call same
+  jr nz,.movePop
 
-.seek:
-  xor a          ; include the cursor
-  call findAt
-  jr nc,.hit
-  ld hl,NoMatch
-  jr msgBack
+.back:
+  pop hl
+  call toCur
+  jr findBack
+
+.movePop:
+  pop hl
+
+.move:
+  call goto
 
 .hit:
   ld a,(FndHow)
@@ -127,6 +145,17 @@ setMsg:
 ; byte. CY means there was no match.
 
 findAt:
+  call findRaw
+  ret c
+  call goto
+  or a
+  ret
+
+; Leave a hit packed until the first
+; replacement field has been accepted.
+; On a miss restore the old cursor.
+
+findRaw:
   ld (FndDir),a
   call edPack
   ld a,(FndStr)
@@ -163,7 +192,7 @@ findAt:
   ld de,FndStr+1
   call same
   pop hl
-  jr z,.hit
+  ret z          ; NC, HL at match
   ld a,(FndDir)
   cp KUP
   jr z,.prev
@@ -176,11 +205,6 @@ findAt:
   jr z,.miss
   dec hl
   jr .bound
-
-.hit:
-  call goto
-  or a
-  ret
 
 .miss:
   call toCur

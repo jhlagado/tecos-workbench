@@ -47,8 +47,7 @@ newKey:
   ld hl,newScr
   call nz,offer
   call field     ; Z: Enter
-  ld a,NCANC
-  jr nz,.note
+  ret nz
   call parse     ; the name to Tmp
   ld a,NBADN
   jr c,.note
@@ -117,7 +116,6 @@ twin:
 .ask:
   ld hl,cpyScr
   call srcFld    ; Z: Enter
-  ld a,NCANC
   scf
   ret nz
   call parse     ; the name to Tmp
@@ -222,6 +220,7 @@ field:
 .end:
   pop hl
   cp CR          ; Z: Enter
+  ld a,0         ; no note on Escape
   ret
 
 .draw:

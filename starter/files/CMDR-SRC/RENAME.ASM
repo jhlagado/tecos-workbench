@@ -8,14 +8,14 @@ renKey:
   ld (Op),a
   xor a
   ld (Touch),a
-  ld (Bat),a
   call tally
   call one
   ld a,NMANY
   jp nz,opEnd    ; one file only
+  call writable
+  jp c,opEnd
   ld hl,renScr
   call srcFld    ; Z: Enter
-  ld a,NCANC
   jp nz,opEnd
   call parse
   ld a,NBADN

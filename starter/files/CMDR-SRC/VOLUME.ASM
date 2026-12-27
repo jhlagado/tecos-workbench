@@ -344,21 +344,6 @@ held:
   scf            ; NZ: no such row
   ret
 
-; Delete requires a fresh Enter.
-
-askKey:
-  call entRow
-  call freshKey
-
-.key:
-  call getKey
-  cp CR
-  ret z          ; NC
-  cp ESC
-  jr nz,.key
-  scf
-  ret
-
 ; Help and F7 share the list column.
 
 listBox:

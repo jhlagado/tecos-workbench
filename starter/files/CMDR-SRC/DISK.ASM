@@ -261,6 +261,8 @@ seek:
   ld a,'?'
   ld (Dst+12),a
   ld c,17
+
+seekDo:
   call dstDo
   jr c,.ff
   ld b,a

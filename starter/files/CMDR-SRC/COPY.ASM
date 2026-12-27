@@ -5,16 +5,16 @@
 ; to the other panel's volume under
 ; the same name. A name typed for it
 ; is used instead, for one file.
-; Nothing is overwritten and the
-; source is only read.
+; Replacement needs consent and a
+; verified copy before removal.
 ;
 ; CMDR checks both volumes, the user,
 ; the listed size, a name without ?,
 ; a writable destination and that
-; neither NAME.EXT nor NAME.$$$ is
-; there, hidden or not. A move also
-; needs a writable source volume and
-; file. CMDR writes NAME.$$$, closes and
+; NAME.$$$ is free, hidden or not.
+; A move also needs a writable source
+; volume and file.
+; CMDR writes NAME.$$$, closes and
 ; flushes it, compares every record
 ; and both ends with the source, then
 ; renames it and flushes again. A
@@ -64,14 +64,50 @@ NBIG      EQU   26
 
 NEED      EQU   (CAP+1)*11/128+1
 
-; A copy or a move starts at once, NC.
-; Delete asks first: its file or count
-; and the first one, and its volume.
+; Check the first source before asking.
+; A split rename may lack extent zero.
+
+writable:
+  call volOK
+  ret c
+
+srcCheck:
+  call srcNm
+  call wild
+  ret c
+  ld hl,Nm
+  call seek      ; any surviving extent
+  ret c
+  ld a,NGONE
+  scf
+  ret z
+
+; Check every matching entry before
+; an earlier one can be changed.
+
+entryRW:
+  ld a,b
+  rrca
+  rrca
+  rrca           ; 32 bytes an entry
+  add a,LOW(DEFDMA+9)
+  ld l,a
+  ld h,0
+  ld a,(hl)
+  rla            ; T1: read-only
+  ld a,NRO
+  ret c
+  ld c,18        ; next matching entry
+  call seekDo
+  ret c          ; read error
+  jr nz,entryRW
+  ret
+
+; Only Delete asks before the batch.
 
 ask:
-  ld a,(Op)
-  xor 2
-  ret nz         ; not a delete
+  call writable
+  ret c
   call verb
   call what
   call one
@@ -88,17 +124,21 @@ ask:
 
 ; Row 1 names IX's volume and row 3 the
 ; keys. IX: the active panel after.
-; Delete accepts only
-; Enter or Escape. Replacement adds
-; N to skip and A for the whole batch.
+; Only a batch replacement offers N
+; to skip or A for the whole batch.
 
 yesNo:
   ld de,Scr+20
   call volTag
   call act
-  ld a,(Op)
-  cp 2
-  jp z,askKey
+  ld a,(Bat)     ; zero until after Delete
+  or a
+  jr z,.plain
+  ld de,Scr+40
+  ld hl,AllTx
+  call text
+
+.plain:
   call entRow
   call freshKey
 
@@ -107,14 +147,23 @@ yesNo:
   call upper
   cp CR
   ret z
+  ld b,a
   cp ESC
+  ld a,NCANC
   jr z,.no
+  ld a,(Bat)
+  or a
+  jr z,.key
+  ld a,b
   cp 'N'
-  jr z,.no
+  jr z,.skip
   cp 'A'
   jr nz,.key
   ld (All),a
   ret            ; NC from cp
+
+.skip:
+  ld a,NSKIP
 
 .no:
   scf
@@ -146,20 +195,8 @@ askRep:
   call title     ; Replace
   ld hl,DNm
   call nameAt
-  ld de,Scr+40   ; batch choices
-  ld hl,AllTx
-  call text
   call other
-  call yesNo     ; IX active again
-  ret nc
-  cp ESC
-  ld a,NCANC
-  jr z,.stop
-  ld a,NSKIP
-
-.stop:
-  scf
-  ret
+  jr yesNo
 
 ; At DE "on", then IX's drive and
 ; label.
@@ -276,8 +313,9 @@ copy:
   call sizeAt
   ret c          ; A: its note
 
-; Neither name on the destination, in
-; any extent, SYS or not.
+; Check for a clash in any extent,
+; SYS or not. Only a writable file on
+; another volume can be replaced.
 
   xor a
   ld (Repl),a
@@ -290,16 +328,9 @@ copy:
   call oneVol
   ld a,NEXIST
   ret z          ; no Replace on one
-  ld a,b
-  rrca
-  rrca
-  rrca           ; 32 bytes an entry
-  add a,LOW(DEFDMA+9)
-  ld l,a
-  ld h,0
-  ld a,(hl)
-  rla            ; T1: a read-only file
-  ld a,NRO
+  call entryRW
+  ret c
+  call absTmp    ; can stage the copy?
   ret c
   call askRep
   ret c          ; N or Escape

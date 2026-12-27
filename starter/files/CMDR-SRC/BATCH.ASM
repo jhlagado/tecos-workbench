@@ -18,8 +18,9 @@
 ; and flushed. A failed delete leaves
 ; the copy, reports Write fail and
 ; names the source Kept.
-; Backspace checks the volume once, then
-; deletes each file by its listed name.
+; Delete checks the volume and first
+; entry before asking, then checks the
+; volume again and deletes by name.
 ; A delete that fails part way can
 ; leave some extents: Kept names them.
 ;
@@ -86,15 +87,12 @@ opKey:
   call tally
   call twin      ; CY: A its note
   jr c,opEnd
-  call ask       ; delete's question
-  ld a,NCANC
+  call prep      ; Delete asks first
   jr c,opEnd
   call one
   ld (Bat),a     ; NZ: the count shown
   ld hl,0
   ld (Did),hl
-  call prep
-  jr c,opEnd
 
 ; The cursor walks the files. Each one
 ; done loses its mark here.
@@ -111,11 +109,7 @@ opKey:
   jr nc,.did
   cp NSKIP
   jr nz,opEnd
-  ld a,(Bat)     ; kept by N: go on
-  or a
-  ld a,NCANC
-  jr z,opEnd     ; the one file
-  jr .more
+  jr .more       ; N skips in a batch
 
 .did:
   ld hl,(Did)
@@ -274,17 +268,18 @@ setSrc:
   ld (Src),hl
   ret
 
-; The checks a batch needs once: for
-; Backspace the volume as listed and
-; writable. CY: A the note.
+; Delete checks the first file, then
+; checks the volume again after Enter.
+; Copies check each file separately.
 
 prep:
   ld a,(Op)
-  cp 2
-  ccf
-  ret nc         ; copies check each
+  xor 2
+  ret nz
+  call ask
+  ret c
 
-; The same for a rename or a new file.
+; Also used by Rename and New.
 
 volOK:
   call roomy     ; save names at WsEnd
@@ -353,16 +348,13 @@ kept:
   scf
   ret
 
-; Delete (Src) by its listed name in
-; one directory pass. The BDOS refuses
-; a read-only entry before writing it
-; and writes each entry as it goes, so
-; a failure part way leaves the rest.
+; Check each marked file in turn. A
+; protected later entry would otherwise
+; stop BDOS part way through deletion.
 
 delOne:
-  call srcNm
-  call wild
-  ret c          ; A: its note
+  call srcCheck
+  ret c
   ld a,1
   ld (Touch),a
   ld hl,Nm       ; on Dd, the same drive
