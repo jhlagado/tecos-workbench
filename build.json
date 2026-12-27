@@ -1,7 +1,7 @@
 {
   "format": "tecos-workbench-build-v1",
   "workbench": {
-    "commit": "10df8767d3ed0ce0bd5a79a5b872af981acdb121",
+    "commit": "2f1db67a870f9af2bfa6b86b26793baa0f518f36",
     "clean": true
   },
   "tecos": {
@@ -15,7 +15,7 @@
     "assets/index-CY_dznFK.js": "800e012dd696401c8f98824521df3ae7418fdc7b6b52aa29ef036bf73ee10bcc",
     "favicon.ico": "e2d694095b941357b0fef993109f7d4b33aea42ef04f5cf8c2c6b78a02581e49",
     "favicon.svg": "5d25785e0003d79b41f327fe2d5189b8e476664902fa927b736edfa828aa51aa",
-    "index.html": "200a4cb93206f38038df785a1a7c4c11414c83f7ce60a6637c9c3a333e06e5a2",
+    "index.html": "b3e1c23849becbcfb5d930bbf0711004f5098d976133bfd89f9680ffc0d7fc98",
     "roms/tecos.rom": "3c39fcd89039dbd0baa4f149fdebe0ee80005ff595b039eef795718e4eb11348",
     "roms/tecos.symbols.json": "fe14167d89f11c872d02218ab59629f6ce2d21e278750dae2730f8aba11e0159",
     "starter/files/BASE.COM": "661048375722e459acec6d6a1c6f046408badaf03896ad6c9985725129ef07f4",
