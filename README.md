@@ -246,3 +246,11 @@ Browser save scenarios have individual entry files so each scenario has its
 own process lifetime. Shared helpers register no tests. Save setup reuses its
 seed tab for a fresh application document after the native storage
 transaction completes.
+
+## Publishing
+
+Commit and push `main`, then run `npm run release`. It builds the
+page, stages `gh-pages`, compares every staged file with the build,
+pushes, and compares every public file. It stops on a mismatch.
+`npm run release -- --check` compares the public site with this
+commit and changes nothing.

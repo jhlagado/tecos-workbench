@@ -13,6 +13,7 @@
     "dev": "npm --prefix app run dev",
     "build": "npm --prefix app run build",
     "preview": "npm --prefix app run preview",
+    "release": "node tools/publish.mjs",
     "check": "npm --prefix app run check",
     "test": "node test/run.mjs",
     "test:strict": "node test/run.mjs",
