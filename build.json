@@ -1,11 +1,11 @@
 {
   "format": "tecos-workbench-build-v1",
   "workbench": {
-    "commit": "fc42f67de88292f15488dab34ccbd04f1cfa06fe",
+    "commit": "6c5ae5077d6bd181173f0941720aba4c7db36ef9",
     "clean": true
   },
   "tecos": {
-    "commit": "5e5c6c7dcaaded5276aca694fbef6edc57d397ae",
+    "commit": "f1fada617c51044e1fe4e3a9ab2b70eae701342b",
     "clean": true
   },
   "files": {
@@ -15,7 +15,7 @@
     "assets/index-CYsmgkwZ.js": "0612ee4dc7ee4dae6d096196586795c3abbb113f72eea3fc4e450233292d10e1",
     "favicon.ico": "e2d694095b941357b0fef993109f7d4b33aea42ef04f5cf8c2c6b78a02581e49",
     "favicon.svg": "5d25785e0003d79b41f327fe2d5189b8e476664902fa927b736edfa828aa51aa",
-    "index.html": "c4581c3f623e966c428921d24a48a15816c706f6b286fe39063456c1424931b3",
+    "index.html": "8ffdc493ca9178e25c2d19a37702db9b5ad96d043acdb3e5c9f1595fd0ee09ad",
     "roms/tecos.rom": "9b78a683093c51e332b48a6219d992cb65c18d408aa93d166c779dcb6e5e843a",
     "roms/tecos.symbols.json": "7224021e28da59f4941208ca03d250e4665ed7e6fbf6183cb038c4bdc1ab0b06",
     "starter/files/BASC.COM": "8a202b5df6b0cb7c3b4df3aea0c06aaea05f7bafef4d7a8f363acecd9e037606",
