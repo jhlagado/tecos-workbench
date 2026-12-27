@@ -1,4 +1,5 @@
-import { createContainer, parseContainer, volumePayload, type VolumeInfo } from "@tecos/tools/lib/container.mjs";
+import { ContainerError, createContainer, parseContainer, volumePayload, type VolumeInfo } from "@tecos/tools/lib/container.mjs";
+import { format } from "@tecos/tools/lib/format.mjs";
 import { cpmName, CpmVolume } from "@tecos/tools/lib/cpmfs.mjs";
 import { buildRecipe } from "@tecos/tools/lib/recipe.mjs";
 import { chooseText, fromCard, type TextMode } from "@core/text.mjs";
@@ -24,7 +25,8 @@ export type Volume = {
 
 export type CardFile = { name: string; user: number; bytes: number; readOnly: boolean; system: boolean };
 
-const BLOCK = 512;
+const { blockBytes } = format;
+const metadataBytes = (1 + format.header.tableBlocks) * blockBytes;
 
 function volumeOf(image: Uint8Array, v: VolumeInfo) {
   return new CpmVolume(volumePayload(image, v), v.g, { readOnly: v.readOnly });
@@ -105,22 +107,22 @@ export function deleteFiles(image: Uint8Array, index: number, files: { name: str
   return copy;
 }
 
-/**
- * A card from a file: the container alone, without anything after it, so a
- * whole SD card read by a disk tool comes in at the card's own size. Throws,
- * saying why, if the file isn't a Tecos card.
- */
-export function cardFromFile(bytes: Uint8Array) {
-  const info = parseContainer(bytes);
-  return bytes.slice(0, info.containerBlocks * BLOCK);
+/** Read and validate the reserved metadata area before loading the Tecos container from the file. */
+export async function cardFromFile(file: Blob) {
+  const metadata = new Uint8Array(await file.slice(0, metadataBytes).arrayBuffer());
+  const { containerBlocks } = parseContainer(metadata, { requireLength: false });
+  const bytes = containerBlocks * blockBytes;
+  if (file.size < bytes) throw new ContainerError(`image is truncated: ${file.size} bytes, header says ${bytes}`);
+  return new Uint8Array(await file.slice(0, bytes).arrayBuffer());
 }
 
-/** A new card with nothing on it: SYSTEM on A: and WORK on B:, 2 MiB each. */
+/** Three empty volumes: 2 MiB each for WORK and STORE, and 8 MiB for SYSTEM. */
 export function blankCard() {
   return createContainer([
-    { geometry: "G2M", label: "SYSTEM", mount: "A" },
-    { geometry: "G2M", label: "WORK", mount: "B" },
-  ]);
+    { geometry: "G2M", label: "WORK", mount: "A" },
+    { geometry: "G2M", label: "STORE", mount: "B" },
+    { geometry: "SYS8M", label: "SYSTEM", mount: "C" },
+  ], { drives: 3 });
 }
 
 /** How long a starter card's recipe and files may take to download before the build gives up. */

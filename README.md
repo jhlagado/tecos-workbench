@@ -9,7 +9,9 @@ It has three pages:
 
 - **Cards**, the front page: the card library. New starter card, New blank
   card, Import image and Duplicate add cards; Export image saves one to disk as
-  `NAME.img`. The browser keeps the last three versions of each card.
+  `NAME.img`. A blank card has empty WORK (A:, 2 MiB), STORE (B:, 2 MiB)
+  and SYSTEM (C:, 8 MiB) volumes. The browser keeps the last three versions
+  of each card.
 - **Card**: one card's volumes and files. Upload adds files to the volume
   shown, Download takes them off, and Delete removes them. The Copy as control
   says whether a file goes as CP/M text or as it is.

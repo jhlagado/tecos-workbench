@@ -8,12 +8,13 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { findVolume, parseContainer, volumePayload } from "../tec-os/tools/lib/container.mjs";
+import { createContainer, findVolume, parseContainer, volumePayload } from "../tec-os/tools/lib/container.mjs";
+import { format } from "../tec-os/tools/lib/format.mjs";
 import { CpmVolume } from "../tec-os/tools/lib/cpmfs.mjs";
 import { card, web } from "./lib/page.mjs";
 import { fromTecos } from "./lib/root.mjs";
 import { LIBRARY, PLANTED, open, serve } from "./lib/serve.mjs";
-import { cardRecord, prompt, storedImage, type } from "./lib/workbench.mjs";
+import { cardRecord, prompt, storedImage, toast, type } from "./lib/workbench.mjs";
 
 async function browse(t) {
   web();
@@ -107,4 +108,64 @@ test("a library card that won't read, or isn't a Tecos card, isn't started: the 
     assert.deepEqual(errors, []);
     await context.close();
   }
+});
+
+test("import reads only the Tecos container from a large SD image and refuses invalid or truncated images", { timeout: 60_000 }, async (t) => {
+  const { browser, url } = await browse(t);
+  const { context, page, errors } = await open(browser, url, Uint8Array.of(0), "vdp", "40", {
+    route: "#/",
+    setup: (context) => context.addInitScript((name) => localStorage.setItem(`${name}.page`, "/"), LIBRARY),
+  });
+  const image = createContainer(Array.from({ length: format.header.descriptorsInBlock0 + 1 }, (_, i) => ({
+    geometry: "G2M",
+    mount: i === 0 ? "A" : undefined,
+  })));
+  await page.getByRole("heading", { name: "Cards", exact: true }).waitFor();
+  await context.route(`${url}import.img`, (route) => route.fulfill({ body: Buffer.from(image.buffer) }));
+  const metadataBytes = (1 + format.header.tableBlocks) * format.blockBytes;
+
+  await page.evaluate(async ({ metadataBytes, blockBytes }) => {
+    const response = await fetch("import.img");
+    if (!response.ok) throw new Error(`test image: HTTP ${response.status}`);
+    const image = await response.blob();
+    const truncated = image.slice(0, image.size - 1);
+    const badTable = new Blob([image.slice(0, blockBytes), Uint8Array.of(0xff), image.slice(blockBytes + 1, metadataBytes)]);
+    window.importSlices = {};
+    const tracked = (name, data, size = data.size) => {
+      const slices = (window.importSlices[name] = []);
+      return {
+        name,
+        size,
+        slice(start, end) {
+          slices.push([start, end]);
+          if (end > data.size) throw new Error("read past available bytes");
+          return data.slice(start, end);
+        },
+        arrayBuffer() {
+          throw new Error("read the whole SD image");
+        },
+      };
+    };
+    const files = [
+      tracked("large.img", image, 64 * 1024 ** 3),
+      tracked("truncated.img", truncated),
+      tracked("invalid.img", badTable, 64 * 1024 ** 3),
+    ];
+    const drop = new DragEvent("drop", { bubbles: true, cancelable: true });
+    Object.defineProperty(drop, "dataTransfer", { value: { types: ["Files"], files } });
+    document.querySelector("main h1").dispatchEvent(drop);
+  }, { metadataBytes, blockBytes: format.blockBytes });
+
+  await toast(page, "large added");
+  await toast(page, `image is truncated: ${image.length - 1} bytes, header says ${image.length}`);
+  await toast(page, "volume table checksum mismatch");
+  assert.deepEqual(await page.evaluate(() => window.importSlices), {
+    "large.img": [[0, metadataBytes], [0, image.length]],
+    "truncated.img": [[0, metadataBytes]],
+    "invalid.img": [[0, metadataBytes]],
+  });
+  const link = page.getByRole("link", { name: "large", exact: true }).first();
+  const id = (await link.getAttribute("href")).split("/").at(-1);
+  assert.deepEqual(await storedImage(page, id), image);
+  assert.deepEqual(errors, []);
 });

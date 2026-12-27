@@ -259,8 +259,8 @@ try {
     await heading("Blank card").waitFor();
     await toast("Blank card added");
     const volumes = await role("region", "Volumes").locator("button").allTextContents();
-    expect(volumes.map((v) => v.split("2 MiB")[0]).join("|"), "A: SYSTEM|B: WORK", "volumes");
-    await page.getByText("No files on SYSTEM.").waitFor();
+    expect(volumes.join("|"), "A: WORK2 MiBEmpty|B: STORE2 MiBEmpty|C: SYSTEM8 MiBEmpty", "volumes");
+    await page.getByText("No files on WORK.").waitFor();
   });
 
   await check("New starter card on the Cards page says at once it is under way, then adds a second, under a name of its own, running in the emulator", async () => {
@@ -289,7 +289,7 @@ try {
   await check("table: Size sorts by number, not text", async () => {
     await role("button", "Size").click();
     const sizes = await page.locator("tbody tr td:nth-child(3)").allTextContents();
-    expect(sizes.join("|"), "5 MiB|12 MiB|12 MiB", "ascending sizes");
+    expect(sizes.join("|"), "13 MiB|29 MiB|29 MiB", "ascending sizes");
   });
 
   await check("table: a row checkbox selects that row", async () => {

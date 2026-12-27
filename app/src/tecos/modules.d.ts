@@ -11,6 +11,7 @@ declare module "@tecos/tools/lib/format.mjs" {
     dataBytes: number;
     blockBytes: number;
   };
+  export const format: { blockBytes: number; header: { tableBlocks: number } };
   export function geometryByName(name: string): Geometry | undefined;
 }
 

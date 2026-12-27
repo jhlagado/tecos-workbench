@@ -126,7 +126,7 @@ export async function importFiles(files: File[]) {
   const refused: { name: string; why: string }[] = [];
   for (const file of files) {
     try {
-      const image = cardFromFile(new Uint8Array(await file.arrayBuffer()));
+      const image = await cardFromFile(file);
       added.push(await addCard(file.name.replace(/\.img$/i, ""), "import", image));
     } catch (e) {
       refused.push({ name: file.name, why: message(e) });

@@ -32,7 +32,7 @@ export async function attempt<T>(what: string, command: () => Promise<T>) {
 
 /**
  * New starter card: made, then put in the emulator and shown running there.
- * New blank card: made and opened, as it has nothing to boot.
+ * New blank card: opened on WORK so files can be added.
  */
 export async function startCard(kind: "starter" | "blank", open: (card: Card) => void, navigate: (to: string) => void) {
   if (kind === "blank") {

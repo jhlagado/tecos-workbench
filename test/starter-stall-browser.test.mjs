@@ -3,10 +3,12 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { parseContainer, volumePayload } from "../tec-os/tools/lib/container.mjs";
+import { CpmVolume } from "../tec-os/tools/lib/cpmfs.mjs";
 import { card, web } from "./lib/page.mjs";
 import { fromTecos } from "./lib/root.mjs";
 import { open, serve } from "./lib/serve.mjs";
-import { emulatorPage, go, prompt } from "./lib/workbench.mjs";
+import { emulatorPage, go, prompt, storedImage, volumes } from "./lib/workbench.mjs";
 
 const STALLED = "/starter/files/CMDR.COM";
 const DEADLINE = 15_000;
@@ -23,7 +25,7 @@ async function givenUp(server, count) {
   for (const r of server.stalled.slice(0, count)) assert.ok(r.closed - r.opened <= DEADLINE + 2_000, `${r.path} closed ${r.closed - r.opened} ms after it opened`);
 }
 
-test("saved and blank cards start without downloading starter programs", { timeout: 180_000 }, async (t) => {
+test("saved and blank cards start without downloading starter programs, and the blank card mounts three empty volumes", { timeout: 180_000 }, async (t) => {
   web();
   const { chromium } = fromTecos("playwright");
   const server = await serve({ stall: (path) => path === STALLED });
@@ -37,10 +39,26 @@ test("saved and blank cards start without downloading starter programs", { timeo
   await go(page, "#/");
   await page.getByRole("button", { name: "New blank card", exact: true }).click();
   await page.getByRole("heading", { name: "Blank card" }).waitFor();
+  const blankRoute = new URL(page.url()).hash;
+  const image = await storedImage(page, blankRoute.split("/").at(-1));
+  const info = parseContainer(image);
+  assert.equal(info.drives, 3);
+  assert.deepEqual(info.volumes.map((v) => [v.drive, v.label, v.g.name]), [
+    ["A", "WORK", "G2M"], ["B", "STORE", "G2M"], ["C", "SYSTEM", "SYS8M"],
+  ]);
+  for (const v of info.volumes) {
+    const fs = new CpmVolume(volumePayload(image, v), v.g);
+    assert.deepEqual(fs.verify(), [], v.label);
+    assert.deepEqual(fs.list(), [], v.label);
+  }
+
   await emulatorPage(page);
   await page.getByRole("button", { name: "Change card", exact: true }).click();
   await page.getByRole("menuitem", { name: "Blank card", exact: true }).click();
   await cardIs(page, "Emulator: Blank card, running");
+  await go(page, blankRoute);
+  await page.getByText("A letter shows the drive a volume is on in the running machine.").waitFor();
+  assert.deepEqual(await volumes(page), ["A: WORK", "B: STORE", "C: SYSTEM"]);
   assert.equal(server.stalled.length, 0);
   assert.deepEqual(errors, []);
   await context.close();
