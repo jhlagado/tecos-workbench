@@ -20,10 +20,14 @@
 //
 // node tools/tecos.mjs: build and check
 // node tools/tecos.mjs --check: check
+// node tools/tecos.mjs --pin: move tec-os
+//   to Tecos main, build it, rewrite
+//   pins.json from the result and commit
+//   both, then check
 
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -259,7 +263,22 @@ export function tasHost({ tecos = TECOS, url = "https://github.com/jhlagado/tas.
   renameSync(stage, host);
 }
 
+/** Rewrite pins.json from tec-os/dist, which a build of a clean checkout has just made. */
+function repin() {
+  const dist = resolve(TECOS, "dist");
+  const files = Object.fromEntries(cardFiles(resolve(dist, "files")).map((name) => [name, sha(resolve(dist, "files", name))]));
+  const recipe = recipeDigest(JSON.parse(readFileSync(resolve(dist, "starter.recipe.json"), "utf8")));
+  writeFileSync(resolve(ROOT, "pins.json"), `${JSON.stringify({ rom: sha(resolve(dist, "tecos.rom")), recipe, files }, null, 2)}\n`);
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const git = (dir, ...args) => execFileSync("git", ["-C", dir, ...args], { encoding: "utf8" }).trim();
+  const pin = process.argv.includes("--pin");
+  if (pin) {
+    if (git(TECOS, "status", "--porcelain")) throw new Error("tec-os has local changes");
+    git(TECOS, "fetch", "-q", "origin");
+    git(TECOS, "checkout", "-q", "--detach", "origin/main");
+  }
   if (!process.argv.includes("--check")) {
     const npm = (...args) => execFileSync("npm", args, { cwd: TECOS, stdio: "inherit" });
     npm("ci");
@@ -267,6 +286,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     tasHost();
     npm("run", "build");
     npm("run", "media");
+  }
+  if (pin) {
+    if (git(TECOS, "status", "--porcelain")) throw new Error("the build changed tracked files in tec-os: commit them in Tecos first");
+    repin();
+    const revision = JSON.parse(readFileSync(resolve(TECOS, "dist/starter.recipe.json"), "utf8")).revision;
+    git(ROOT, "commit", "-qm", `Pin Tecos ${git(TECOS, "rev-parse", "--short", "HEAD")} and starter ${revision}`, "--", "tec-os", "pins.json");
   }
   check();
   console.log("tec-os: ROM, card files and recipe checks pass");
