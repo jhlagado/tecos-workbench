@@ -64,9 +64,10 @@ DOSGO:
 ; pager to its 1Ah, read into 0080h.
 
 CMDTYPE:
-  call OVARG     ; PIECE moved
+  ld de,UseType
+  call args      ; name for errors
   or a
-  jp z,OVNOF     ; no name: NO FILE
+  jp z,OVBAD     ; missing name
   ld de,FCBONE
   call CPNAME    ; one complete name
   call ENDCHK
@@ -75,7 +76,7 @@ CMDTYPE:
   call DOSSEQ
   DB 15*2+0      ; open it
   inc a
-  jr z,TYNO      ; FFh: NO FILE
+  jp z,BADW      ; missing file
 
 TY1:
   call DOSSEQ
@@ -102,29 +103,22 @@ TYEND:
   DB 16*2+0      ; close it
   jp BDONE
 
-OVNOF:
-  call CRLF
-
-TYNO:
-  ld de,NOFIL    ; TYPE found nothing
-
-OVMSG2:
-  call PUTS
-  jp FAILED      ; code FF00h
+UseType:  DB    "TYPE file$"
 
 ; The operand: past spaces, with PIECE
 ; at it for a refusal. A is its first
 ; byte.
 
-OVARG:
+args:
+  ld (Syntax),de ; usage if refused
   call SKIPSP
   ld (PIECE),hl  ; name for errors
   ret
 
 ; The operands' parsers. Each refuses
-; through OVBAD, a CR LF and BADW, so a
-; command prints its line's CR LF once
-; its operands are taken.
+; through OVBAD with the usage, so the
+; command starts a new row only after
+; taking its operands.
 
 ; Past spaces, a name at HL into the
 ; FCB at DE, refused if bad. Returns HL
@@ -137,12 +131,12 @@ PNAME:
   pop de
   ret nc         ; a good name
 
-; A refusal: the line's CR LF, then the
-; word at PIECE.
+; Show the command's usage on a new row.
 
 OVBAD:
   call CRLF      ; after the line
-  jp BADW
+  ld de,(Syntax)
+  jp ERRMSG
 
 ; Refuse text after the last name. DE
 ; is kept.
@@ -181,8 +175,6 @@ useDrive:
   ld (de),a
   ret
 
-NOFIL:    DB    "NO FILE$"
-
 ; The parser, the FCB check and the
 ; name printer.
 
@@ -194,7 +186,37 @@ NOFIL:    DB    "NO FILE$"
 ; delimiter. FCBBASE keeps the FCB for
 ; UNAMBIG. Changes AF, BC and DE.
 
+; Reject a drive beyond C before a
+; disk call can cause a select error.
+
+checkDrv:
+  ld a,(hl)
+  sub 'A'
+  cp 3
+  ret c
+  cp 26
+  ret nc
+  inc hl
+  ld a,(hl)
+  dec hl
+  cp ':'
+  ret nz
+  ld a,(hl)
+  sub 'A'
+
+noDrive:
+  push af
+  call CRLF
+  ld de,NoDriveM
+  call PUTS
+  pop af
+  call putDrv
+  jp FAILED
+
+NoDriveM: DB    "No such drive $"
+
 PARSEFCB:
+  call checkDrv
   ld (FCBBASE),de
   ld c,TN_PARSE
   jp TEC_SVC     ; the ROM's parser

@@ -641,16 +641,23 @@ CPOUT:
   pop de
   jp BRET
 
-; Warm boot attempts every pending line and retains failures for retry.
-; Failure drops the rest of a chained command, never the cached data. The
-; private reporter keeps console callbacks from recursively servicing work.
-; Flags do not encode the flush result on return.
+; Warm boot attempts every pending line
+; and retains failures for retry.
+; Failure drops the rest of a chained
+; command and marks FF00h, never the
+; cached data. The private reporter
+; keeps console callbacks from
+; recursively servicing work. Flags do
+; not encode the flush result on return.
 
 CWBOOT:
   call CFLALL
   jr z,CWBNOTE
   ld a,2         ; the rest is dropped
   ld (CHPOS),a
+  ld hl,RCFAIL
+  ld (PRGCODE),hl
+
 CWBNOTE:
   jp HKREPORT
 

@@ -351,10 +351,16 @@ shFail:
   jp nc,CMDRUN
   ld de,FIXMSG
   call PUTSTR
+  ld a,(ShSys)   ; SYSTEM is A or C
+  add a,'A'-1
+  ld e,a
+  call PUTCHAR
+  ld e,':'
+  call PUTCHAR
   jr TOSTART
 
 ; End the selection with its script and
-; line, and print SHELL.COM?.
+; line and report the failed load.
 
 shDrop:
   ld a,$80       ; no shell selected
@@ -367,8 +373,8 @@ shDrop:
   ld (SOPEN),a
   ld hl,DEFDMA
   ld (CURDMA),hl
-  ld hl,ShName
-  jp putBad
+  ld de,ShError
+  jp PUTSTR
 
 ShName:   DB    "SHELL.COM",0
 TcName:   DB    "CMDR.COM",0

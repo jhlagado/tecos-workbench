@@ -21,13 +21,21 @@ shellRun:
   bit SHE_NONE,b
   jp nz,runScr   ; NAME.CMD, or none
   bit SHE_BAD,b
-  jp nz,BADW
+  jr z,.monitor
+  ld de,CantRun
+  call PUTS
+  ld hl,(PIECE)
+  call putWord
+  jp FAILED
+
+.monitor:
   bit SHE_MON3,b
   jr z,nextCmd
   ld de,Mon3Msg
   jp ERRMSG
 
-Mon3Msg:  DB    "MON3?$"
+CantRun:  DB    "Cannot run",CR,LF,"$"
+Mon3Msg:  DB    "MON3 unavailable$"
 
 ; A program's own command line takes the
 ; place of the rest of this one, as
@@ -58,6 +66,7 @@ nextCmd:
   ld (SH_NEXT+1),a
 
 .line:
+  call scrCheck
   ld hl,(SH_NEXT)
   ld a,h
   or a
@@ -65,12 +74,8 @@ nextCmd:
   ld a,(SH_STATE)
   bit SHB_COND,a
   jr z,nextPart
-  ld de,$FFFF    ; read the last code
-  call setCode
-  inc h          ; FF00h to FFFEh fail
-  jr nz,nextPart
-  inc l
-  jr z,nextPart  ; FFFFh is no failure
+  call didFail   ; check the & condition
+  jr z,nextPart
   ld hl,(SH_NEXT)
   call split     ; skip, keep the code
   jr nextCmd
@@ -78,6 +83,9 @@ nextCmd:
 nextPart:
   ld hl,(SH_NEXT)
   call split
+  ld a,(SH_ORG)  ; quiet startup
+  or a
+  jp nz,runPart
   call PROMPT    ; echo it
   ld hl,(PIECE)
   call PUTZ
@@ -87,7 +95,6 @@ nextLine:
   call scrLine
   jr c,askLine   ; no script line
   call firstWd
-  jr z,nextCmd   ; nothing on it
   jr nextPart
 
 ; Prompt for a line, unless EXIT ran in
@@ -126,14 +133,11 @@ leave:
   set SHB_FRSH,(hl)
   jp 0           ; the row is ready
 
-; The first piece of the line at
-; SH_LINE, past blanks and !, for split
-; to take from SH_NEXT, with HL at it. Z
-; if there is none. A line that starts
-; with & is refused: it would test the
-; last line's code.
+; Past blanks and ! from SH_LINE, with
+; HL at the first remaining byte and Z
+; if none.
 
-firstWd:
+skipLead:
   ld hl,SH_LINE-1
 
 .skip:
@@ -146,16 +150,26 @@ firstWd:
   cp '!'
   jr z,.skip
   or a
+  ret
+
+; The first piece of the line at
+; SH_LINE, past blanks and !, for split
+; to take from SH_NEXT, with HL at it. Z
+; if there is none. A line that starts
+; with & is refused: it would test the
+; last line's code.
+
+firstWd:
+  call skipLead
   jr z,.none
   ld (SH_NEXT),hl
   cp '&'
   ret nz
-  ld (PIECE),hl
   xor a
   ld (SH_NEXT+1),a
-  ld c,1
-  call fold
-  jp OVBAD
+  call CRLF
+  ld de,UseAmp
+  jp ERRMSG
 
 .none:
   ld (SH_NEXT+1),a
@@ -265,6 +279,7 @@ runPart:
   ld c,1
   call fold
   ld hl,(PIECE)
+  call checkDrv
   ld a,(hl)
   sub 'A'        ; a drive letter?
   cp 16
@@ -349,12 +364,13 @@ pause:
   call BDOS
   or a
   jr z,.key
+  cp 27
+  jp z,FAILED
   cp 3
   jp nz,BDONE
   ld a,(Mode)
   or a
   jr nz,.fail
-  ld (SH_SOPEN),a
   ld (SH_NEXT+1),a
 
 .fail:
@@ -375,9 +391,8 @@ textRow:
 ; just ends.
 
 exit:
-  call SKIPSP
-  or a
-  jp nz,OVBAD    ; EXIT X
+  ld de,UseExit
+  call noArgs
   ld a,(Mode)
   or a
   jp nz,0
@@ -385,4 +400,59 @@ exit:
   ld hl,SH_STATE
   set SHB_EXIT,(hl)
   jp BDONE
+
+; The starter calls WELCOME after the
+; display services. The prompt names A.
+
+welcome:
+  ld de,UseStart
+  call noArgs
+  ld de,ClsMsg
+  call PUTS
+  ld de,Title
+  call PUTS
+  ld c,TN_INFO
+  call TEC_SVC   ; DE is ROM version
+  push de
+  ld l,d
+  call decimal
+  ld e,'.'
+  call PUTC
+  pop de
+  ld l,e
+  call decimal
+  ld de,Hint
+  call PUTS
+  ld e,1         ; B and C assignments
+  call PDRIVE
+  ld e,SPACE
+  call PUTC
+  ld e,2
+  call PDRIVE
+  call CRLF
+  ld hl,(6)      ; current BDOS entry
+  dec h          ; less page zero
+  ld e,0
+  call PUTNT
+  ld de,Room
+  call PUTS
+  jp BDONE
+
+decimal:
+  ld h,0
+  ld e,h
+  jp PUTNT
+
+noArgs:
+  call args
+  or a
+  ret z
+  jp OVBAD
+
+UseExit:  DB    "EXIT$"
+UseStart: DB    "WELCOME$"
+UseAmp:   DB    "command &command$"
+Title:    DB    "Tecos $"
+Hint:     DB    " HELP CMDR",CR,LF,"$"
+Room:     DB    " bytes free  CD$"
 

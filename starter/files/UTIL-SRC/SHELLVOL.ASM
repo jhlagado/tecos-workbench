@@ -7,7 +7,8 @@
 ; the old volume.
 
 cd:
-  call SKIPSP    ; first operand
+  ld de,UseCd
+  call args      ; first operand
   ld b,a         ; keep first byte
   ld a,(CURDSK)
   and $0F        ; drive bits only
@@ -25,7 +26,7 @@ cd:
   ld a,(hl)
   sub 'A'        ; zero-based drive
   cp 3
-  jp nc,OVBAD    ; past C:
+  jp nc,noDrive  ; past C:
   ld (CdDrv),a   ; requested drive
   inc hl
   inc hl         ; past colon
@@ -48,7 +49,7 @@ cd:
   ld b,a
   ld a,(SH_SFCB)    ; script drive
   cp b
-  jp z,OVBAD     ; still in use
+  jp z,cdBusy    ; still in use
 
 ; The name, up to eleven bytes, padded
 ; with spaces into CdName. A longer one
@@ -150,7 +151,14 @@ cdAll:
 
 cdNone:
   call cdSay     ; unknown volume
-  jp badEnd      ; NAME?
+  ld a,(CdName+10)
+  cp SPACE+1     ; 11 chars? next row
+  jp badMiss
+
+cdBusy:
+  call CRLF
+  ld de,BusyMsg
+  jp ERRMSG
 
 cdSay:
   ld hl,CdName
@@ -170,7 +178,9 @@ cdElse:
 
 OnMsg:    DB    " is on $"
 FixMsg:   DB    "C: SYSTEM is fixed$"
-CdMsg:    DB    "CD FAILED$"
+CdMsg:    DB    "Cannot mount volume$"
+UseCd:    DB    "CD [d:][volume]$"
+BusyMsg:  DB    "Script drive in use$"
 
 ; Describe the card's volumes in turn
 ; until one is refused. CdName's sets

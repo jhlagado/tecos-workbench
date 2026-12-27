@@ -12,7 +12,8 @@ unload:
   ld b,RES_UNLD
   call resCall
   jp nc,BDONE
-  jp BADW
+  ld de,NoUnload
+  jp ERRMSG
 
 resCall:
   di             ; TN_RES requires it
@@ -28,7 +29,8 @@ resCall:
 ; SYSTEM when first needed.
 
 con:
-  call OVARG     ; the name, to refuse
+  ld de,UseCon
+  call args      ; console name
   or a
   jp z,conShow
   ld de,ConNams
@@ -80,7 +82,7 @@ conFound:
   ld a,(hl)
   cp SPACE
   jr nz,.whole
-  call OVARG     ; the width, to refuse
+  call SKIPSP    ; optional width
   or a
   jr z,conSet    ; only blanks
   ld a,b
@@ -114,7 +116,8 @@ conFound:
   call jumpHL
   jr nc,conShow1
   call conBack   ; a width it refuses
-  jp BADW
+  ld de,UseCon
+  jp ERRMSG
 
 .whole:
   call ENDCHK    ; nothing after a name
@@ -146,7 +149,7 @@ conSet:
   call conAsk
   ld hl,GlcdSvc
   call need
-  jr c,conNo
+  jr c,noGlcd
   ld b,0
   jr .uc1
 
@@ -209,11 +212,18 @@ conShow1:
 ; console as it was. A startup line
 ; passes quietly.
 
+noGlcd:
+  ld de,NoGlcdM
+  jr conMiss
+
 conNo:
+  ld de,NoVdp
+
+conMiss:
   call conBack
   ld a,(SH_ORG)
   or a
-  jp z,BADW
+  jp z,ERRMSG
   jp BDONE
 
 ; Put B, 0 to 3, in the IOBYTE's CON
@@ -294,6 +304,10 @@ VdpSvc:   DB    "VDP     SVC"
           DB    VDPWVER
 GlcdSvc:  DB    "GLCD    SVC"
           DB    1
+UseCon:   DB    "CON display [width]$"
+NoVdp:    DB    "VDP unavailable$"
+NoGlcdM:  DB    "GLCD unavailable$"
+NoUnload: DB    "Cannot unload$"
 ConHdr:   DB    "CON: $"
 
 ConNams:

@@ -1,72 +1,402 @@
-; Starter help, with lines that fit
-; the 20-column character LCD.
+; HELP reads SYSTEM's text into the TPA.
+; Each # starts a topic at column one.
+; Top points to the selected menu entry
+; or the first visible line of a topic.
 
 %INCLUDE "../src/abi.inc"
+%INCLUDE "../src/shell.inc"
+
+BDOS      EQU   5
+TAIL      EQU   $80
+LF        EQU   10
+CR        EQU   13
+ESC       EQU   27
 
   ORG $0100
 
 start:
-  ld hl,$0080
-  ld a,(hl)      ; exact startup tail?
-  cp 3
+; Saved cards can still run HELP /S
+; before their own startup commands.
+
+  ld hl,(TAIL)
+  ld de,$2003    ; length and space
+  or a
+  sbc hl,de
   jr nz,listing
-  inc hl
-  ld a,(hl)
-  cp ' '
-  jr nz,listing
-  inc hl
-  ld a,(hl)
-  cp '/'
-  jr nz,listing
-  inc hl
-  ld a,(hl)
-  cp 'S'
+  ld hl,(TAIL+2)
+  ld de,$532F    ; /S
+  sbc hl,de
   jr nz,listing
   ld de,Hint
   ld c,9
-  jp $0005       ; print and return
+  jp BDOS
+
+Hint:     DB    "Type HELP",CR,LF,"$"
 
 listing:
-  ld hl,HelpText
-
-.next:
-  ld e,(hl)
-  inc hl
-  ld a,e
+  ld c,TN_INFO
+  call TEC_SVC
+  ld a,h         ; console height
   or a
-  ret z          ; end of the text
+  jr nz,.rows
+  ld a,24        ; serial
+
+.rows:
+  ld (Rows),a
+  ld a,(SH_SYS)  ; SYSTEM drive
+  ld (File),a
+  ld c,15
+  call fileOp
+  inc a
+  jp z,noText
+  ld hl,Text
+
+; Leave room for a record and a final
+; zero below the current BDOS entry.
+
+.read:
+  ld de,(6)
   push hl
-  ld c,TN_PAGE
-  call TEC_SVC  ; pause at screen end
+  ld bc,128
+  add hl,bc
+  or a
+  sbc hl,de
   pop hl
-  ret c          ; Esc, Q or Ctrl+C
-  jr .next
+  jp nc,tooBig
+  push hl
+  ex de,hl
+  ld c,26
+  call BDOS      ; DMA at next record
+  ld c,20
+  call fileOp
+  pop hl
+  dec a
+  jr z,.end      ; end of records
+  inc a
+  jp nz,noText
+  ld b,128
 
-Hint:     DB    "Type HELP",13,10,"$"
+.scan:
+  ld a,(hl)
+  or a
+  jr z,.end
+  cp $1A
+  jr z,.end
+  inc hl
+  djnz .scan
+  jr .read
 
-HelpText:
-  DB "Tecos shell help",13,10
-  DB "DIR  List files",13,10
-  DB "CD   List volumes",13,10
-  DB "B:   Select B:",13,10
-  DB "CMDR File manager",13,10
-  DB "TED  Edit text",13,10
-  DB "CD ASM!LIVE HELLO",13,10
-  DB "C: SYSTEM is fixed",13,10
-  DB "Fn+1 sends F1",13,10
-  DB "CD BASIC!BASE TIMES",13,10
-  DB "BASE CAVERND",13,10
-  DB "F5 Run  F9 Build",13,10
-  DB "CD ASM",13,10
-  DB "TED SAMPLE.ASM",13,10
-  DB "TAS SAMPLE",13,10
-  DB "CMDR: Up/Down scroll",13,10
-  DB "LIVE: Left/Right",13,10
-  DB "Esc: CMDR/LIVE back",13,10
-  DB "CON LCD / GLCD",13,10
-  DB "CON VDP 40",13,10
-  DB "COPY *.ASM B:",13,10
-  DB "MOVE OLD.TXT NEW.TXT",13,10
-  DB "DEL B:*.ASM",13,10
-  DB "Esc ends help",13,10,0
+.end:
+  ld (hl),0
+  ld hl,Text
+  call header
+  jp c,noText
+  ld de,TAIL+1   ; command tail
+  ld a,(TAIL)
+  ld b,a
+
+.skip:
+  ld a,b
+  or a
+  jr z,menu
+  ld a,(de)
+  cp ' '
+  jr nz,.try
+  inc de
+  dec b
+  jr .skip
+
+; Match the first word after # against
+; the upper-case tail, in full.
+
+.try:
+  push hl
+  push de
+  push bc
+  inc hl
+
+.match:
+  ld a,(de)
+  cp (hl)
+  jr nz,.miss
+  inc hl
+  inc de
+  djnz .match
+  ld a,(hl)
+  cp ' '+1
+  jr c,.found
+
+.miss:
+  pop bc
+  pop de
+  pop hl
+  call next
+  jr nc,.try
+  ld de,Unknown
+  jp error
+
+.found:
+  pop bc
+  pop de
+  pop hl
+  jr open
+
+; In the menu, the first row is the
+; selection. Keep it across a visit.
+
+menu:
+  xor a
+  ld (Inside),a
+  ld (Choice),hl
+
+draw:
+  ld (Top),hl
+  call paint
+
+key:
+  call poll
+  jr z,key
+  cp ESC
+  jr z,escape
+  cp CR
+  jr nz,key
+  ld a,(Inside)
+  or a
+  jr nz,key
+  ld hl,(Top)
+  ld (Choice),hl
+
+open:
+  ld a,1
+  ld (Inside),a
+  ld (First),hl
+  jr draw
+
+escape:
+  call suffix
+  jr nz,arrow
+  ld a,(Inside)
+  or a
+  ret z          ; leave the menu
+  ld hl,(Choice)
+  ld a,h
+  or l
+  ret z          ; direct lookup
+  jr menu
+
+; CSI A/B or CSI 1;5 A/B. A standalone
+; Esc waits up to 256 direct polls.
+
+arrow:
+  cp '['
+  jr nz,key
+  call suffix
+  ld b,1
+  cp '1'
+  jr nz,.move
+  call suffix
+  cp ';'
+  jr nz,key
+  call suffix
+  cp '5'
+  jr nz,key
+  call suffix
+  ld hl,Rows
+  ld b,(hl)
+
+.move:
+  ld hl,(Top)
+  cp 'A'
+  jr z,.up
+  cp 'B'
+  jr nz,key
+
+.down:
+  push hl
+  call next
+  jr c,.limit
+  pop de
+  djnz .down
+  jr draw
+
+.up:
+  push hl
+  call prev
+  jr c,.limit
+  pop de
+  djnz .up
+  jr draw
+
+.limit:
+  pop hl         ; last valid row
+  jp draw
+
+; NC gives the next visible line. Stop
+; a topic at the following heading.
+
+next:
+  ld a,(hl)
+  or a
+  scf
+  ret z
+  inc hl
+  cp LF
+  jr nz,next
+  ld a,(Inside)
+  or a
+  jr z,header
+  ld a,(hl)
+  or a
+  scf
+  ret z
+  cp '#'
+  scf
+  ret z
+  or a
+  ret
+
+header:
+  ld a,(hl)
+  cp '#'
+  jr nz,next
+  ret
+
+; Back to the preceding line, skipping
+; body text in the menu. A sentinel LF
+; precedes the file.
+
+prev:
+  ld de,(First)
+  ld a,(Inside)
+  or a
+  jr nz,.check
+  ld de,Text
+
+.check:
+  or a
+  sbc hl,de
+  add hl,de
+  scf
+  ret z
+  dec hl         ; preceding LF
+
+.back:
+  dec hl
+  ld a,(hl)
+  cp LF
+  jr nz,.back
+  inc hl
+  ld a,(Inside)
+  or a
+  ret nz
+  ld a,(hl)
+  cp '#'
+  jr nz,prev
+  ret
+
+; Redraw without a final line feed.
+
+paint:
+  ld de,Clear
+  ld c,9
+  call BDOS
+  ld hl,(Top)
+  ld a,(Rows)
+  ld b,a
+  ld c,'>'
+
+.row:
+  push hl
+  ld a,(Inside)
+  or a
+  jr nz,.line
+  ld e,c
+  call put
+  ld c,' '
+
+.line:
+  ld a,(hl)
+  cp '#'
+  jr nz,.char
+  inc hl
+
+.char:
+  ld a,(hl)
+  cp ' '
+  jr c,.done
+  ld e,a
+  call put
+  inc hl
+  jr .char
+
+.done:
+  pop hl
+  dec b
+  ret z
+  call next
+  ret c
+  ld e,CR
+  call put
+  ld e,LF
+  call put
+  jr .row
+
+put:
+  push bc
+  push hl
+  ld c,2
+  call BDOS
+  pop hl
+  pop bc
+  ret
+
+suffix:
+  ld b,0
+
+.wait:
+  push bc
+  call poll
+  pop bc
+  ret nz
+  djnz .wait
+  ret
+
+poll:
+  ld e,$FF
+  ld c,6
+  call BDOS
+  or a
+  ret
+
+fileOp:
+  ld de,File
+  jp BDOS
+
+noText:
+  ld de,Missing
+  jr error
+
+tooBig:
+  ld de,Large
+
+error:
+  ld c,9
+  call BDOS
+  ld de,$FF00
+  ld c,108
+  jp BDOS
+
+Missing:  DB    "Cannot read HELP.TXT$"
+Large:    DB    "HELP.TXT too large$"
+Unknown:  DB    "Topic not found$"
+Clear:    DB    ESC,"[H",ESC,"[2J$"
+Rows:     DB    0
+Inside:   DB    0
+Choice:   DW    0
+First:    DW    0
+Top:      DW    0
+File:     DB    0,"HELP    TXT"
+          DS    24
+          DB    LF
+Text:
 

@@ -67,6 +67,7 @@ start:
   call lookUp    ; raw text commands
   ld de,SHTAB
   call lookUp    ; other built-ins
+  call CRLF
   jp BADW        ; unknown command
 
 ; As the shell, end the ROM's retries:
@@ -88,7 +89,7 @@ shortCOM:
   ld c,108
   jp BDOS        ; publish and return
 
-shortMsg: DB    "SHELL.COM?$"
+shortMsg: DB    "SHELL.COM too short$"
 
 ; No tail: SYSTEM's SHELL.COM selects
 ; the shell. A copy on another drive
@@ -115,18 +116,29 @@ select:
 
 BADW:
   ld hl,(PIECE)  ; offending word
+  call putWord
+  ld a,b
+  cp 11          ; fit the suffix?
+
+badMiss:
+  ld de,QMSG
+  jr c,ERRMSG
+  call CRLF
+  ld de,NotFound
+  jr ERRMSG
+
+putWord:
+  ld b,0
 
 badChar:
   ld a,(hl)
   cp SPACE+1     ; end or whitespace?
-  jr c,badEnd
+  ret c
   ld e,a
   call PUTC      ; echo this byte
+  inc b
   inc hl
   jr badChar     ; next character
-
-badEnd:
-  ld de,QMSG     ; mark refusal
 
 ; A command's error text at DE, then
 ; FF00h.
@@ -180,7 +192,8 @@ cls:
   jr sameRow
 
 ClsMsg:   DB    27,"[H",27,"[2J$"
-QMSG:     DB    "?$"
+QMSG:     DB    " not found$"
+NotFound: DB    "Not found$"
 
 ; The commands: each keyword, its last
 ; byte with bit 7 set, and its handler,
@@ -196,6 +209,8 @@ RAWTAB:
   DB 0
 
 SHTAB:
+  DB "WELCOM",'E'+$80
+  DW welcome
   DB "COP",'Y'+$80
   DW CMDCOPY
   DB "DE",'L'+$80
@@ -221,11 +236,11 @@ SHTAB:
   DB 0
 
 ; The image and its variables end
-; below 1800h. Reserve 512 directory
+; below 1900h. Reserve 512 directory
 ; nodes, then a 36-byte FCB and 48
 ; bytes of stack below the TPA floor.
 
-DBASE     EQU   $1800
+DBASE     EQU   $1900
 CFCB      EQU   DBASE+$2140
 CFEX      EQU   CFCB+12
 STKTOP    EQU   CFCB+36+48
@@ -267,7 +282,8 @@ DTOT      EQU   DNUM+2
 DIGB      EQU   DTOT+3
 DPASS     EQU   DIGB+9
 HMAP      EQU   DPASS+1
-LBUF      EQU   HMAP+16
+Syntax    EQU   HMAP+16
+LBUF      EQU   Syntax+2
 DCLR      EQU   LBUF-DNUM
 Target    EQU   DLINK+2
 Backup    EQU   CdDesc

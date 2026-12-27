@@ -8,13 +8,14 @@
 ; pattern.
 
 dirMode:
-  call SKIPSP
+  ld de,UseDir
+  call args
   cp '/'         ; a switch?
   jp nz,CMDDIR   ; no: the full listing
   inc hl
   ld a,(hl)      ; switch letter
   cp 'W'         ; upper case tail
-  jp nz,OVBAD    ; other: DIR?
+  jp nz,OVBAD    ; show usage
   inc hl         ; the pattern after /W
 
 ; DIR /W uses the search DMA record
@@ -130,6 +131,8 @@ DIRDONE:
   ld a,(DIRCOL)
   or a
   jp nz,BDONE
-  ld de,NOFIL
+  ld de,NoMatch
   jp ERRMSG
+
+UseDir:   DB    "DIR [/W] [pattern]$"
 

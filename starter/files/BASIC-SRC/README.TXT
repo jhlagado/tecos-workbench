@@ -8,15 +8,25 @@ COMPILE builds BASEC.COM. Run it after
 each RUNTIME, or on its own after
 editing just the compiler.
 
-Use a writable volume. The scripts
-erase old results before rebuilding.
-Press Enter at each DEL prompt.
-No matches is normal on the first
-build. Check for assembly and
-packing errors.
-The shell may run later commands
-after an error. Correct it and run
-the script again before using output.
+Use a writable volume. Each build
+replaces its own outputs. MAP SPACE
+reclaims only the symbol files made
+by these builds. BUILD leaves no
+debug files. TAS on a single source
+still writes its TBG file.
+
+The script stops at the first error
+and reports the line number. Earlier
+files may still be present. Correct
+the error and rerun the script before
+using them.
+
+CLEAN removes only the generated
+temporary files and includes. Check
+each DEL. Enter confirms and Esc stops
+CLEAN. CLEAN keeps the three programs,
+all sources and any other files.
+Run RUNTIME again before COMPILE.
 
 To try a visible change, edit DATA.ASM.
 Change Usage: to Build: in UseMsg.

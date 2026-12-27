@@ -38,11 +38,11 @@ BADSECT:
 ; nonlocally through RETWORD with
 ; A=L=FFh and B=H=code, preserving CHPOS
 ; (KD-181).
-; Other modes print, read a key and
+; Other modes print, read a key, mark
+; failure outside a shell reload and
 ; enter CHDROP to drop the rest of the
-; line. The
-; normal warm-boot hook ends the
-; transient. No path resumes the
+; line. The normal warm-boot hook ends
+; the transient. No path resumes the
 ; internal caller.
 
 BDERR:
@@ -63,6 +63,14 @@ BDERR:
 BDDEF:
   call DISKMSG
   call GETCHAR   ; key before abort
+  ld a,(ShCnt)
+  or a
+  jr nz,BDDRP    ; shell reload keeps
+                 ; prior result
+  ld hl,RCFAIL
+  ld (PRGCODE),hl
+
+BDDRP:
   jp CHDROP      ; drop the line's rest
 
 ; Validate allocation block DE against

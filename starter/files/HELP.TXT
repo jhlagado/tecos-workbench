@@ -1,0 +1,182 @@
+#HELP Keys
+Up and Down scroll.
+Ctrl with Up or Down
+moves one page.
+Enter opens a topic.
+Esc goes back or
+leaves Help.
+Try HELP CD.
+F1 in an application
+shows its own keys.
+#DIR List files
+DIR lists names and
+sizes in bytes.
+DIR B: lists B.
+DIR *.ASM lists all
+assembly files.
+DIR /W names only.
+Esc ends a listing.
+#CD Volumes
+CD lists volumes.
+CD B: shows B.
+CD ASM mounts ASM
+on this drive.
+CD B:ASM mounts it
+on drive B.
+CD WORK goes back.
+C: SYSTEM is fixed.
+#COPY Copy files
+COPY source dest
+COPY A.TXT B:
+COPY *.ASM B:
+Enter replaces a
+file. Esc cancels.
+#MOVE Move files
+MOVE source dest
+MOVE OLD.TXT NEW.TXT
+renames a file.
+MOVE *.ASM B:
+moves files to B.
+#DEL Delete files
+DEL name or pattern
+DEL B:*.ASM
+Check the drive and
+number of files.
+Enter deletes them.
+Esc cancels.
+#TYPE Read text
+TYPE NOTES.TXT
+shows a text file.
+Esc stops reading.
+#CLS Clear screen
+CLS clears the
+current display.
+#DRIVES Select drive
+A: selects WORK and
+B: selects STORE on
+a fresh card.
+C: holds SYSTEM.
+Type B: to use the
+volume now on B.
+CD lists all drives
+and volumes.
+#VOLUMES Card space
+Each volume holds
+its own files.
+CD ASM selects the
+assembly examples.
+CD BASIC selects the
+BASIC examples.
+VOL shows sizes.
+#CMDR File manager
+CMDR opens panels.
+Tab swaps panels.
+F1 shows the keys.
+F3 views a file.
+F4 edits a file.
+#BASE Run BASIC
+CD BASIC
+BASE TIMES
+F5 runs the program.
+F9 builds it.
+#BASEC Compiler
+BASEC TIMES compiles
+TIMES.BAS into
+TIMES.COM.
+Type TIMES to run.
+#TED Edit text
+TED SAMPLE.ASM
+Ctrl-S saves.
+F9 assembles.
+F5 builds and runs.
+#TAS Assemble
+CD ASM
+TAS SAMPLE
+builds SAMPLE.COM.
+SAMPLE runs it.
+#LIVE Debug
+CD ASM
+LIVE HELLO
+opens the program
+and debug file.
+F1 shows the keys.
+#VOL Manage volumes
+VOL lists volumes.
+VOL WORK shows space
+and file counts.
+VOL /N GAMES makes
+a new volume.
+#XFER Serial files
+Use XMODEM at 4800.
+XFER SEND NOTES.TXT
+XFER RECEIVE A.TXT
+Start the transfer
+on the PC when the
+display says ready.
+#UNZIP Extract files
+UNZIP CODE.ZIP B:
+writes files to B.
+Leave out B: to use
+the current drive.
+#CON Console
+CON shows the
+current console.
+CON LCD
+CON GLCD
+CON VDP 40
+CON VDP 80
+CON TTY for serial.
+#SERVICES Drivers
+SERVICES lists each
+resident service and
+its size in pages.
+Each page holds
+256 bytes.
+#UNLOAD Driver
+UNLOAD removes the
+lowest service if
+it can be removed.
+#WELCOME Greeting
+WELCOME shows the
+version, drives and
+free program bytes.
+#ECHO Show text
+ECHO Hello
+prints Hello.
+#PAUSE Wait for key
+PAUSE Check drive
+shows the message
+and waits for a key.
+#SCRIPTS Commands
+Save commands in a
+text file JOB.CMD.
+Type JOB to run it.
+Start a comment with
+a semicolon.
+TAS X &X runs X if
+the build succeeds.
+A failure stops the
+script even before !
+or & on that line.
+DEL with no matches
+continues a script.
+Esc cancels a file
+request and stops
+the script.
+#EXIT ROM prompt
+EXIT leaves the
+shell. Type
+C:SHELL.COM
+to start it again.
+#RECOVERY Fix shell
+Use CMDR to copy
+SHELL.COM to C:.
+At the ROM prompt
+with a copy on B:
+type this as one
+line with a space
+after COPY.
+B:SHELL.COM COPY
+B:SHELL.COM C:
+Reset the machine.
+

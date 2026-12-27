@@ -26,7 +26,11 @@ CRLFMSG:
 
 ; Neither SHELL.COM nor CMDR.COM loads.
 
-FIXMSG: DB "Repair SYSTEM disk$"
+ShError:  DB    "Cannot run SHELL.COM"
+          DB    CR,LF,'$'
+FIXMSG:   DB    "Repair SYSTEM from B"
+          DB    CR,LF,"B:SHELL.COM COPY"
+          DB    CR,LF,"B:SHELL.COM $"
 
 ; BADCHARS is 13 raw bytes without a
 ; terminator. VALIDCHR scans them by

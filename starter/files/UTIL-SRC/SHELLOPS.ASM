@@ -70,8 +70,7 @@ fileCmd:
   ld a,(CFCB)    ; source drive
   ld (DDRV),a    ; keep through MAKE
   call countDir  ; unique names
-  ld de,NoMatch
-  jp z,fileFail  ; empty snapshot
+  jp z,emptyLst
   ld hl,DNODE
   ld (Here),hl   ; first match
   ld a,(Action)
@@ -129,6 +128,20 @@ usage:
 
 .show:
   jp ERRMSG      ; show syntax
+
+; Only a missing DEL target is harmless
+; during a script.
+
+emptyLst:
+  ld de,NoMatch
+  ld a,(Action)
+  or a
+  jp nz,fileFail    ; COPY or MOVE
+  ld a,(SH_SOPEN)
+  or a
+  jp z,fileFail  ; typed DEL
+  call PUTS      ; nothing to clean
+  jp fileEnd
 
 ; Load the name and size at the cursor.
 

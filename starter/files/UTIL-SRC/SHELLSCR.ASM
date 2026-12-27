@@ -12,10 +12,11 @@ startup:
   ld a,(SH_SYS)
   ld (StName),a
   ld hl,StName
-  ld a,$FF
+  ld a,$81       ; startup, open
   call open
   jp nextCmd
 
+Nested:   DB    "Script already open$"
 StName:   DB    0,"STARTUP CMD"
 ScrExt:   DB    "CMD"
 
@@ -72,7 +73,15 @@ openScr:
 openRow:
   ld a,(SH_SOPEN)
   or a
-  jp nz,BADW     ; scripts don't nest
+  jr z,.new
+  call DOSSEQ    ; does NAME.CMD exist?
+  DB 15*2        ; open FCBONE
+  inc a
+  jp z,BADW      ; no such command
+  ld de,Nested
+  jp ERRMSG      ; scripts do not nest
+
+.new:
   ld hl,FCBONE
   ld a,(hl)
   or a
@@ -131,24 +140,38 @@ scrLine:
   or a
   scf
   ret z
-  inc a          ; FFh to 0: startup
-  sub 1          ; carry: startup
-  sbc a,a        ; FFh or 0
+  rlca           ; bit 7: startup
+  sbc a,a
   ld (SH_ORG),a
 
 .line:
+  ld hl,SH_SOPEN
+  bit 2,(hl)     ; last line ran?
+  jr nz,.close
   xor a
-  ld (SLoad),a   ; read the record again
+  ld (SLoad),a   ; reacquire the DMA
   ld de,SH_LINE
-  ld b,127       ; room left
+  ld b,127
 
 .byte:
   call scrByte
   jr c,.eof
-  cp CR
-  jr z,.eol
+  ld hl,SH_SOPEN
+  bit 1,(hl)     ; previous CR?
+  res 1,(hl)
+  jr z,.test
+  cp LF          ; swallow paired LF
+  jr z,.byte
+
+.test:
   cp LF
-  jr z,.eol
+  jr z,.done
+  cp CR
+  jr nz,.save
+  set 1,(hl)     ; expect optional LF
+  jr .done
+
+.save:
   inc b          ; full? A kept
   dec b
   jr z,.byte
@@ -157,34 +180,86 @@ scrLine:
   dec b
   jr .byte
 
-.eol:
+.eof:
   ld a,b
   cp 127
-  jr z,.byte     ; nothing on it yet
+  jr z,.close
+  ld hl,SH_SOPEN
+  set 2,(hl)     ; keep last line live
 
 .done:
   xor a
   ld (de),a
+  ld hl,LineLo
+  inc (hl)       ; count physical lines
+  jr nz,.check
+  ld hl,LineHi
+  inc (hl)
+
+.check:
   ld a,(SH_LINE)
-  xor ';'        ; NC
-  ret nz
-  ld a,(SH_SOPEN)
+  cp ';'
+  jr z,.line
+  call skipLead
+  jr z,.line
+  ld hl,SH_SOPEN
+  set 3,(hl)     ; test next result
   or a
-  jr nz,.line    ; a comment
-  scf
   ret
 
-; The end closes the script. A last line
-; with no line end still runs.
-
-.eof:
+.close:
   xor a
   ld (SH_SOPEN),a
-  ld a,b
-  cp 127
-  jr nz,.done
   scf
   ret
+
+; Between reads, reuse CR (set by
+; random read) and R2 (always zero on
+; entry) for the physical line number.
+
+LineLo    EQU   SH_SFCB+32
+LineHi    EQU   SH_SFCB+35
+
+; NZ for FF00h to FFFEh. Both scripts
+; and typed & use the same test.
+
+didFail:
+  ld de,$FFFF
+  call setCode   ; read BDOS 108
+  inc h
+  jr nz,.ok
+  inc l          ; FFFFh also succeeds
+  ret
+
+.ok:
+  xor a
+  ret
+
+; Stop before either separator, even
+; when the program returned through
+; warm boot. Keep its result intact.
+
+scrCheck:
+  ld hl,SH_SOPEN
+  bit 3,(hl)
+  ret z
+  call didFail
+  ret z
+  xor a
+  ld (SH_SOPEN),a
+  ld (SH_NEXT+1),a
+  ld de,LineMsg
+  call PUTS
+  ld a,(LineHi)
+  ld h,a
+  ld a,(LineLo)
+  ld l,a
+  ld de,FailMsg
+  call putCount
+  jp CRLF
+
+LineMsg:  DB    "Line $"
+FailMsg:  DB    " failed$"
 
 ; The script's next byte in A, NC. Carry
 ; at a zero, at 1Ah or after the last
@@ -214,10 +289,20 @@ scrByte:
   ld (hl),0
   push af
   call SETDMA
+  ld a,(LineLo)
+  push af
+  ld a,(LineHi)
+  push af
+  xor a
+  ld (LineHi),a  ; R2 for BDOS 33
   ld de,SH_SFCB
   ld c,33
   call BDOS
   ld b,a
+  pop af
+  ld (LineHi),a
+  pop af
+  ld (LineLo),a
   pop af
   ld (SH_SOPEN),a
   ld a,b

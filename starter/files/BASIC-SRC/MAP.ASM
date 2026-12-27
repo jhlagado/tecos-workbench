@@ -12,7 +12,48 @@ Source    EQU   $4000
 Bdos      EQU   5
 %include "DISK.INC"
 
+; MAP SPACE recovers the large symbol
+; files before the next assembly. Only
+; discard the names this build writes.
+
+Space:    DB    "SPACE      "
+Symbols:  DB    "BASEC   TBG"
+          DB    "RUN     TBG"
+          DB    "EDIT    TBG"
+          DB    "CORE    TBG"
+          DB    "BOOT    TBG"
+          DB    "MAP     TBG"
+          DB    "PACKBASETBG"
+          DB    "PACKRTL TBG"
+Pair:     DB    "HERE    TBG"
+          DB    "MOVED   TBG",0
+
 start:
+  ld hl,$5D      ; first argument
+  ld de,Space
+  ld b,11
+
+match:
+  ld a,(de)
+  cp (hl)
+  jr nz,probe
+  inc hl
+  inc de
+  djnz match
+  ld hl,Symbols
+
+discard:
+  call name      ; HL past this name
+  push hl
+  ld c,19        ; optional scratch
+  call file
+  pop hl
+  ld a,(hl)
+  or a
+  jr nz,discard
+  ret
+
+probe:
   ld hl,$5D      ; first command name
   ld de,Input
   ld bc,8
@@ -42,7 +83,14 @@ skip:
   jp failed
 tag:
   cp $FE         ; runtime image
-  jr z,keep
+  jr nz,sizing
+  push hl        ; discard both maps
+  ld hl,Pair
+  call discard
+  pop hl
+  jr keep
+
+sizing:
   cp $FF         ; sizing probe
   jp nz,failed
   push hl
