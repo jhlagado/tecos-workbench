@@ -25,7 +25,7 @@ Hdr:      DB    'D',0,0,1
           DW    0,0,XTRA,0
           DB    0,0,0
           DW    0
-          DB    "LIVEED  "
+          DB    "LIVE_ED "
 
 Record:   DW    0
           DB    "LIVFILE ",3

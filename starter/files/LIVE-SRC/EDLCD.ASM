@@ -286,7 +286,7 @@ vwRun:
   ld a,8
   jp edErr
 
-; F1's hint without LIVEDBG.HLP.
+; F1's hint without LIVE.HLP.
 
 helpHint  EQU   $
   ld hl,HelpMsg

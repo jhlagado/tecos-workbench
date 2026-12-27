@@ -1,4 +1,4 @@
-; LIVEED: the Editor. It edits the
+; LIVE_ED: the Editor. It edits the
 ; program at 0100h a line at a time,
 ; with its rows and names in files. This
 ; is the part always in memory, then its

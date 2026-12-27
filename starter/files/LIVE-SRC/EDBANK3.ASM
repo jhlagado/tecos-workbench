@@ -5,7 +5,7 @@ ov3:
   DW 0,0,0,0
   DB 0,0,0
   DW 0
-  DB "LIVEOV3 "
+  DB "LIVE_OV3"
 
 ov3I:
   ld hl,0

@@ -5,7 +5,7 @@ ov2:
   DW 0,0,0,0
   DB 0,0,0
   DW 0
-  DB "LIVEOV2 "
+  DB "LIVE_OV2"
 
 ov2I:
   ld hl,0

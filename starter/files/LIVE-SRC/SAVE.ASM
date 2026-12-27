@@ -1,4 +1,4 @@
-; LIVESAV: every save of NAME.COM and
+; LIVE_SAV: every save of NAME.COM and
 ; NAME.TBG. LIVE loads it after the Disk
 ; makes a new project and for each save.
 
@@ -10,7 +10,7 @@ Hdr:      DB    'D',0,0,1
           DW    0,0,XTRA,0
           DB    0,0,0
           DW    0
-          DB    "LIVESAV "
+          DB    "LIVE_SAV"
 Record:   DW    0
           DB    "LIVFILE ",3
           DW    entry

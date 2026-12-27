@@ -80,9 +80,9 @@ supRun:
   jp (hl)
 
 .wrong:
-  ld a,(LIVEFCB+5)
-  cp 'S'         ; LIVESAV alone: report
-  jr z,.remove   ; it once it is gone
+  ld a,(LIVEFCB+6)
+  cp 'S'         ; Report LIVE_SAV only
+  jr z,.remove   ; after removal.
   xor a          ; fail after pop
 
 .remove:
@@ -120,15 +120,15 @@ supRun:
   scf
   ret
 
-; A paired Disk hears that LIVESAV
+; A paired Disk hears that LIVE_SAV
 ; did not load. Others fail as before.
 
 .fail:
   pop hl         ; failed load set carry
-  ld a,(LIVEFCB+5)
+  ld a,(LIVEFCB+6)
   ld d,a
-  cp 'S'         ; LIVESAV, not LIVEDSK,
-  jr z,.sent     ; LIVEDBG or LIVEED
+  cp 'S'         ; Report a failed
+  jr z,.sent     ; LIVE_SAV to Disk.
   scf
   ret
 
@@ -185,9 +185,9 @@ swap:
   scf
   ret
 
-DiskFile: DB    "LIVEDSK "
-SavFile:  DB    "LIVESAV "
-DbgFile:  DB    "LIVEDBG "
-EdFile:   DB    "LIVEED  "
+DiskFile: DB    "LIVE_DSK"
+SavFile:  DB    "LIVE_SAV"
+DbgFile:  DB    "LIVE_DBG"
+EdFile:   DB    "LIVE_ED "
 ToolId:   DB    "LIVFILE "
 

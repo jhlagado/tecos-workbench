@@ -1,4 +1,4 @@
-; LIVESAV's reader for the private
+; LIVE_SAV's reader for the private
 ; working files. Lines and references
 ; are read in order through the cache.
 ; Symbol slots supply kinds, signs and

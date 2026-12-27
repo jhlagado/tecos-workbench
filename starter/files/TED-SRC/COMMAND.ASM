@@ -242,14 +242,8 @@ comNchr:
 
   ccf
   ret nc
-  cp '^'
-  ret c          ; [ \ ] are refused.
-  cp '_'         ; Only _ remains to
-                 ; refuse.
-  jr nz,.nch8    ; ^ and what is past _
-                 ; are allowed.
-  scf            ; _ itself is refused.
-  ret
+  cp '^'         ; Refuse [ \ ].
+  ret            ; Accept ^ through ~.
 
 ; Allowed: carry clear.
 

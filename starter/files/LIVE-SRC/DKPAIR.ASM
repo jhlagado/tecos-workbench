@@ -50,7 +50,7 @@ operate:
   bit 1,(ix+120)
   call nz,otherSet
   pop af
-  cp 'S'         ; LIVESAV did not load
+  cp 'S'         ; LIVE_SAV did not load
   jp z,lost
   cp 'Q'
 
@@ -512,7 +512,7 @@ create:
   jr c,failed
   call seed
   jr c,failed
-  ld a,'C'       ; LIVESAV publishes it
+  ld a,'C'       ; LIVE_SAV publishes it
   ret
 
 .panel:

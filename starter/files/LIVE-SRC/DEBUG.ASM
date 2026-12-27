@@ -1,4 +1,4 @@
-; LIVEDBG: the Debugger. It shows the
+; LIVE_DBG: the Debugger. It shows the
 ; stopped program on the character LCD
 ; and takes keys from the matrix,
 ; leaving the console and the 9918 to
@@ -38,7 +38,7 @@ Hdr:      DB    'D',0,0,1
           DW    0,0,0,0
           DB    0,0,0
           DW    0
-          DB    "LIVEDBG "
+          DB    "LIVE_DBG"
 
 Record:   DW    0
           DB    "LIVFILE ",3

@@ -514,12 +514,12 @@ valid:
   add hl,bc
   jr .next
 
-Names:    DB    "LIVE    ","LIVEDBG "
-          DB    "LIVEDSK ","LIVESAV "
+Names:    DB    "LIVE    ","LIVE_DBG"
+          DB    "LIVE_DSK","LIVE_SAV"
           DB    0
-EdNames:  DB    "LIVEED  ","LIVEOV1 "
-          DB    "LIVEOV2 ","LIVEOV3 "
-          DB    "LIVEOV4 ",0
+EdNames:  DB    "LIVE_ED ","LIVE_OV1"
+          DB    "LIVE_OV2","LIVE_OV3"
+          DB    "LIVE_OV4",0
 
 emit:
   ld (de),a

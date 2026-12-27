@@ -5,7 +5,7 @@ ov4:
   DW 0,0,0,0
   DB 0,0,0
   DW 0
-  DB "LIVEOV4 "
+  DB "LIVE_OV4"
 
 ov4I:
   ld hl,0

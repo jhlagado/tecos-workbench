@@ -6,12 +6,13 @@ minutes. Keep all
 the files together.
 
 LIVE.SVC is the
-resident. LIVEDBG,
-LIVEDSK and LIVESAV
-debug, open and
-save projects.
-LIVEED uses LIVEOV1
-to LIVEOV4. LIVE.HLP
+resident. LIVE_DBG,
+LIVE_DSK and
+LIVE_SAV debug,
+open and save
+projects. LIVE_ED
+uses LIVE_OV1 to
+LIVE_OV4. LIVE.HLP
 holds the help.
 LIVEX.COM exports
 assembly source.

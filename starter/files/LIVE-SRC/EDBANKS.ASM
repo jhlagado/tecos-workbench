@@ -137,7 +137,7 @@ BOTTOM    EQU   Hdr-13*256
 fetch:
   ld (choice),a
   add a,'0'
-  ld (fcb+7),a
+  ld (fcb+8),a
   ld hl,fcb+12
   ld b,24
   xor a
@@ -242,7 +242,7 @@ reject:
   ret
 
 choice:   DB    0
-fcb:      DB    0,"LIVEOV1 ","SVC"
+fcb:      DB    0,"LIVE_OV1","SVC"
           DS    24
 
 ; Share LIVE's ownership token. The
