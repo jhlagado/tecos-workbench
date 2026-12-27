@@ -94,8 +94,7 @@ the Game of Life in assembly. An `.MN3` file is a MON-3 program, which runs by
 its name from any drive once `MON3.SVC` is loaded. `TAS SNAKE9 SNAKE9.MN3`
 then `SNAKE9` plays Tutankhamen's Snake on the 8 × 8 LEDs, and
 `TAS HELLO3 HELLO3.MN3` then `HELLO3` runs the MON-3 LCD example. The service
-is in Tecos, under
-[services/mon3](https://github.com/jhlagado/tecos/tree/main/services/mon3).
+is in Tecos, under `services/mon3`.
 
 After `CD A:BASIC`, `BASE TIMES` opens the first BASIC program in the
 editor. F5 runs it, and F9 saves and compiles it and returns to
