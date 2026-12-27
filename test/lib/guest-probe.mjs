@@ -20,6 +20,15 @@ const s = Object.fromEntries(symbols);
 const memoryProfile = { ram96: false, windowRam: true, mains: 2, expands: 2 };
 const binding = await bindGuestProfile(rom, symbols);
 const LIMIT = 50_000_000;
+// The pinned SHELL.COM, loaded at 0100h: its stack top, set by the LD SP,nn
+// after the size check, and its one LD DE,buffer / LD C,10 / CALL 5.
+const shellInput = (() => {
+  assert.equal(shell[0x0b], 0x31, 'LD SP,STKTOP');
+  const call = Buffer.from([0x0e, 10, 0xcd, 5, 0]), read = shell.indexOf(call);
+  assert.ok(read >= 3 && shell.indexOf(call, read + 1) < 0, 'one BDOS 10 call');
+  assert.equal(shell[read - 3], 0x11, 'LD DE,SH_BUF');
+  return { sp: shell.readUInt16LE(0x0c), buffer: shell.readUInt16LE(read - 2), back: 0x105 + read };
+})();
 
 function program({ hardware = false, bios = false } = {}) {
   const code = [], addresses = [];
@@ -47,12 +56,11 @@ function ordinaryInput(f) {
   if (![0x0e, 10, 0xcd, 5, 0].every((byte, i) => memory[back - 5 + i] === byte)) return null;
   let kind;
   if (sp === s.CSTKTOP - 2 && buffer === s.CMDBUF) kind = 'bare command input';
-  // SHELL.COM at 0100h sets its own SP and calls BDOS 10 with DE=LBUF.
+  // SHELL.COM at 0100h sets its own SP and calls BDOS 10 with DE=SH_BUF.
   // Check the entire loaded program, the return site and both operands.
-  // STPOS: startup tried, the shell selected and at its prompt; bits 2-3
-  // count its loads and vary.
-  if ((memory[s.STPOS] & 0x83) === 0x83 && back === 0x154 &&
-      sp === shell.readUInt16LE(0x0d) - 2 && buffer === shell.readUInt16LE(0x4a) &&
+  // STPOS: startup tried and the shell selected. HFLAG: a prompt's line.
+  if ((memory[s.STPOS] & 0x81) === 0x81 && memory[s.HFLAG] === 0xff && back === shellInput.back &&
+      sp === shellInput.sp - 2 && buffer === shellInput.buffer &&
       shell.equals(memory.subarray(0x100, 0x100 + shell.length))) kind = 'shell command input';
   return kind ? { kind, route, sp, back, buffer, pc: m.pc, cycles: m.cycles } : null;
 }
@@ -80,9 +88,6 @@ function puritySnapshot(m) {
 async function fixture({ board = 'serial', fixtureProgram = null, observe = true, purity = true, bootSteps = null, measureStack = false, cardTransform = null } = {}) {
   checkGuestProfile(); assert.equal(binding.supported, true);
   assert.equal(sha(shell), pins.files['SHELL.COM']);
-  assert.equal(shell[0x0c], 0x31, 'LD SP,STKTOP');
-  assert.equal(shell[0x49], 0x11, 'LD DE,LBUF');
-  assert.deepEqual([...shell.subarray(0x4f, 0x54)], [0x0e, 10, 0xcd, 5, 0], 'BDOS 10 returning to 0154h');
   Machine.font = fontBytes(`${ROOT}/tec-os`);
   let image = new Uint8Array(readFileSync(new URL('../../tec-os/dist/starter.img', import.meta.url)));
   if (cardTransform) image = cardTransform(image);
