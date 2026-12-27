@@ -16,7 +16,7 @@ Records   EQU   (Length+127)>>7
   tooBig
 %ENDIF
 
-Output:   DB    "BASE    COM"
+Output:   DB    "BASIC   COM"
 
 pack:
   ld hl,Image
@@ -65,7 +65,7 @@ stamp:
   ld de,Image+EditRec*128
   call mark
   ld hl,Output
-  ld bc,Records      ; records in BASE.COM
+  ld bc,Records      ; records in BASIC.COM
   jp save
 
 

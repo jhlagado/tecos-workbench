@@ -109,9 +109,9 @@ STARTING THE GAME
 On the Tecos BASIC volume, type:
 
   CON VDP 80
-  BASEC CAVERNS
+  BASC CAVERNS
   CAVERNS
 
-BASEC compiles CAVERNS.BAS into CAVERNS.COM. Once compiled, type CAVERNS
+BASC compiles CAVERNS.BAS into CAVERNS.COM. Once compiled, type CAVERNS
 to play again.
 

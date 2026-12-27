@@ -80,7 +80,7 @@ bcCheck:
 
   ld hl,SRCFCB+1
   ld de,BcNames
-  ld b,4
+  ld b,6
 bcGuard:
   push bc
   push hl
@@ -114,7 +114,7 @@ bcVerify:
   ret
 
 ; Success and failure both warm boot
-; into BASE. BDOS 108 has already seen
+; into BASIC. BDOS 108 has already seen
 ; the result. No session file exists.
 
 ; DE names the first diagnostic.
@@ -224,7 +224,8 @@ bcReturn:
   call 5
   jp 0
 
-BcNames:  DB    "BASE    BASEC   "
+BcNames:  DB    "BASIC   BASC    "
+          DB    "BASE    BASEC   "
           DB    "BAZC    BAZ     "
 
 ; The end of the reply, or 0 for none.

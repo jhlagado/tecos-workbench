@@ -1,5 +1,5 @@
 ; Ctrl-C in a compiled program. This
-; module of BASEC.RTL follows the
+; module of BASC.RTL follows the
 ; transfer module, whose message and
 ; exit it uses, and goes with it. Its
 ; variables and text are in the

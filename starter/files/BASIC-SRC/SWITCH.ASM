@@ -3,7 +3,7 @@
 ; While the program is small enough for
 ; the other part to wait in memory, the
 ; two change places and no card is needed.
-; Otherwise a part loads from BASE.COM
+; Otherwise a part loads from BASIC.COM
 ; over the other.
 
 ; Each part starts with this stamp of the
@@ -18,17 +18,17 @@ RunPart:  DB    0,RunRec,RunCnt
           DW    RunOrg
 EditPart: DB    0,EditRec,EditCnt
           DW    EditOrg
-; The drive BASE came from, 1 for A, and
+; The drive BASIC came from, 1 for A, and
 ; the name. The start fills in the drive,
 ; as a program can select another.
 LdDrive:  DB    0
-          DB    "BASE    COM"
+          DB    "BASIC   COM"
 ; Only a reset lets Tecos read a card that
 ; has been out, even the same one. The
 ; program may have left attributes set.
 LdMsg:    DB    27,"[0m",13,10
           DB    "Cannot load "
-          DB    "BASE.COM",13,10
+          DB    "BASIC.COM",13,10
           DB    "Program kept. Key "
           DB    "retries, Esc "
           DB    "leaves",13,10
@@ -62,7 +62,7 @@ goPart:
 ; room for the copy can a card that fails
 ; part way leave no part whole. Then the
 ; core asks for a key until it loads. Esc
-; leaves BASE.
+; leaves BASIC.
 goRun:
   ld sp,LdStack
   ld a,(SaveAt+1)

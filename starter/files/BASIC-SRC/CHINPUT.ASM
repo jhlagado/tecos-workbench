@@ -1,5 +1,5 @@
 ; INPUT and GET in a program that opens
-; files. This module of BASEC.RTL
+; files. This module of BASC.RTL
 ; follows the one for files when the
 ; program has either statement. The
 ; compiler changes words of the INPUT

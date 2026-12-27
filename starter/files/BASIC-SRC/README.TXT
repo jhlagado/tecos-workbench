@@ -1,10 +1,10 @@
 Building BASIC
 
 BUILD makes all three files here.
-INTERP builds BASE.COM on its own.
-RUNTIME builds BASEC.RTL and writes
+INTERP builds BASIC.COM on its own.
+RUNTIME builds BASC.RTL and writes
 the includes needed by COMPILE.
-COMPILE builds BASEC.COM. Run it after
+COMPILE builds BASC.COM. Run it after
 each RUNTIME, or on its own after
 editing just the compiler.
 
@@ -33,7 +33,7 @@ Change Usage: to Build: in UseMsg.
 Save, then type
 
 COMPILE
-A:BASEC
+A:BASC
 
 The new message should appear. Keep
 all three files on this drive.

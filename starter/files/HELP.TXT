@@ -74,13 +74,13 @@ Tab swaps panels.
 F1 shows the keys.
 F3 views a file.
 F4 edits a file.
-#BASE Run BASIC
+#BASIC Run BASIC
 CD BASIC
-BASE TIMES
+BASIC TIMES
 F5 runs the program.
 F9 builds it.
-#BASEC Compiler
-BASEC TIMES compiles
+#BASC Compiler
+BASC TIMES compiles
 TIMES.BAS into
 TIMES.COM.
 Type TIMES to run.

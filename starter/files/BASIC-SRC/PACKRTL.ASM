@@ -15,7 +15,7 @@ Moved     EQU   $9000
 %include "RTMAP.INC"
 %include "RELOC.INC"
 
-Output:   DB    "BASEC   RTL"
+Output:   DB    "BASC    RTL"
 Index:    DB    "RTL     INC"
 Header:   DB    "BZRL",1
           DS    123

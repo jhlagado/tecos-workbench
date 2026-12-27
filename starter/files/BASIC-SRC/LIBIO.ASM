@@ -1,4 +1,4 @@
-; Reading the runtime library. BASEC.RTL
+; Reading the runtime library. BASC.RTL
 ; holds the runtime modules a generated
 ; program carries. Its directory is
 ; RTL.INC, assembled into the compiler:
@@ -217,7 +217,7 @@ libHave:
 ; through error.
 
 libMiss:
-  ld de,LibMMsg  ; BASEC.RTL not found
+  ld de,LibMMsg  ; BASC.RTL not found
   jp error
 
 libBad:
@@ -226,13 +226,13 @@ libBad:
 
 ; Runtime name and identity.
 
-LibName:  DB    "BASEC   RTL"
+LibName:  DB    "BASC    RTL"
 LibMagic: DB    "BZRL",1
           DW    RL_ID
 LibMMsg:  DB    "Runtime library"
-          DB    " BASEC.RTL not"
+          DB    " BASC.RTL not"
           DB    " found",13,10,"$"
 LibBMsg:  DB    "Runtime library"
-          DB    " BASEC.RTL does"
+          DB    " BASC.RTL does"
           DB    " not match",13,10,"$"
 

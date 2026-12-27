@@ -1,5 +1,5 @@
 ; Files and TTY: in a compiled program.
-; This is a module of BASEC.RTL. It
+; This is a module of BASC.RTL. It
 ; follows the console and transfer
 ; modules, which start at one address
 ; with it, so the three have one

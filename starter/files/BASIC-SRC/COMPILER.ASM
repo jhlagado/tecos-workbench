@@ -1,4 +1,4 @@
-; BASEC: the compiler's entry
+; BASC: the compiler's entry
 ; and its two passes over the source.
 ; The same parser runs both times. Pass
 ; 1 counts every statement's code and
@@ -9,7 +9,7 @@
 ; size. Only a temporary that closed
 ; and passed those checks becomes the
 ; final COM. The runtime modules come
-; from BASEC.RTL and follow the
+; from BASC.RTL and follow the
 ; application in the generated program.
 
 ; The first pass measures the image.
@@ -118,7 +118,7 @@ start:
   call bcStart   ; the source's name
   call finalNam  ; NAME.COM
   call noFinal   ; a read-only COM?
-  call libOpen   ; BASEC.RTL
+  call libOpen   ; BASC.RTL
   call stInit    ; line and symbol table
   ld a,1         ; pass 1 first
   ld (PASS),a

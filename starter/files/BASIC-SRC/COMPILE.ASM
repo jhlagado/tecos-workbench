@@ -109,7 +109,7 @@ bcShift:
 bcBad:
   ld de,BcBas
   jp edError
-BcTool:   DB    "BASEC   COM"
-BcMiss:   DB    "No BASEC.COM$"
+BcTool:   DB    "BASC    COM"
+BcMiss:   DB    "No BASC.COM$"
 BcBas:    DB    "Save as .BAS$"
 

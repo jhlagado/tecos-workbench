@@ -1,6 +1,6 @@
 ; OPEN, CLOSE and the statements with a
 ; channel. Their runtime is two modules
-; of BASEC.RTL: RL_CH, and RL_CI for a
+; of BASC.RTL: RL_CH, and RL_CI for a
 ; program that has INPUT or GET too.
 
 ; Select the file module, with channel A

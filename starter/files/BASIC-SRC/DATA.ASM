@@ -1,7 +1,7 @@
-; BASEC's constant data. BASEC.ASM
+; BASC's constant data. BASEC.ASM
 ; includes this file last, so CodeEnd
 ; ends the code and the constants below
-; follow it in BASEC.COM. The workspace's
+; follow it in BASC.COM. The workspace's
 ; layout is in WORK.ASM, ahead of the
 ; code. The 256-byte stack follows the
 ; workspace, and COMEND, its top, is the
@@ -48,7 +48,7 @@ RstImg:   DB    $C3
 ; record TED.ERR receives.
 
 OkMsg:    DB    "COM written",13,10,"$"
-UseMsg:   DB    "Usage: BASEC [d:]name",13,10,"$"
+UseMsg:   DB    "Usage: BASC [d:]name",13,10,"$"
 MemMsg:   DB    "TPA too small",13,10,"$"
 MEMLEN    EQU   $-MemMsg-1
 
@@ -96,7 +96,7 @@ EndMsg:   DB    13,10,"$"
 ;      byte AND the mask is not zero
 ;   DW the NOUT word that gets its
 ;      address in the program
-;   DW its BASEC.RTL directory entry, or
+;   DW its BASC.RTL directory entry, or
 ;      8000h plus the size of a work
 ;      area, which is zeroed instead
 ;   DB the count of its classes, then
@@ -300,7 +300,7 @@ CFCLEN    EQU   $-CfcMsg+ERRINLEN
 
 
 BcDrive:  DB    "A:"
-BcBase:   DB    "BASE"
+BcBase:   DB    "BASIC"
 
 %IF PassNo
 Exports:

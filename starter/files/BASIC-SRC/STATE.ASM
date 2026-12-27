@@ -28,7 +28,7 @@ SaveAt:   DW    0
 ; The state of RND goes on from one run
 ; to the next.
 Seed:     DW    $1234,$5A4A
-Builder:  DB    "BASEC "
+Builder:  DB    "BASC "
 DocName:  DB    "Untitled$"
           DS    6
 
@@ -85,7 +85,7 @@ launch:
   ld c,45
   call 5
 
-; The CCP leaves 0 for BASE's drive if the
+; The CCP leaves 0 for BASIC's drive if the
 ; command named none.
   ld c,25
   call 5
