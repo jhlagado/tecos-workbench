@@ -10,9 +10,10 @@ editing just the compiler.
 
 Use a writable volume. The scripts
 erase old results before rebuilding.
-An ERA message about a missing file
-is normal on the first build. Check
-for assembly and packing errors.
+Press Enter at each DEL prompt.
+No matches is normal on the first
+build. Check for assembly and
+packing errors.
 The shell may run later commands
 after an error. Correct it and run
 the script again before using output.

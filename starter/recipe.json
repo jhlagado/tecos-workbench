@@ -1,9 +1,9 @@
 {
   "schema": "tecos-file-recipe-v1",
   "id": "starter",
-  "revision": "117",
+  "revision": "118",
   "name": "Tecos starter",
-  "instruction": "Start on A:WORK with B:STORE. Both are empty. CD ? lists volumes. CD BASIC then BASE TIMES opens BASIC. F5 runs, F9 saves and builds, Ctrl-Q quits. BASE CAVERND opens Caverns with the room descriptions on disk. CD ASM then LIVE HELLO opens the LIVE example. CD CMDR-SRC, CD TED-SRC or CD TAS-SRC then BUILD assembles the project. BUILD on BASIC-SRC makes BASE.COM, BASEC.COM and BASEC.RTL. LIVE-SRC and TECOS-SRC contain indexed reference sources. C:SYSTEM holds the shell, tools and display services. Use CD WORK to return to WORK.",
+  "instruction": "Start on A:WORK with B:STORE. Both are empty. CD lists volumes. CD BASIC then BASE TIMES opens BASIC. F5 runs, F9 saves and builds, Ctrl-Q quits. BASE CAVERND opens Caverns with the room descriptions on disk. CD ASM then LIVE HELLO opens the LIVE example. CD CMDR-SRC, CD TED-SRC or CD TAS-SRC then BUILD assembles the project. BUILD on BASIC-SRC makes BASE.COM, BASEC.COM and BASEC.RTL. LIVE-SRC and TECOS-SRC contain indexed reference sources. C:SYSTEM holds the shell, tools and display services. Use CD WORK to return to WORK.",
   "profile": "tecos",
   "drives": 3,
   "volumes": [
@@ -79,8 +79,8 @@
           "name": "SHELL.COM",
           "url": "files/SHELL.COM",
           "drive": "SYSTEM",
-          "bytes": 3806,
-          "sha256": "272f6a00f6aeac7d1abffde2cb48139aa58cbc1a5585eba2b92478c78560e7a0"
+          "bytes": 5034,
+          "sha256": "632b641d45ca18bf6a4a315fd51bb320e71292043b9a62331753d0c19fee5cf9"
         }
       ]
     },
@@ -93,8 +93,8 @@
           "name": "HELP.COM",
           "url": "files/HELP.COM",
           "drive": "SYSTEM",
-          "bytes": 417,
-          "sha256": "7d2456579a1789e7349fc58e262bed4c5d2ced2656e7a587c2aa1cd39beb49ea"
+          "bytes": 467,
+          "sha256": "cbf63db1bc73e67d4fd39bf8cf1ab5ff5215431a978782d1b81e32cc3ee36748"
         }
       ]
     },
@@ -3160,7 +3160,7 @@
           "url": "files/CMDR-SRC/BUILD.CMD",
           "drive": "CMDR-SRC",
           "bytes": 263,
-          "sha256": "2657768f214d34496831610e8f3703c47ff19881d8154b1e0ccba1d64932e4bd"
+          "sha256": "51e297018f49653808b6d93d61a99af5d2beabb760affe1c83972d4f5e58a276"
         }
       ]
     },
@@ -3664,7 +3664,7 @@
           "url": "files/TED-SRC/BUILD.CMD",
           "drive": "TED-SRC",
           "bytes": 259,
-          "sha256": "0d78023153fd4858cfeb05e9ff8564d1608ebe3303e320055fcf6bdb130a9977"
+          "sha256": "3e3ec24f032ee548bccba470d4ec9b7f902251ce786fada483369d9b53ac50f3"
         }
       ]
     },
@@ -4084,7 +4084,7 @@
           "url": "files/TAS-SRC/BUILD.CMD",
           "drive": "TAS-SRC",
           "bytes": 259,
-          "sha256": "272101bbff0f48e799b0074ea85f100d2bd946558878ad027d5cd0c03d2cb278"
+          "sha256": "53eefb6ddd3a6192c5caf2a6ce807f8e4b92cd57972aa1aa229be94fb1538b3c"
         }
       ]
     },
@@ -4294,7 +4294,7 @@
           "url": "files/BASIC-SRC/BUILD.CMD",
           "drive": "BASIC-SRC",
           "bytes": 2682,
-          "sha256": "df0c2b6bc5a3cba2febe92ecc138b46cf5ace30a6b7b6c4cf99b5cd8bf27cec1"
+          "sha256": "6abd06ca9ef217668b77a923bdf2a24f23b7c6411c801bcf033c6248cbb6412e"
         }
       ]
     },
@@ -4714,7 +4714,7 @@
           "url": "files/BASIC-SRC/COMPILE.CMD",
           "drive": "BASIC-SRC",
           "bytes": 150,
-          "sha256": "6c257609d9f7d1f29e35a96ff813b38c0462b2011b3a1a4239edd9ae9ff8a610"
+          "sha256": "231f7097effbe5f9d02641a89d9627fab7e7766104f1f2cd9ba1cf533d3d8331"
         }
       ]
     },
@@ -5540,7 +5540,7 @@
           "url": "files/BASIC-SRC/INTERP.CMD",
           "drive": "BASIC-SRC",
           "bytes": 589,
-          "sha256": "c3f5fdea92bc990b751afd39625831fcfb47c8a227956c588a6f84c67dc881dd"
+          "sha256": "bd1500f3fd18074ec303a5c44c157556dc9a687a0c1c5e2d170c5a3ba080e8f6"
         }
       ]
     },
@@ -6239,8 +6239,8 @@
           "name": "README.TXT",
           "url": "files/BASIC-SRC/README.TXT",
           "drive": "BASIC-SRC",
-          "bytes": 2624,
-          "sha256": "71e82701746c9b1a5f757926bfefb1197512f12446e78f674d81330073117e6b"
+          "bytes": 2632,
+          "sha256": "83ce9bcaf03b5701edfb444e89fcd82de58ffc21fe5a33d50df0437c460bf441"
         }
       ]
     },
@@ -6520,7 +6520,7 @@
           "url": "files/BASIC-SRC/RUNTIME.CMD",
           "drive": "BASIC-SRC",
           "bytes": 1945,
-          "sha256": "a29c65126a5d995190c5aaec019a4daeda29749905d7c7975fd2aa1718ecc20d"
+          "sha256": "8326eae88d06ed0a386caa805ea33e8797e828bca097e943b32809a65cf5a52a"
         }
       ]
     },
