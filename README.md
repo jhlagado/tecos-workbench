@@ -70,6 +70,7 @@ its width, and the next power-on keeps it.
 
 The Tecos ROM runs `STARTUP.CMD`, scripts and command chains.
 On a new starter, `SHELL.COM` provides the prompt and file commands.
+Type `HELP` to browse topics or `HELP CD` to look up a command.
 Try `DIR` or `DIR /W` to list files. Programs can use the shell's memory
 while they run. When they finish, Tecos reloads the shell. Type `EXIT`
 for the recovery prompt and `SHELL.COM` to restart the shell.
@@ -85,7 +86,7 @@ For the LIVE example on a new card, type `CD A:ASM` then `LIVE HELLO`.
 Press E to edit and Esc to return to Debug. S saves HELLO.COM and
 HELLO.TBG. Keep them together when you move a project. Q quits.
 
-CMDR-SRC, TED-SRC, TAS-SRC, BASIC-SRC, LIVE-SRC and TECOS-SRC hold
+CMDR-SRC, TED-SRC, TAS-SRC, BASIC-SRC, UTIL-SRC, LIVE-SRC and TECOS-SRC hold
 the project sources. Try `CD A:CMDR-SRC` then `DIR`. Create a new
 starter card to get the current sources without overwriting your edits.
 

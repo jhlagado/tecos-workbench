@@ -62,7 +62,10 @@ test("reset keeps BASIC on A and starts the shell from C:SYSTEM", { timeout: 180
     await page.waitForFunction(
       (n) => {
         const lines = globalThis.tecos.screen().filter((l) => l.trim());
-        return lines.at(-2)?.trimEnd() === "Type HELP" && new RegExp(`^A:${n}>[ ?]*$`).test(lines.at(-1).trimEnd());
+        return lines.at(-4)?.trimEnd() === "Tecos 0.1 HELP CMDR" &&
+          lines.at(-3)?.trimEnd() === "B:STORE C:SYSTEM" &&
+          /^\d+ bytes free  CD$/.test(lines.at(-2)?.trimEnd()) &&
+          new RegExp(`^A:${n}>[ ?]*$`).test(lines.at(-1).trimEnd());
       },
       name,
       { timeout: 60_000 },
