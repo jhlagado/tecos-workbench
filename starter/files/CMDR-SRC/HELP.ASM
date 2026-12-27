@@ -169,7 +169,12 @@ ViewTx:   DB    "View    F4 Edi",'t'+80h
   DB "F5 Copy F6 Mov",'e'+80h
   DB "F7 Vol F8 De",'l'+80h
   DB "F9 Info F10 Qui",'t'+80h
-  DB "^/Shift+F3-F6 Nam",'e'+80h
+  DB "Ctrl+F3 Vie",'w'+80h
+  DB "Ctrl+F4 Edi",'t'+80h
+  DB "Ctrl+F5 Copy a",'s'+80h
+  DB "Ctrl+F6 Move a",'s'+80h
+  DB "Ctrl fills nam",'e'+80h
+  DB "Shift starts blan",'k'+80h
   DB "Tab Swa",'p'+80h
   DB LCDLEFT,"/",LCDARR
   DB " Pane",'l'+80h
@@ -193,7 +198,7 @@ HelpEd:
 EdAsk:
   DB "Enter Save N Discar",'d'+80h
   DB "Enter Split BS De",'l'+80h
-  DB "^X Cut   ^V Past",'e'+80h
+  DB "^X Cut ^V Past",'e'+80h
   DB "Type over mark",'s'+80h
   DB "^S Sav",'e'+80h
   DB "^R Replac",'e'+80h

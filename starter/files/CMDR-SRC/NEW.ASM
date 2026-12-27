@@ -83,7 +83,7 @@ newKey:
 
 newScr:
   call clrScr
-  ld hl,NewTx    ; New file
+  ld hl,NewTx    ; Edit/New
   ld a,(Mode)
   or a
   jr nz,.title
@@ -331,5 +331,5 @@ inCnt:
   add hl,bc
   ret
 
-NewTx:    DB    "New filename",SPACE+80h
+NewTx:    DB    "Edit/Newname",SPACE+80h
 
