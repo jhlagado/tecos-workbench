@@ -51,7 +51,7 @@ test("Commander handles Ctrl and Shift with F3 to F6, F8, help, commands and exi
   await tap("Escape");
   await waitForLcd("Cancelled");
   await tap("F1");
-  await waitForLcd("F3 View");
+  await waitForLcd("Up/Down Scroll");
   await tap("Escape");
   await waitForLcd("STARTUP.CMD");
   for (const mode of ["F3", "F4"]) {
@@ -60,7 +60,9 @@ test("Commander handles Ctrl and Shift with F3 to F6, F8, help, commands and exi
     await page.keyboard.press("Control+q");
     await tap("F10");
     await tap("F1");
-    await waitForLcd(mode === "F3" ? "Page" : "Enter Save");
+    await waitForLcd("Up/Down Scroll");
+    await waitForLcd("Esc Back");
+    await waitForLcd(mode === "F3" ? "Arrows Move" : "Ctrl+S Save");
     await tap("Escape");
     await waitForLcd("DIR");
     await tap("Escape");
@@ -89,11 +91,19 @@ test("Commander handles Ctrl and Shift with F3 to F6, F8, help, commands and exi
   const keys = page.getByRole("group", { name: "Commander key strip" });
   const help = keys.getByRole("button", { name: "F1 Help" });
   await help.press("Enter");
-  await waitForLcd("F3 View");
+  await waitForLcd("Up/Down Scroll");
   assert.equal(await help.evaluate((button) => document.activeElement === button), true);
   await lcd.click();
-  await page.keyboard.press("ArrowDown");
-  await waitForLcd("F10 Quit");
+  for (const row of [
+    "F3 View", "F4 Edit", "F5 Copy", "F6 Move", "F7 Volumes", "F8 Delete", "F9 Info", "F10 Quit",
+    "Ctrl: selected name", "Ctrl+F3 View by name", "Ctrl+F4 Edit by name", "Ctrl+F5 Copy as", "Ctrl+F6 Move as",
+    "Shift: blank name", "Shift+F3 View file", "Shift+F4 Edit or new", "Shift+F5 Copy as", "Shift+F6 Move as",
+  ]) {
+    await page.keyboard.press("ArrowDown");
+    await waitForLcd(row);
+  }
+  await page.keyboard.press("ArrowUp");
+  await waitForLcd("Shift: blank name");
   await page.keyboard.press("Escape");
   await waitForLcd("→A:WORK");
   await waitForLcd("B:STORE");
