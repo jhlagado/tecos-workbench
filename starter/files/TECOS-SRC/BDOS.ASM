@@ -89,13 +89,13 @@ TOBIOWBT:
 
 ; Drop the rest of the current line:
 ; set CHPOS bit 1, which the shell reads
-; at its next LINE, then jump through
+; as it loads, then jump through
 ; BIOWBT. The normal warm-boot hook ends
 ; the transient without returning here.
 
 CHDROP:
-  ld a,2         ; the rest is dropped
-  ld (CHPOS),a
+  ld hl,CHPOS
+  set 1,(hl)     ; the rest is dropped
   jr TOBIOWBT
 
 ; BDOS entry: CALL 0005h with C=function

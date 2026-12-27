@@ -38,8 +38,8 @@ RCFAIL EQU 255*256
 ; MAXDRV/DRVIDX and fall back to A when
 ; unavailable. Save BOOTDRV, set
 ; one-shot WRFLAG for BDOS 13's
-; dirty/checksum reset, call STBOOT and
-; select non-A BOOTDRV with function 14.
+; dirty/checksum reset and select
+; non-A BOOTDRV with function 14.
 ; The user number is 0: warm boot
 ; cleared it with the BDOS's state.
 ; Returned reset/selection errors stay
@@ -80,7 +80,6 @@ CCPRST:
   jr z,CCPRERR
   xor a
   ld (ERRMODE),a ; normal startup policy
-  call STBOOT    ; once after cold boot
   ld a,(BOOTDRV)
   or a
   jr z,CCPRDY    ; A already selected
@@ -92,11 +91,11 @@ CCPRST:
   inc a
   jr nz,CCPRDY
 
-; No normal command, shell LINE or
-; program starts after a failed login.
+; No command, shell or program starts
+; after a failed login.
 ; Discard only command continuation and
 ; all login bits, not dirty data.
-; A buffered cold startup stays pending
+; Cold startup stays pending in CHPOS
 ; until saved-drive selection succeeds.
 ; APIs 9/1 need no default disk pointers
 ; and keep their normal hook/reentry and
@@ -106,8 +105,8 @@ CCPRERR:
   ld hl,0
   ld (LOGINV),hl
   ld (WARMV),hl
-  ld a,2
-  ld (CHPOS),a
+  ld hl,CHPOS
+  set 1,(hl)     ; startup stays pending
   ld de,RSTERR
   call PUTSTR
 
@@ -139,165 +138,170 @@ CCPRDY:
   res 2,(hl)     ; RES keeps Z
   call nz,SVCUNL
 
-; Print CRLFMSG before joining MAINLOOP,
-; but on the LCD console not at column 0
-; of a blank row, so no blank row costs
-; one of its four. TN_FRESH's bit, STPOS
-; bit 4, skips the new row once and is
-; cleared here. Some completion paths
-; enter MAINLOOP directly.
+; A command ended. If the shell asked
+; for a program (SH_RUN) and nothing
+; dropped it, start that program on the
+; row the shell left. Otherwise start a
+; row for the next prompt or echo.
+; TN_FRESH's bit, STPOS bit 4, skips the
+; row once and is cleared here.
 
 STARTED:
+  ld hl,CHPOS
+  ld a,(hl)
+  and $12        ; run, and not dropped?
+  cp $10
+  jr nz,stRow
+  ld (hl),0
+  ld hl,(ShRun)
+  jp runPiece
+
+stRow:
   ld hl,STPOS
   bit 4,(hl)     ; screen just cleared?
   res 4,(hl)     ; RES keeps Z
-  jr nz,MAINLOOP ; the prompt's row
-  bit 1,(hl)     ; interactive return?
-  jr z,mlBreak
-  ld a,(CHPOS)
-  rrca           ; submitted a line?
-  jr c,MAINLOOP  ; dispatch owns CRLF
+  call z,newRow
 
-mlBreak:
-  call LCDMINE   ; the LCD the console,
-  call z,LCFRESH ; on a fresh row:
-  jr z,MAINLOOP  ; no new line
-
-STCRLF:
-  ld de,CRLFMSG
-  call PUTSTR
-
-; Resume the ROM queue.
+; Load the selected shell, which decides
+; what runs next. With none, take the
+; rest of a line or prompt for one. Each
+; line's output starts a new page.
 
 MAINLOOP:
   ld sp,CSTKTOP  ; discard leftover
                  ; stack
-
-MLREAD:
-
-; Each line's output starts a new page.
-
   ld hl,0
   ld (PgLine),hl
   call SAVEDRV   ; the drive, at 0004h
-  jp tsQueue
+  xor a
+  ld (HFLAG),a   ; no history yet
+  ld a,(STPOS)
+  rrca
+  jp c,shLoad
 
-mlPrompt:
+; The recovery prompt: a drive or a
+; named program, and ! between them, so
+; that a program can return to another
+; through function 47.
+
+  xor a
+  ld (STFLAG),a  ; typed, not startup
+  ld (ShCnt),a
+  ld hl,CHPOS
+  ld a,(hl)
+  ld (hl),0
+  bit 1,a
+  jr nz,recAsk   ; the rest is dropped
+  ld hl,CMDTXT
+  rrca
+  jr c,recPiece  ; a function 47 line
+  ld hl,(ShNext)
+  ld a,h
+  or a
+  jr nz,recPiece ; the next piece
+
+recAsk:
   ld a,(CURDSK)
   ld e,a
   call drvVol
   ld e,'>'
-  jp PUTCHAR
-
-mlInput:
-  call mlPrompt
+  call PUTCHAR
   ld a,$FF
-  ld (HFLAG),a
+  ld (HFLAG),a   ; a prompt's line
   ld de,CMDBUF
   ld c,10
   call BDOS
-  jr MLGOT
-
-; The zero-ended text at HL. Returns HL
-; at the zero.
-
-PUTZ:
-  ld a,(hl)
-  or a
-  ret z
-  ld e,a
-  call PUTCHAR   ; keeps HL
-  inc hl
-  jr PUTZ
-
-; End the counted line with a zero.
 
 MLGOT:
   ld hl,CMDLEN
   ld e,(hl)
   ld d,0
   inc hl
-  add hl,de
-  ld (hl),d
-  jp tsTyped
-
-MLSKIP:
-  call SKIPSP
-  or a
-  jr z,TOSTART   ; an empty line
-
-; Fold a..z to upper case, clear
-; PRGCODE and take a lone A:..P: as a
-; drive change. Other lines enter
-; NOTDRIVE. ECHO and PAUSE, the first
-; two words in KEYTAB, keep their
-; text's case.
-
-MLTAKE:
-  ld (ARGSTRT),hl
-  ld (CMDSTRT),hl
-  ld c,SPACE+1   ; the first word
-  call MLFOLD
   push hl
-  ld de,KEYTAB   ; ECHO?
-  call ISCMD
-  jr z,MLTK2
-  ld de,KEYTAB+7 ; PAUSE?
-  call ISCMD
-
-MLTK2:
+  add hl,de
+  ld (hl),d      ; end it with a zero
   pop hl
-  ld c,1         ; the rest, to the zero
-  call nz,MLFOLD
-  jr MLTK3
 
-; Fold a..z from HL up to a byte below
-; C. Returns HL there.
+; One piece at HL: fold it to upper
+; case, end it at a ! and keep the place
+; after that, or zero, in ShNext.
 
-MLFOLD:
+recPiece:
+  push hl
+
+recChar:
   ld a,(hl)
-  cp c
-  ret c          ; the end
+  or a
+  jr z,recLast
+  cp '!'
+  jr z,recCut
   cp 'a'
-  jr c,MLTKN     ; below ASCII a
+  jr c,recNext
   cp 'z'+1
-  jr nc,MLTKN    ; above ASCII z
+  jr nc,recNext
   and $DF        ; ASCII uppercase
   ld (hl),a
 
-MLTKN:
+recNext:
   inc hl
-  jr MLFOLD
+  jr recChar
 
-MLTK3:
+recCut:
+  ld (hl),0
+  inc hl
+  jr recSet
+
+recLast:
+  ld h,a         ; nothing after it
+
+recSet:
+  ld (ShNext),hl
   ld hl,0        ; new command success
   ld (PRGCODE),hl
-  ld hl,(ARGSTRT)
-  ld a,(hl)
+  pop hl
+  call SKIPSP
+  or a
+  jp z,STARTED   ; an empty piece
   sub 'A'
   cp 16          ; A..P?
-  jr nc,NOTDRIVE
-  ld b,a         ; possible drive 0..15
+  jp nc,runPiece
+  ld e,a         ; possible drive 0..15
+  push hl
   inc hl
   ld a,(hl)
   cp ':'
-
-  jr nz,NOTDRIVE
+  jr nz,recName
   inc hl
   call SKIPSP    ; drive-only suffix
-  or a           ; A: the next byte
+  or a
 
-  jr nz,NOTDRIVE
+recName:
+  pop hl
+  jp nz,runPiece
   call VFLUSH    ; write-behind moves
-  ld a,b
+  ld a,e
   ld (BOOTDRV),a
-  ld e,a
   ld c,14        ; 14: select drive
   call BDOS
   call SAVEDRV   ; save selected drive
 
 TOSTART:
   jp STARTED
+
+; A new row, unless the console is the
+; LCD with the cursor at column 0 of a
+; blank row: a blank row would cost one
+; of its four. Service TN_LINE. Changes
+; AF/BC/DE/HL.
+
+newRow:
+  call LCDMINE
+  call z,LCFRESH
+  ret z          ; A=0 or a space
+
+STCRLF:
+  ld de,CRLFMSG
+  jp PUTSTR
 
 ; Put the BDOS back in user area 0 and
 ; save the prompt's drive at 0004h. A
@@ -316,78 +320,116 @@ SAVEDRV:
   ld (CURDSK),a  ; drive, user nibble 0
   ret
 
-; Dispatch the uppercased zero-ended
-; piece at (ARGSTRT). Print a newline,
-; set CMDSTRT through CMDSKIP, parse the
-; first word into CMDFCB and retain the
-; argument delimiter in ARGSTRT.
-; Walk KEYTAB word/zero/address entries
-; with ISCMD. Tail-jump a matching
-; handler, which reads ARGSTRT. On
-; mismatch skip only the remaining
-; keyword suffix, zero and handler word.
-; Table end requires an unambiguous file
-; name before SVC/COM dispatch.
+; Load the shell from SYSTEM and enter
+; it with an empty tail. ShCnt nonzero
+; tells it so, and it clears ShCnt when
+; it waits for a line or runs one.
+; Three loads in a row that do neither
+; end its selection, so a shell that
+; fails at once can't loop. A disk error
+; during the load counts as one.
 
-NOTDRIVE:
-  call tsTools   ; before output CRLF
-  ld de,CRLFMSG  ; command output
-                 ; newline
-  call PUTSTR
-
-  ld hl,(ARGSTRT)
-  call CMDSKIP   ; diagnostic word start
-  call CMDPARSE  ; first word -> CMDFCB
-
-  ld (ARGSTRT),hl
-  ld de,KEYTAB   ; word/zero/handler
-
-KEYNXT:
-  call ISCMD     ; DE=keyword mismatch
-  ex de,hl       ; HL=remaining suffix
-  jr nz,KEYSK    ; skip unmatched suffix
-  inc hl
+shLoad:
+  ld hl,ShCnt
+  inc (hl)
   ld a,(hl)
-  inc hl
-  ld h,(hl)
-  ld l,a
-  jp (hl)        ; handler reads ARGSTRT
+  cp 4
+  jr nc,shFail
+  ld hl,ShName
+  call sysLoad
+  jp nc,CMDRUN
 
-KEYSK:
-  ld a,(hl)      ; skip through keyword
-                 ; 0
-  inc hl
-  or a
-  jr nz,KEYSK
-  inc hl         ; skip handler word
-  inc hl
-  ex de,hl       ; DE=next keyword
-  ld a,(de)
-  or a
-  jr nz,KEYNXT   ; zero ends KEYTAB
-  ld de,CMDFCB
+; No usable shell: say so, then run
+; Commander from SYSTEM. With neither,
+; ask for the card to be repaired and
+; prompt for a program.
+
+shFail:
+  call shDrop
+  ld hl,TcName
+  call sysLoad
+  jp nc,CMDRUN
+  ld de,FIXMSG
+  call PUTSTR
+  jr TOSTART
+
+; End the selection with its script and
+; line, and print SHELL.COM?.
+
+shDrop:
+  ld a,$80       ; no shell selected
+  ld (STPOS),a
+  xor a
+  ld (CHPOS),a
+  ld (STFLAG),a
+  ld (ShCnt),a
+  ld (ShNext+1),a
+  ld (SOPEN),a
+  ld hl,DEFDMA
+  ld (CURDMA),hl
+  ld hl,ShName
+  jp putBad
+
+ShName:   DB    "SHELL.COM",0
+TcName:   DB    "CMDR.COM",0
+
+; Load the COM named at HL from SYSTEM,
+; its tail empty. Carry: missing, empty,
+; or too large.
+
+sysLoad:
+  call CMDPARSE
+  ld (ARGSTRT),hl
+  ld a,(ShSys)
+  ld (CMDFCB),a
+  call LOADCOM
+  ret c
+  ld hl,(LOADTOP)
+  dec h
+  ld a,h
+  or l
+  ret nz         ; NC: something loaded
+  scf
+  ret
+
+; Run the zero-ended piece at HL, in
+; upper case: print a newline and parse
+; the first word into CMDFCB, its
+; delimiter kept in ARGSTRT. Require an
+; unambiguous name before the type picks
+; the COM, SVC or MN3 loader.
+
+runPiece:
+  push hl
+  call STCRLF    ; command output
+                 ; newline
+  pop hl
+  call SKIPSP
+  ld (CMDSTRT),hl
+  call CMDPARSE  ; first word -> CMDFCB
+  ld (ARGSTRT),hl
   call UNAMBIG   ; reject empty/wildcard
-  jp c,BADCMD
+  jr c,TOBAD
 
 ; Exact type SVC enters the loader's
 ; SVCRUN: it enters a service that is
 ; in, or installs the file, read as a
 ; COM is, from system if no drive is
-; named (SVCGO's FINDCOM). CMDCOM
+; named (SVCGO's svcFind). CMDCOM
 ; checks every other explicit type
 ; before loading application memory.
 
-  ld de,VDPFCB+9 ; SVC
+  ld de,SvcType
   call typeIs
   jr nz,CMDCOM
   jp SVCRUN
 
 ; A bare name with no file staged
 ; (SVCRC=4) is NAME.MN3, found as a COM
-; is, or else NAME.CMD, a script. The
-; word is parsed again for each, since
-; a search may have moved its drive to
-; A.
+; is. The word is parsed again, since a
+; search may have moved its drive to
+; SYSTEM. With none, the shell looks for
+; a script of the name.
 ; A failed install is quiet only for a
 ; startup line (STFLAG nonzero) with
 ; SVCRC=1 and SVCRA=TN_ENODV: INIT found
@@ -403,42 +445,16 @@ SVCFAIL:
   call CMDPARSE  ; the word again
   ld a,(CMDFCB+9)
   cp SPACE
-  jp nz,BADCMD   ; NAME.SVC: refused
+  jr nz,TOBAD    ; NAME.SVC: refused
   ld hl,Mn3Type
   call typeSet
   call openCmd
   jr nc,mn3Load
-  ld hl,(CMDSTRT)
-  call CMDPARSE  ; no MN3: once more
-  ld hl,STFCB+9  ; CMD
-  call typeSet
+  ld a,4         ; no file of the name
+  jp refuse
 
-; CMDFCB names NAME.CMD: open it as the
-; script, its lines typed. Refused while
-; a script is open, or with no file. A
-; name with no drive is read from the
-; current one, named, so a drive change
-; in the script leaves its next record
-; on its own drive. Nothing is printed.
-
-CMDSCR:
-  ld a,(SOPEN)
-  or a
-  jp nz,BADCMD   ; one already open
-  ld hl,CMDFCB
-  ld a,(hl)
-  or a
-  jr nz,CMDS1    ; a drive named
-  ld a,(CURDSK)
-  and $0F
-  inc a          ; A: is 1
-  ld (hl),a
-
-CMDS1:
-  xor a          ; typed origin
-  call SCROPEN
-  jp c,BADCMD    ; no file
-  jp MAINLOOP    ; no CRLF before it
+TOBAD:
+  jp BADCMD
 
 SVCF1:
   ld hl,(SVCRC)  ; L=status, H=INIT A
@@ -447,17 +463,15 @@ SVCF1:
   xor TN_ENODV   ; compare absent-device
   dec l          ; require SVCRC=1
   or l           ; both conditions zero
-  jp nz,BADCMD
-
-  jp STARTED     ; normal newline entry
+  jr nz,TOBAD
+  jp TOSTART     ; normal newline entry
 
 ; Load a COM image. A blank type tries
-; COM and SVC, then MN3 and CMD in
-; SVCFAIL. Type CMD opens the script and
-; type MN3 runs a MON-3 program. Reject
-; other explicit types before LOADCOM
-; changes memory. The parser left-aligns
-; and pads the type.
+; COM and SVC, then MN3 in SVCFAIL. Type
+; MN3 runs a MON-3 program. Reject other
+; explicit types before LOADCOM changes
+; memory; scripts are the shell's. The
+; parser left-aligns and pads the type.
 ; Call LOADCOM on the named/default
 ; drive. Carry clear enters CMDRUN.
 ; Carry/NZ rejects unloadable input.
@@ -469,15 +483,12 @@ CMDCOM:
   ld a,(CMDFCB+9)
   cp SPACE
   jr z,COMBARE   ; search bare names
-  ld de,STFCB+9  ; CMD
-  call typeIs
-  jr z,CMDSCR
-  ld de,TsName+8 ; COM
+  ld de,ShName+6    ; COM
   call typeIs
   jr z,COMTYPE
   ld de,Mn3Type
   call typeIs
-  jp nz,BADCMD
+  jr nz,TOBAD
 
 ; An MN3 file is a MON-3 program: raw
 ; code for 4000h, entered at its first
@@ -493,12 +504,12 @@ CMDCOM:
 mn3Load:         ; carry clear: open
   ld hl,MN3ORG
   call nc,LOADLOOP
-  jp c,BADCMD    ; absent or too big
+  jr c,TOBAD     ; absent or too big
   ld hl,(LOADTOP)
   ld a,h
   sub HIGH(MN3ORG)
   or l
-  jp z,BADCMD    ; nothing loaded
+  jr z,TOBAD     ; nothing loaded
   call PREPPAGE  ; arguments/FCBs/DMA
   ld a,(CMDFCB)
   ld (PZLDRV),a  ; the program's drive
@@ -518,21 +529,24 @@ mn3Load:         ; carry clear: open
   jp (hl)
 
 noMon3:
-  ld hl,Mon3Name
-  jp BADLOOP     ; prints up to a space
+  ld hl,Mon3Name    ; the word to report
+  ld (CMDSTRT),hl
+  ld a,$40       ; the shell prints it
+  jp refuse
 
+SvcType:  DB    "SVC"
 Mn3Type:  DB    "MN3"
 Mon3Name: DB    "MON3    "
 
 COMTYPE:
   call SETCOM
-  call FINDCOM
+  call LOADCOM
   jp c,BADCMD
   jr CMDRUN
 
 ; A name without a dot tries COM before
 ; SVC. Keep its original drive because
-; FINDCOM retries on system. Failed COM
+; openCmd retries on system. Failed COM
 ; read must not fall through to SVC.
 
 COMBARE:
@@ -553,18 +567,19 @@ CBLOOK:
   ld a,(CMDFCB)
   push af
   call SETCOM
-  call FINDCOM
+  call LOADCOM
   pop bc         ; B = original drive
   jr nc,CMDRUN
-  jp nz,BADCMD   ; found but unloadable
+  jr nz,BADCMD   ; found but unloadable
   ld a,b
   ld (CMDFCB),a
-  ld hl,VDPFCB+9 ; SVC
+  ld hl,SvcType
   call typeSet
   jp SVCRUN
 
 SETCOM:
-  ld hl,TsName+8 ; COM
+  ld hl,ShName+6    ; COM
+
 typeSet:
   ld de,CMDFCB+9
   ld bc,3
@@ -645,23 +660,6 @@ CMDRN1:
   ld a,(STFLAG)  ; FFh: a startup line
   jp (hl)        ; transient or service
 
-; Locate an argument for
-; parsing/diagnostics. ARGSKIP loads
-; HL=(ARGSTRT). CMDSKIP starts at input
-; HL. Skip literal SPACE, save the
-; pointer in CMDSTRT and return A=first
-; byte, HL at it, Z at zero.
-
-ARGSKIP:
-  ld hl,(ARGSTRT)
-
-CMDSKIP:
-  call SKIPSP
-
-  ld (CMDSTRT),hl
-  or a           ; Z at end
-  ret
-
 ; Call BDOS function n, the byte after
 ; the CALL, on CMDFCB, and return past
 ; that byte. Returned values follow
@@ -677,17 +675,6 @@ DOSSEQ:
   ld de,CMDFCB
   jp BDOS
 
-; Require only literal spaces after
-; input HL. Return at zero. Otherwise
-; enter BADCMD. Preserve B: SKIPSP uses
-; A/HL only.
-
-ENDCHK:
-  call SKIPSP
-  or a
-  ret z          ; zero: no extra word
-  jr BADCMD
-
 ; Parse a reference from HL into
 ; CMDFCB through PARSEFCB. If PARSEFCB
 ; returns carry, enter BADCMD. Otherwise
@@ -701,46 +688,67 @@ CMDPARSE:
   call PARSEFCB
   ret nc         ; valid parse
 
-; Report the offending word from
-; (CMDSTRT) up to SPACE or zero, append
-; ? and fall into ERRGO with CRLFMSG.
-; PUTCHAR preserves traversal HL. ERRGO
-; records failure in PRGCODE.
+; Refuse the command, A the event bit
+; that gives the shell the reason: 4 no
+; file of the name, 20h refused, 40h no
+; MON3 service. Set PRGCODE=RCFAIL
+; (FF00h), which skips a following &
+; piece. A selected shell reports it.
+; Otherwise print the word at (CMDSTRT).
 
 BADCMD:
+  ld a,$20
 
+refuse:
+  ld (CHPOS),a
+  ld hl,RCFAIL
+  ld (PRGCODE),hl
+  ld a,(STPOS)
+  rrca
+  jp c,MAINLOOP  ; on this row
   ld hl,(CMDSTRT)
+  call putBad
+  jp STARTED
 
-BADLOOP:
+; Print the word at HL up to a space or
+; zero, then a question mark and a new
+; line. PUTCHAR preserves HL.
+
+putBad:
   ld a,(hl)
   or a
-  jr z,BADEND    ; zero ends diagnostic
+  jr z,badEnd
   cp SPACE
-  jr z,BADEND    ; space ends diagnostic
+  jr z,badEnd
   ld e,a
-  call PUTCHAR   ; PUTCHAR keeps HL
-  inc hl
-  jr BADLOOP
-
-BADEND:
-  ld e,'?'       ; append question mark
   call PUTCHAR
-  ld de,CRLFMSG  ; newline message
+  inc hl
+  jr putBad
 
-; ERRGO sets PRGCODE=RCFAIL (FF00h), so
-; the shell skips a following & piece.
-; PRTGO prints the
-; dollar-ended message at DE and joins
-; STARTED without itself changing
-; PRGCODE.
+badEnd:
+  ld e,'?'
+  call PUTCHAR
+  jp STCRLF
 
-ERRGO:
-  ld hl,RCFAIL
+; Load CMDFCB through public BDOS
+; FCB/DMA calls. Open with function 15:
+; Classify FFh open as carry/Z without
+; inspecting H. Other results start at
+; 0100h.
+; Read 128-byte records through READSRC,
+; saving the destination pointer. Stop
+; at the page-aligned BDOS ceiling from
+; 0007h. LOADLIM probes in scratch.
+; Nonzero read status enters LOADEND.
+; Success publishes LOADTOP through
+; LOADOK. Changes BC/DE/HL. A/flags
+; follow the result path.
 
-  ld (PRGCODE),hl
+LOADCOM:
+  call openCmd
+  ret c
+  ld hl,TPA      ; TPA first record
 
-PRTGO:
-  call PUTSTR    ; dollar-ended message
-  jp STARTED
+LOADLOOP:
 
 

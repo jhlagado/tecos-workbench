@@ -66,16 +66,12 @@ DRVSLOT:
 ; directory/check scratch. Explicit disk
 ; reset can change LOGINV outside
 ; CPMINIT's bulk clear.
-; STUBAD holds the BDOS stub's address.
-; PZINIT writes JP BENTRY there and
-; PZTOP, which may differ, to 0006h.
 
 DPHTAB: DS MAXDRV*DPHSZ
 LOGINV: DS 2     ; logged-drive bits
 
 DIRBUF: DS 128
 CSVDUM: DS 2     ; CKS=0 placeholder
-STUBAD: DS 2
 
 ; The LCD console's state. LCTEXT holds
 ; its 20 x 4 cells in row order, bit 7
@@ -150,27 +146,18 @@ BSTK:
 BIOSRME:
 CCPRAM EQU BIOSRME
 
-; FCBs and pending command text precede
-; CCPCLR. CPMINIT clears from there to
-; BDOSRME but sets CMDBUF capacity to
-; 127. Other pre-clear bytes support
-; pending chained text and are parsed
-; again as needed. Cold boot clears all.
+; Bytes before CCPCLR last over a warm
+; boot. CPMINIT clears from there to
+; BDOSRME. Cold boot clears all.
 
 CMDFCB:
   DS 36
-CMDBUF:
-  DS 1
-CMDLEN: DS 1     ; BDOS 10 count
-CMDTXT:
-  DS 128
 
 ; Outer hardware/BIOS return PC. Nested
 ; calls inherit the context; warm boot
 ; may abandon it.
 
 APIRTPC: DS 2
-TsPos: DS 1     ; chain offset and &
 
 ; The drives' labels for the prompt,
 ; 11 bytes for each of A: to C:: cold
@@ -178,11 +165,6 @@ TsPos: DS 1     ; chain offset and &
 ; its drive's row (ccpdir.asm).
 
 RLBL: DS MAXDRV*11
-
-; The pager's place (ccpterm.asm).
-
-PgLine: DS 1     ; the pager's rows
-PgCol: DS 1      ; and column, a word
 
 ; The prompt's history (BDOS 10), kept
 ; by warm boot, emptied by reset:
@@ -193,25 +175,7 @@ PgCol: DS 1      ; and column, a word
 ; being typed, 1 the newest.
 
 HIST_LEN EQU 95
-HistPos: DS 1
 HistBuf: DS HIST_LEN+2
-
-; The script, kept across programs:
-; SFCB its FCB, read by record number
-; into LOADBUF; SOPEN nonzero while
-; open; SORG its lines' origin (FFh for
-; STARTUP.CMD); SOFF the next byte's
-; offset in the record; SLOAD nonzero
-; when the record is there; SEOF its
-; end read; SLBEG the line's start.
-
-SFCB: DS 36
-SOPEN: DS 1
-SOFF: DS 1
-SLOAD: DS 1
-SEOF: DS 1
-SORG: DS 1
-SLBEG: DS 2
 
 CCPCLR:
 BOOTDRV:
@@ -272,8 +236,6 @@ PENDING:
 PENDCHR:
   DS 1
 LINPOS: DS 1     ; BDOS 10's cursor
-HFLAG: DS 1      ; FFh CCP
-                 ; prompt/history
 CURDRV: DS 1
 DEFDRV: DS 1
 DEFDPB: DS 2
@@ -332,6 +294,53 @@ STKBASE:
   DS BDOSSTN
 STKTOP:
 BDOSRME:
+
+; What the ROM and the shell share over
+; warm boots, at fixed addresses below
+; the RAM BIOS table. src/shell.inc
+; gives the shell's names for it and
+; tools/build.mjs checks that they
+; agree. docs/shell-interface.md states
+; who writes each byte.
+
+ShBlk:
+STPOS: DS 1      ; bit 0 shell selected
+                 ; bit 4 no new row
+                 ; bits 5-6 the shell's
+                 ; bit 7 started
+CHPOS: DS 1      ; why the shell runs
+STFLAG: DS 1     ; a command's A: FFh
+                 ; startup, 0 typed
+HFLAG: DS 1      ; FFh: the next BDOS 10
+                 ; is a prompt's
+ShCnt: DS 1      ; shell loads since a
+                 ; command
+ShSys: DS 1      ; SYSTEM's FCB drive
+ShNext: DS 2     ; the line's rest, or 0
+ShRun: DS 2      ; the piece to run
+
+; STUBAD holds the BDOS stub's address.
+; PZINIT writes JP BENTRY there and
+; PZTOP, which may differ, to 0006h.
+
+STUBAD: DS 2
+
+; The open script, the shell's: its FCB,
+; read by record number, the next byte's
+; offset, and 0 closed, 1 typed or FFh
+; startup.
+
+SFCB: DS 36
+SOFF: DS 1
+SOPEN: DS 1
+
+; The command line: BDOS 10's buffer,
+; also written by function 47.
+
+CMDBUF: DS 1
+CMDLEN: DS 1     ; BDOS 10 count
+CMDTXT: DS 128
+ShEnd:
 
 ; SD state after the 51-byte BIOS table.
 ; Argument and LBA use different byte
@@ -445,21 +454,12 @@ SVCGEN: DS 1     ; removal generation
 
 CVSLOT: DS 2
 
-; Startup and chaining state. Chained
-; pieces inherit STFLAG. STBOOT marks
-; startup tried before file I/O and
-; opens A:STARTUP.CMD as the script.
+; The pager's place (ccpterm.asm) and
+; the history line shown.
 
-STFLAG: DS 1     ; FFh startup, 0 typed
-
-STPOS: DS 1      ; bit 7 tried startup
-                 ; bit 0 shell selected
-                 ; bit 1 at its prompt
-                 ; bits 2-3 its loads
-                 ; bit 4 no new row
-CHPOS: DS 1      ; bit 0 a function 47
-                 ; line, bit 1 dropped
-
+PgLine: DS 1     ; the pager's rows
+PgCol: DS 1      ; and column, a word
+HistPos: DS 1
 
 ; Housekeeping queue, frozen-round snapshot and private worker stack.
 ; The high state still ends at C000h.

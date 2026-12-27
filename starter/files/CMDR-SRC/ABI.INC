@@ -1,4 +1,4 @@
-; Public Tecos ABI 6.12: TNA, major and
+; Public Tecos ABI 6.13: TNA, major and
 ; minor at C003h..C007h. Test TNA at
 ; ABITAB and major 6 at ABIMAJ before
 ; calling TEC_SVC. A new major may
@@ -365,7 +365,24 @@ TN_FRESH EQU 30
 
 TN_ROW EQU 31
 
-TN_COUNT EQU 32
+; LINE: start a new row for a command's
+; output or prompt, but on the LCD not
+; from column 0 of a blank row. Uses
+; function 9. Changes AF/BC/DE/HL.
+; Added at ABI 6.13.
+
+TN_LINE EQU 32
+
+; UC1: B=1 makes UC1 the ROM's LCD even
+; with GLCD.SVC loaded, B=0 GLCD.SVC's
+; display. Sets IOBYTE's CON field to
+; UC1, taken at the next output. A=0.
+; Any other B: TN_EBAD with carry.
+; Changes AF/BC/HL. Added at ABI 6.13.
+
+TN_UC1 EQU 33
+
+TN_COUNT EQU 34
 
 TN_EBAD EQU 1
 

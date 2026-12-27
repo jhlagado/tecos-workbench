@@ -23,7 +23,7 @@ RSTENT:
   ld a,($0002)
 
   cp HIGH(RSTENT)
-  jr nz,WBOOTR
+  jp nz,WBOOTR
 
 ; BIOS function 0 enters COLD directly.
 ; Disable interrupts and use fixed
@@ -106,6 +106,21 @@ DIAGNZ:
   call SHOWVOL
   xor a
   ld (PZDU),a
+  call sysDrv
+  ld (ShSys),a
+
+; Select SHELL.COM, with STARTUP.CMD to
+; run (CHPOS bit 3), unless a keypad key
+; is held: STSPORT bit 6 low.
+
+  ld hl,STPOS
+  ld (hl),$80
+  in a,(STSPORT)
+  and $40
+  jr z,WBOOTR
+  inc (hl)
+  ld a,8
+  ld (CHPOS),a
 
 ; Warm boot: disable maskable IRQs.
 ; Select LATCLAS, update LATCHV, then

@@ -104,6 +104,29 @@ svFresh:
   xor a
   ret
 
+; UC1: B=1 is CON LCD, UC1 on the ROM's
+; LCD even with GLCD.SVC in. B=0 is CON
+; GLCD, UC1 on GLCD.SVC's table. Either
+; way UC1 is chosen afresh at the next
+; output. Any other B: TN_EBAD. Changes
+; AF/BC/HL.
+
+svLcd:
+  ld a,b
+  cp 2
+  jr nc,HWBAD
+  ld hl,CONDEV
+  res 5,(hl)     ; CDLCW
+  djnz .mode
+  set 5,(hl)
+
+.mode:
+  ld b,CMUC1
+  call CONFLD
+  xor a
+  ld (CONMOD),a  ; UC1 may be in effect
+  ret
+
 ; A bad argument, a bad service number
 ; or a retired service, TN_FONT (15)
 ; among them: TN_EBAD through the failure

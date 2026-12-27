@@ -560,12 +560,6 @@ BRDWT:
 BRDRX:
   ret
 
-; CONRST puts CON: back to the effective
-; mode after a refusal (KD-485).
-
-CONRST:
-  ld a,(CONMOD)
-
 ; Store valid A=0..3 in CONMOD and pass
 ; it in B to CONFLD. B retains the mode.
 ; A/F change. Returned A includes the

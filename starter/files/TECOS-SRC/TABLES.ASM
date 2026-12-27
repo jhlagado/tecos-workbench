@@ -63,27 +63,8 @@ LCDSEQ: DB $38,$0C,$06,$01
 LCDROWS:
   DB $80,$C0,$94,$D4
 
-; Built-in command records: keyword
-; bytes, NUL, then LE handler word. A
-; zero at the next keyword ends the
-; table. Order is search order. ISCMD
-; accepts NUL or SPACE after the
-; keyword.
-
-KEYTAB: DB "ECHO",0
-  DW CMDECHO
-  DB "PAUSE",0
-  DW CMDPAU
-  DB "CD",0
-  DW RCMDCD
-  DB "CON",0
-  DW CMDCON
-  DB "UNLOAD",0
-  DW CMDUNL
-  DB 0
-
 ; Services in abi.inc order: TN_INFO to
-; TN_ROW. Each retired number, TN_FONT
+; TN_UC1. Each retired number, TN_FONT
 ; (15) among them, is refused through
 ; HWSNO.
 
@@ -165,13 +146,10 @@ SVTAB: DW HWSINFO,HWSNO
 
   DW SVROW
 
-; Twelve-byte FCB prefixes for CMDFCB:
-; drive set by sysDrv, 8-byte name and
-; three-byte type.
+; 32 and 33: a command's new row and CON
+; LCD's choice, ABI 6.13.
 
-VDPFCB: DB 1,"VDP     SVC"
-GLCFCB: DB 1,"GLCD    SVC"
-STFCB: DB 1,"STARTUP CMD"
+  DW newRow,svLcd
 
 ; Initial stack room for services, in
 ; BDOS/BIOS/CCP order. The loader

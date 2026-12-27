@@ -107,7 +107,12 @@ pgNewLn:
   ld a,$0D       ; or a screen's block
   call LCPAUS
 
-  call ReadKey6
+.key:
+  ld e,$FF
+  ld c,6         ; a key, no echo
+  call BDOS
+  or a
+  jr z,.key
   push af        ; the key, kept
   ld de,UnMore   ; [more] erased, or
   ld a,$0C       ; the block taken off

@@ -23,26 +23,15 @@ UnMore: DB CR,"      ",CR,'$'
 
 CRLFMSG:
   DB CR,LF,'$'
-; Seven four-byte names: a colon after
-; three letters but for GLCD. GLCD=UC1,
-; VDP=CRT, LCD=UC1. VDPKEY is VDP.SVC's
-; eight-byte registry key.
 
-CONNAMS:
+; Neither SHELL.COM nor CMDR.COM loads.
 
-  DB "TTY:CRT:"
-  DB "BAT:UC1:"
-  DB "GLCDVDP:"
-  DB "LCD:"
+FIXMSG: DB "Repair SYSTEM disk$"
 
-VDPKEY EQU VDPFCB+1
+; BADCHARS is 13 raw bytes without a
+; terminator. VALIDCHR scans them by
+; count.
 
-; CCP '$'-terminated output. BADCHARS
-; is 13 raw bytes without a terminator.
-; VALIDCHR scans them by count.
-
-CONHDR:
-  DB "CON: ",'$'
 BADCHARS:
   DB "<>,;:[]%|()/",92
 
