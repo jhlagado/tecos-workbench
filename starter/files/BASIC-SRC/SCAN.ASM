@@ -43,7 +43,7 @@ scan:
 nonempty:
   ld hl,LINEBUF
   call edLine    ; DE = the line number
-  jp c,slice     ; none, or too big
+  jp c,badLine
   cp 2           ; only blanks?
   jr z,scan
   ld (NUMBER),de
@@ -82,7 +82,7 @@ firstLin:
   call crunch    ; tokenise the body
   rst $20
   or a           ; nothing but blanks?
-  jp z,slice
+  jp z,synErr
 
 ; Dispatch a statement on its first
 ; byte. Bytes in a literal, REM or DATA
@@ -121,16 +121,16 @@ stkLoop:
 ; cannot start a statement: SYNTAX. The
 ; others are END, STOP or not taken.
 
-  cp $AA         ; below +?
-  jr c,stEnd
-  cp $B7         ; up to ABS?
-  jp c,synErr
-
-stEnd:
+  cp ':'         ; an empty statement
+  jp z,statemen
   cp $90         ; STOP ends as END
   jr z,stEnds
   cp $80         ; END
-  jp nz,slice
+  jr z,stEnds
+  jp c,synErr
+  cp $A3         ; RUN, LIST and others
+  jp c,notImpl
+  jp synErr
 
 stEnds:
   call spendSt   ; statement end?
@@ -216,7 +216,7 @@ prBound:
   cp ')'         ; unmatched bracket
   jp z,synErr
   call endsT     ; PRINT ends here?
-  jp nz,slice
+  jp nz,synErr
 
 ; RST 4 prints CR LF. Keep the source
 ; cursor across emission.
@@ -247,13 +247,14 @@ popNxt:
   pop hl         ; the source cursor
 
 nextStmt:
+  call fcEnd
   rst $20
   or a           ; next physical line
   jp z,scan
   cp $CC         ; ELSE is a statement
   jp z,statemen
   cp ':'         ; next statement only
-  jp nz,slice
+  jp nz,synErr
   inc hl         ; skip the colon
   jp statemen
 
@@ -333,7 +334,7 @@ spRun:
   ld de,16       ; sixteen spaces
   add hl,de
   ex de,hl       ; DE = after them
-  rst $10
+  call wordOut
   ld b,16        ; the spaces
 
 commasP:
@@ -354,7 +355,7 @@ commaZ:
   DB 8,$D6,16,$30,$FC,$ED,$44,$47
   DB $21
   ld de,(PRSPACE)
-  rst $10
+  call wordOut
   ld a,$CD       ; CALL counted print
   ld de,RT_PRINT
   call emitRt
@@ -376,12 +377,26 @@ stkHit:
 ; Each statement's token and handler.
 
 StTab:
+  DB $9F
+  DW fcOpen
+  DB $A0
+  DW fcClose
+  DB $98
+  DW fcPrint
+  DB $84
+  DW fcInput
+  DB $E2
+  DW waYld
+  DB $E0
+  DW synErr
+  DB $E1
+  DW synErr
   DB $88
   DW tryLet
   DB $89
   DW tryGoto
   DB $8B
-  DW tryIf
+  DW pIf
   DB $81
   DW tryFor
   DB $82
@@ -399,7 +414,7 @@ StTab:
   DB $96
   DW tryDef
   DB $A1
-  DW tryGet
+  DW fcGet
   DB $91
   DW tryOn
   DB $8D

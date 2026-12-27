@@ -1,5 +1,5 @@
 ; PEEK, POS, FRE and INP, and POKE, OUT
-; and WAIT, each as BAZC's code does
+; and WAIT, each as BASEC's code does
 ; them: a byte argument is checked, 0 to
 ; 255, and an address is floored to a
 ; word by F32ADR, -32768 to 65535, so -1
@@ -15,7 +15,7 @@ prpeek:
   pop hl
 
 ; The byte A as a number in the top
-; slot, as BAZC's code makes it, with
+; slot, as BASEC's code makes it, with
 ; the source kept.
 
 prByte:
@@ -103,7 +103,7 @@ chkAdr:
 
 xPoke:
   rst $08        ; DE = the address
-  rst $10        ; a number
+  call numTop    ; a number
   push hl        ; the source
   call chkAdr    ; HL = the address
   rst $20        ; its slot freed
@@ -152,14 +152,20 @@ baInt:
 
 baF32:
   pop hl         ; the argument
-  rst $08        ; DE = the value
-  call numWord   ; a number
-  call chkByte   ; 0 to 255
+
+; The byte in A of the expression at HL.
+byteVal:
+  call argByte
   ld a,(de)
-  push af
-  rst $20        ; freed
-  pop af
+  rst $20        ; freed, A kept
   ret
+
+; DE at the expression's value, a word
+; from 0 to 255.
+argByte:
+  rst $08
+  call numWord
+  jp chkByte
 
 ; Unsigned HL to f32 in DE.
 
@@ -171,7 +177,7 @@ asFree:
 ; WAIT p,m or WAIT p,m,f: read port p
 ; until its byte, exclusive-ORed with f,
 ; or zero, and ANDed with m, is not
-; zero. Nothing breaks into the wait.
+; zero. Ctrl-C breaks into the wait.
 
 xWait:
   call byteArg   ; A = the port
@@ -216,42 +222,22 @@ xOnErr:
   inc hl         ; past ERR
   ld a,$B0       ; OR
   call expect
-  ld a,$89       ; GOTO
+  ld a,(hl)
+  cp 16
+  jr z,armLine
+  ld a,$89
   call expect
-  push hl        ; reference
-  ld a,(hl)
-  cp BZINT
-  jr nz,armLine
-  inc hl
-  ld a,(hl)
-  inc hl
-  or (hl)
-  ld hl,0        ; disarm on zero
-  jr z,armDone
-
-armLine:
-  pop hl
   push hl
-  call lineRef   ; address of header
-
+  ld hl,0        ; disarm
+  jr armDone
+armLine:
+  push hl
+  call lineRef
 armDone:
   ld (errTrap),hl
   pop hl
   call tokSkip
   rst $28
-
-; RESUME requires a line number.
-; A cached address is legal too.
-
-xResume:
-  ld a,(hl)
-  cp BZINT
-  jp z,xGoto
-  cp BZNUM
-  jp z,xGoto
-  cp BZLADDR
-  jp z,xGoto
-  jp synErr
 
 prErr:
   inc hl

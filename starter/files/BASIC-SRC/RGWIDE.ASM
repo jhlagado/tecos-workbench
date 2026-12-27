@@ -39,7 +39,7 @@ rgWdMk:
   inc hl         ; the high byte
   set 6,(hl)     ; wide
   ld a,c         ; the step
-  call rgOp      ; its operation
+  rst $10      ; its operation
   cp RG_NEG      ; negation?
   jr z,.wkone    ; one operand
   cp RG_MUL      ; *?
@@ -57,7 +57,7 @@ rgWdMk:
   push bc        ; the step
   ld a,c         ; the step
   dec a          ; the right
-  call rgOp      ; its operation
+  rst $10      ; its operation
   cp RG_NEG      ; carry: a leaf
   ccf            ; no carry: a leaf
   jr nc,.wkl     ; a leaf: left
@@ -126,7 +126,7 @@ rgEmWd:
   ld (RGOPER),a  ; + or -
   ld a,(RGI)     ; this step
   dec a          ; the right
-  call rgOp      ; its operation
+  rst $10      ; its operation
   cp RG_CONST    ; a literal?
   jr z,.ewc
   cp RG_LOAD     ; a load?
@@ -142,7 +142,7 @@ rgEmWd:
   ld a,$ED       ; the prefix
   rst $08        ; emitted
   ld a,$5B       ; LD DE,(cell)
-  call emitW     ; emitted
+  rst $28     ; emitted
   rst $18        ; its sign
   DB 3,$7A,$17,$9F  ; LD A,D: RLA
   jr .ewop       ; the operation
@@ -152,7 +152,7 @@ rgEmWd:
   dec a          ; the right
   call rgValA    ; DE = the literal
   ld a,$11       ; LD DE,n
-  call emitW     ; emitted
+  rst $28     ; emitted
   ld a,$3E       ; LD A,n
   rst $08        ; emitted
   ld a,d         ; its sign

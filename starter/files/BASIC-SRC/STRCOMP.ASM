@@ -67,7 +67,7 @@ tryLet:
   cp '('         ; an array element
   jp z,tryArLet
   cp $B2         ; the = token
-  jp nz,slice
+  jp nz,synErr
   ld a,(TARGTYPE)
   call vCell     ; DE = the target cell
   ld (TARGCELL),de
@@ -104,7 +104,7 @@ genStore:
 ; The target cell.
 
   ld de,(TARGCELL)
-  rst $10
+  call wordOut
   ld a,$21       ; LD HL,literal
   rst $08
 
@@ -117,12 +117,12 @@ genStore:
   ld de,0        ; then no pointer
 
 vStrPtr:
-  rst $10
+  call wordOut
   ld a,$22       ; LD (target ptr),HL
   rst $08
 
   ld de,(TARGCELL)
   inc de         ; after the length
-  rst $10
+  call wordOut
   jp litJp       ; JP past the bytes
 

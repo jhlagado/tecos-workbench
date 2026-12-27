@@ -1,220 +1,506 @@
+; The compiler's ways out. A fatal error
+; prints its message, closes what this
+; run has open and names each file it
+; made and keeps, so a failed build
+; loses nothing: the temporary and an
+; old COM moved aside stay on disk. A
+; close that fails during cleanup is a
+; warning after the first message, which
+; stays the error reported. Every exit
+; ends in finish, which gives back RST 1
+; to RST 5, settles TED.ERR and warm
+; boots with a return code.
 
-wDec:
-  xor a
-  ld (WdCnt),a   ; no digit yet
-  ld bc,-10000
-  call wdPlace   ; ten thousands
-  ld bc,-1000
-  call wdPlace   ; thousands
-  ld bc,-100
-  call wdPlace   ; hundreds
-  ld bc,-10
-  call wdPlace   ; tens
-  ld a,l
-  add a,'0'      ; units always
-  call wdPut
-  ld c,a
-  ret
+; TED.ERR is the one-record file TED
+; reads after a failed build: the place,
+; NAME.BAS:line:1:, then the first line
+; of the message. errCh keeps those
+; bytes in SRCBUF as they are printed,
+; and ERRLEN counts them.
 
-; One decimal digit of HL, for the
-; place whose negated value is BC. A
-; leading zero is skipped.
+; The entries from usage to orderErr
+; take no arguments. Each puts its
+; message in DE and goes to error, so
+; none returns.
 
-wdPlace:
-  ld a,'0'-1     ; counts the place
+; The command line does not name one
+; valid source file. No file is open.
 
-wdSub:
-  inc a
-  add hl,bc      ; one less of it
-  jr c,wdSub     ; until it goes under
-  sbc hl,bc      ; put the last back
-  cp '0'         ; a zero digit?
-  jr nz,wdPut
-  ld c,a
-  ld a,(WdCnt)
-  or a           ; a leading zero?
-  ld a,c
-  ret z          ; skipped
+usage:
+  ld de,UseMsg
+  jr error       ; nothing to clean up
 
-wdPut:
-  ld (de),a      ; the digit
-  inc de
-  ld a,(WdCnt)
-  inc a          ; one more
-  ld (WdCnt),a
-  ret
+; The TPA is too small for the compiler
+; and its workspace. start has not yet
+; cleared the workspace or moved the
+; stack, so the message is printed and
+; TED.ERR written from page zero alone,
+; and finishX exits without the RST
+; vectors, which are not claimed yet.
 
-; The short diagnostics keep their
-; error code before the question mark.
-; Bit 7 of B requests the shared end
-; of the message when printed.
+noMem:
+  ld de,MemMsg
+  call pr9       ; print the message
+  ld de,$FF00    ; failure return code
+  jp finishX     ; nothing claimed yet
 
-WdCnt     EQU   RT_CTX+15
-errTrap:  DW    0
-errLine:  DW    0
-errCode:  DB    0
+; The final COM exists and is read-only.
+; noFinal finds it before compiling, and
+; it is kept.
 
-raiseNow:
-  ld (FaultNo),hl
-  call ioReset
-  push hl
-  ld hl,(errTrap)
-  ld a,h
-  or l
-  jr nz,trapped
-  ld a,(RT_COL+1)
-  or a
-  call nz,RGFREE
-  ld a,(RT_COL)
-  or a
-  jr z,erMsg
-  push bc
-  push de
-  call RT_EOL
-  pop de
-  pop bc
-erMsg:
-  ex de,hl
-  bit 7,b        ; hooks supply full text
-  jr z,erFull
-  res 7,b
-  call RT_PRINT
-  ld hl,MsgSynt+7
-  ld b,10
-erFull:
-  call RT_PRINT
+proTecT:
+  ld de,ExistMsg
+  jr error       ; keep existing final
+
+; A BDOS file operation failed: an open,
+; read, write, make, close or rename.
+; Its cause is the error reported, even
+; when the cleanup fails too.
+
+ioErr:
+  ld de,IoMsg
+  jr error       ; keep first I/O cause
+
+; Pass 2 did not agree with pass 1: the
+; source's CRC, the image size, a line's
+; address or a bound name differs, so
+; the source changed between passes.
+; The compiler's invariant traps use it
+; too.
+
+changed:
+  ld de,ChngMsg
+  jr error       ; abandon publication
+
+; A size or count limit was exceeded,
+; such as a line over 255 bytes, code
+; past FFFFh, an image too big for the
+; TPA, a full table or nesting, or no
+; temporary name free.
+
+capacity:
+  ld de,CapMsg
+  jr error       ; overflow is refused
+
+; The source holds a byte that is not
+; text: a control byte other than tab,
+; CR or LF, or DEL and above. readByte
+; finds it.
+
+badSrc:
+  ld de,BadMsg
+  jr error       ; reject invalid text
+
+; A statement or form this compiler
+; does not take, reported as "Not
+; implemented". An unnumbered line, or
+; one numbered past 63999, comes here
+; too.
+
+badLine:
+  ld de,LineMsg
+  jr error       ; not implemented
+
+; A line number not above the one before
+; it. The source is compiled as written,
+; never sorted or replaced line by line
+; as the BASIC editor would.
+
+orderErr:
+  ld de,OrdMsg   ; out-of-order line
+  jr error       ; never returns
+
+; Print the $-ended text at DE, then
+; " close failed" and a newline. pr9
+; prints only the text. All registers
+; may change.
+
+prWarn:
+  call pr9       ; the file's word
+  ld de,CloseF   ; then the rest
+
+pr9:
+  ld c,9         ; BDOS print string
+  jp 5
+
+; Fail with the dollar-ended message at
+; DE. Begin TED.ERR's record with the
+; place, then print the message and keep
+; it. Warn if the probe of the final COM
+; failed to close. Close the source and
+; the temporary if open, warning if a
+; close fails. Name the temporary and
+; any backup of the old COM, which stay
+; on disk, then finish with FF00h.
+; Never returns.
+
+error:
+  call bcWhy    ; TED.ERR's place
+  call errStr    ; print and keep it
+  ld a,(FINFAIL)
+  or a           ; the probe close?
+  jr z,errSrc    ; no secondary warning
+  ld de,FinWarn
+  call prWarn    ; and close failed
+
+errSrc:
+  ld a,(SRCOPEN)
+  or a           ; the source open?
+  jr z,errClose
+  ld de,SRCFCB
+  ld c,16        ; BDOS close
+  call bdosFf    ; Z: it failed
+  jr nz,errClose
+  ld de,SrcWarn
+  call prWarn    ; and close failed
+
+errClose:
+  ld a,(OUTOPEN)
+  or a           ; the temporary open?
+  jr z,errTemp
+  ld de,OUTFCB
+  ld c,16        ; BDOS close
+  call bdosFf    ; Z: it failed
+  jr nz,errTemp
+  ld de,OutWarn
+  call prWarn    ; and close failed
+
+; Name the exact temporary this run
+; made, with its type, so it can be
+; recovered.
+
+errTemp:
+  ld a,(OWNED)
+  or a           ; a temporary kept?
+  jr z,errDone
+  ld hl,OUTFCB+1
+  call reportMp  ; its name
+  ld a,(BAKOWN)
+  or a           ; the old COM put by?
+  jr z,errDone
+  ld hl,BAKNAME+1
+  call reportMp  ; where the old COM is
+
+; FF00h, as TAS gives. Under Tecos, as
+; under CP/M 3, a code from FF00h to
+; FFFEh is a failure, so the shell skips
+; an & piece after it. Lower codes are
+; successes.
+
+errDone:
+  ld de,$FF00    ; failure return code
+  jr finish
+
+; Print "Temporary retained: " and the
+; eight-byte name and three-byte type at
+; HL as NAME.TYP, then a newline. The
+; caller passes only a file this run
+; made and keeps. Printed only, not kept
+; for TED.ERR. All registers may
+; change.
+
+reportMp:
+  push hl        ; the name
+  ld de,TempMsg
+  call pr9       ; print the prefix
   pop hl
-  ld de,DecBuf
-  call wDec
-  ld b,c
-  ld hl,DecBuf
-  call RT_PRINT
-  call RT_EOL
-  jp RT_FAIL
+  ld b,11        ; name and type bytes
 
-RGFREE:
-  push bc        ; the message length
-  push de        ; and its address
-  ld c,0         ; INFO
-  call $BF40
-  bit 4,b        ; the display claimed?
-  jr z,RGFDONE
-  ld b,0         ; give it back
-  ld c,3         ; VIDEO
-  call $BF40
-  xor a          ; the screen is clear
-  ld (RT_COL),a
-
-RGFDONE:
-  pop de
-  pop bc
-  ret
-
-; Restore any active function arguments
-; before resetting SP. FOR and GOSUB
-; frames live in their own arena.
-
-trapped:
-  bit 7,b
-  jr nz,erShort
+errName:
   ld a,b
-  cp MSGSYNLN    ; READ at DATA line
-  jr z,erShort
-
-; The three maths hooks have fixed
-; addresses. Identify the full error
-; by its first letter after the '?'.
-
-  inc de
-  ld a,(de)
-  cp 'D'         ; DIVISION BY ZERO
-  ld c,11
-  jr z,erMath
-  cp 'I'         ; ILLEGAL QUANTITY
-  ld c,5
-  jr z,erMath
-  inc c          ; OVERFLOW
-erMath:
-  ld a,c
-  jr erSave
-
-erShort:
-  dec de
-  ld a,(de)
-erSave:
-  ld (errCode),a
-  pop de
-  ld (errLine),de
-  push hl
-  call RGFNUN
-  ld (errTrap),hl
-  ld hl,VStk
-  ld (RT_CTX+8),hl
-  pop hl
-  ld sp,BzStkTop
-  jp runLine
-
-; Undo each DEF FN call in progress,
-; innermost first, along the chain of
-; frames from context word 22. A frame
-; holds the caller's frame, then the
-; address of the function's running
-; flag, which comes after its body's
-; address. Clear the flag, and put back
-; the parameter's value, which the body
-; saved six and eight bytes below the
-; frame. The body starts PUSH DE, LD
-; HL,(param), so the parameter's
-; address is its third and fourth
-; bytes. Main registers change.
-
-RGFNUN:
-  ld hl,(RT_CTX+22)
-
-RGFNLP:
-  ld a,h
-  or l           ; no more calls?
-  jr z,RGFNEND
-  push hl        ; the frame
-  ld e,(hl)
-  inc hl
-  ld d,(hl)      ; the caller's frame
-  inc hl
-  push de
-  ld e,(hl)
-  inc hl
-  ld d,(hl)      ; DE = running flag
-  xor a
-  ld (de),a      ; not running
-  ex de,hl
-  dec hl
-  ld d,(hl)
-  dec hl
-  ld e,(hl)      ; DE = the body
-  ex de,hl
-  inc hl
-  inc hl         ; the parameter word
-  ld e,(hl)
-  inc hl
-  ld d,(hl)      ; DE = the parameter
-  pop bc         ; the caller's frame
-  pop hl         ; the frame
+  cp 3           ; the type next?
+  jr nz,errChar
   push bc
-  ld bc,-6
-  add hl,bc      ; the low word
-  ldi
-  ldi
-  ld bc,-4
-  add hl,bc      ; the high word
-  ldi
-  ldi
-  pop hl         ; the caller's frame
-  jr RGFNLP
+  push hl
+  ld e,'.'
+  ld c,2         ; print the dot
+  call 5
+  pop hl
+  pop bc
 
-; Every call is undone: the chain is
-; empty.
-
-RGFNEND:
-  ld (RT_CTX+22),hl
+errChar:
+  push bc
+  push hl        ; BDOS may change them
+  ld e,(hl)
+  ld c,2         ; print the byte
+  call 5
+  pop hl
+  pop bc
+  inc hl
+  djnz errName   ; all eleven bytes
+  ld de,EndMsg
+  call pr9       ; then the newline
   ret
+
+; Exit with the return code in DE. Give
+; back RST 1 to RST 5, settle TED.ERR,
+; set the DMA back to 80h, set the code
+; through BDOS 108 and jump to 0000h,
+; the warm boot, wherever it leads.
+; finishX is the same exit for noMem,
+; which has claimed no vectors and has
+; written its own TED.ERR. Never
+; returns.
+
+finish:
+  push de        ; the return code
+  call rstSwap   ; the old vectors
+  ; no session file     ; TED.ERR
+  jr findMa
+
+finishX:
+  push de        ; the return code
+
+findMa:
+  ld de,$80
+  ld c,26        ; the default DMA
+  call 5
+  pop de         ; the return code
+  ld c,108       ; Tecos return code
+  call 5
+  jp bcReply
+
+; Exchange the three bytes at each of
+; RST 1 to RST 5, 0008h to 0028h, with
+; the five JPs in RstImg. start's call
+; claims the vectors and keeps what they
+; held, and finish's puts that back,
+; even a service's jump. AF, BC, DE and
+; HL change.
+
+rstSwap:
+  ld hl,RstImg
+  ld de,8        ; RST 1's vector
+  ld b,5         ; five vectors
+
+rswvec:
+  ld c,3         ; JP and its target
+
+rswByte:
+  ld a,(de)      ; the vector's byte
+  push af
+  ld a,(hl)      ; the image's byte
+  ld (de),a
+  pop af
+  ld (hl),a      ; kept in the image
+  inc hl
+  inc de
+  dec c          ; the next of three
+  jr nz,rswByte
+  ld a,e
+  add a,5        ; the next vector
+  ld e,a
+  djnz rswvec
+  ret
+
+; Report a BASIC error found while
+; compiling, as BASIC prints it, such
+; as ?SYNTAX error IN 120. Syntax, a
+; missing line target, a type mismatch
+; the source fixes and an oversized
+; literal are found here. Errors that
+; depend on data stay at run time. Then
+; the usual cleanup, so no program is
+; published.
+
+synErr:
+  ld hl,CsynMsg  ; ?SYNTAX error IN
+  ld b,CSYNLEN
+  jr cError
+
+slice:
+notImpl:
+  ld hl,SliceMsg
+  ld b,SLICELEN
+  jr cError
+
+underR:
+  ld hl,CundMsg  ; ?UNDEF'D STATEMENT
+  ld b,CUNDLEN
+  jr cError
+
+typErr:
+  ld hl,NtyMsg   ; ?TYPE MISMATCH
+  ld b,NTYLEN
+  jr cError
+
+; An expression past the recording's
+; window: more than RG_MAX steps or
+; eight literals that are not words.
+
+cplxErr:
+  ld hl,CfcMsg   ; ?FORMULA TOO COMPLEX
+  ld b,CFCLEN
+  jr cError
+
+overR:
+  ld hl,NovMsg   ; ?OVERFLOW
+  ld b,NOVLEN
+
+; Print and keep, after TED.ERR's
+; place, the error text at HL, B bytes
+; with ErrIn's, and then NUMBER, the
+; BASIC line. Erase the temporary, then
+; go to error with the newline. Never
+; returns.
+
+cError:
+  ld a,b
+  sub ERRINLEN   ; the text's own part
+  ld b,a
+  call cErrTxt
+  ld hl,ErrIn    ; then " error IN "
+  ld b,ERRINLEN
+  call cErrTxt
+  ld hl,(NUMBER)
+  call prDec     ; the BASIC line
+
+; A source error leaves nothing worth
+; recovering, so this run's temporary,
+; made before pass 2, is closed and
+; erased. A failed close leaves OUTOPEN
+; set, and a failed erase leaves OWNED
+; set, so error reports it.
+
+  ld a,(OWNED)
+  or a           ; temporary made?
+  jr z,cErrDone
+  ld de,OUTFCB
+  ld c,16        ; close it first
+  call 5
+  inc a          ; FFh is failure
+  jr z,cErrDone  ; error reports it
+  xor a
+  ld (OUTOPEN),a
+  ld de,OUTFCB
+  ld c,19        ; erase this run's file
+  call 5
+  inc a          ; FFh is failure
+  jr z,cErrDone
+  xor a
+  ld (OWNED),a   ; nothing to report
+
+cErrDone:
+  ld de,EndMsg   ; newline
+  jp error
+
+; Print and keep the B bytes at HL.
+; AF, B, E and HL change.
+
+cErrTxt:
+  ld e,(hl)      ; next text byte
+  call errCh     ; print and keep it
+  inc hl
+  djnz cErrTxt
+  ret
+
+; Print HL, 0 to 65535, in decimal with
+; no leading zeros, through errCh, so it
+; is kept for TED.ERR as well. AF, BC,
+; DE and HL change.
+
+prDec:
+  ld b,0         ; no digit printed yet
+  ld de,10000
+  call prDig     ; ten thousands
+  ld de,1000
+  call prDig     ; thousands
+  ld de,100
+  call prDig     ; hundreds
+  ld de,10
+  call prDig     ; tens
+  ld a,l         ; units remain
+  add a,'0'      ; units always print
+  jr prChar
+
+prDig:
+  ld a,'0'-1     ; count subtractions
+
+prdLoop:
+  inc a
+  or a           ; clear borrow
+  sbc hl,de
+  jr nc,prdLoop  ; digit not complete
+  add hl,de      ; undo the extra one
+  cp '0'         ; a zero digit?
+  jr nz,prdOut
+  ld c,a         ; keep the digit
+  ld a,b
+  or a           ; leading zero?
+  ld a,c
+  ret z          ; skip it
+
+prdOut:
+  ld b,1         ; later zeros print
+
+prChar:
+  ld e,a         ; character to print
+  jp errCh       ; HL and BC survive
+
+; Print the character in E and keep it
+; for TED.ERR, up to the first line's
+; LF, in SRCBUF, which no failure reads
+; again. ERRQT set keeps it without
+; printing. ERRLEN counts the bytes
+; kept, at most 126, which leaves room
+; for ^Z, and gets bit 7 once the line
+; ends. AF changes. BC, DE and HL
+; survive.
+
+errCh:
+  push hl
+  push bc
+  push de        ; the character
+  ld c,2         ; console output
+  call 5
+  pop de
+  ld a,(ERRLEN)
+  cp 126         ; full, or line ended
+  jr nc,errChX
+  ld hl,SRCBUF
+  ld c,a         ; bytes kept so far
+  ld b,0
+  add hl,bc
+  ld (hl),e      ; kept
+  inc a          ; one more
+  ld b,a
+  ld a,e
+  cp 10          ; the line's end?
+  ld a,b
+  jr nz,errChS
+  or $80         ; nothing more kept
+
+errChS:
+  ld (ERRLEN),a
+
+errChX:
+  pop bc
+  pop hl         ; the caller's
+  ret
+
+; Print and keep the dollar-ended text
+; at DE, through errCh. DE ends at the
+; dollar. AF and DE change.
+
+errStr:
+  ld a,(de)
+  cp '$'         ; its end
+  ret z
+  push de
+  ld e,a         ; the character
+  call errCh
+  pop de
+  inc de         ; the next
+  jr errStr
+
+; Begin TED.ERR's record with the place
+; TED opens, NAME.BAS:line:1:, before
+; the first error text. The line is the
+; one in the file, from 1, and the
+; column is always 1. Nothing is kept
+; when no line is being read, PHYSLN 0,
+; or text is kept already. Only AF
+; changes.
+
+%include "BRIDGE.ASM"
 

@@ -51,7 +51,7 @@ pInts:
 .inlp:
   ld a,b         ; the next one down
   dec a          ; its index
-  call rgOp      ; its operation
+  rst $10      ; its operation
   cp RG_E2       ; two subscripts?
   jr z,.innx     ; an integer's
   cp RG_FVAR     ; an f32 step?
@@ -95,7 +95,7 @@ pTyOk:
 pFdiv:
   ld a,(RGCOUNT)    ; the root
   dec a
-  call rgOp      ; HL at its record
+  rst $10      ; HL at its record
   cp RG_FDIV     ; /?
   ret nz         ; no
   ld (hl),RG_IFDV   ; rounded down
@@ -139,9 +139,9 @@ pToF:
   call intHooks  ; the conversions
   push de        ; the place
   ld a,$22       ; LD (place),HL
-  call emitW     ; emitted
+  rst $28     ; emitted
   pop de         ; the place
-  rst $28        ; LD HL,place
+  call ldHlw        ; LD HL,place
   rst $18        ; LD D,H: LD E,L
   DB 2,$54,$5D
   ld de,I6_TOF   ; CALL I16F32
@@ -162,7 +162,7 @@ pConst:
   dec a
   ret nz         ; no
   push de        ; the place
-  call rgOp      ; record 0's operation
+  rst $10      ; record 0's operation
   cp RG_LOAD     ; a variable?
   jr z,.pcv      ; yes
   cp RG_FLIT     ; an f32 literal?
@@ -183,21 +183,21 @@ pConst:
   ex (sp),hl     ; the high one kept
   push hl        ; the place
   ld a,$21       ; LD HL,low word
-  call emitW
+  rst $28
   pop de         ; the place
   push de
   ld a,$22       ; LD (place),HL
-  call emitW
+  rst $28
   pop hl         ; the place
   inc hl         ; plus 2
   inc hl
   ex (sp),hl     ; HL = the high word
   ex de,hl       ; into DE
   ld a,$21       ; LD HL,high word
-  call emitW
+  rst $28
   pop de         ; the place plus 2
   ld a,$22       ; LD (place+2),HL
-  call emitW
+  rst $28
   xor a          ; Z: stored
   ret
 
@@ -227,10 +227,10 @@ pConst:
   xor a          ; record 0
   call rgCell    ; DE = its cell
   ld a,$21       ; LD HL,cell
-  call emitW
+  rst $28
   pop de         ; the place
   ld a,$11       ; LD DE,place
-  call emitW
+  rst $28
   ld de,I6_TOF   ; CALL I16F32
   call i16Call   ; relocated
   xor a          ; Z: stored
@@ -254,7 +254,7 @@ pLet:
   ld (PCTX),a    ; how it is stored
   call pRec      ; recorded
   call spendSt   ; nothing after it?
-  jp nz,slice    ; more follows
+  jp nz,synErr    ; more follows
   call pLetS     ; stored
   jp nextStmt    ; done
 
@@ -287,7 +287,7 @@ pLetS:
   call rgEmit    ; the value in HL
   ld a,$22       ; LD (target),HL
   ld de,(TARGCELL)  ; the target
-  call emitW     ; the store
+  rst $28     ; the store
   jr .ldone      ; done
 
 ; An integer value for an f32 target,
@@ -329,7 +329,7 @@ pLetS:
   ld a,(RGCOUNT)    ; one record?
   dec a
   jr nz,.lsx     ; no
-  call rgOp      ; of record 0
+  rst $10      ; of record 0
   cp RG_SVAR     ; a variable?
   jr z,.lsl
   cp RG_SLIT     ; a literal?
@@ -345,10 +345,10 @@ pLetS:
   call f32Emit   ; the value in T0
   xor a          ; LD HL,T0
   call fTAddr
-  rst $28
+  call ldHlw
   ld de,(TARGCELL)  ; LD DE,cell
   ld a,$11
-  call emitW
+  rst $28
   rst $18        ; LD BC,3: LDIR
   DB 5,$01,3,0,$ED,$B0
 
@@ -414,7 +414,7 @@ pIf:
   call pFalse    ; RGF, the false one
   ld a,(RGCOUNT)    ; the last record
   dec a
-  call rgOp      ; its operation
+  rst $10      ; its operation
   cp RG_REL      ; a relation's -1/0?
   jr z,.ifrl
   cp RG_SREL     ; or a string one's?
@@ -427,7 +427,7 @@ pIf:
   inc de         ; exponent bytes
   inc de         ; byte 3
   ld a,$3A       ; LD A,(T0+3)
-  call emitW
+  rst $28
   pop af         ; a relation?
   jr nz,.ifx     ; no
   ld a,$B7       ; OR A
@@ -443,14 +443,14 @@ pIf:
   DB 3,$E6,$7F,$47
   dec de         ; byte 2
   ld a,$3A       ; LD A,(T0+2)
-  call emitW
+  rst $28
   rst $18        ; AND 80h: OR B
   DB 3,$E6,$80,$B0
 
 .ifj:
   ld a,$CA       ; JP Z,false
   ld de,(RGF)
-  call emitW
+  rst $28
 
 .ifdone:
   pop hl         ; after it
@@ -473,180 +473,5 @@ pFalse:
   ld (RGF),de    ; the false branch
   ret
 
-; PRINT of the item at XPSOURCE. A
-; word, or a value within 24 bits, goes
-; to the integer printer; an f32 value
-; is computed in T0 and shown as
-; nGenDisp shows a number. Then on
-; through printEnd at the tail. Main
-; registers change.
-
-pPrint:
-  ld a,4         ; printed
-  ld (PCTX),a
-  call pRec      ; recorded
-  push hl        ; the tail
-  call pInts     ; integers alone?
-  jr nz,.pf32    ; no: f32 code
-  call rgRewr    ; keyhole rewrites
-  call rgAnal    ; the descriptors
-  jr c,.pre      ; not provable
-  ld a,(RGCOUNT)    ; the count
-  dec a          ; the value
-  call rgFits    ; a word?
-  ld de,0        ; the word entry
-  jr nc,.padm    ; a word
-  ld a,(RGCOUNT)    ; the count
-  dec a          ; the value
-  call rgWide    ; within 24 bits?
-  jr c,.pre      ; no
-  ld a,1         ; the value is not
-  ld (RGCOND),a  ; narrowed
-  ld de,4        ; the C:HL entry
-
-.padm:
-  push de        ; the entry
-  call rgAdmit   ; the checks
-  ld a,0         ; RGCOND cleared,
-  ld (RGCOND),a  ; carry kept
-  pop de         ; the entry
-  jr c,.pre      ; not provable
-  push de        ; the entry
-  call rgMark    ; truths in A
-  call rgEmit    ; HL, or C:HL
-  ld a,1         ; the printer
-  ld (MODIPR),a  ; is linked
-  ld hl,(NOUTIPR)   ; its address
-  pop de         ; the entry
-  call callRel   ; CALL it
-  ld a,$CD       ; CALL RT_PRINT
-  rst $08        ; emitted
-  ld de,RT_PRINT    ; the console's
-  call rtWord    ; relocated
-  jr .pdone      ; done
-
-.pre:
-  call pRec      ; again, unrewritten
-
-.pf32:
-  ld a,(RGCOUNT)    ; one record?
-  dec a          ; one record?
-  jr nz,.pfe     ; no
-  call rgOp      ; record 0's
-  cp RG_FVAR     ; a variable?
-  jr z,.pfv      ; shown from its cell
-  cp RG_SVAR     ; a string's?
-  jr z,.psv      ; printed from it
-  cp RG_FLIT     ; a literal?
-  jr z,.pfl      ; a copy shown
-  cp RG_SLIT     ; a string?
-  jr z,.psl      ; printed as written
-
-.pfe:
-  call f32Emit   ; the value in T0
-  xor a          ; T0
-  call fTAddr    ; DE = T0
-  push de        ; T0
-  ld a,(RGCOUNT)    ; a string?
-  dec a
-  call rgType    ; its type
-  pop de
-  or a           ; a string?
-  jr nz,.pstr
-  call nGenDisp  ; a number shown
-  jr .pdone
-
-; A string: LD A,(T0), LD B,A, LD
-; HL,(T0+1), CALL RT_PRINT.
-
-.pstr:
-  ld a,$3A       ; LD A,(T0)
-  call emitW
-  ld a,$47       ; LD B,A
-  rst $08
-  inc de         ; LD HL,(T0+1)
-  ld a,$2A
-  call emitW
-  ld a,$CD       ; CALL RT_PRINT
-  rst $08
-  ld de,RT_PRINT
-  call rtWord
-
-.pdone:
-  pop hl         ; the tail
-  jp printEnd    ; the next item
-
-; A lone variable is shown from its
-; cell, a literal from a copy of its
-; f32 after the code or, a string, its
-; bytes inline after RST 3.
-
-.pfv:
-  xor a          ; record 0
-  call rgCell    ; DE = its cell
-  call nGenDisp  ; shown
-  jr .pdone      ; done
-
-.psv:
-  xor a          ; record 0
-  call rgCell    ; DE = its cell
-  jr .pstr       ; printed
-
-.pfl:
-  xor a          ; record 0
-  call rgValA    ; E = its number
-  ld a,e         ; 4 bytes each
-  add a,a        ; 4 bytes each
-  add a,a        ; 4 bytes each
-  ld hl,RGPOOL   ; its bytes
-  call rgIdx     ; HL = them
-  ld de,NlValue  ; for nGenLit
-  ld bc,4        ; the f32
-  ldir           ; copied
-  call nGenLit   ; shown
-  jr .pdone      ; done
-
-.psl:
-  xor a          ; record 0
-  call rgValA    ; DE = its quote
-  ex de,hl       ; HL = it
-  call qLit      ; LITPTR, LITLEN
-  call genLit    ; printed
-  jr .pdone      ; done
-
-; For fXpr's callers: the value at
-; XPSOURCE left in T0, slot 0, as an
-; f32, or a string's descriptor, with
-; Z, A = 0, DE at T0, HL and B after
-; the value and its type in XPRTYPE. A
-; word computed in HL is promoted
-; there. Main registers change.
-
-pXpr:
-  ld a,3         ; a value for fXpr
-  ld (PCTX),a
-  call pRec      ; recorded
-  ld (XPTAIL),hl    ; the tail
-  ld a,b
-  ld (XPREST),a
-  push hl        ; after it
-  push bc
-  call pInts     ; integers alone?
-  jr nz,.xf32    ; no: f32 code
-  call pWord     ; a proven word?
-  jr c,.xre      ; no
-  call pXSel     ; slots, errors
-  xor a          ; T0
-  call fTAddr    ; DE = T0
-  call pConst    ; a constant?
-  jr z,.xdone    ; stored
-  call rgEmit    ; the value in HL
-  xor a          ; T0
-  call fTAddr    ; DE = T0
-  call pToF      ; promoted there
-  jr .xdone      ; done
-
-.xre:
-  call pRec      ; again, unrewritten
-
+%include "PRINT.ASM"
 

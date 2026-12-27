@@ -43,7 +43,7 @@ f32Emit:
   ld a,4         ; the arena
   call xpSelect
   xor a          ; record 0
-  call rgOp      ; its operation
+  rst $10      ; its operation
   cp RG_SKEY     ; INKEY$, ERR and ERL
   jr z,.fops     ; are made as steps
   cp RG_SFN
@@ -63,10 +63,10 @@ f32Emit:
   xor a          ; record 0
   call rgCell    ; DE = its cell
   ld a,$21       ; LD HL,cell
-  call emitW
+  rst $28
   ld a,$CD       ; CALL the loader
   ld de,(NOUTLOAD)
-  call emitW
+  rst $28
   ld de,(TARGCELL)  ; the target
   ld a,(F32MD)   ; an f32 target?
   or a
@@ -77,14 +77,14 @@ f32Emit:
 .fvs:
   push de
   ld a,$22       ; LD (place),HL
-  call emitW
+  rst $28
   pop de
   inc de         ; place + 2
   inc de
   ld a,$ED       ; LD (place+2),DE
   rst $08
   ld a,$53
-  call emitW
+  rst $28
   ld a,(F32MD)   ; an f32 target?
   or a
   ret z          ; stored
@@ -101,7 +101,7 @@ f32Emit:
   cp (hl)        ; all done?
   jp z,.fend     ; then the store
   ld a,(hl)      ; this record
-  call rgOp      ; its operation
+  rst $10      ; its operation
   cp RG_NEG      ; negation?
   jr z,.fneg
   cp RG_NOT      ; NOT?
@@ -149,7 +149,7 @@ f32Emit:
   DB 2,$3E,0
   ld a,$CD       ; CALL the helper
   ld de,(NOUTUNA)
-  call emitW     ; emitted
+  rst $28     ; emitted
   pop af         ; k
   or $80         ; a temporary
   call fPush     ; is the result
@@ -169,7 +169,7 @@ f32Emit:
   DB 2,$3E,0
   ld a,$CD       ; CALL the helper
   ld de,(NOUTLOG)
-  call emitW     ; emitted
+  rst $28     ; emitted
   pop af         ; k
   or $80         ; a temporary
   call fPush     ; is the result
@@ -210,11 +210,11 @@ f32Emit:
   ld a,(RGI)     ; this record
   call rgValA    ; DE = the cell
   ld a,$21       ; LD HL,cell
-  call emitW
+  rst $28
   ld a,(RGPOS)   ; Tp
   call fTAddr    ; DE = Tp
   ld a,$11       ; LD DE,Tp
-  call emitW
+  rst $28
   pop bc         ; n and size
   push bc
   ld a,$01       ; LD BC,n:size
@@ -252,7 +252,7 @@ f32Emit:
   inc de
   inc de
   ld a,$22       ; LD (Tp+2),HL
-  call emitW
+  rst $28
   ld a,(RGPOS)   ; a number's place
   or $80
   call fPush
@@ -268,7 +268,7 @@ f32Emit:
   ld a,(RGPOS)   ; Tp
   call fTAddr    ; DE = Tp
   ld a,$11       ; LD DE,Tp
-  call emitW
+  rst $28
   pop bc         ; the size
   ld a,c
   cp 3           ; a string's?
@@ -319,7 +319,7 @@ f32Emit:
   jr nz,.fbt     ; no
   ld a,(hl)      ; this record
   push bc        ; the left
-  call rgOp      ; its operation
+  rst $10      ; its operation
   pop bc
   cp RG_FDIV     ; /, or + - *, which
   jr z,.fbs      ; F32BIN does
@@ -338,7 +338,7 @@ f32Emit:
   push de        ; kept
   ld de,(TARGCELL)  ; LD HL,X
   ld a,$21
-  call emitW
+  rst $28
   pop de         ; the right's
   call fOper     ; LD DE: LD A: CALL
   ld a,1         ; stored already
@@ -407,10 +407,10 @@ f32Emit:
   xor a          ; T0
   call fTAddr
   ld a,$21       ; LD HL,T0
-  call emitW
+  rst $28
   ld de,(TARGCELL)  ; V
   ld a,$11       ; LD DE,V
-  call emitW
+  rst $28
   ld de,I6_TOI   ; CALL F32I16
   jp i16Call
 
@@ -425,259 +425,5 @@ fEnd:
   ret z          ; no
   jp xpEmpty     ; RST 5
 
-; Push A on the compile-time stack.
-; Main registers but BC change.
-
-fPush:
-  push af        ; the entry
-  ld a,(RGPOS)   ; the depth
-  ld hl,RGSTART  ; its place
-  call rgIdx
-  ld a,(RGPOS)   ; the depth
-  inc a          ; one more
-  ld (RGPOS),a
-  pop af         ; the entry
-  ld (hl),a      ; stored
-  ret
-
-; Pop A from the compile-time stack.
-; HL changes.
-
-fPop:
-  ld a,(RGPOS)   ; the depth
-  dec a          ; one less
-  ld (RGPOS),a
-  ld hl,RGSTART  ; the top
-  call rgIdx
-  ld a,(hl)      ; the entry
-  ret
-
-; Z when entry A is an f32 load of the
-; target: their names' keys match, the
-; target's at ARSTART. Cells are not
-; final until pass 2. Main registers
-; change.
-
-fSelf:
-  bit 7,a        ; a temporary?
-  ret nz         ; NZ
-  push af        ; the record
-  call rgOp      ; its operation
-  cp RG_FVAR     ; an f32 variable?
-  pop bc         ; B = the record
-  ret nz         ; no
-  ld a,b         ; the record
-  call rgRec     ; HL at it
-  inc hl         ; its word
-  ld a,(hl)      ; the low byte
-  inc hl         ; the high
-  ld h,(hl)
-  ld l,a         ; HL = its name
-  call nameKey   ; DE = its key
-  push de        ; kept
-  ld hl,(ARSTART)   ; the target's name
-  call nameKey   ; DE = its key
-  pop hl         ; the operand's
-  or a
-  sbc hl,de      ; the same?
-  ret            ; Z if so
-
-; Put entry A, at stack place RGPOS,
-; in temporary k, that place, and
-; return A = k. A temporary is there
-; already. Main registers change.
-
-fLeft:
-  ld b,a         ; the entry
-  ld a,(RGPOS)   ; its place, k
-  bit 7,b        ; a temporary?
-  ret nz         ; Tk already
-  push af        ; k
-  ld c,a         ; k
-  ld a,b         ; the record
-  call fMat      ; into Tk
-  pop af         ; k
-  ret
-
-; DE = the address of entry A for a
-; right operand at place B: an f32
-; variable's cell, a temporary's, or
-; else temporary B, where it is put.
-; Main registers change.
-
-fAddr:
-  bit 7,a        ; a temporary?
-  jr nz,.fatm
-  push af        ; the record
-  push bc        ; the place
-  call rgOp      ; its operation
-  cp RG_FVAR     ; an f32 variable?
-  pop bc         ; the place
-  jr nz,.famat   ; no: put it in TB
-  pop af         ; the record
-  jp rgCell      ; DE = its cell
-
-.famat:
-  pop af         ; the record
-  ld c,b         ; place B
-  push bc        ; kept
-  call fMat      ; into TB
-  pop bc         ; the place
-  ld a,b         ; TB
-  jr fTAddr      ; its address
-
-.fatm:
-  and $3F        ; k
-
-; DE = the address of temporary A, slot
-; XPSBASE + A's payload, and the arena
-; reserved to hold it: the peak kept in
-; XPMAXALL, which only pass 1 may
-; raise, or in a DEF body, whose region
-; starts at XPSBASE, in FNPEAK. A, C
-; and HL change.
-
-fTAddr:
-  push af        ; k
-  inc a          ; places used
-  ld c,a
-  ld hl,FNPEAK   ; a body's peak
-  ld a,(FNMODE)
-  or a           ; in a DEF body?
-  jr nz,.ftmx
-  ld hl,XPMAXALL    ; the arena's
-
-.ftmx:
-  ld a,(hl)      ; enough?
-  cp c
-  jr nc,.fta1    ; yes
-  ld (hl),c      ; the new peak
-  ld a,(FNMODE)  ; a body's grows
-  or a           ; freely
-  jr nz,.fta1
-  ld a,(PASS)    ; only pass 1 lays
-  dec a          ; out the arena
-  jp nz,changed
-
-.fta1:
-  pop af         ; k
-  ld hl,XPSBASE  ; from the region's
-  add a,(hl)     ; base
-  ld l,a         ; 5k + 1
-  add a,a
-  add a,a
-  add a,l
-  inc a
-  ld hl,(NOUTEVL)   ; the arena
-  call rgIdx     ; Tk
-  ex de,hl       ; into DE
-  ret
-
-; Emit LD HL,Tk for temporary A. Main
-; registers change.
-
-fLdHl:
-  call fTAddr    ; DE = Tk
-  ld a,$21       ; LD HL,Tk
-  jp emitW
-
-; Put record A's value in temporary C:
-; an f32 variable copied, an integer's
-; or REG's word promoted with LD
-; HL,cell, LD DE,Tk and CALL I16F32, a
-; literal's f32 bytes stored. Main
-; registers change.
-
-fMat:
-  ld b,a         ; the record
-  push bc        ; kept
-  call rgOp      ; its operation
-  pop bc
-  cp RG_FVAR     ; an f32 variable?
-  jp z,.fmv
-  cp RG_LOAD     ; an integer?
-  jp z,.fmi
-  cp RG_REG      ; REG's word?
-  jp z,.fmi
-  cp RG_SVAR     ; a string variable?
-  jr z,.fms
-  cp RG_SLIT     ; a string literal?
-  jr z,.fms
-  push af        ; the operation
-  ld a,c         ; Tk
-  push bc        ; kept
-  call fTAddr    ; DE = Tk
-  pop bc         ; B = the record
-  pop af         ; the operation
-  push de        ; Tk
-  push af        ; the operation
-  ld a,b         ; the record
-  call rgValA    ; DE = its word
-  pop af         ; the operation
-  cp RG_CONST    ; a word literal?
-  jr nz,.fmp     ; no: RGPOOL's
-  call rgWtoF    ; DE:HL = its f32
-  push de        ; the high word
-  ex de,hl       ; DE = the low word
-  jr .fmlo
-
-.fmp:
-  ld a,e         ; its number
-  add a,a        ; 4 bytes each
-  add a,a
-  ld hl,RGPOOL   ; its f32 bytes
-  call rgIdx
-  ld e,(hl)      ; the low word
-  inc hl
-  ld d,(hl)
-  inc hl
-  ld c,(hl)      ; the high word
-  inc hl
-  ld b,(hl)
-  push bc        ; kept
-
-.fmlo:
-  ld a,$21       ; LD HL,low word
-  call emitW
-  pop de         ; the high word
-  pop hl         ; Tk
-  push de        ; the high word
-  ex de,hl       ; DE = Tk
-  push de
-  ld a,$22       ; LD (Tk),HL
-  call emitW
-  pop hl         ; Tk
-  pop de         ; the high word
-  inc hl         ; Tk + 2
-  inc hl
-  push hl
-  ld a,$21       ; LD HL,high word
-  call emitW
-  pop de         ; Tk + 2
-  ld a,$22       ; LD (Tk+2),HL
-  jp emitW
-
-; A string variable's descriptor: LD
-; HL,cell, LD DE,Tk, LD BC,3, LDIR.
-
-.fms:
-  push bc        ; C = k
-  ld a,c         ; Tk
-  call fTAddr    ; DE = Tk
-  pop bc
-  ld a,b         ; the record
-  jp fSLeaf      ; stored there
-
-.fmv:
-  push bc        ; C = k
-  ld a,b         ; the record
-  call rgCell    ; DE = its cell
-  pop bc         ; k
-  push de        ; the cell
-  ld a,c         ; Tk
-  call fTAddr    ; DE = Tk
-  ex de,hl       ; HL = Tk
-  pop de         ; the cell
-  jp fCopy       ; cell to Tk
-
+%include "LETSTACK.ASM"
 

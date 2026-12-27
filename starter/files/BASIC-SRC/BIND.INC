@@ -1,0 +1,67 @@
+; The four probes run in load order.
+; Parts not yet measured need only a
+; provisional value for sizing code.
+; Pass zero binds all measured values.
+
+%IF PassNo == 1
+RunOrg    EQU   $100
+%ELSE
+%include "PCORE.INC"
+%ENDIF
+%IF PassNo == 0
+%include "PRUN.INC"
+%include "PEDIT.INC"
+%include "PBOOT.INC"
+%ELSE
+%IF PassNo == 3
+%include "PRUN.INC"
+%ELSE
+%IF PassNo == 4
+%include "PRUN.INC"
+%ELSE
+RunLen    EQU   0
+%ENDIF
+%ENDIF
+%IF PassNo == 4
+%include "PEDIT.INC"
+%ELSE
+SwapLen   EQU   0
+%ENDIF
+BootLen   EQU   0
+%ENDIF
+
+EditOrg   EQU   RunOrg
+RunWork   EQU   RunOrg+RunLen
+RunVars   EQU   RunWork+128
+VarsLen   EQU   127
+RunIdle   EQU   RunVars+VarsLen
+EditWork  EQU   EditOrg+SwapLen
+RunFoot   EQU   RunIdle+233+36+52+768
+KeepAt    EQU   RunFoot
+KeepTop   EQU   KeepAt+RunLen
+
+; Four stamp bytes, three words, then
+; the common table of absolute jumps.
+
+FcbAt     EQU   RunOrg+4
+ExtAt     EQU   FcbAt+2
+RecAt     EQU   ExtAt+2
+ioCall    EQU   RecAt+2
+getRead   EQU   ioCall+3
+getLong   EQU   getRead+3
+getBreak  EQU   getLong+3
+partGo    EQU   getBreak+3
+ioError   EQU   partGo+3
+noRun     EQU   ioError+3
+
+; Sector starts, whole record reads.
+
+RunRec    EQU   ((RunOrg-256+511)>>9)*4
+RunCnt    EQU   (RunLen+127)>>7
+EditRec   EQU   RunRec+((RunCnt+3)&$FC)
+EditCnt   EQU   (SwapLen+127)>>7
+EditMem   EQU   256+EditRec*128
+EditLen   EQU   SwapLen+BootLen
+RunMem    EQU   256+RunRec*128
+RestLen   EQU   RunLen-SwapLen
+

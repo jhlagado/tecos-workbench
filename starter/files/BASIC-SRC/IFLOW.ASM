@@ -28,61 +28,6 @@
 ; continues the line. Anything else is
 ; SYNTAX. Main registers change.
 
-tryIf:
-  jp pIf         ; the pipeline's
-  call fXpr      ; condition to slot 0
-  push hl        ; after the condition
-
-; An f32 value is zero when its exponent
-; is: bits 6-0 of byte 3 and bit 7 of
-; byte 2.
-
-  ld a,$3A       ; LD A,(slot+3)
-  rst $08
-  push de        ; the slot's value
-  inc de
-  inc de
-  inc de         ; sign and exponent
-  rst $10        ; the address slot+3
-  pop de
-
-; AND 7Fh drops the sign, then LD B,A
-; and LD A,(slot+2).
-
-  rst $18
-  DB 4,$E6,$7F,$47,$3A
-  inc de
-  inc de         ; exponent low bit
-  rst $10
-
-; AND 80h keeps that bit, then OR B,
-; so Z means zero, a false condition.
-
-  rst $18
-  DB 3,$E6,$80,$B0
-
-; The slot top's reset, RST 5, keeps
-; the flags for the jump.
-; elPush returns Z, so nextLine runs
-; only when there is no ELSE.
-
-  call xpEmpty   ; reset the slot top
-  pop hl         ; after the condition
-  ld a,$CA       ; JP Z,the false path
-
-; A is the opcode of the jump taken
-; when the condition is false.
-
-ifJump:
-  push af        ; the jump's opcode
-  push hl
-  call elMatch   ; an ELSE of its own?
-  call z,elPush  ; DE = its code
-  call nz,nextLine
-  pop hl         ; after the condition
-  pop af
-  call emitW     ; the jump
-
 ; pIf continues here with the false
 ; jumps already in its code.
 
@@ -124,7 +69,7 @@ tryElse:
   push hl
   call nextLine  ; DE = next line
   ld a,$C3       ; JP: the branch ends
-  call emitW
+  rst $28
   ld a,(ELSDEP)
   or a           ; an IF to pair with?
   jr z,elSkip
@@ -266,12 +211,14 @@ tryOn:
   rst $20
   cp $D3         ; ON error?
   jp z,tryOnErr
+  cp $E1         ; CHANGE
+  jp z,waOnChg
   call fXpr      ; selector to slot 0
   push hl        ; after the selector
   push de        ; the slot's value
   call selCv     ; the conversions
   pop de
-  rst $28        ; LD HL,slot
+  call ldHlw        ; LD HL,slot
 
 ; LD D,H and LD E,L, so F32I16 writes
 ; the integer over the f32 value, then
@@ -284,7 +231,7 @@ tryOn:
   call i16Word   ; its address
   pop de
   ld a,$2A       ; LD HL,(slot)
-  call emitW
+  rst $28
 
 ; LD A,H, OR A and JP NZ to ILLEGAL
 ; QUANTITY refuse a high byte, so a
@@ -293,7 +240,7 @@ tryOn:
   rst $18
   DB 3,$7C,$B7,$C2
   ld de,(NOUTERR)
-  rst $10
+  call wordOut
   ld a,$7D       ; LD A,L: the selector
   rst $08
   call xpEmpty   ; reset the slot top
@@ -331,7 +278,7 @@ onGsub:
   DB 3,$3D,$20,12
   push de        ; the line's code
   ld de,(ONCONT)
-  rst $28        ; LD HL,return point
+  call ldHlw        ; LD HL,return point
   ld de,(NUMBER)
   call ldDew     ; LD DE,this line
 
@@ -344,7 +291,7 @@ onGsub:
   call emitCt
   pop de         ; the line's code
   ld a,$C3       ; JP line
-  call emitW
+  rst $28
   pop hl
   call onNext    ; another line?
   jr z,onGsub
@@ -361,7 +308,7 @@ onGLoop:
 
   rst $18
   DB 2,$3D,$CA
-  rst $10        ; the line's code
+  call wordOut        ; the line's code
   call onNext    ; another line?
   jr z,onGLoop
   jp nextStmt
@@ -415,6 +362,7 @@ onDest:
 onDLook:
   push hl        ; after the digits
   call lLookup   ; HL = its code
+  call nc,bkLoop
   jr nc,onDFound
   ld a,(PASS)
   cp 2           ; pass 2 has every line

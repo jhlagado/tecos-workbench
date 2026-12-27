@@ -246,5 +246,4 @@ gotSize:
   ld d,(hl)
   inc hl
   ret
-
 

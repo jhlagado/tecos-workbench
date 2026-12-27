@@ -30,7 +30,7 @@ fMarks:
   or a           ; a leaf?
   jr z,.fmpu     ; pushed
   ld a,c         ; its operation
-  call rgOp
+  rst $10
   cp RG_ELEM     ; subscripts?
   jr z,.fmsb
   cp RG_ELG
@@ -97,12 +97,16 @@ fByteA:
   jr z,.ba0
   cp $CE         ; INP: the first
   jr z,.ba0
-  cp $D1         ; STRING$: the first
+  cp $E0         ; KEY
+  jr z,.bak
+  cp $D1
   jr nz,.bas
   inc b          ; the first?
   dec b
   jr z,.bay
-  ld a,c         ; a number?
+
+.bak:
+  ld a,c
   call rgType
   or a
   jr z,.bay
@@ -147,18 +151,18 @@ fSubX:
   bit 7,a        ; its place
   jr nz,.fsxv    ; a temporary
   push af        ; the record
-  call rgOp      ; its operation
+  rst $10      ; its operation
   cp RG_CONST    ; a literal word?
   pop bc         ; B = the record
   ld a,b
   jr nz,.fsxv    ; no
   call rgValA    ; DE = it
   ld a,$21       ; LD HL,n
-  call emitW
+  rst $28
   ld a,(RGPOS)   ; Tk
   call fTAddr    ; DE = Tk
   ld a,$22       ; LD (Tk),HL
-  call emitW
+  rst $28
   jr .fsxp       ; a temporary now
 
 .fsxv:
@@ -181,7 +185,7 @@ fSubX:
 
 fElArgs:
   ld a,(RGI)     ; this record
-  call rgOp      ; its operation
+  rst $10      ; its operation
   ld bc,$0102    ; RG_ELEM's
   cp RG_ELEM
   ret z
@@ -209,7 +213,7 @@ fElArgs:
 fElRoot:
   ld a,(RGI)     ; VARPTR next?
   inc a
-  call rgOp
+  rst $10
   cp RG_SFN      ; a function?
   jr nz,.ernv
   inc hl         ; its token

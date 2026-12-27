@@ -100,12 +100,14 @@ xferJump:
   ld a,$C3       ; JP the target
   rst $08
   ld de,(GODEST)
-  rst $10        ; its address
+  call wordOut        ; its address
   pop hl         ; the source cursor
   ld a,(GSFLAG)
   or a           ; GOTO: the rest is
   jr z,goSkip    ; not reached
-  call tailCol   ; RETURN resumes here
+  call onDest    ; past the line again
+  call spendSt   ; RETURN resumes here
+  jp nz,synErr
   jp nextStmt
 
 ; A GOTO ends its branch. Compiling
@@ -146,36 +148,4 @@ tryRet:
   ld a,$E9       ; JP (HL)
   rst $08
   jp nextStmt
-
-; Move HL to the end of the statement
-; at HL: the first colon outside quotes,
-; an ELSE or the line's end. Quoted
-; text is ASCII, so it holds no ELSE
-; token. AF, B and HL change.
-
-tailCol:
-  ld b,0         ; bit 0: in quotes
-
-tailByte:
-  ld a,(hl)
-  or a           ; the line's end
-  ret z
-  cp 34          ; a quote
-  jr z,tailQuot
-  cp $CC         ; ELSE ends it too
-  ret z
-  cp ':'
-  jr nz,tailNext
-  bit 0,b        ; a colon outside
-  ret z          ; quotes ends it
-
-tailNext:
-  inc hl         ; the next byte
-  jr tailByte
-
-tailQuot:
-  ld a,b
-  xor 1          ; in or out of quotes
-  ld b,a
-  jr tailNext
 

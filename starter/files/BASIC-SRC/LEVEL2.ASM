@@ -92,11 +92,7 @@ waitNone:
 ; E and JR Z back to the IN.
 
 waitLoop:
-  rst $18
-  DB 5,$57,$F1,$5F,$C1,$48
-  rst $18
-  DB 6,$ED,$78,$AA,$A3,$28,$FA
-  jp nextStmt
+  jp bkWaits
 
 ; Compile SWAP a,b with HL after SWAP.
 ; Each is a variable or an array
@@ -167,7 +163,7 @@ swapOper:
   ld a,c
   push af        ; the kind
   call vCell     ; DE = its cell
-  rst $28        ; LD HL,cell
+  call ldHlw        ; LD HL,cell
   ld a,$E5       ; PUSH HL
   rst $08
   pop af
@@ -215,7 +211,7 @@ tryRandZ:
   inc de
   inc de
   inc de         ; sign and exponent
-  rst $10
+  call wordOut
   pop de
 
 ; SET 7,(HL) makes the seed negative,
@@ -223,7 +219,7 @@ tryRandZ:
 
   rst $18
   DB 3,$CB,$FE,$21
-  rst $10        ; the slot
+  call wordOut        ; the slot
 
 ; LD A,1 selects RND for MF_FN, then
 ; CALL MF_FN.
@@ -234,7 +230,7 @@ tryRandZ:
   ld de,RN_ENT
   add hl,de      ; MF_FN, relocated
   ex de,hl
-  rst $10
+  call wordOut
   jp xpEmpnx     ; next statement
 
 ; Compile RANDOM, or RANDOMIZE alone,
@@ -372,12 +368,12 @@ tryOnErr:
   ld a,d
   or e           ; line 0?
   call nz,onDLook
-  rst $28        ; LD HL,handler
+  call ldHlw        ; LD HL,handler
   ld a,$22       ; LD (GOTRAP),HL
   ld de,GOTRAP
   call emitGo
   ld de,(NOUTEVL)
-  rst $28        ; LD HL,arena base
+  call ldHlw        ; LD HL,arena base
   ld a,$22       ; LD (GOEVL),HL
   ld de,GOTRAP+2
   call emitGo
@@ -536,7 +532,7 @@ ptLoop:
   rst $18
   DB 2,$C5,$21
   ld de,(PRSPACE)
-  rst $10        ; the space
+  call wordOut        ; the space
 
 ; LD B,1, then CALL RT_PRINT, which
 ; prints B bytes from HL.

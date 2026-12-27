@@ -1,5 +1,5 @@
 ; Integer statements run as 16-bit
-; words, the forms BAZC compiles as
+; words, the forms BASEC compiles as
 ; 16-bit code (INTCOMP.ASM), so the two
 ; agree. An assignment to an integer
 ; scalar or to an element of an integer
@@ -17,7 +17,7 @@
 ; integer array with one subscript,
 ; itself a sum. The runtime's I16
 ; routines do * and the divisions, as
-; BAZC's code calls them, and a result
+; BASEC's code calls them, and a result
 ; of op past -32768 or 32767 is ILLEGAL
 ; QUANTITY, as storing the f32 result
 ; is. A sum that passes a word on the
@@ -63,7 +63,7 @@ xlINo:
 ; LET V%(s) = value, entered from xLetV
 ; with HL at the integer array's token.
 ; The element's address comes first, as
-; in BAZC's code. Jumps to xlArrF with A
+; in BASEC's code. Jumps to xlArrF with A
 ; the kind when it is not one of the
 ; forms.
 
@@ -118,7 +118,7 @@ xIfInt:
   ld a,(hl)
   cp $A7         ; THEN next?
   jr z,xIfIGo
-  cp $89         ; or GOTO?
+  cp 16          ; fused GOTO
   jr nz,xIfINq
 
 xIfIGo:
@@ -172,7 +172,13 @@ iValC:
   push hl        ; the value
   call iSum      ; DE = a sum
   jr c,ivcOp
-  call atEnd     ; then the end?
+  ld a,(hl)
+  or a
+  jr z,ivDone
+  cp ':'
+  jr z,ivDone
+  cp $CC
+ivDone:
   jr nz,ivcOp
   pop af         ; the start dropped
   or a           ; carry clear
@@ -258,8 +264,21 @@ iOpnd:
   ld a,(hl)
   cp BZVAR+1     ; a scalar?
   jr z,iopVar
-  cp BZINT       ; a whole number?
+  cp 11
+  jr z,iopByte
+  cp BZINT
   jr z,iopNum
+
+; A subscript is a sum again, so check
+; the stack as nested does.
+  cp BZVAR+4     ; an integer array?
+  scf
+  ret nz
+  ex de,hl
+  ld hl,-ExFloor
+  add hl,sp
+  ex de,hl
+  jp nc,outMem
   call iAddr     ; DE = an element
   ret c
   ex de,hl
@@ -270,6 +289,12 @@ iOpnd:
   ex de,hl       ; into DE
   ret
 
+iopByte:
+  inc hl
+  ld e,(hl)
+  inc hl
+  ld d,0
+  ret            ; equality clears C
 iopNum:
   inc hl
   ld e,(hl)      ; its word
@@ -283,32 +308,29 @@ iopVar:
   inc hl
   ld a,(hl)      ; the slot
   inc hl
-  push hl
-  ld l,a         ; varCell, inline
+  ex de,hl       ; source in DE
+  ld l,a
   ld h,0
-  add hl,hl      ; four bytes each
   add hl,hl
-  ld de,(VarBase)
-  add hl,de      ; HL = the cell
-  ld e,(hl)      ; its word
+  add hl,hl
+  ld bc,(VarBase)
+  add hl,bc
+  ld a,(hl)
   inc hl
-  ld d,(hl)
-  pop hl
+  ld h,(hl)
+  ld l,a
+  ex de,hl
   or a           ; carry clear
   ret
 
-; The element of an integer array at HL,
+; The element of the integer array at HL,
 ; one subscript a sum: DE its address,
 ; from the array module's AR_ONE, as
-; BAZC's code finds it. Carry when it is
+; BASEC's code finds it. Carry when it is
 ; not one. Returns HL after it. Main
 ; registers change.
 
 iAddr:
-  ld a,(hl)
-  cp BZVAR+4     ; an integer array?
-  scf
-  ret nz
   inc hl
   ld c,(hl)      ; its slot
   inc hl

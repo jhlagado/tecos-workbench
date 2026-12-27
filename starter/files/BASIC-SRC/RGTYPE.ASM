@@ -67,7 +67,7 @@ rgNums:
 ; changes.
 
 rgType:
-  call rgOp      ; its operation
+  rst $10      ; its operation
   cp RG_SVAR     ; a string step?
   jr c,.tynum    ; no
   cp RG_SREL     ; a relation's number
@@ -131,7 +131,7 @@ rgFirst:
 ; and HL change.
 
 rgArity:
-  call rgOp      ; its operation
+  rst $10      ; its operation
   ld e,a         ; kept
   cp RG_ELG      ; an element?
   jr c,.arn      ; no
@@ -230,7 +230,7 @@ rgSFn:
   DB 2,$C2,$CE
   jr z,.sfhex    ; one number
   call inSet     ; POS or FRE?
-  DB 2,$B9,$B8
+  DB 3,$B9,$B8,$E0
   jr z,.sfone    ; one of either type
   sub $C3        ; LEN to MID$?
   cp 8
@@ -294,7 +294,7 @@ rgSFn:
   push de
   ld a,(RGCOUNT)    ; its root
   dec a
-  call rgOp
+  rst $10
   pop de
   cp RG_LOAD     ; an integer,
   jr z,.sfput
@@ -384,7 +384,7 @@ rgArgTy:
 rgNeg8:
   ld a,(RGCOUNT)    ; the last record
   dec a
-  call rgOp      ; its operation
+  rst $10      ; its operation
   cp RG_FLIT     ; an f32 literal?
   ret nz         ; no
   push hl        ; its record

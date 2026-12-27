@@ -1,3 +1,16 @@
+%include "CLASSES.INC"
+%include "CONSOLE.INC"
+Origin    EQU   CB_STR+1*Shift
+  ORG Origin
+RT_PRINT  EQU   XPrint+2*Shift
+RT_CTX    EQU   XRT_CTX+2*Shift
+RT_BDS    EQU   XSafe+2*Shift
+BCALL     EQU   XCall+2*Shift
+BkKey     EQU   XKey+2*Shift
+BkPoll    EQU   XPoll+2*Shift
+BkCount   EQU   XCount+2*Shift
+GORAIS    EQU   XGORAIS+3*Shift
+
 ; The string functions and the string
 ; collector. A string value is a
 ; three-byte descriptor: the length,
@@ -227,7 +240,7 @@ ST_KEY:
   ld c,6         ; direct console I/O
   push ix
   push iy
-  call 5         ; A = the key or 0
+  call BkKey
   pop iy
   pop ix
   ld c,a         ; the key
@@ -481,262 +494,34 @@ STCZERO:
   ld (hl),0
   ret
 
-; Return HL at A new bytes, or 0 when A
-; is 0, and leave A in SRWANT. A full
-; space is collected and tried again.
-; Still full is OUT OF MEMORY. Every
-; root descriptor stays valid, but any
-; byte address into string space may be
-; stale. Main registers change.
+%include "STRSPACE.ASM"
 
-STALLOC:
-  ld (SRWANT),a  ; callers read it back
-  ld hl,0        ; empty needs no bytes
-  or a
-  ret z
-  call STTRY     ; room now?
-  ret nc
-  call ST_GC     ; compact the space
-  ld a,(SRWANT)
-  call STTRY     ; room after it?
-  ret nc
-  ld de,STROOM   ; OUT OF MEMORY
-  ld b,STROOMN
-  jr STRAISE
-
-; Take A bytes below the string low end
-; if that stays at or above the arrays'
-; end. Return HL at them with carry
-; clear, or carry set and nothing taken.
-; DE changes.
-
-STTRY:
-  ld e,a
-  ld d,0         ; bytes wanted
-  ld hl,(RT_CTX+12)
-  or a           ; for the SBC
-  sbc hl,de      ; the new low end
-  ret c          ; below address 0
-  ex de,hl       ; DE = new low
-  ld hl,(RT_CTX+10)
-  or a           ; for the SBC
-  sbc hl,de      ; arrays end above?
-  jr z,STTFIT    ; an exact fit
-  ccf            ; carry means no room
-  ret c
-
-STTFIT:
-  ex de,hl       ; HL = new low
-  ld (RT_CTX+12),hl
-  ret
-
-STLONG:
-  ld de,STLNG    ; STRING TOO LONG
-  ld b,STLNGN
-
-; GORAIS takes the message at DE, its
-; length in B and the BASIC line in HL.
-
-STRAISE:
-  ld hl,(RT_CTX)
-  jp GORAIS      ; never returns
-
-; Compact string space to its top: move
-; the live string with the highest
-; address up to the free top, repoint
-; every root that names it, and repeat
-; until none is left below the top. The
-; low end then becomes the top. A
-; string named by several roots moves
-; once. Main registers change.
-
-ST_GC:
-  ld hl,(6)      ; the ceiling
-  ld (SRTOP),hl  ; string space's top
-
-STGLOOP:
-  ld hl,0        ; none found yet
-  ld (SRBEST),hl
-  ld hl,STFIND   ; search visitor
-  ld (SRVISIT),hl
-  call STWALK    ; find the highest
-  ld hl,(SRBEST)
-  ld a,h
-  or l           ; any left?
-  jr z,STGDONE
-  ld a,(SRBLEN)
-  ld c,a
-  ld b,0         ; its length
-  ld hl,(SRTOP)
-  or a           ; for the SBC
-  sbc hl,bc      ; its new address
-  ld (SRTOP),hl
-  ex de,hl
-  ld hl,(SRBEST)
-  or a           ; for the SBC
-  sbc hl,de      ; already there?
-  jr z,STGFIX
-  add hl,de      ; HL = old address
-
-; The move is upward and may overlap,
-; so copy from the last byte down.
-
-  add hl,bc
-  dec hl         ; its last byte
-  ex de,hl
-  add hl,bc
-  dec hl         ; destination last
-  ex de,hl
-  lddr           ; move it up
-
-STGFIX:
-  ld hl,STREPT   ; repoint visitor
-  ld (SRVISIT),hl
-  call STWALK    ; repoint descriptors
-  jr STGLOOP
-
-STGDONE:
-  ld hl,(SRTOP)
-  ld (RT_CTX+12),hl
-  ret
-
-; Call the routine at SRVISIT with HL at
-; each root descriptor: the string
-; variable cells, then each live slot
-; tagged a string, then the elements of
-; each string array. The visitor may
-; change AF, BC, DE and HL. Main
-; registers change.
-
-STWALK:
-  ld hl,(SRCELLS)
-  ld de,(SRLEN)
-
-STWCELL:
-  ld a,d
-  or e           ; cells left?
-  jr z,STWSLOT
-  call STVISIT
-  inc hl
-  inc hl
-  inc hl         ; next cell
-  dec de
-  dec de
-  dec de         ; three fewer bytes
-  jr STWCELL
-
-STWSLOT:
-  ld hl,(SREVAL)
-
-; Slots below the frontier at context
-; word 8 are live.
-
-STWSLP:
-  ex de,hl
-  ld hl,(RT_CTX+8)
-  or a           ; for the SBC
-  sbc hl,de      ; below the frontier?
-  ex de,hl
-  jr z,STWARR
-  jr c,STWARR
-  ld a,(hl)      ; slot tag
-  inc hl         ; its payload
-  dec a          ; a string?
-  call z,STVISIT
-  ld de,4
-  add hl,de      ; next slot
-  jr STWSLP
-
-; Array blocks lie from context word 20,
-; zero when there are none, to word 10.
-; A block is the subscript count, the
-; element size, a size word for each
-; subscript, then the elements.
-
-STWARR:
-  ld hl,(RT_CTX+20)
-  ld a,h
-  or l           ; any arrays?
-  ret z
-
-STWBLK:
-  ex de,hl
-  ld hl,(RT_CTX+10)
-  or a           ; for the SBC
-  sbc hl,de      ; blocks left?
-  ex de,hl
-  ret z
-  ld b,(hl)      ; subscript count
-  inc hl
-  ld c,(hl)      ; element size
-  inc hl
-  ld de,1        ; element count
-
-; DE = the product of the size words.
-
-STWDIM:
-  push bc
-  ld a,(hl)      ; size word
-  inc hl
-  push hl
-  ld h,(hl)
-  ld l,a
-  call STMUL     ; size * count
-  ex de,hl       ; DE = count
-  pop hl
-  inc hl         ; next size word
-  pop bc
-  djnz STWDIM
-  ld a,c
-  cp 3           ; string elements?
-  jr nz,STWSKIP
-
-STWELEM:
-  ld a,d
-  or e           ; elements left?
-  jr z,STWBLK
-  call STVISIT
-  inc hl
-  inc hl
-  inc hl         ; next element
-  dec de
-  jr STWELEM
-
-STWSKIP:
-  push hl        ; the elements
-  ex de,hl       ; HL = count
-  ld e,c
-  ld d,0         ; element size
-  call STMUL     ; their bytes
-  pop de         ; the elements
-  add hl,de      ; past the elements
-  jr STWBLK
-
-; Call the visitor with HL, keeping HL,
-; DE and BC for the walk.
-
-STVISIT:
-  push hl        ; walker state
-  push de
-  push bc
-  call STCALL    ; the visit
-  pop bc
-  pop de
-  pop hl         ; walker state back
-  ret
-
-; Swap the visitor's address in for HL
-; on the stack and return into it.
-
-STCALL:
-  push hl        ; descriptor
-  ld hl,(SRVISIT)
-  ex (sp),hl     ; HL back, routine
-  ret            ; enter it
-
-; HL = HL * DE, low 16 bits. DIM
-; checked the products for overflow
-; when it made the block. A, BC and DE
-; change.
-
+ModEnd:
+Exports:
+  DB "ZSR EQU ",0
+  DW ModEnd-Origin
+  DB "SR_MAKE EQU ",0
+  DW ST_MAKE-Origin
+  DB "SR_INIT EQU ",0
+  DW ST_INIT-Origin
+  DB "SR_CAT EQU ",0
+  DW ST_CAT-Origin
+  DB "SR_CMP EQU ",0
+  DW ST_CMP-Origin
+  DB "SR_SLN EQU ",0
+  DW ST_LEN-Origin
+  DB "SR_ASC EQU ",0
+  DW ST_ASC-Origin
+  DB "SR_CHR EQU ",0
+  DW ST_CHR-Origin
+  DB "SR_STG EQU ",0
+  DW ST_STG-Origin
+  DB "SR_KEY EQU ",0
+  DW ST_KEY-Origin
+  DB "SR_BYT EQU ",0
+  DW ST_BYTE-Origin
+  DB "SR_SUB EQU ",0
+  DW ST_SUB-Origin
+  DW $-Exports
+  DB $FE
 

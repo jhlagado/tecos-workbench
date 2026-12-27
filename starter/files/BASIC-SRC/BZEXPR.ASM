@@ -6,9 +6,9 @@
 ; slots are the runtime's arena, from
 ; VStk up to context word 8, so the
 ; string collector sees them. Operators
-; take BAZC's priorities, from the
+; take BASEC's priorities, from the
 ; compiler's XPPTAB, and each operation
-; is the runtime call BAZC's code makes,
+; is the runtime call BASEC's code makes,
 ; so a value comes out the same under
 ; both. A number's cell is four bytes
 ; for each slot from VarBase, a
@@ -96,7 +96,7 @@ opPeek:
   jr nc,opTHigh
   push hl
   call iRel
-  jp c,synErr
+  jr c,synErr
   ld a,l
   pop hl
   sub l
@@ -141,7 +141,7 @@ opTHigh:
 ; strings take + and the relations,
 ; two numbers every operator, and a mix
 ; is TYPE MISMATCH. The runtime calls
-; are BAZC's. Main registers change,
+; are BASEC's. Main registers change,
 ; but HL.
 
 apply:
@@ -272,20 +272,22 @@ appOw:
 
 primary:
   ld a,(hl)      ; what it starts with
-  cp BZINT       ; a whole number
-  jp z,print16
-  cp BZNUM       ; a number as text
-  jp z,prText
-  cp BZF32       ; one worked out
-  jp z,prF32
-  cp BZSTR       ; a string
-  jp z,prStr
-  cp BZVAR       ; an f32 variable
+  cp BZVAR
   jp z,prVar
-  cp BZVAR+1     ; an integer one
-  jp z,priVar
-  cp BZVAR+2     ; a string one
+  cp 11
+  jp z,prTiny
+  cp BZVAR+2
   jp z,prsVar
+  cp BZSTR
+  jp z,prStr
+  cp BZVAR+1
+  jp z,priVar
+  cp BZINT
+  jp z,print16
+  cp BZNUM
+  jp z,prText
+  cp BZF32
+  jp z,prF32
   cp BZVAR+6     ; an array
   jp c,prArr
   cp '('         ; a bracket
@@ -313,29 +315,24 @@ primary:
 prNoMf:
   cp $CE         ; INP
   jp z,prInp
-  cp $D9         ; REG
-  jp z,prReg
-  cp $D1         ; STRING$
-  jp z,prStg
-  cp $CD         ; INKEY$
-  jp z,prKey
-  cp $B8
-  jp z,prFre
-  cp $B9
-  jp z,prPos
-  cp $A5
+  cp $A5         ; FN
   jp z,prFn
-  cp $DE         ; HEX$
-  jp z,prHex
-  cp $DB         ; VARPTR
-  jp z,prvPtr
-  cp $D3         ; ERR
-  jp z,prErr
-  cp $D4         ; ERL
-  jp z,prErl
-  cp $80         ; another keyword
-  jp nc,notImpl
-  jp synErr      ; nothing else
+  call pickTok
+  DB    11
+  DB    $E0,$CD,$D9 ; KEY( INKEY$ REG
+  DB    $D1,$DE,$DB ; STRING$ HEX$
+                    ; VARPTR
+  DB    $B8,$B9,$D3 ; FRE POS ERR
+  DB    $D4,0       ; ERL
+  DW    noFunc,prErl
+  DW    prErr,prPos,prFre
+  DW    prvPtr,prHex,prStg
+  DW    prReg,prKey,prHeld
+
+noFunc:
+  cp $B7         ; USR
+  jp z,notImpl
+  jp synErr      ; anything else
 
 ; A whole number: its word in a new
 ; slot, tagged a word, or an f32 when
@@ -343,6 +340,24 @@ prNoMf:
 ; K + 1, which would only make it f32
 ; later.
 
+prTiny:
+  inc hl
+  ld a,(LastTag)
+  or a
+  jr z,tinyF
+  call newWord
+  ldi
+  xor a
+  ld (de),a
+  ret
+tinyF:
+  ld a,(hl)
+  inc hl
+  push hl
+  ld hl,byteNum
+  ld (hl),a
+  jp privf
+byteNum:  DW    0
 print16:
   inc hl
   ld d,h
@@ -362,44 +377,34 @@ prText:
   push de        ; the value's place
   ld c,3         ; tokens and TABs
   call F32DEC    ; the value
-  pop hl         ; HL = the value
+  pop de         ; slot
   pop bc
-  pop de         ; DE = the text
-  push de
-  push bc
-  ld bc,4
-  ldir           ; over the text
-  pop bc
-  pop hl         ; the text
+  pop hl         ; text
   dec hl
-  dec hl         ; its marker
-  ld (hl),BZF32  ; now worked out
+  dec hl
+  ld (hl),BZF32
   inc hl
   inc hl
   ld c,b
   ld b,0
-  add hl,bc      ; past the text
+  add hl,bc      ; cache
+  ex de,hl
+  ld bc,4
+  ldir
+  ex de,hl
   ret
-
-; A number worked out: the f32 after
-; 0Eh and the length, then the rest of
-; the text it was.
 
 prF32:
   inc hl
-  ld a,(hl)      ; the length
-  inc hl
-  push af
-  call newNum    ; DE = the slot
-  ldi
-  ldi
-  ldi
-  ldi            ; the value
-  pop af
-  sub 4          ; the rest
-  ld c,a
+  ld c,(hl)
   ld b,0
-  add hl,bc      ; past it
+  inc hl
+  add hl,bc
+  call newNum
+  ldi
+  ldi
+  ldi
+  ldi
   ret
 
 ; A string in the program: a descriptor
@@ -411,26 +416,15 @@ prStr:
   call newStr
   ld a,(hl)
   ldi            ; length
-  cp 3
-  jr nc,prLong
-  ex de,hl       ; inline text in DE
+  ex de,hl
   ld (hl),e
   inc hl
   ld (hl),d
   ex de,hl
-
-; Skip A inline bytes (zero to two).
 litEnd:
-  or a
-  ret z
-  inc hl
-  dec a
-  ret z
-  inc hl
-  ret
-prLong:
-  ldi
-  ldi
+  ld c,a
+  ld b,0
+  add hl,bc
   ret
 
 ; An f32 variable: its cell copied.
@@ -533,372 +527,5 @@ praOk:
   pop hl         ; the source
   ret
 
-; The size of an element of kind A, 0
-; to 2, in C: 4 for an f32, 2 for an
-; integer and 3 for a string. Only AF
-; and C change.
-
-elSize:
-  ld c,4         ; an f32
-  or a
-  ret z
-  ld c,2         ; an integer
-  dec a
-  ret z
-  inc c          ; 3, a string
-  ret
-
-; The bracketed subscripts at HL into
-; new slots, each floored to a word by
-; AR_SUB. Return B their count, DE the
-; first's payload and HL after ). Main
-; registers change.
-
-subS:
-  ld a,(hl)
-  cp '('         ; the bracket
-  jp nz,synErr
-  ld b,0         ; none yet
-
-subLoop:
-  inc hl         ; past ( or ,
-  push bc
-  rst $08        ; DE = the subscript
-  call topTag
-  cp 2           ; a word?
-  jr nz,subF32
-  inc de
-  ld a,(de)      ; its high byte
-  dec de
-  rla            ; not negative:
-  jr nc,subWord  ; as it is
-
-subF32:
-  rst $10        ; a number
-  push hl
-  ex de,hl
-  call AR_SUB    ; a word, in place
-  pop hl
-
-subWord:
-  pop bc
-  inc b          ; one more
-  ld a,(hl)
-  cp ','         ; another?
-  jr z,subLoop
-  call close     ; the ) after them
-  push hl
-  call topPay    ; DE = the last
-  ex de,hl
-  ld de,-5       ; back a slot
-  ld a,b         ; the count
-
-subBack:
-  dec a          ; at the first?
-  jr z,subDone
-  add hl,de      ; back one
-  jr subBack
-
-subDone:
-  ex de,hl       ; DE = the first
-  pop hl
-  ret
-
-; A bracketed expression.
-
-prbrack:
-  inc hl         ; past (
-  rst $08        ; inside it
-
-; Expect ) at HL and step past it.
-
-close:
-  ld a,')'
-expect:
-  cp (hl)
-  inc hl         ; preserve comparison
-  ret z
-  jp synErr
-openP:
-  ld a,'('
-  jr expect
-comma:
-  ld a,','
-  jr expect
-
-; Minus and its operand, which binds
-; above every operator but ^, so -2^2
-; is -4.
-
-prMinus:
-  inc hl         ; past -
-  ld c,125       ; unary minus
-  call exprP     ; DE = the operand
-  call numWord   ; a number
-  push hl
-  ex de,hl       ; HL = it
-  call WD_NEG    ; a word or an f32
-  pop hl
-  ret
-
-prPlus:
-  inc hl         ; past +
-  ld c,125
-  call exprP
-  jp numWord     ; a number
-
-; NOT and its operand, below the
-; relations, so NOT A=B is NOT (A=B).
-
-prNot:
-  inc hl         ; past NOT
-  ld c,90        ; NOT's priority
-  call exprP     ; DE = the operand
-  call numWord   ; a number
-  push hl
-  ex de,hl       ; HL = it
-  call WD_NOT    ; a word or an f32
-  pop hl
-  ret
-
-; D0h: a negative &H constant, one
-; value.
-
-prNegC:
-  inc hl         ; past the mark
-  call primary   ; its size
-  call topPay    ; DE = it
-  rst $10        ; an f32
-  xor a          ; negate
-
-; Apply unary operation A to slot DE.
-
-prUna:
-  push hl
-  ex de,hl       ; HL = the slot
-  call F32UNA
-  pop hl
-  ret
-
-; SGN, INT and ABS, with their bracket.
-
-prfunc:
-  ld b,a         ; the function
-  call fnArg     ; DE = a number
-  ld a,b
-  cp $B5         ; INT
-  jr z,prFloor
-  cp $B4         ; SGN is 2
-  ld a,2
-  jr z,prUna
-  ld a,1         ; ABS is 1
-  jr prUna
-
-prFloor:
-  push hl
-  ex de,hl       ; HL = the slot
-  call F32FLO    ; floored
-  pop hl
-  ret
-
-; SQR, RND, LOG, EXP, COS, SIN, TAN and
-; ATN: the argument in brackets, then
-; the maths module's MF_FN, or RND's
-; module, with A the function's number
-; from 0, as BAZC's code calls them.
-
-prMath:
-  sub $BA        ; 0 to 7
-  ld b,a
-  call fnArg     ; DE = a number
-  push hl
-  ex de,hl       ; HL = the slot
-  ld a,b
-  cp 1
-  jr z,prRnd
-  call MF_FN
-  pop hl
-  ret
-prRnd:
-  call RN_FN     ; A is 1
-  pop hl
-  ret
-
-; The bracketed number of a function:
-; return DE at it, HL after ). B
-; survives. Main registers change.
-
-fnArg:
-  inc hl         ; past the token
-  ld a,(hl)
-  cp '('         ; its bracket
-  jp nz,synErr
-  push bc
-  call prbrack   ; DE = the argument
-  pop bc
-
-; The top slot must be a number, DE at
-; it. A word is made an f32 in place.
-; Only AF changes.
-
-numTop:
-  call topTag
-  or a           ; an f32?
-  ret z
-  cp 2           ; a word?
-  jp nz,typeErr
-
-; Make the top slot an f32 if it is a
-; word. Returns A zero. Only AF
-; changes.
-
-topF32:
-  push de
-  push hl
-  call topPay    ; DE = its payload
-  ex de,hl
-  call WD_F32    ; made f32
-  pop hl
-  pop de
-  xor a          ; A zero
-  ret
-
-; The top slot must be a number, an f32
-; or a word, left as it is. Only AF
-; changes.
-
-numWord:
-  call topTag
-  or a           ; an f32?
-  ret z
-  cp 2           ; a word?
-  ret z
-  jp typeErr
-
-; A = the top slot's tag, 0 or 1, a word
-; made an f32 first. Only AF changes.
-
-numTag:
-  call topTag
-  cp 2           ; a word?
-  ret nz
-  jr topF32
-
-; The top slot must be a string. Only
-; AF changes.
-
-strTop:
-  call topTag
-  dec a          ; a string?
-  ret z
-  jp typeErr
-
-; LEN, STR$, VAL, ASC, CHR$, LEFT$,
-; RIGHT$ and MID$, C3h to CAh, as BAZC's
-; code calls the string module.
-
-prsFn:
-  ld b,a         ; the function
-  inc hl
-  call openP
-  push bc
-  rst $08        ; DE = the first
-  pop bc
-  ld a,b
-  cp $C8         ; LEFT$ to MID$
-  jp nc,prSub
-  call close     ; one argument
-  ld a,b
-  cp $C3         ; LEN
-  jr z,prLen
-  cp $C6         ; ASC
-  jr z,prAsc
-  cp $C4         ; STR$
-  jr z,prStrS
-  cp $C5         ; VAL
-  jr z,prVal
-
-; CHR$: a checked byte, then the string.
-
-  call numWord   ; a number
-  call chkByte   ; 0 to 255
-  push hl
-  ex de,hl       ; HL = the slot
-  call ST_CHR
-  pop hl
-  jr tagStr      ; now a string
-
-prLen:
-  call strTop
-  ld a,(de)
-  jp putByte
-prAsc:
-  call strTop
-  ld a,(de)
-  or a
-  jp z,QHOOK
-  inc de
-  ld a,(de)
-  ld c,a
-  inc de
-  ld a,(de)
-  ld b,a
-  ld a,(bc)
-  jp prByte
-
-; STR$: the number as PRINT writes it,
-; less the space after, made a string.
-
-prStrS:
-  rst $10
-  push hl
-  push de        ; the slot
-  ex de,hl
-  call F32FMT    ; HL text, B length
-  pop de
-  call ST_MAKE   ; into the slot
-  pop hl
-  jr tagStr
-
-; VAL: the string's bytes parsed, with
-; plain ASCII signs.
-
-prVal:
-  call strTop
-  push hl
-  ld a,(de)      ; the length
-  ld b,a         ; its length
-  inc de
-  ld a,(de)
-  ld l,a         ; its address
-  inc de
-  ld a,(de)
-  ld h,a         ; its bytes
-  dec de
-  dec de         ; the slot again
-  ld c,0         ; ASCII signs
-  call F32DEC
-  pop hl
-
-; Tag the top slot a number, or with
-; tagStr a string. Changes AF and DE.
-
-tagNum:
-  xor a          ; 0, a number
-  jr tagSet
-
-tagStr:
-  ld a,1         ; 1, a string
-
-tagSet:
-  call topPay
-  dec de
-  ld (de),a
-  ret
-
-; LEFT$, RIGHT$ and MID$: the string,
-; then one or two checked bytes, each
-; in the next slot, then ST_SUB with A
-; 0, 1, 2 or 3, as BAZC's code has it.
-
+%include "SUBSCR.ASM"
 

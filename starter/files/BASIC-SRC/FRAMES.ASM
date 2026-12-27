@@ -72,12 +72,20 @@ reserve:
   ld (ix+4),h
   ret
 
+; HL is where the routine returns to. A
+; YIELD there needs its colon, but YIELD
+; enters below with its own address.
+
 subFrame:
+  ld a,(hl)
+  cp $E2
+  jp z,synErr
+yldFrame:
   ld (BodyAt),hl
   ld ix,(head)
   xor a
   ld bc,-5
-  jp reserve
+  jr reserve
 
 popSub:
   ld ix,(head)
@@ -97,19 +105,20 @@ gotSub:
   pop ix
   jr resumeAt
 missing:
-  ld de,retErr
-  ld b,retLen
-  jp rtError
+  call rtMsg
           DB    3
-retErr:   DB    "?RETURN WITHOUT GOSUB"
-retLen    EQU   $-retErr
 
 resumeAt:
   ld l,(ix+3)
   ld h,(ix+4)
   ld (CurLine),hl
+  ld a,(hl)
+  inc hl
+  or a
+  jr nz,frameNo
   inc hl
   inc hl
+frameNo:
   ld e,(hl)
   inc hl
   ld d,(hl)
@@ -125,9 +134,15 @@ forBody:
   ld (RT_CTX+8),hl
   ld l,(ix+1)
   ld h,(ix+2)
-  rst $28
+  ld a,(hl)
+  cp $E2         ; back to a YIELD
+  jp z,runStmt
+  jp stmtTest
 
 xfPush:
+  ld a,(hl)
+  cp $E2         ; YIELD with no colon
+  jp z,synErr
   ld (BodyAt),hl
   ld a,d
   or e
@@ -210,22 +225,18 @@ copyLast:
   ex de,hl
   ld l,(ix+5)
   ld h,(ix+6)
-  ld bc,4
-  ldir
-  ret
+  jp copy4
 
 xnCall:
   ld (NxPtr),hl
   call seek
   jr z,gotLoop
-  ld de,nxtErr
-  ld b,nxtLen
-  jp rtError
+xnFail:
+  call rtMsg
           DB    1
-nxtErr:   DB    "?NEXT WITHOUT FOR"
-nxtLen    EQU   $-nxtErr
 gotLoop:
   ld (head),ix
+xnTop:
   ld c,(ix+5)
   ld b,(ix+6)
   ld a,(ix+0)

@@ -163,9 +163,5 @@ nmZero:
   dec bc
   jr nmZero
 NmBEnd:
-NmNext:
-  DW 0           ; next fixup's offset
-NmKind:
-  DB 0           ; and its class
 NmVEnd:
 

@@ -80,19 +80,17 @@ INASK:
   ld b,2
 
 INREAD:
+AT_MARK:
   call RT_PRINT  ; the prompt mark
-  ld a,80        ; the longest line
-  ld (INBUF),a
-  ld de,INBUF
-  ld c,10        ; read a console line
-  call RT_BDS    ; ^C, with RST 1-5 back
+  call lnRead
 
 ; The BDOS echoed the CR. The LF, sent
 ; through the console, also sets the
 ; column to 0.
 
   ld hl,INLF
-  ld b,1         ; LF
+  ld b,1
+AT_LF:
   call RT_PRINT
   ld hl,INBUF+1  ; the count
   ld a,(hl)      ; bytes typed
@@ -267,9 +265,10 @@ INRCHK:
 INREDO:
   ld hl,INREDOM  ; REDO FROM START
   ld b,INREDON
+AT_REDO:
   call RT_PRINT
-  call INASK     ; ask again
-  ld sp,(INSP)   ; the caller's stack
+  ld sp,(INSP)
+  call INASK
   ld hl,(INRET)  ; the first item
   push hl
 
@@ -295,6 +294,7 @@ I_END:
   ret z          ; nothing left
   ld hl,INXTRA   ; EXTRA IGNORED
   ld b,INXTRAN
+AT_EXTRA:
   jp RT_PRINT
 
 ; Skip spaces. Return A, the next byte,
@@ -352,7 +352,8 @@ I_GET:
   ld c,6         ; direct console
   push ix        ; the BDOS may change
   push iy        ; them
-  call 5
+AT_GET:
+  call BkKey
   pop iy
   pop ix
   ld (INKEY),a   ; the key, or 0
@@ -364,7 +365,8 @@ I_GET:
   or a           ; none: ""
   ld hl,INKEY    ; its byte
   ld de,(INSLOT)
-  ld b,1         ; one byte
+AT_LEN:
+  ld b,1
   jr nz,INGSTR
   ld b,0         ; or none
 
@@ -388,6 +390,100 @@ INGSYN:
   ld de,INSYN    ; SYNTAX
   ld b,INSYNN
   jp GORAIS      ; never returns
+
+; Read a line for INPUT from the keys,
+; in the INPUT module, by the rules of
+; getLine in the interpreter: Backspace
+; rubs out, other control keys and
+; escape sequences do nothing, Ctrl-C
+; stops the program at bkKey, and a
+; line past 80 bytes is REDO FROM
+; START. In a program that opens files,
+; lnKey calls chLine. Only IX and IY
+; survive.
+
+lnRead:
+  ld hl,INBUF+1  ; the count
+  ld (hl),0
+lnNext:
+  call lnKey
+  cp 27
+  jr z,lnEsc
+  cp 13
+  jr z,lnEcho    ; the line is done
+  cp 8
+  jr z,lnRub
+  cp 127
+  jr z,lnNext
+  cp 32
+  jr c,lnNext
+  ld c,a         ; the key
+  ld a,(hl)
+  cp 80          ; no room?
+  jr z,lnFull
+  inc (hl)
+  ld e,(hl)
+  ld d,0
+  push hl
+  add hl,de
+  ld (hl),c
+  pop hl
+  ld a,c
+lnShow:
+  call lnEcho
+  jr lnNext
+lnEsc:
+  call lnKey
+  cp 'O'
+  jr z,lnSeq
+  cp '['
+  jr nz,lnNext
+lnSeq:
+  call lnKey
+  cp 64
+  jr c,lnSeq
+  jr lnNext
+
+; Take the keys to Return, then ask for
+; the whole statement again.
+
+lnFull:
+  call lnKey
+  cp 13
+  jr nz,lnFull
+  jp INREDO
+lnRub:
+  ld a,(hl)
+  or a           ; nothing to rub out?
+  jr z,lnNext
+  dec (hl)
+  ld a,8
+  call lnEcho
+  ld a,32
+  call lnEcho
+  ld a,8
+  jr lnShow
+
+; Wait for a key, in A. HL survives.
+
+lnKey:
+  push hl
+AT_LINE:
+  call BkKey
+  pop hl
+  or a
+  jr z,lnKey
+  ret
+
+; Send A as it is. HL survives.
+
+lnEcho:
+  push hl
+  ld e,a
+  ld c,6         ; direct console
+  call BCALL
+  pop hl
+  ret
 
 INQ:      DB    "? "
 INQQ:     DB    "?? "

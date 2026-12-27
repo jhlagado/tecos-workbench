@@ -149,7 +149,12 @@ rtEntry1:
   inc hl
   ld (hl),d
   pop hl         ; console bytes
-  call rtCopy    ; console relocated
+  push hl
+  push bc
+  call bkHook
+  pop bc
+  pop hl
+  call rtCopy
 
 rtGo:
   ld a,(MODGO)
@@ -163,6 +168,7 @@ rtGo:
   ld hl,RL_GO    ; transfer module
   call libGet    ; pass2 loads it
   call nc,rtCopy
+  call fcMods
   ld a,(MODCTRL)
   or a           ; control selected?
   jr z,rtNum
@@ -180,7 +186,7 @@ rtGo:
 
   ld a,$C3       ; JP application
   ld de,$0103
-  call emitW
+  rst $28
 
 rtNum:
   call ipEmit    ; the word printer
@@ -228,7 +234,7 @@ ctWord:
 dWord:
   add hl,de      ; relocated address
   ex de,hl
-  rst $10        ; two bytes
+  call wordOut        ; two bytes
   pop de
   pop hl         ; caller state
   ret
@@ -258,10 +264,9 @@ genCtx:
   ld a,$21       ; LD HL,line
   rst $08
   ld de,(NUMBER)
-  rst $10
-  ld a,$22       ; LD (context),HL
-  ld de,RT_CTX
-  call emitRt
+  call wordOut
+  ld a,$CF       ; RST 1
+  rst $08
   ld de,(STMTID)
 
 genCtxN:
@@ -308,7 +313,7 @@ litJp:
   ld d,0
   call mAdd      ; past the text
   ex de,hl       ; the JP's target
-  rst $10
+  call wordOut
 
 litBytes:
   ld a,(LITLEN)
@@ -383,9 +388,9 @@ magOut:
   inc hl
   djnz magOut    ; four signature bytes
   ld de,(IMGEND)
-  rst $10        ; the image's end
+  call wordOut        ; the image's end
   ld de,768
-  rst $10        ; the stack minimum
+  call wordOut        ; the stack minimum
   ld de,RTSTART
   jp rtWord      ; start's address
 
@@ -405,7 +410,7 @@ i16Word:
   ld hl,(NOUTI16)
   add hl,de      ; relocated
   ex de,hl
-  rst $10        ; the word
+  call wordOut        ; the word
   ret
 
 ; DE = POS plus A, the address A bytes

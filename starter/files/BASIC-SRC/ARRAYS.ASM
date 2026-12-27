@@ -29,14 +29,9 @@ tryDim:
   rst $20
   ld (ARSTART),hl
   call nameKs    ; A = the kind
-  ld b,a         ; kept for vCell
   ld a,(hl)
   cp '('         ; an array?
-  jr z,dimArr
-  ld a,b         ; the kind
-  call vCell     ; a plain scalar
-  jr dimNext
-
+  jp nz,synErr
 ; Another array's subscripts reset the
 ; slot top as they are parsed, so an
 ; array before a comma needs no reset.
@@ -108,7 +103,7 @@ arLType:
 arLCopy:
   rst $18
   DB 2,$D1,$21
-  rst $10        ; the slot
+  call wordOut        ; the slot
   ld a,b         ; its bytes
   call lDirA     ; LD BC,size: LDIR
   jr arLDone
@@ -118,7 +113,7 @@ arLCopy:
 ; or raises ILLEGAL QUANTITY.
 
 arLInt:
-  rst $28        ; LD HL,slot
+  call ldHlw        ; LD HL,slot
   rst $18        ; LD D,H and LD E,L
   DB 2,$54,$5D
   push de        ; the slot
@@ -129,7 +124,7 @@ arLInt:
   rst $08
   pop de         ; the slot
   ld a,$2A       ; LD HL,(slot)
-  call emitW
+  rst $28
 
 ; EX DE,HL, LD (HL),E, INC HL and LD
 ; (HL),D store the integer.

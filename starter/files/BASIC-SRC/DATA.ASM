@@ -1,7 +1,7 @@
-; Baza's constant data. BAZC.ASM
+; BASEC's constant data. BASEC.ASM
 ; includes this file last, so CodeEnd
 ; ends the code and the constants below
-; follow it in BAZC.COM. The workspace's
+; follow it in BASEC.COM. The workspace's
 ; layout is in WORK.ASM, ahead of the
 ; code. The 256-byte stack follows the
 ; workspace, and COMEND, its top, is the
@@ -34,13 +34,13 @@ Magic:    DB    "BZ01"
 RstImg:   DB    $C3
           DW    emit
           DB    $C3
-          DW    wordOut
+          DW    rgOp
           DB    $C3
           DW    emits
           DB    $C3
           DW    spaces
           DB    $C3
-          DW    ldHlw
+          DW    emitW
 
 ; Each "$" message is printed by BDOS
 ; function 9. MEMLEN is
@@ -48,7 +48,7 @@ RstImg:   DB    $C3
 ; record TED.ERR receives.
 
 OkMsg:    DB    "COM written",13,10,"$"
-UseMsg:   DB    "Usage: BAZC [d:]name",13,10,"$"
+UseMsg:   DB    "Usage: BASEC [d:]name",13,10,"$"
 MemMsg:   DB    "TPA too small",13,10,"$"
 MEMLEN    EQU   $-MemMsg-1
 
@@ -71,7 +71,7 @@ CapMsg:   DB    "Capacity exceeded",13,10,"$"
 BadMsg:   DB    "Invalid source byte",13,10,"$"
 OrdMsg:   DB    "Line numbers must"
           DB    " ascend",13,10,"$"
-SliceMsg: DB    "Not implemented",13,10,"$"
+LineMsg:  DB    "Bad line number",13,10,"$"
 TempMsg:  DB    "Temporary retained: $"
 FinWarn:  DB    "Final$"
 SrcWarn:  DB    "Source$"
@@ -86,10 +86,6 @@ EndMsg:   DB    13,10,"$"
 ; TED's session and error files, as a
 ; drive byte and an 8.3 name.
 
-ErpTail:  DB    ":1: $"
-Tedses:   DB    0,"TED     SES"
-TedErr:   DB    0,"TED     ERR"
-
 ; ModTab lists the optional runtime
 ; modules and work areas, in the order
 ; they follow the application. mlRun
@@ -100,7 +96,7 @@ TedErr:   DB    0,"TED     ERR"
 ;      byte AND the mask is not zero
 ;   DW the NOUT word that gets its
 ;      address in the program
-;   DW its BAZC.RTL directory entry, or
+;   DW its BASEC.RTL directory entry, or
 ;      8000h plus the size of a work
 ;      area, which is zeroed instead
 ;   DB the count of its classes, then
@@ -217,14 +213,17 @@ ModTab:
   DB $FF
   DW NOUTRND,RL_RN
   DB 4,24,12,15,6
-  DW MODWORD     ; integer values
-  DB $FF
-  DW NOUTWRD,RL_WD
+  DW MODWAT      ; ON CHANGE and YIELD
+  DB 1
+  DW NOUTWAT,RL_WA
 
-; Itself, console, binary, unary,
-; compare, logic and conversions.
+; Itself, console, control and arrays.
 
-  DB 7,26,12,15,25,7,9,8
+  DB 4,26,12,14,16
+  DW MODWAT      ; KEY
+  DB 2
+  DW NOUTKEY,RL_KY
+  DB 2,27,1      ; itself, quantity
   DW 0           ; the table's end
 
 ; MclTab has one record per relocation
@@ -267,7 +266,8 @@ MclTab:
   DW NOUTMF,CB_MF
   DW NOUTRND,CB_RND
   DW NOUTUNA,CB_UNA
-  DW NOUTWRD,CB_WRD
+  DW NOUTWAT,16384
+  DW NOUTKEY,17408
 
 ; The reference's error texts, which
 ; compile-time errors print and the
@@ -279,6 +279,8 @@ MclTab:
 
 ErrIn:    DB    " ERROR IN "
 ERRINLEN  EQU   $-ErrIn
+SliceMsg: DB    "?NOT IMPLEMENTED"
+SLICELEN  EQU   $-SliceMsg+ERRINLEN
 CsynMsg:  DB    "?SYNTAX"
 CSYNLEN   EQU   $-CsynMsg+ERRINLEN
 CundMsg:  DB    "?UNDEF'D STATEMENT"
@@ -297,39 +299,19 @@ CfcMsg:   DB    "?FORMULA TOO COMPLEX"
 CFCLEN    EQU   $-CfcMsg+ERRINLEN
 
 
-; Ensure the executable fits below
-; the workspace. The receipt follows
-; this guard and is never executed.
+BcDrive:  DB    "A:"
+BcBase:   DB    "BASE"
 
-  DS (BSSBASE-$)>>15
-
-; The receipt: addresses the native
-; build tools read from a probe build,
-; which sets RECEIPTS. It is the last
-; data, so BAZC.COM, built without it,
-; has the same addresses.
-
-%IF RECEIPTS
-Receipt:
-  DB "BZCM"
-  DW COMEND,STKBASE,STKTOP,0,start,LINEBUF,OUTBUF,SRCBUF,CodeEnd,WORKBASE
-  DW NPHASE,NEND
-  DW SBase,Send,SLimit
-  DB "BNUM"
-  DW NuBegin,NuEnd,NUMWORK,NwBase
-  DW NpBase,0,nmStream,NmBEnd
-  DW NmVEnd,nlParse,NlValue,nm_Byte
-  DW MODNUM,NOUTFMT,NOUTWRK,NOUTAPP
-  DB "BARI"
-  DW 0,0,0,0
-  DW 0,0,xpParse,XpCEnd
-  DW XPEND,MODMATH,XPMAXALL,NOUTLOAD
-  DW NOUTCORE,NOUTBIN,NOUTUNA,NOUTDIV
-  DW NOUTOV,NOUTMW,NOUTEVL
-  DW xpAtom,xpReduce
-  DB "BINT"
-  DW 0,MODARR,MODVAL,MODSTR
-  DW NOUTFLO,MODDATA,MODIN,MODFN,FNACC
-  DW MODMF,MODRND,MODWORD
+%IF PassNo
+Exports:
+  DB "BSSBASE EQU ",0
+  DW Exports
+  DW $-Exports
+  DB $FF
+%ELSE
+%IF BSSBASE == $
+%ELSE
+  unstable
+%ENDIF
 %ENDIF
 

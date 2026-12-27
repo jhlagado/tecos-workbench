@@ -34,7 +34,7 @@ XpSfTab:
 
 isFunc:
   call inSet     ; FN, INKEY$, ERR, ERL
-  DB 5,$A5,$CD,$D3,$D4,$D9
+  DB 7,$A5,$CD,$D3,$D4,$D9,$A8,$B7
   jr z,isFYes    ; or REG
   call isUnFn    ; a unary function?
   ret c
@@ -47,7 +47,7 @@ isFunc:
 
 isSFn:
   call inSet     ; PEEK, VARPTR, FRE,
-  DB 7,$C2,$DB,$B8,$B9,$CE,$D1,222
+  DB 8,$C2,$DB,$B8,$B9,$CE,$D1,222,$E0
   jr z,isFYes    ; POS, INP, STRING$
   cp $C3         ; before LEN
   jr c,isFNo

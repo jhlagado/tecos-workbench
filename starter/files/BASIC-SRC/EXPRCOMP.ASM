@@ -140,13 +140,8 @@ xpAOpen2:
 xpAFn:
   inc hl         ; past FN
   rst $20        ; spaces may follow
-  call nameKey   ; the function's name
+  call fbFnKey   ; the function's name
   jr c,xpAFnBad
-  cp 2           ; numeric only
-  jr nc,xpAFnBad
-  ld a,(hl)
-  cp '('         ; its argument
-  jr nz,xpAFnBad
   call fCell     ; DE = its cell
   ld (XPARCEL),de
   ld a,$F2       ; FN's marker

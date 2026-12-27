@@ -29,25 +29,6 @@ NpBase:
 Nw_Fix:   DB    0
 %include "NUMLIT.ASM"
 
-; Division by zero. Nothing assembled
-; into the compiler jumps here, as the
-; division routine is only in BAZC.RTL.
-; Reaching it would be a compiler
-; fault, so it is reported as changed.
-
-trap_Div:
-  jp changed     ; a compiler fault
-
-; The kernel's invariant trap. Its exact
-; work cannot overflow for a line of at
-; most 255 bytes, so reaching it is a
-; compiler fault, reported as changed.
-; A program's ILLEGAL QUANTITY error is
-; the NOUTERR hook, not this.
-
-trap_Iq:
-  jp changed     ; a compiler fault
-
 ; A literal too large for f32. Only the
 ; compiler's own conversions, nlParse
 ; and DATA's dtNum, reach it. nlFov

@@ -74,11 +74,5 @@ nlFov:
   scf
   ret
 
-NlSp:
-  DW 0           ; the caller's SP
-NlIx:
-  DW 0           ; and IX
-NlValue:
-  DS 4           ; the f32 result
 NlEnd:
 

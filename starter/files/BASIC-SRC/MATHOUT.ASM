@@ -133,12 +133,12 @@ mpZero:
 ; Hand the collector its roots.
 
   ld de,(STRCELL0)
-  rst $28        ; LD HL,string cells
+  call ldHlw        ; LD HL,string cells
   ld de,(STRCLEN)
   call ldDew     ; LD DE,their bytes
   ld a,$01       ; LD BC,the slots
   ld de,(NOUTEVL)
-  call emitW
+  rst $28
   ld hl,(NOUTSTR)
   ld de,SR_INIT  ; its offset
   call callRel   ; relocated entry
@@ -151,7 +151,7 @@ mpJump:
 ; Link the DATA blocks.
 
   ld de,(LASTDT)
-  rst $28        ; LD HL,last block
+  call ldHlw        ; LD HL,last block
   ld hl,(NOUTDT)
   ld de,DT_INIT
   call callRel   ; relocated entry

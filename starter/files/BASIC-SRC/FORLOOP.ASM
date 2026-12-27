@@ -41,7 +41,7 @@ tryFor:
   ld a,(TARGTYPE)
   ld (FORKIND),a
   cp 2           ; a string variable
-  jp z,typErr
+  jp z,synErr
   ld a,(hl)
   cp $B2         ; the = token
   jp nz,synErr
@@ -71,7 +71,7 @@ tryFor:
 
 forStI:
   ld de,(SRCCELL)
-  rst $28        ; LD HL,start slot
+  call ldHlw        ; LD HL,start slot
   ld de,(FORCELL)
   call ldDew     ; LD DE,integer cell
   ld de,I6_TOI   ; CALL F32I16
@@ -94,7 +94,7 @@ forStD:
 ; or forPushE without one, resets the
 ; slot top.
 
-  rst $28        ; LD HL,limit slot
+  call ldHlw        ; LD HL,limit slot
   ld de,FR_LIM   ; CALL FORLIM
   call forCall
   pop hl
@@ -117,7 +117,7 @@ forPushE:
   pop de
   call ldDew     ; LD DE,step or zero
   ld de,(FORCELL)
-  rst $28        ; LD HL,variable cell
+  call ldHlw        ; LD HL,variable cell
   ld de,FR_PSH   ; CALL FORPUSH
   ld a,(FORKIND)
   or a           ; an f32 variable?
@@ -151,7 +151,7 @@ forInt:
   pop de         ; T0
   push hl        ; the source cursor
   ld a,$2A       ; LD HL,(T0)
-  call emitW
+  rst $28
   rst $18        ; PUSH HL
   DB 1,$E5
   pop hl
@@ -172,11 +172,11 @@ fiStep:
   call xpEmpty
   pop de
   ld a,$01       ; LD BC,step or zero
-  call emitW
+  rst $28
   rst $18        ; POP DE
   DB 1,$D1
   ld de,(FORCELL)
-  rst $28        ; LD HL,variable cell
+  call ldHlw        ; LD HL,variable cell
   ld de,FR_PSW   ; CALL FORPUSHW
   call forCall
   jp popNxt      ; next statement
@@ -254,9 +254,9 @@ fsYes:
   ld de,FR_CON   ; CALL FORCONST
   call forCall
   ld de,(FORCELL)
-  rst $10        ; the cell
+  call wordOut        ; the cell
   ld de,(SRCCELL)
-  rst $10        ; the start
+  call wordOut        ; the start
   call nlVOut    ; the limit
   jp popNxt      ; next statement
 
@@ -281,7 +281,9 @@ tryNext:
 
 nxLoop:
   call nameKs    ; A = the kind
-  ld b,a         ; kept for vCell
+  cp 2           ; a string variable
+  jp z,synErr
+  ld b,a
   ld a,(hl)
   cp '('         ; an array element
   jp z,synErr
@@ -308,7 +310,7 @@ nxBare:
 ; innermost loop. Main registers change.
 
 nxEmit:
-  rst $28        ; LD HL,cell or zero
+  call ldHlw        ; LD HL,cell or zero
   ld de,FR_NXT   ; CALL FORNEXT
 
 ; Emit a CALL to the FOR module's entry
@@ -377,6 +379,6 @@ xpStat:
   cp 3
   jp z,capacity  ; a parser limit
   or a
-  jp nz,slice    ; a form not taken
+  jp nz,notImpl    ; a form not taken
   ret
 

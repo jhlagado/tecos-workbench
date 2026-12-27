@@ -1,4 +1,4 @@
-; DEF CALL, CALL and REG, as BAZC's
+; DEF CALL, CALL and REG, as BASEC's
 ; code runs them. A call name's cell,
 ; in its own name space, holds a JP to
 ; the routine once its DEF CALL has
@@ -20,10 +20,8 @@
 xdCall:
   inc hl         ; past CALL
   call clName    ; ClCell = its cell
-  ld a,(hl)      ; what follows
-  cp $B2         ; =
-  jp nz,synErr
-  inc hl
+  ld a,$B2       ; =
+  call expect
   ld a,(hl)
   cp $DA         ; ROM?
   jr z,xdRom     ; yes
@@ -33,7 +31,7 @@ xdCall:
 ; An address.
 
   rst $08        ; DE = the value
-  rst $10        ; a number
+  call numTop    ; a number
   push hl        ; the source
   call chkAdr    ; HL = the address
   push hl
@@ -144,14 +142,9 @@ xCall:
   ld (CLnAdr),a  ; no addresses yet
 
 xcLoop:
-  ld a,(hl)      ; the next
-  or a           ; the line's end?
+  call atEnd     ; A = the next
   jr z,xcDo
-  cp ':'         ; the statement's?
-  jr z,xcDo      ; yes
-  cp $CC         ; ELSE?
-  jr z,xcDo      ; yes
-  cp ','         ; A already has it
+  cp ','
   jp nz,synErr
   inc hl
   ld a,(hl)      ; its token
@@ -164,7 +157,7 @@ xcLoop:
   and $7F
   ld (ClrOff),a
   ld a,(hl)
-  cp $B2
+  cp $B2         ; =
   jp nz,synErr
   inc hl
   bit 7,b
@@ -176,7 +169,7 @@ xcLoop:
 ; does it.
 
   rst $08        ; DE = the value
-  rst $10        ; a number
+  call numTop    ; a number
   push hl        ; the source
   ld h,d
   ld l,e         ; in place
@@ -221,55 +214,30 @@ XcCell:   DW    0
   ld (Craf),hl   ; F first, then A
   ld (Crbc),bc   ; the rest
   ld (Crde),de
-  ld hl,VStk     ; no values
-  ld (RT_CTX+8),hl
+  call noVals
   ld hl,(ClSrc)  ; the source
   rst $28        ; and on
 
-; Read the call name at HL, marker 07h
-; and its slot: ClCell its cell. A
-; string name or a bracket after it is
-; SYNTAX. Return HL after it. Main
-; registers change.
+; Read the call name at HL: ClCell its
+; cell. A bracket after it is SYNTAX.
+; Return HL after it. AF and DE change.
 
 clName:
-  ld a,(hl)      ; its marker
-  cp BZVAR+6     ; a call name
-  jp nz,synErr
-  inc hl         ; past it
-  ld a,(hl)      ; its slot
-  inc hl
-  push hl        ; the source
-  rst $18        ; HL = its cell
-  ld (ClCell),hl
-  pop hl         ; the source
-  ld a,(hl)
-  cp '('         ; not an array
-  jp z,synErr
-  ret            ; with HL after
+  call nameAt    ; DE = its cell
+  ld (ClCell),de
+  jp z,synErr    ; not an array
+  ret
 
 ; A whole number, 0 to 255, at HL: A,
 ; and HL after it. Anything else is
 ; SYNTAX. AF, DE and HL change.
 
 clNum:
-  ld a,(hl)      ; its token
-  cp BZINT       ; a whole number
-  jp nz,synErr
+  ld a,11
+  call expect
+  ld a,(hl)
   inc hl
-  ld a,(hl)      ; the low byte
-  inc hl
-  ld e,a
-  ld a,(hl)      ; the high byte
-  inc hl
-  or a           ; above 255?
-  jp nz,synErr
-  ld a,e         ; the number
   ret
-
-; DE = the register's argument byte or
-; word, from ClrOff. Only DE changes.
-
 clArgW:
   push af
   push hl
@@ -436,9 +404,8 @@ claPut:
   ret
 
 clunDef:
-  ld de,Clunm    ; UNDEF'D FUNCTION
-  ld b,CLUNN     ; its length
-  jp rtError
+  call rtMsg
+          DB    18
 
 ; REG("r"): what the last CALL left in
 ; register r: A, F, B, C, D, E, H or L
@@ -449,10 +416,8 @@ clunDef:
 prReg:
   inc hl         ; past REG
   call openP
-  ld a,(hl)      ; its token
-  cp BZSTR       ; a string's text
-  jp nz,synErr
-  inc hl
+  ld a,BZSTR     ; a string's text
+  call expect
   ld a,(hl)      ; its length
   ld c,a         ; C = the length
   dec a          ; one or two
@@ -503,45 +468,6 @@ prrWord:
   pop hl
   ret
 
-; E and D hold the name. B selects
-; the CALL prefix or the full REG list.
-; Return Z and the register code in A.
-
-regFind:
-  ld hl,CRegT
-regLoop:
-  ld a,(hl)
-  inc hl
-  cp e
-  jr nz,regNext
-  ld a,(hl)
-  cp d
-  jr z,regMatch
-regNext:
-  inc hl
-  inc hl
-  djnz regLoop
-  ret
-regMatch:
-  inc hl
-  ld a,(hl)
-  ret
-
-; Low bits index CtA. Add one modulo
-; eight for Craf. Bit 7 selects a pair.
-; Bit 6 selects carry from F.
-
-CRegT:    DB    "A",0,0,"B",0,2
-          DB    "C",0,1,"D",0,4
-          DB    "E",0,3,"H",0,6
-          DB    "L",0,5,"BC",129
-          DB    "DE",131,"HL",133
-          DB    "F",0,7,"AF",135
-          DB    "CY",71
-          DB    18
-Clunm:    DB    "?UNDEF'D FUNCTION"
-CLUNN     EQU   $-Clunm
-
 ; A native caller can write through
 ; a string address. Copy fixed text
 ; to the heap before passing it out.
@@ -558,11 +484,11 @@ writable:
   ld e,(hl)
   inc hl
   ld d,(hl)
-  ld hl,(PEnd)    ; source and tokens
-  or a
+  ld hl,(Win)    ; the program or above
+  scf
   sbc hl,de
   pop hl
-  ret c
+  ret nc
   push hl
   ex de,hl
   call ST_MAKE

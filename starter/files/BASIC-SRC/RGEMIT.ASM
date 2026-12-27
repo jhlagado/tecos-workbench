@@ -81,7 +81,7 @@ rgAdmit:
 
 rgOne:
   ld a,(RGI)     ; this step
-  call rgOp      ; its operation
+  rst $10      ; its operation
   cp RG_NEG      ; a negation?
   jr z,.onneg
   cp RG_ADD      ; +?
@@ -114,7 +114,7 @@ rgOne:
 .onas:
   ld a,(RGI)     ; this step
   dec a          ; the right
-  call rgOp      ; its operation
+  rst $10      ; its operation
   cp RG_CONST    ; a constant?
   jr nz,.onbin   ; no: two values
   ld a,(RGI)     ; this step
@@ -160,7 +160,7 @@ rgNarr:
   ld hl,RGPAR    ; its parent
   call rgIdx
   ld a,(hl)      ; the parent
-  call rgOp      ; its operation
+  rst $10      ; its operation
   cp RG_NOT      ; NOT?
   ret z
   cp RG_IDIV     ; \?
@@ -188,7 +188,7 @@ rgNarr:
 
 rgFits:
   push af        ; kept
-  call rgOp      ; its operation
+  rst $10      ; its operation
   cp RG_CONST    ; a literal?
   jr z,.ftc      ; always fits
   pop af         ; the step
@@ -239,12 +239,12 @@ rgEmit:
   cp (hl)        ; all done?
   ret z          ; all done
   ld a,(hl)      ; this step
-  call rgOp      ; its operation
+  rst $10      ; its operation
   cp RG_NEG      ; a value?
   jr nc,.emop    ; no: an operation
   ld a,(RGI)     ; this step
   inc a          ; the next
-  call rgOp      ; its operation
+  rst $10      ; its operation
   cp RG_ADD      ; before a binary step?
   jr nc,.emnx    ; a right operand
   ld a,(RGLIVE)  ; a value before?
@@ -256,20 +256,20 @@ rgEmit:
   ld a,1         ; now one
   ld (RGLIVE),a  ; in HL
   ld a,(RGI)     ; this step
-  call rgOp      ; its operation
+  rst $10      ; its operation
   cp RG_LOAD     ; a load?
   jr z,.emld     ; yes
   ld a,(RGI)     ; this step
   call rgValA    ; DE = its value
   ld a,$21       ; LD HL,n
-  call emitW     ; LD HL,n
+  rst $28     ; LD HL,n
   jr .emnx       ; done
 
 .emld:
   ld a,(RGI)     ; this step
   call rgCell    ; DE = its cell
   ld a,$2A       ; LD HL,(cell)
-  call emitW     ; LD HL,(cell)
+  rst $28     ; LD HL,(cell)
 
 .emnx:
   call rgPost    ; widened or checked
@@ -309,7 +309,7 @@ rgEmit:
 .emfd:
   ld a,(RGI)     ; this step
   dec a          ; the divisor
-  call rgOp      ; its operation
+  rst $10      ; its operation
   cp RG_CONST    ; a literal?
   jr nz,.emfdr   ; no
   ld a,(RGI)     ; this step
@@ -357,7 +357,7 @@ rgEmit:
   ld (RGOPER),a  ; kept
   ld a,(RGI)     ; this step
   dec a          ; the right
-  call rgOp      ; its operation
+  rst $10      ; its operation
   cp RG_CONST    ; a constant?
   jr z,.emac
   cp RG_LOAD     ; a load?
@@ -368,7 +368,7 @@ rgEmit:
   ld a,$ED       ; the prefix
   rst $08        ; emitted
   ld a,$5B       ; LD DE,(cell)
-  call emitW     ; LD DE,(cell)
+  rst $28     ; LD DE,(cell)
   jr .emaso      ; the operation
 
 .empop:
@@ -424,7 +424,7 @@ rgEmit:
   call rgChk     ; checked?
   jr z,.emau     ; no
   ld a,$11       ; LD DE,c
-  call emitW     ; LD DE,c
+  rst $28     ; LD DE,c
   jr .emadc      ; and the ADC
 
 .emau:
@@ -488,160 +488,9 @@ rgEmit:
 .emmul:
   ld a,(RGI)     ; this step
   dec a          ; the right
-  call rgOp      ; its operation
+  rst $10      ; its operation
   cp RG_CONST    ; by a constant?
   jr z,.emmk     ; yes
 
-; By a value: the right one into DE and
-; CALL I16MUL, which traps a product
-; past a word.
-
-  call intHooks  ; the conversions
-  ld c,0         ; no EX after POP
-  call rgDeR     ; DE = the right
-  ld de,I6_MUL   ; I16MUL
-  call i16Call   ; CALL it
-  jp .emnx       ; done
-
-.emmk:
-  ld a,(RGI)     ; this step
-  dec a          ; the right
-  call rgValA    ; DE = the constant
-  ld a,d         ; its high byte
-  or e           ; zero?
-  jr nz,.emm1    ; no
-  ld a,$21       ; LD HL,0
-  call emitW     ; LD HL,0
-  jp .emnx       ; done
-
-.emm1:
-  ld a,(RGI)     ; this step
-  call rgChk     ; checked?
-  jr nz,.emmc    ; yes
-  call rgMulBy   ; unchecked
-  jp .emnx       ; done
-
-.emmc:
-  bit 7,d        ; negative?
-  jr z,.emmp     ; no
-  call rgNegt    ; negated
-  call rgNegW    ; its size
-
-.emmp:
-  call rgLog2    ; B = k
-  ld a,$7C       ; LD A,H
-  rst $08        ; emitted
-  ld a,$C6       ; ADD A,n
-  rst $08        ; emitted
-  ld a,7         ; the window
-  sub b          ; 7 - k
-  call rgPow2    ; 2^(7-k)
-  rst $08        ; emitted
-  ld a,$FE       ; CP n
-  rst $08        ; emitted
-  ld a,8         ; its size
-  sub b          ; 8 - k
-  call rgPow2    ; 2^(8-k)
-  rst $08        ; emitted
-  ld a,$D2       ; JP NC,hook
-  push bc        ; kept
-  call rgHook    ; to the hook
-  pop bc         ; back
-  ld hl,TbAddHL  ; ADD HL,HL
-  jp .emrp       ; k times
-
-; \ by 2^k. A dividend never negative
-; shifts in zeros: k SRL L for 8 bits,
-; LD L,H and LD H,0 for 8 of them,
-; else SRL H, RR L. One that may be
-; negative first has BIT 7,H, JR Z and
-; a bias of 2^k - 1, then LD L,H, LD
-; A,H, RLA, SBC A,A, LD H,A for 8
-; shifts, SRA L when it fits 8 bits
-; signed, else SRA H, RR L.
-
-.emdiv:
-  ld a,(RGI)     ; this step
-  dec a          ; the divisor
-  call rgOp      ; its operation
-  cp RG_CONST    ; a literal?
-  jr nz,.emdrt   ; no: I16IDV
-  ld a,(RGI)     ; this step
-  dec a          ; the divisor
-  call rgValA    ; its value
-  call rgLog2    ; a power of two?
-  jr nc,.emdsh   ; yes: shifts
-
-.emdrt:
-  ld de,I6_IDV   ; I16IDV
-  call rgEmRt    ; emitted
-  jp .emnx       ; done
-
-.emdsh:
-  ld a,(RGI)     ; this step
-  dec a          ; the divisor
-  call rgValA    ; its value
-  call rgLog2    ; B = k
-  inc b          ; k zero?
-  dec b          ; by 1?
-  jp z,.emnx     ; by 1: nothing
-  ld a,(RGI)     ; this step
-  sub 2          ; the dividend
-  call rgFct     ; its descriptor
-  ld c,(hl)      ; the dividend's
-  ld a,c         ; its width
-  and $3F        ; its width
-  bit 6,c        ; signed?
-  jr nz,.eds     ; yes
-  cp 9           ; a byte?
-  jr nc,.edw     ; over 8 bits
-  ld a,b         ; k
-  cp 8           ; 8 or more?
-  ld hl,TbSrlL   ; SRL L
-  jp c,.emrp     ; k times
-  rst $18        ; else L = 0
-  DB 2,$2E,0     ; LD L,0
-  jp .emnx       ; done
-
-.edw:
-  ld a,b         ; k
-  cp 8           ; 8 or more?
-  ld hl,TbSrlHL  ; SRL H: RR L
-  jp c,.emrp     ; k times
-  rst $18        ; a byte down
-  DB 3,$6C,$26,0    ; LD L,H: LD H,0
-  ld a,b         ; k
-  sub 8          ; the shifts left
-  ld b,a         ; less 8
-  ld hl,TbSrlL   ; SRL L
-  jp .emrp       ; k - 8 times
-
-.eds:
-  push af        ; its width
-  push bc        ; kept
-  ld a,(RGI)     ; this step
-  call rgOp      ; / rounded down?
-  cp RG_IFDV     ; then no bias
-  jr z,.edsh
-  rst $18        ; the test
-  DB 3,$CB,$7C,$28  ; BIT 7,H: JR Z
-  ld de,1        ; one
-
-.edb:
-  sla e          ; doubled
-  rl d           ; its high byte
-  djnz .edb      ; k times
-  dec de         ; the bias
-  ld a,d         ; its high byte
-  or a           ; zero?
-  jr nz,.edbw    ; no: big
-  ld a,e         ; its low byte
-  cp 4           ; 4 or more?
-  jr nc,.edbw    ; yes
-  rst $08        ; JR past A INC HL
-  ld b,a         ; times
-  ld hl,TbIncHL  ; INC HL
-  call rgRepT    ; emitted
-  jr .edsh       ; then shifts
-
+%include "RGVALUE.ASM"
 

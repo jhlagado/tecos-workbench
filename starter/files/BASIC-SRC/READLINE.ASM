@@ -1,6 +1,4 @@
 ioLine:
-  ld hl,INBUF+2
-  ld b,0
 ioGather:
   push hl
   push bc
@@ -32,7 +30,7 @@ ioCR:
   inc b
   jr ioGather
 ioGotLn:
-  ld a,b
-  ld (INBUF+1),a
-  jp inBuffer
+  pop hl
+  ld (hl),b
+  ret
 

@@ -25,7 +25,7 @@ rgParent:
   cp c           ; all done?
   jr z,.prx      ; done
   ld a,c         ; this step
-  call rgOp      ; its operation
+  rst $10      ; its operation
   cp RG_NEG      ; a value?
   jr c,.prv      ; yes
   cp RG_ADD      ; unary?
@@ -70,7 +70,7 @@ rgTakA:
   bit 3,(hl)     ; a truth in A?
   jr z,.tkx      ; no: Z
   pop af         ; the parent
-  call rgOp      ; its operation
+  rst $10      ; its operation
   cp RG_REL      ; Z for a relation
   jr z,.tkz
   or a           ; else NZ
@@ -136,7 +136,7 @@ rgMark:
   bit 2,(hl)     ; jump mode?
   jr z,.mkdn     ; no
   ld a,c         ; this step
-  call rgOp      ; its operation
+  rst $10      ; its operation
   cp RG_REL      ; a relation?
   jr z,.mkrel    ; jumps itself
   cp RG_AND      ; AND?
@@ -188,7 +188,7 @@ rgMark:
   cp c           ; past it?
   jr z,.mkc0     ; none checks
   push af        ; kept
-  call rgOp      ; its operation
+  rst $10      ; its operation
   cp RG_ELEM     ; an element?
   jr z,.mkel     ; yes
   cp RG_E2       ; of two?
@@ -222,7 +222,7 @@ rgMark:
 
 rgRelW:
   ld c,a         ; the step
-  call rgOp      ; its operation
+  rst $10      ; its operation
   cp RG_REL      ; a relation?
   jr z,.rwr      ; yes
   or a           ; no carry
@@ -247,7 +247,7 @@ rgRelW:
 
 rgTop:
   push af        ; the step
-  call rgOp      ; its operation
+  rst $10      ; its operation
   cp RG_NOT      ; NOT?
   jr z,.tpt      ; a truth operation
   cp RG_REL      ; REL to XOR?
@@ -442,7 +442,7 @@ rgEmLg:
   dec a          ; the right
   call rgCell    ; DE = its cell
   ld a,$2A       ; LD HL,(cell)
-  call emitW     ; emitted
+  rst $28     ; emitted
   ld a,$7D       ; LD A,L
   rst $08
 
@@ -481,199 +481,5 @@ rgEmLg:
 .elde2:
   jp rgDeR       ; the right into DE
 
-; A relation: the left in HL, the right
-; in DE, swapped for > and <=. = and
-; <> are OR A, SBC HL,DE, then in jump
-; mode JP NZ or JP Z to the false
-; branch, else LD A,H, OR L, SUB 1,
-; SBC A,A, with CPL for <>. An order
-; turns both sign bits, LD A,H, XOR
-; 80h, LD H,A and the same for D, a
-; literal's at compile time, then OR
-; A, SBC HL,DE: carry is less. Jump
-; mode is JP NC or JP C, else SBC A,A,
-; with CPL for >= and <=.
-
-.elrel:
-  ld a,(RGI)     ; this step
-  call rgRec     ; its record
-  inc hl         ; its mask
-  ld a,(hl)      ; 1 to 6
-  ld (RGOPER),a  ; kept
-  cp 2           ; = or <>?
-  jr z,.elnk     ; no sign to turn
-  cp 5
-  jr z,.elnk
-  call .elrt     ; the right
-  cp RG_CONST    ; a literal?
-  jr nz,.elnk    ; no
-
-; An order with a literal: LD DE with
-; its sign bit turned already, then
-; for < and >= the left's sign, LD
-; A,H, XOR 80h, LD H,A; for > and <=,
-; EX DE,HL and the left's in D. Then OR
-; A, SBC HL,DE.
-
-  ld a,(RGI)     ; this step
-  dec a          ; the literal
-  call rgValA    ; DE = it
-  ld a,d         ; its sign bit
-  xor $80        ; turned
-  ld d,a
-  ld a,$11       ; LD DE,n
-  call emitW     ; emitted
-  ld a,(RGOPER)  ; the mask
-  cp 1           ; > or <=?
-  jr z,.elks
-  cp 6
-  jr z,.elks
-  rst $18        ; the left's sign
-  DB 7,$7C,$EE,$80,$67,$B7,$ED,$52
-  jr .elord      ; then the jump
-
-.elks:
-  rst $18        ; swapped, D's sign
-  DB 8,$EB,$7A,$EE,$80,$57,$B7,$ED,$52
-  jr .elord      ; then the jump
-
-.elnk:
-  ld a,(RGOPER)  ; the mask
-  cp 1           ; > or <= swap
-  jr z,.elsw
-  cp 6
-  jr z,.elsw
-  ld c,1         ; EX DE,HL after POP
-  call .elde2    ; DE = the right
-  jr .elcmp
-
-.elsw:
-  ld c,0         ; no EX after POP
-  call .elde2    ; DE = the right
-  call .elrt     ; a leaf on the right?
-  cp RG_NEG      ; carry: a leaf
-  jr nc,.elcmp   ; no
-  ld a,$EB       ; EX DE,HL
-  rst $08        ; swapped
-
-.elcmp:
-  ld a,(RGOPER)  ; the mask
-  cp 2           ; =?
-  jr z,.eleq
-  cp 5           ; <>?
-  jr z,.eleq
-  rst $18        ; turn both signs
-  DB 11,$7C,$EE,$80,$67,$7A,$EE,$80
-  DB $57,$B7,$ED,$52
-
-.elord:
-  call rgMrk     ; its marks
-  bit 2,a        ; jump mode?
-  ld a,(RGOPER)  ; the mask
-  jr z,.elsbc    ; no
-  cp 4           ; < or >?
-  ld b,$D2       ; JP NC
-  jr z,.eljp
-  cp 1
-  jr z,.eljp
-  ld b,$DA       ; JP C
-
-.eljp:
-  ld a,b         ; the jump
-  ld de,(RGF)    ; the false branch
-  jp emitW       ; emitted
-
-.elsbc:
-  ld b,a         ; the mask
-  ld a,$9F       ; SBC A,A
-  rst $08
-  ld a,b         ; the mask
-  cp 4           ; < or >: as it is
-  ret z
-  cp 1
-  ret z
-  ld a,$2F       ; CPL
-  rst $08
-  ret
-
-.eleq:
-  rst $18        ; OR A: SBC HL,DE
-  DB 3,$B7,$ED,$52
-  call rgMrk     ; its marks
-  bit 2,a        ; jump mode?
-  ld a,(RGOPER)  ; the mask
-  jr z,.eleqa    ; no
-  cp 2           ; =?
-  ld b,$C2       ; JP NZ
-  jr z,.eljp
-  ld b,$CA       ; JP Z
-  jr .eljp
-
-.eleqa:
-  rst $18        ; LD A,H: OR L: SUB 1
-  DB 5,$7C,$B5,$D6,1,$9F
-  ld a,(RGOPER)  ; the mask
-  cp 5           ; <>?
-  ret nz
-  ld a,$2F       ; CPL
-  rst $08
-  ret
-
-LgImm:    DB    $E6,$F6,$EE
-LgD:      DB    $A2,$B2,$AA
-LgE:      DB    $A3,$B3,$AB
-
-; Emit element step RGI: the subscript
-; in DE, LD HL,cell and CALL AR_ONE,
-; which checks it and returns the
-; element's address, then LD A,(HL),
-; INC HL, LD H,(HL), LD L,A. A literal
-; or load subscript, which no value
-; start emitted, is LD DE,n or LD
-; DE,(cell), after the PUSH for any
-; value before it; a computed one is
-; EX DE,HL. Main registers change.
-
-rgEmEl:
-  ld a,(RGI)     ; this step
-  dec a          ; its subscript
-  call rgOp      ; its operation
-  cp RG_NEG      ; a leaf?
-  jr nc,.eecp    ; no: computed
-  ld a,(RGLIVE)  ; a value before?
-  or a
-  jr z,.eel1     ; no
-  ld a,(RGI)     ; this step
-  sub 2          ; the value before
-  call rgPushA   ; kept
-
-.eel1:
-  ld a,1         ; a value now
-  ld (RGLIVE),a  ; in HL
-  ld a,(RGI)     ; this step
-  dec a          ; its subscript
-  call rgOp      ; its operation
-  cp RG_LOAD     ; a load?
-  jr z,.eeld     ; yes
-  ld a,(RGI)     ; this step
-  dec a          ; its subscript
-  call rgValA    ; DE = the literal
-  ld a,$11       ; LD DE,n
-  call emitW     ; emitted
-  jr .eecl       ; then the call
-
-.eeld:
-  ld a,(RGI)     ; this step
-  dec a          ; its subscript
-  call rgCell    ; DE = its cell
-  ld a,$ED       ; the prefix
-  rst $08
-  ld a,$5B       ; LD DE,(cell)
-  call emitW     ; emitted
-  jr .eecl       ; then the call
-
-.eecp:
-  ld a,$EB       ; EX DE,HL
-  rst $08
-
+%include "RGREL.ASM"
 

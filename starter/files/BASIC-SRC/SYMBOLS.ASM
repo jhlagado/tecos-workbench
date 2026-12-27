@@ -274,11 +274,4 @@ sAbsent:
   ld a,1         ; A=1, absent
   scf
   ret
-SBase:    DW    0
-Send:     DW    0
-SLimit:   DW    0
-Slo:      DW    0
-Shi:      DW    0
-Smid:     DW    0
-Srec:     DS    8
 

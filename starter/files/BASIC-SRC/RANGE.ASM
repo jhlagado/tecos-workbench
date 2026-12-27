@@ -1,7 +1,5 @@
 ; Range analysis for compound integer
-; expressions: the BAZC port of
-; tools/range-pipeline.mjs, without its
-; interval guard. PIPE.ASM has the
+; expressions. PIPE.ASM has the
 ; parser record a value in reverse
 ; Polish order; when every step is an
 ; integer, the recording is rewritten,
@@ -139,7 +137,7 @@ rgAtom:
   jr nz,.name
   call xpATail   ; keep the tail
   call nlWord    ; DE = 0 to 32767
-  jr c,.flit     ; else its f32 bytes
+  jp c,.flit     ; else its f32 bytes
   ld a,RG_CONST  ; a literal record
   jr .put        ; record it
 
@@ -167,7 +165,10 @@ rgAtom:
   jp xpAtomOk    ; status 0
 
 .nop:
-  pop de         ; drop the source
+  pop hl
+  ld a,(hl)
+  cp $B7         ; USR
+  jp nz,xpCbsyn
 
 .no:
   jp xpAunsUp    ; status 2
@@ -525,153 +526,5 @@ rgStarts:
   inc c          ; the next
   jr .slp        ; and on
 
-; The subscript callback while
-; recording, entered by JP from
-; xpSubCv: a subscript needs nothing.
-
-rgSub:
-  jp xpCbOk      ; status 0
-
-; Apply the keyhole rules until none
-; fits, in tools/range-pipeline.mjs's
-; order: at each position from the
-; first, each window rule, and when
-; none fits, a leading constant moves
-; right. Main registers change.
-
-rgRewr:
-  ld c,0         ; the position
-
-.rwpos:
-  ld a,(RGCOUNT)    ; the count
-  cp c           ; past the last?
-  jr z,.rword    ; no window rule
-  ld a,c         ; this position
-  push bc        ; kept
-  call rgTry     ; carry: changed
-  pop bc         ; back
-  jr c,rgRewr    ; start again
-  inc c          ; the next one
-  jr .rwpos      ; and on
-
-.rword:
-  call rgReord   ; carry: changed
-  jr c,rgRewr    ; changed: again
-  ret
-
-; Copy the four records from position
-; A, zeros past the last, to RGW. Main
-; registers change.
-
-rgWin:
-  ld (RGPOS),a   ; the position
-  ld hl,RGW      ; the window
-  ld b,12        ; bytes
-
-.wclr:
-  ld (hl),0      ; cleared
-  inc hl         ; the next byte
-  djnz .wclr
-  ld a,(RGPOS)   ; the position
-  ld b,a         ; into B
-  ld a,(RGCOUNT)    ; the count
-  sub b          ; records left
-  cp 4           ; four or more?
-  jr c,.wn       ; fewer left
-  ld a,4         ; at most four
-
-.wn:
-  ld c,a         ; records
-  add a,a        ; twice
-  add a,c        ; their bytes
-  ld c,a         ; bytes
-  ld b,0         ; high byte zero
-  ld a,(RGPOS)   ; the position
-  call rgRec     ; HL at it
-  ld de,RGW      ; the window
-  ldir           ; the window
-  ret
-
-; Try the window rules at position A.
-; Carry when one rewrote the records.
-; Main registers change.
-
-rgTry:
-  call rgWin     ; the window
-  ld a,(RGW)     ; the first step
-  cp RG_NEG      ; a negation?
-  jr z,.tnn
-  cp RG_REL      ; a relation?
-  jr z,.trn
-  cp RG_CONST    ; the rest start with
-  jr nz,.tno     ; a constant
-  ld de,(RGW+1)  ; its value
-  ld a,(RGW+3)   ; the next step
-  cp RG_NEG      ; C NEG?
-  jr z,.tfn
-  cp RG_CONST    ; C C op?
-  jr z,.tfold
-  cp RG_ADD      ; C +?
-  jr z,.tadd
-  cp RG_SUB      ; C -?
-  jp z,.tsub
-  cp RG_MUL      ; C *?
-  jp z,.tmul
-  cp RG_IDIV     ; C \?
-  jp z,.tdiv
-
-.tno:
-  or a           ; no change
-  ret
-
-; NEG NEG cancels.
-
-.tnn:
-  ld a,(RGW+3)   ; the second step
-  cp RG_NEG      ; a second?
-  jr nz,.tno
-
-.tdrop:
-  ld bc,2*256    ; two out, none in
-  jp rgSplice    ; drop them
-
-; REL NOT is the opposite relation,
-; whose mask is 7 less this one's.
-
-.trn:
-  ld a,(RGW+3)   ; the next step
-  cp RG_NOT      ; NOT?
-  jr nz,.tno
-  ld a,(RGW+1)   ; the mask
-  cpl            ; 7 less it, as
-  and 7          ; masks are 1 to 6
-  ld e,a         ; the new mask
-  ld d,0         ; its high byte
-  ld a,RG_REL    ; a relation
-  ld (RGNEW),a   ; its record
-  ld (RGNEW+1),de   ; its mask
-  ld bc,2*256+1  ; two out, one in
-  jp rgSplice    ; replace them
-
-; C NEG is -C, when that is a word.
-
-.tfn:
-  call rgNegW    ; DE = -C
-  jr c,.tno      ; -32768
-  ld bc,2*256+1  ; two out, one in
-
-; RGNEW's first record is constant DE.
-; Replace B records at RGPOS by C from
-; RGNEW.
-
-.put1:
-  ld a,RG_CONST  ; a constant
-  ld (RGNEW),a   ; its record
-  ld (RGNEW+1),de   ; its value
-  jp rgSplice    ; replace them
-
-; C C op is one constant, when the
-; result is a word and a \ divides by a
-; positive power of two.
-
+%include "RGSUB.ASM"
 

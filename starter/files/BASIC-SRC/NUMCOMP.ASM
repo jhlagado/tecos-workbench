@@ -150,10 +150,10 @@ nm_Byte:
 nGenDisp:
   call setGo     ; transfer for errors
   ld (MODNUM),a  ; and this one
-  rst $28        ; LD HL,the value
+  call ldHlw        ; LD HL,the value
   ld a,$CD       ; CALL the formatter
   ld de,(NOUTFMT)
-  call emitW
+  rst $28
 
 ; CALL RT_PRINT, relocated with the
 ; console.
@@ -194,7 +194,7 @@ nGenLit:
   add hl,de
   jp c,capacity
   ex de,hl
-  rst $10        ; the JP's target
+  call wordOut        ; the JP's target
 
 nlVOut:
   ld hl,NlValue
@@ -256,22 +256,22 @@ nCopyVal:
   ld a,$2A       ; LD HL,(slot)
   rst $08
   ld de,(SRCCELL)
-  rst $10
+  call wordOut
   ld a,$22       ; LD (cell),HL
   ld de,(TARGCELL)
-  call emitW
+  rst $28
   ld a,$2A       ; LD HL,(slot+2)
   rst $08
   ld de,(SRCCELL)
   inc de         ; the high word
   inc de
-  rst $10
+  call wordOut
   ld a,$22       ; LD (cell+2),HL
   rst $08
   ld de,(TARGCELL)
   inc de         ; the high word
   inc de
-  rst $10
+  call wordOut
   pop hl
   ret
 

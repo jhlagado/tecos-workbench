@@ -45,18 +45,18 @@ tryDef:
   jp nz,synErr
   inc hl         ; past FN
   rst $20
-  call nameKs    ; A = the kind
-  cp 2           ; a string name?
-  jp nc,synErr
+  call fbFnKey
+  jp c,synErr
 
 ; fnReRow finds the row again by this
 ; key in the function namespace, 4.
 
-  ld (FNKEY),de
-  ld a,4
-  ld (FNKEYNS),a
   call fCell     ; DE = its cell
   ld (FNCELL),de
+  ld de,(INSTMT)
+  inc de
+  ld (INSTMT),de
+  call sKey
   ld a,(hl)
   cp '('         ; the parameter list
   jp nz,synErr
@@ -95,14 +95,14 @@ tryDef:
 
   ld a,8
   call posFwd    ; DE = the body
-  rst $10
+  call wordOut
   ld a,$22       ; LD (cell),HL
   ld de,(FNCELL)
-  call emitW
+  rst $28
   ld a,$C3       ; JP past the body
   rst $08
   call fnEnd     ; DE = recorded end
-  rst $10
+  call wordOut
 
 ; The body's entry: DE is the caller's
 ; argument slot, which also takes the
@@ -113,13 +113,13 @@ tryDef:
   rst $08
   ld de,(FNPCELL)
   ld a,$2A       ; LD HL,(param)
-  call emitW
+  rst $28
   ld a,$E5       ; PUSH HL
   rst $08
   inc de         ; DE = param+2
   inc de         ; its high word
   ld a,$2A       ; LD HL,(param+2)
-  call emitW
+  rst $28
 
 ; PUSH HL, then EX DE,HL puts the
 ; argument slot in HL for the copy.
@@ -150,6 +150,7 @@ tryDef:
   ld (XPSOURCE),hl
   call pXpr      ; the pipeline: A = 0
   push af        ; parser status
+  call fbLeave
   xor a          ; back to main slots
   ld (FNMODE),a
   ld (XPSBASE),a
@@ -176,16 +177,16 @@ tryDef:
   inc de         ; DE = param+2
   inc de         ; its high word
   ld a,$22       ; LD (param+2),HL
-  call emitW
+  rst $28
   ld a,$E1       ; POP HL
   rst $08
   ld de,(FNPCELL)
   ld a,$22       ; LD (param),HL
-  call emitW
+  rst $28
   ld a,$D1       ; POP DE: result slot
   rst $08
   ld de,(FNRES)  ; its slot
-  rst $28        ; LD HL,result
+  call ldHlw        ; LD HL,result
   call fnLDir4   ; result to the caller
   ld a,$C9       ; RET
   rst $08
@@ -294,5 +295,4 @@ fnSChk:
 xpFncall:
   call xSave     ; callback ABI
   jp rgFn        ; RGTYPE.ASM
-
 

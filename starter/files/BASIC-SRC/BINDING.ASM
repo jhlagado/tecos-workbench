@@ -31,7 +31,7 @@ vCell:
   ld (CVPACK+2),a
   ld a,(hl)
   cp '('         ; an array element
-  jp z,slice
+  jp z,synErr
   push hl        ; the source cursor
   ld (CVPACK),de
   xor a          ; the scalar namespace

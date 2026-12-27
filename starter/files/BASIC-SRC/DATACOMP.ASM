@@ -45,13 +45,13 @@ tryData:
   add hl,de      ; after the block
   ex de,hl       ; DE = jump target
   ld a,$C3       ; JP after the block
-  call emitW
+  rst $28
   ld de,(LASTDT)
   ld hl,(POS)    ; the block's start
   ld (LASTDT),hl
-  rst $10        ; the previous block
+  call wordOut        ; the previous block
   ld de,(NUMBER)
-  rst $10        ; the DATA line
+  call wordOut        ; the DATA line
   ld hl,(DTSRC)  ; the items again
   ld a,1         ; emit
   call dtItems
@@ -359,7 +359,7 @@ rdValue:
   ld a,$11       ; LD DE,slot 0
   rst $08
   call rdSlot    ; DE = slot 0
-  rst $10
+  call wordOut
   ld a,$3E       ; LD A,kind
   rst $08
   ld a,(TARGTYPE)
@@ -416,7 +416,7 @@ rdClDir:
   ld a,$21       ; LD HL,slot 0
   rst $08
   call rdSlot    ; DE = slot 0
-  rst $10
+  call wordOut
   ld a,b         ; B = size
   call lDirA     ; LD BC,size: LDIR
   jr rdNext
@@ -430,7 +430,7 @@ rdInt:
   ld a,$21       ; LD HL,slot 0
   rst $08
   call rdSlot    ; DE = slot 0
-  rst $10
+  call wordOut
   rst $18        ; LD D,H, LD E,L, CALL
   DB 3,$54,$5D,$CD
   ld de,I6_TOI
@@ -438,13 +438,13 @@ rdInt:
   ld a,$2A       ; LD HL,(slot 0)
   rst $08
   call rdSlot    ; DE = slot 0
-  rst $10
+  call wordOut
   ld a,(DTARR)
   or a           ; an element?
   jr nz,rdiElem
   ld a,$22       ; LD (cell),HL
   ld de,(TARGCELL)
-  call emitW
+  rst $28
   jr rdNext
 
 ; POP DE, the element, then EX DE,HL,
@@ -559,7 +559,7 @@ tryInput:
   push hl        ; the source cursor
   call litJp     ; JP over the bytes
   ld de,(STRADDR)
-  rst $28        ; LD HL,prompt
+  call ldHlw        ; LD HL,prompt
   ld a,$06       ; LD B,length
   rst $08
   ld a,(LITLEN)
@@ -584,7 +584,7 @@ inBegin:
   rst $08
   call inKey     ; this INPUT's row
   call fnEnd     ; DE = the exit
-  rst $10
+  call wordOut
   ld de,IN_BEG   ; CALL IN_START
   call inCall
   jp rdLoop

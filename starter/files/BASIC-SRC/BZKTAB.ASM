@@ -13,7 +13,7 @@ tkDefTy:
 tdList:
   call tdSpace
   call tdLetter  ; B = the first
-  jp c,cvBad     ; none: SYNTAX
+  jp c,pkRaw     ; none: SYNTAX
   ld e,b         ; and the last
   call tdSpace
   ld a,(hl)      ; what follows
@@ -25,10 +25,10 @@ tdList:
   call tdLetter  ; B = its last
   ld a,b
   pop bc
-  jp c,cvBad     ; none: SYNTAX
+  jp c,pkRaw     ; none: SYNTAX
   ld e,a         ; E = the last
   cp b           ; not below the first?
-  jp c,cvBad     ; SYNTAX
+  jp c,pkRaw     ; SYNTAX
 
 tdSet:
   push hl        ; the source
@@ -62,9 +62,11 @@ tdEnd:
   cp ':'         ; the statement's end?
   jr z,tdDone
   cp 32          ; a control: the end
-  jp nc,cvBad
+  jp nc,pkRaw
 
 tdDone:
+  ld a,1
+  ld (PkTypes),a
   pop de         ; the writer
   pop bc         ; drop the start
   xor a          ; Z: done
@@ -118,32 +120,6 @@ tdLetter:
   ld b,a         ; the letter
   inc hl         ; past it
   ret
-
-; A syntax error found while loading,
-; in the line being read: its message
-; as BAZC and the runtime give it,
-; ?SYNTAX ERROR IN and the line number.
-; Never returns.
-
-cvBad:
-  ld hl,MsgSyb   ; the message's text
-  ld de,MsgSyn
-  ld bc,MSGSYBN
-  ldir
-  ld hl,(LastNo)
-  call wDec      ; its digits
-  ex de,hl
-  ld (hl),13     ; CR LF and $
-  inc hl         ; then LF
-  ld (hl),10
-  inc hl         ; then the end
-  ld (hl),'$'
-  ld de,MsgSyn   ; the message
-  jp fail        ; print and end
-
-MsgSyb    EQU   MsgSynt
-MSGSYBN   EQU   MSGSYNLN
-MsgSyn    EQU   LoadTop
 
 ; CALL: its name next, then registers
 ; until the statement ends. Only F
@@ -199,6 +175,12 @@ tkCName:
 ; DE after it, or NZ. AF and BC change.
 
 tkReg:
+  ld a,(PkPrev)
+  cp ','
+  jr nz,tkRNo
+  ld a,(PkNest)
+  or a
+  jr nz,tkRNo
   ld a,(CallMd)
   or a           ; in a CALL?
   jr z,tkRNo
@@ -243,9 +225,4 @@ tkRHit:
   inc de
   xor a          ; Z: written
   ret
-
-CallMd    EQU   LoadTop+55
-CallNm    EQU   LoadTop+56
-
-KTAB      EQU   VStk
 

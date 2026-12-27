@@ -8,7 +8,8 @@
 
 ; Each part starts with this stamp of the
 ; whole build, then its table of jumps.
-Stamp:    DS    4
+Stamp:
+  DS 4
 
 ; A part's extent of the file, its first
 ; record there, its length in records and

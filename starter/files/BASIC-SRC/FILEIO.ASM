@@ -6,9 +6,9 @@
 ; and ioError there are its call of the
 ; BDOS and its error exit.
 
-%include "FILENAME.ASM"
-%include "RECORDS.ASM"
-%include "ABORT.ASM"
+%include "IONAME.ASM"
+%include "IORECORD.ASM"
+%include "IOABORT.ASM"
 
 Backup:   DB    "~B2"
 Temp:     DB    "~B1"

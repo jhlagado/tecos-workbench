@@ -1,3 +1,7 @@
+%include "CLASSES.INC"
+Origin    EQU   $100+1*Shift
+  ORG Origin
+
 ; The core runtime that starts every
 ; compiled program, assembled by
 ; native TAS at 0100h. The compiler
@@ -39,7 +43,6 @@
 ; which keeps IX, IY and the alternate
 ; registers for the program.
 
-  ORG $0100
   jp START
 RFOOT:    DW    0
 
@@ -406,33 +409,16 @@ BCALL:
 ; (SP),HL borrows the return word.
 
 SRCLINE:
-  ex (sp),hl     ; inline data cursor
-  ld bc,0        ; statement 0
-  jr SRCWORD
-
-SRCSTMT:
-  ex (sp),hl     ; inline data cursor
-  ld e,(hl)
-  inc hl         ; line high byte
-  ld d,(hl)
-  inc hl         ; the statement
-  ld c,(hl)
-  ld b,0
-  inc hl         ; next instruction
-  jr SRCSET
-
-SRCWORD:
-  ld e,(hl)
-  inc hl         ; line high byte
-  ld d,(hl)
-  inc hl         ; next instruction
-
-SRCSET:
-  ex (sp),hl     ; HL back, skip data
-  ld (CONTEXT),de
-  ld (CONTEXT+2),bc
+  ld (CONTEXT),hl
   ret
-
+BkCount:  DB    16
+BkCon:    DB    $FF
+BkHeld:   DB    0
+BkKeys:   DS    8
+BkText:   DB    "Break in "
+BKTEXTN   EQU   $-BkText
+SRCSTMT:
+  DS SRCLINE+31-$
 ; Send byte E, FFh, through function 2.
 
 BDOS2:
@@ -510,15 +496,107 @@ SAVCHAR:  DB    0
 CONTEXT:  DS    28
 COLUMN    EQU   CONTEXT+18
 
-; The template builder reads the export
-; table here and drops it. The code that
-; follows the core starts at APPSTART.
 
-APPSTART:
-  DB "BZRT"
-  DW APPSTART,PRBYTES,REXIT,RFOOT,START
-  DW FAIL,APPJUMP+1,COLUMN
-  DW CONTEXT,SRCLINE,INLPRINT,PRNEW
-  DW NUMLIT,SRCSTMT,EVEMPTY+1,BSAFE
-  DW PUBNUM
+%include "RAISE.ASM"
+
+ModEnd:
+ConFix:
+  DW chFail,FAIL-Origin-2
+  DW chExit,REXIT-Origin-2
+  DW chPrint,PRBYTES-Origin-2+$8000
+  DW $C3,PRBYTES-Origin-3
+  DB ($-ConFix)/4
+GoFix:
+  DW chRaise,2
+  DW $C300,0
+  DB ($-GoFix)/4
+Exports:
+  DB "ZCON EQU ",0
+  DW ModEnd-Origin
+  DB "ZConFix EQU ",0
+  DW GoFix-ConFix
+  DB "ZGoFix EQU ",0
+  DW Exports-GoFix
+  DB "XPrint EQU ",0
+  DW PRBYTES
+  DB "RT_EXIT EQU ",0
+  DW REXIT
+  DB "RTPTR EQU ",0
+  DW RFOOT-Origin
+  DB "RTSTART EQU ",0
+  DW START
+  DB "RTENTRY EQU ",0
+  DW APPJUMP+1-Origin
+  DB "RT_COL EQU ",0
+  DW COLUMN
+  DB "XRT_CTX EQU ",0
+  DW CONTEXT
+  DB "RT_EVB EQU ",0
+  DW EVEMPTY+1-Origin
+  DB "GOTOADDR EQU ",0
+  DW RGERROR
+  DB "XGORAIS EQU ",0
+  DW RGERROR
+  DB "GOTRAP EQU ",0
+  DW GOTRAP
+  DB "GOERRF EQU ",0
+  DW GOERRF
+  DB "GOERLF EQU ",0
+  DW GOERLF
+  DB "GOWRDF EQU ",0
+  DW GOWORDF
+  DB "BkLine EQU ",0
+  DW BKLINE
+  DB "BkWait EQU ",0
+  DW BKWAIT
+  DB "FchOpen EQU ",0
+  DW CHOPEN
+  DB "FchFile EQU ",0
+  DW CHFILE
+  DB "FchMode EQU ",0
+  DW CHMODE
+  DB "FchTty EQU ",0
+  DW CHTTY
+  DB "FchClose EQU ",0
+  DW CHCLOSE
+  DB "FchInput EQU ",0
+  DW CHINPUT
+  DB "FchWrite EQU ",0
+  DW CHWRITE
+  DB "FioReset EQU ",0
+  DW IORESET
+  DB "RstWord EQU ",0
+  DW RSTVEC+1-Origin-3
+  DB "XFail EQU ",0
+  DW FAIL
+  DB "XSafe EQU ",0
+  DW BSAFE
+  DB "XCall EQU ",0
+  DW BCALL
+  DB "XKey EQU ",0
+  DW BKKEY
+  DB "XPoll EQU ",0
+  DW BKPOLL
+  DB "XCount EQU ",0
+  DW BKCOUNT
+  DB "XBreak EQU ",0
+  DW BREAKS
+  DB "XFiles EQU ",0
+  DW CHFILES
+  DB "XInput EQU ",0
+  DW CHINPUTS
+  DB "XMark EQU ",0
+  DW CHMARK
+  DB "XLine EQU ",0
+  DW CHLINE
+  DB "XRedo EQU ",0
+  DW CHREDO
+  DB "XExtra EQU ",0
+  DW CHEXTRA
+  DB "XGet EQU ",0
+  DW CHGET
+  DB "XLen EQU ",0
+  DW CHLEN
+  DW $-Exports
+  DB $FE
 

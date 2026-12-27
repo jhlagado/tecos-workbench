@@ -1,7 +1,7 @@
 ; The compiler's workspace: a chain of
 ; EQUs from WORKBASE, in the zero-filled
 ; memory at BSSBASE that start clears.
-; BAZC.ASM includes this file before the
+; BASEC.ASM includes this file before the
 ; code, so that TAS knows each address
 ; when the code first uses it and keeps
 ; no pending reference for it. The
@@ -228,8 +228,7 @@ LIBLEN    EQU   LIBPOS+2
 NLCOUNT   EQU   LIBLEN+2
 PHYSLN    EQU   NLCOUNT+2
 ERRLEN    EQU   PHYSLN+2
-ERRQT     EQU   ERRLEN+1
-LASTCR    EQU   ERRQT+1
+LASTCR    EQU   ERRLEN+1
 FINEXIST  EQU   LASTCR+1
 BAKOWN    EQU   FINEXIST+1
 BAKNAME   EQU   BAKOWN+1
@@ -258,13 +257,11 @@ INTT      EQU   CLATAB+12
 MODIDIV   EQU   INTT+8
 MODRND    EQU   MODIDIV+1
 NOUTRND   EQU   MODRND+1
-MODWORD   EQU   NOUTRND+2
-NOUTWRD   EQU   MODWORD+1
 
 ; The integer printer, INTPRT.ASM: its
 ; flag and its address.
 
-MODIPR    EQU   NOUTWRD+2
+MODIPR    EQU   NOUTRND+2
 NOUTIPR   EQU   MODIPR+1
 
 ; Range analysis, RANGE.ASM and
@@ -318,7 +315,35 @@ PCTX      EQU   RGF+2
 PSMADE    EQU   PCTX+1
 RGADR     EQU   PSMADE+1
 RGPOOL    EQU   RGADR+1
-STKBASE   EQU   RGPOOL+32
+NmNext    EQU   RGPOOL+32
+NmKind    EQU   NmNext+2
+NlSp      EQU   NmKind+1
+NlIx      EQU   NlSp+2
+NlValue   EQU   NlIx+2
+XpInput   EQU   NlValue+4
+XpLeft    EQU   XpInput+2
+XpWant    EQU   XpLeft+1
+XpDepth   EQU   XpWant+1
+XpCount   EQU   XpDepth+1
+XpOp      EQU   XpCount+2
+XpPrior   EQU   XpOp+1
+XpRel     EQU   XpPrior+1
+SBase     EQU   XpRel+1
+Send      EQU   SBase+2
+SLimit    EQU   Send+2
+Slo       EQU   SLimit+2
+Shi       EQU   Slo+2
+Smid      EQU   Shi+2
+Srec      EQU   Smid+2
+KToken    EQU   Srec+8
+MODCH     EQU   KToken+1
+MODWAT    EQU   MODCH+1
+NOUTWAT   EQU   MODWAT+1
+NOUTKEY   EQU   NOUTWAT+2
+FcActive  EQU   NOUTKEY+2
+FbOn      EQU   FcActive+1
+BcSum     EQU   FbOn+1
+STKBASE   EQU   BcSum+2
 
 ; The compiler's stack: 256 bytes. The
 ; native qualification's deepest use is

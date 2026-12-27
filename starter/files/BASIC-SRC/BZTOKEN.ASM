@@ -4,7 +4,7 @@
 ; header, a word, its number, its tokens
 ; and a zero. Keywords and operators are
 ; the compiler's tokens, 80h and up, so
-; BAZ and BAZC read a file alike. Bytes
+; BAZ and BASEC read a file alike. Bytes
 ; below 20h mark the rest:
 
 ;   01h to 07h and a slot: a name, by
@@ -33,12 +33,6 @@
 ; possible second, set when a keyword
 ; begins with the pair.
 
-BZVAR     EQU   $01
-BZINT     EQU   $08
-BZSTR     EQU   $0A
-BZNUM     EQU   $0C
-BZF32     EQU   $0E
-
 ; At each Run the source stays below
 ; the tokens. Four-byte name entries
 ; grow down from the TPA ceiling, then
@@ -50,15 +44,9 @@ bzLine:
 
   call tdSpace
 blNumber:
-  cp 32          ; a control byte?
-  jr nc,blHasNum
-  cp 13          ; CR, LF or ^Z: a
-  jp z,tkBlank   ; blank line
-  cp 26
-  jp z,tkBlank
-  jp badCtrl     ; any other
+  cp 32          ; no text
+  jp c,pkRaw
 
-blHasNum:
   ld de,0        ; the number so far
   ld c,0         ; no digit yet
 
@@ -74,7 +62,7 @@ blDigit:
   ld c,a         ; the digit
   ld a,d
   cp $19         ; 6400 or more?
-  jp nc,noNumber
+  jp nc,pkRaw
   ld a,c
   ld c,1         ; a digit seen
   call mulDigit
@@ -85,36 +73,13 @@ blDSkip:
 blnEnd:
   ld a,c
   or a           ; no digit?
-  jp z,noNumber
+  jp z,pkRaw
   push hl        ; the body
-
-; Above the last number, unless first.
-
-  ld hl,(PEnd)
-  ld bc,(ProgBase)
-  or a
-  sbc hl,bc
-  jr z,blFirst
-  ld hl,(LastNo)
-  or a           ; clear borrow
-  sbc hl,de      ; last minus this
-  jp nc,order    ; not above it
-
 blFirst:
-  pop hl         ; the body
-  push hl
-  ld (LastNo),de
   ld a,(hl)
   cp 32
-  jp c,cvBad     ; none: SYNTAX
-  call lReserve  ; HL = the line's end
-  ld bc,(MemTop)
-  or a           ; clear borrow
-  sbc hl,bc      ; still below?
-  jp nc,noMem
-  ld hl,(PEnd)
-  inc hl         ; past the length
-  inc hl
+  jp c,pkRaw     ; none: SYNTAX
+  ld hl,(PkBody)
   ld (hl),e      ; the line number
   inc hl
   ld (hl),d
@@ -125,10 +90,12 @@ blFirst:
 ; Walk the body, writing each token at
 ; DE, to the line's end.
 
+  ld (PkAt),de
 tkLoop:
+  call pObserve
   ld a,(hl)
   cp 'A'         ; a letter or above
-  jp nc,tkHigh
+  jr nc,tkHigh
   cp '0'         ; digits to @
   jr nc,tkMid
   cp 32          ; a space
@@ -193,6 +160,9 @@ tkCopy:
 
 tkSkip:
   inc hl         ; the next byte
+  ld a,(hl)
+  cp 32
+  jr z,tkSkip
   jr tkLoop
 
 ; A letter and above: letters fold to
@@ -218,7 +188,7 @@ tkPunCt:
 
 tkTop:
   or a           ; from 80h?
-  jp m,badByte
+  jp m,pkRaw
   jr tkCopy      ; { | } ~ and DEL
 
 ; A letter, upper case in A: a keyword,
@@ -232,9 +202,9 @@ tkAlpha:
   jr c,tkNameA   ; none does
   pop bc         ; drop the letter
   cp $83         ; DATA
-  jp z,tkData
+  jr z,tkData
   cp $8F         ; REM
-  jp z,tkRem
+  jr z,tkRem
   cp $A5         ; FN
   jp z,tkFn
   cp $96         ; DEF: DEFINT and
@@ -269,38 +239,17 @@ tkNameA:
 tkCtrl:
   cp 9           ; a tab
   jr z,tkSkip
-  cp 13          ; CR
-  jr z,tkEol
-  cp 26          ; ^Z
-  jr z,tkEol
-
-badCtrl:
-  jp badByte
 
 ; edToken checked the source length
 ; before scanning. Finish the token
 ; header with its size including zero.
 
 tkEol:
+  call pkLast
   xor a
   ld (de),a
   inc de
-  push hl
-  ld hl,(PEnd)
-  ld (PEnd),de
-  ex de,hl
-  sbc hl,de      ; XOR cleared carry
-  ex de,hl
-  ld (hl),e
-  inc hl
-  ld (hl),d
-  pop hl
-
-tkBlank:
-  ld a,(hl)
-  cp 26          ; leave EOF in place
-  ret z
-  inc hl
+  ld (PkTail),de
   ret
 
 ; Keep short strings inline. Longer
@@ -317,9 +266,9 @@ tkSLoop:
   cp 34          ; the closing quote
   jr z,tkSClose
   cp 32          ; a control byte
-  jr c,tkSend    ; ends it
+  jp c,pkRaw
   or a           ; from 80h?
-  jp m,badByte
+  jp m,pkRaw
   inc hl
   inc c          ; one more
   jr tkSLoop
@@ -332,8 +281,7 @@ tkSend:
   ld (de),a
   inc de
   ld a,c
-  cp 3
-  jr nc,tkRef
+tkRef:
   ld (de),a
   inc de
   ex (sp),hl     ; first character
@@ -349,33 +297,27 @@ tkAfter:
 ; its bytes must still be ASCII.
 
 tkRem:
+  ld (de),a
+  inc de
+pkRem:
   ld a,(hl)
-  cp 32          ; a control byte:
-  jp c,tkCtrl    ; the line's end
-  or a           ; from 80h?
-  jp m,badByte
-  inc hl         ; dropped
-  jr tkRem
+  cp 13
+  jr z,tkEol
+  ld (de),a
+  inc de
+  inc hl
+  jr pkRem
 
 ; Quotes protect embedded colons.
 tkData:
   push hl        ; start of items
-  ld hl,(FirstD)
-  ld a,h
-  or l
-  jr nz,haveData
-  ld hl,(PEnd)
-  ld (FirstD),hl
-haveData:
-  pop hl
-  push hl
   ld bc,0        ; C length, B quotes
 tkDLoop:
   ld a,(hl)
   cp 32          ; a control byte
   jr c,tkDEnd    ; ends it
   or a           ; from 80h?
-  jp m,badByte
+  jp m,pkRaw
   cp 34          ; a quote flips
   jr nz,tkDColon
   inc b          ; quoting
@@ -393,21 +335,13 @@ tkDKeep:
   jr tkDLoop
 
 tkDEnd:
+  bit 0,b
+  jp nz,pkRaw
   ld a,$83
   ld (de),a
   inc de
   ld a,c
-tkRef:
-  ld (de),a
-  inc de
-  pop bc         ; original text
-  ld a,c
-  ld (de),a
-  inc de
-  ld a,b
-  ld (de),a
-  inc de
-  jp tkLoop
+  jr tkRef
 
 ; FN, then its name as kind 6.
 
@@ -419,9 +353,9 @@ tkFn:
   call upper
 tkFnUp:
   cp 'A'         ; a letter?
-  jp c,cvBad
+  jp c,pkRaw
   cp 'Z'+1
-  jp nc,cvBad
+  jp nc,pkRaw
   ld c,6         ; a function
 
 ; A name, its first letter in A, upper
@@ -429,9 +363,12 @@ tkFnUp:
 ; Only two characters count, spaces in
 ; it are skipped, and it ends at a
 ; keyword, as crunch and NAMEKEY have
-; it. Then $ or %, and ( for an array.
+; it, except that FN's holds all its
+; letters. Then $ or %, and ( for an
+; array.
 
 tkName:
+  ld (PkName),hl
   ld (CvOut),de  ; the writer
   ld e,a         ; the first
   ld d,0         ; no second yet
@@ -458,6 +395,11 @@ tkNUp:
   push de        ; the key
   push af
   push hl        ; kWord moves it
+  ld c,a         ; the letter
+  ld a,(FKind)
+  cp 6           ; FN's name is whole
+  jr z,tkNoKw
+  ld a,c
   call kWord     ; one begins?
   jr c,tkNoKw
   pop hl         ; at the keyword
@@ -532,6 +474,7 @@ tkNSlot:
   dec a
 
 tkNMark:
+  call pkTrim
   inc a          ; the marker, 1 to 7
   ld de,(CvOut)
   ld (de),a
@@ -584,9 +527,12 @@ tkNDone:
   jr z,tkNText
   call tkIsE     ; an exponent?
   jr z,tkNText
+  ld a,(PkDest)
+  or a
+  jp nz,pkInt
   bit 7,d        ; past 32767?
   jr nz,tkNText
-  jp putInt
+  jp pkInt
 
 ; Keep the number as written, from its
 ; start.
@@ -654,32 +600,12 @@ tkTKeep:
 ; rest of the text.
 
 tkTDone:
-  ld a,c
-  cp 4           ; four bytes yet?
-  jr nc,tkTLen
-  push hl        ; the source
-  push bc
-  ld b,0         ; BC = the length
-  ld h,d
-  ld l,e
-  dec hl         ; the last byte
-  push de        ; the end
-  lddr           ; one place on
-  ld a,'0'
-  ld (de),a      ; a zero in front
-  pop de
-  inc de         ; the end moves on
-  pop bc
-  inc c          ; one longer
-  pop hl
-  jr tkTDone
-
-tkTLen:
   push hl        ; the source
   ld hl,(LenPl)
-  ld (hl),c      ; the length
+  ld (hl),c
   pop hl
-  jp tkLoop
+  ld b,4
+  jp tkBodyB
 
 ; Return Z when the byte at HL is E or
 ; e and no keyword begins there, so it
@@ -785,18 +711,7 @@ thPos:
   jr z,thText
   bit 7,d        ; 32768?
   jr nz,thText
-putInt:
-  push hl        ; the source
-  ld hl,(CvOut)
-  ld (hl),BZINT  ; the marker
-  inc hl
-  ld (hl),e      ; the value
-  inc hl
-  ld (hl),d
-  inc hl
-  ex de,hl       ; DE writes on
-  pop hl         ; the source
-  jp tkLoop
+  jp pkInt
 
 ; As written: the value's digits, then
 ; the rest of the number.
@@ -822,6 +737,81 @@ thText:
 bzTFind:
   ld hl,(Win)
   ld a,(NSlots)
+  or a
+  jr z,bzTNew
   ld b,a
-
+  ld a,e
+  ld e,b
+  ld bc,-4
+keyScan:
+  add hl,bc
+  cp (hl)
+  jr z,keyMaybe
+keyNext:
+  dec e
+  jr nz,keyScan
+  ld e,a
+  jr bzTNew
+keyMaybe:
+  inc hl
+  ld a,(hl)
+  cp d
+  inc hl
+  jr nz,keyMiss
+  ld a,(FKind)
+  xor (hl)
+  and 7
+  jr nz,keyMiss
+  inc hl
+  ld a,(hl)
+  ret
+keyMiss:
+  dec hl
+  dec hl
+  ld a,(hl)
+  jr keyNext
+bzTNew:
+  ld a,(NSlots)
+  cp 255         ; full?
+  jp z,pkFull
+  inc a
+  ld (NSlots),a  ; one more used
+  dec hl
+  dec hl
+  dec hl
+  dec hl
+  ld (MemTop),hl
+  push de
+  push hl
+  ld de,(LResv)
+  or a           ; clear borrow
+  sbc hl,de      ; still above?
+  pop hl
+  pop de
+  jp c,pkFull
+  ld (hl),e      ; the first
+  inc hl
+  ld (hl),d      ; the second
+  inc hl
+  ex de,hl
+  ld hl,(PkName)
+  ld a,(hl)
+  and 32
+  ld hl,FKind
+  or (hl)
+  ld (de),a
+  and 7
+  ex de,hl
+  inc hl
+  ld de,nNum
+  cp 2
+  jr nz,ownSlot
+  inc de
+ownSlot:
+  ld a,(de)
+  ld (hl),a
+  inc a
+  ld (de),a
+  dec a
+  ret
 

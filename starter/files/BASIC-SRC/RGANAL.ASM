@@ -158,7 +158,7 @@ rgAnal:
 .anmul:
   ld a,(RGI)     ; this step
   dec a          ; the right
-  call rgOp      ; its operation
+  rst $10      ; its operation
   cp RG_CONST    ; by a constant?
   jr z,.anmk     ; yes
 
@@ -271,14 +271,14 @@ rgAnal:
   call rgMaxA    ; HL = ma
   ld (RGNEW+2),hl   ; ma
   ld a,(RGI)     ; this step
-  call rgOp      ; its operation
+  rst $10      ; its operation
   cp RG_MOD      ; MOD?
   jr z,.anmod
   cp RG_IFDV     ; / rounded down?
   jr z,.anqv     ; as by a value
   ld a,(RGI)     ; this step
   dec a          ; the divisor
-  call rgOp      ; its operation
+  rst $10      ; its operation
   cp RG_CONST    ; a literal?
   jr nz,.anqv    ; no
   ld a,(RGI)     ; this step
@@ -460,7 +460,7 @@ rgAnal:
 
 .lgnt:
   ld a,(RGI)     ; this step
-  call rgOp      ; its operation
+  rst $10      ; its operation
   ld hl,(RGA+4)  ; the left's high
   ld de,(RGB+4)  ; the right's
   ld bc,(RGA)    ; the left's low
@@ -531,158 +531,5 @@ rgAnal:
 TruRng:   DB    $FF,$FF,$FF,$FF
   DB 0,0,0,0
 
-; Clamp the range at HL, a low and a
-; high 32-bit bound, to a word, the
-; part a narrowing keeps. Carry when
-; no part of it is a word. Main
-; registers change.
-
-rgClW:
-  push hl        ; the low
-  call rgFitW    ; a word?
-  pop hl
-  push hl        ; the low
-  jr z,.cw1      ; it is
-  inc hl         ; its sign
-  inc hl         ; byte
-  inc hl
-  ld a,(hl)      ; byte 3
-  rla            ; carry: negative
-  ccf            ; carry: above one
-  jr c,.cwx      ; no part a word
-  pop hl
-  push hl        ; the low
-  ld de,$8000    ; -32768
-  call rgExt     ; the low
-
-.cw1:
-  pop hl         ; the low
-  ld de,4        ; four on
-  add hl,de      ; the high
-  push hl        ; kept
-  call rgFitW    ; a word?
-  pop hl
-  ret z          ; it is: no carry
-  push hl        ; kept
-  inc hl         ; its sign
-  inc hl         ; byte
-  inc hl
-  ld a,(hl)      ; byte 3
-  pop hl
-  rla            ; carry: negative
-  ret c          ; below one
-  ld de,$7FFF    ; 32767
-  call rgExt     ; the high
-  or a           ; no carry
-  ret
-
-.cwx:
-  pop hl         ; drop it
-  ret            ; carry set
-
-; HL = |HL|, 8000h staying itself. A
-; changes.
-
-rgAbs:
-  bit 7,h        ; negative?
-  ret z          ; no
-  xor a          ; HL = -HL
-  sub l
-  ld l,a         ; its low byte
-  sbc a,a
-  sub h
-  ld h,a         ; its high byte
-  ret
-
-; HL = the larger size of HL and DE,
-; unsigned. A changes.
-
-rgMaxA:
-  call rgAbs     ; |HL|
-  ex de,hl
-  call rgAbs     ; |DE|
-
-; HL = the larger of HL and DE,
-; unsigned. DE changes.
-
-rgMaxU:
-  or a           ; HL - DE
-  sbc hl,de
-  add hl,de      ; carry: HL lower
-  ret nc
-  ex de,hl       ; DE is larger
-  ret
-
-; HL = the smaller of HL and DE,
-; unsigned. DE changes.
-
-rgMinU:
-  or a           ; HL - DE
-  sbc hl,de
-  add hl,de      ; carry: HL lower
-  ret c
-  ex de,hl       ; DE is smaller
-  ret
-
-; DE = the lower, HL the higher of DE
-; and HL, signed: the sign bits turned
-; order them unsigned. A changes.
-
-rgOrdS:
-  push hl        ; kept
-  push de
-  ld a,h         ; turn both signs
-  xor $80
-  ld h,a         ; HL's
-  ld a,d
-  xor $80
-  ld d,a         ; and DE's
-  or a           ; HL - DE
-  sbc hl,de      ; carry: HL lower
-  pop de
-  pop hl
-  ret nc         ; in order
-  ex de,hl       ; swapped
-  ret
-
-; HL = HL / DE truncated, signed, DE
-; not zero; 32768 becomes 32767, as a
-; word keeps it. A, B, C and DE change.
-
-rgDivT:
-  ld a,h         ; the signs
-  xor d          ; differ?
-  push af        ; bit 7: negative
-  call rgAbs     ; |HL|
-  ex de,hl
-  call rgAbs     ; |DE|
-  ex de,hl
-  call rgUDiv    ; the size
-  pop af         ; the sign
-  rla            ; negative?
-  jr c,.dtn
-  bit 7,h        ; 32768?
-  ret z
-  dec hl         ; 32767
-  ret
-
-.dtn:
-  xor a          ; HL = -HL
-  sub l
-  ld l,a         ; its low byte
-  sbc a,a
-  sub h
-  ld h,a         ; its high byte
-  ret
-
-; HL = HL / DE, unsigned, DE from 1 to
-; 32768, so the remainder never
-; carries. A, B and C change.
-
-rgUDiv:
-  ld a,h         ; AC = the dividend
-  ld c,l
-  ld hl,0        ; the remainder
-  ld b,16        ; bits
-
+%include "RGCLAMP.ASM"
 
