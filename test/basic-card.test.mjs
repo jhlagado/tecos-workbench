@@ -15,7 +15,7 @@ import { card, power, recipe } from "./lib/page.mjs";
 import { ROOT } from "./lib/root.mjs";
 
 const LIMIT = 400_000_000; // Per-step cycle limit.
-const FILES = ["BASEC.COM", "BASEC.RTL", "TIMES.BAS", "BOUNCE.BAS", "DEMO.ASM"];
+const FILES = ["BASIC.COM", "BASC.COM", "BASC.RTL", "TIMES.BAS", "BOUNCE.BAS", "DEMO.ASM"];
 
 /** A: on IMAGE. */
 function driveA(image) {
@@ -35,12 +35,12 @@ function keys(m, s, what, done) {
   m.runUntilChecked(() => (m.pumpInput(), !m.pending?.length && m.waitingForInput() && done()), LIMIT, what);
 }
 
-test("the page's card holds BASEC.COM, BASEC.RTL, TIMES.BAS, BOUNCE.BAS and DEMO.ASM on SYSTEM, BASIC and ASM", async () => {
+test("the page's card holds BASIC.COM, BASC.COM, BASC.RTL, TIMES.BAS, BOUNCE.BAS and DEMO.ASM on SYSTEM, BASIC and ASM", async () => {
   const declared = recipe().components.flatMap((c) => c.files.map((f) => f.name));
   for (const name of FILES) assert.ok(declared.includes(name), `${name} in the starter recipe`);
   const image = await card();
-  for (const name of FILES.slice(0, 2)) assert.ok(volumeOf(image, "SYSTEM").find(name), name);
-  for (const name of FILES.slice(2, 4)) assert.ok(volumeOf(image, "BASIC").find(name), name);
+  for (const name of FILES.slice(0, 3)) assert.ok(volumeOf(image, "SYSTEM").find(name), name);
+  for (const name of FILES.slice(3, 5)) assert.ok(volumeOf(image, "BASIC").find(name), name);
   const asm = volumeOf(image, "ASM");
   const source = Buffer.from(readFileSync(resolve(ROOT, "tec-os/programs/DEMO.ASM"), "utf8").replace(/\n/g, "\r\n") + "\x1a", "latin1");
   const demo = Buffer.from(asm.read("DEMO.ASM"));

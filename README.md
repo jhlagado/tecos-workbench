@@ -77,7 +77,7 @@ for the recovery prompt and `SHELL.COM` to restart the shell.
 
 New cards start on A:WORK with B:STORE as a second empty volume.
 C:SYSTEM holds the shell, display drivers, TAS, TED, CMDR, LIVE, LIVEX,
-BASE and BASEC. Tecos looks there for commands, so leave C: mounted.
+BASIC and BASC. Tecos looks there for commands, so leave C: mounted.
 Use `CD` to list volumes and `CD A:WORK` to return to WORK.
 Saved cards keep their mounts and files. On older cards with A:SYSTEM,
 use B: for other volumes and run `LIVE HELLO` on A:SYSTEM.
@@ -99,20 +99,20 @@ then `SNAKE9` plays Tutankhamen's Snake on the 8 × 8 LEDs, and
 `TAS HELLO3 HELLO3.MN3` then `HELLO3` runs the MON-3 LCD example. The service
 is in Tecos, under `services/mon3`.
 
-After `CD A:BASIC`, `BASE TIMES` opens the first BASIC program in the
+After `CD A:BASIC`, `BASIC TIMES` opens the first BASIC program in the
 editor. F5 runs it, and F9 saves and compiles it and returns to
-the editor. From the shell, `BASEC TIMES` and `TIMES` build and run it,
-and `BASEC BOUNCE` and `BOUNCE` build a sprite game on the VDP: tap W, A,
+the editor. From the shell, `BASC TIMES` and `TIMES` build and run it,
+and `BASC BOUNCE` and `BOUNCE` build a sprite game on the VDP: tap W, A,
 S and D or the arrow keys to steer, Q to quit.
 
 ## BASIC Caverns
 
-Select the VDP at **80 columns**, type `CD A:BASIC`, then `BASEC CAVERNS` to compile the supplied
+Select the VDP at **80 columns**, type `CD A:BASIC`, then `BASC CAVERNS` to compile the supplied
 source, then `CAVERNS` to play. The 35,328-byte executable is created on your
 BASIC volume. `TYPE CAVERNS.TXT` gives instructions and
-`TED CAVERNS.BAS` opens the author-refined BASIC source. The BASEC
+`TED CAVERNS.BAS` opens the author-refined BASIC source. The BASC
 compiler and its runtime are on the card.
-The game includes its selected runtime rather than loading BASEC.RTL separately.
+The game includes the runtime routines it uses.
 QUIT followed by N returns to the shell. Returning home banks treasures and
 shows the score while permitting more exploration. Developer checkpoints are
 separate from the distributed game. There is no in-game SAVE command.
