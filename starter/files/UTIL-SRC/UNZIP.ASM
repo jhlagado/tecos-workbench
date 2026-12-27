@@ -34,6 +34,7 @@ ceiling:
   ld a,b
   and HWBMTX
   ld (Matrix),a
+  call panelCls
   ld e,$FF
   ld c,45
   call BDOS
@@ -315,6 +316,7 @@ showRow:
   ld c,TN_LCD
   jp TEC_SVC
 
+%INCLUDE "panel.asm"
 %INCLUDE "archive.asm"
 %INCLUDE "zipname.asm"
 %INCLUDE "zipdisk.asm"

@@ -113,6 +113,14 @@ XFER RECEIVE A.TXT
 Start the transfer
 on the PC when the
 display says ready.
+#ZIP Pack a volume
+ZIP GAMES.ZIP B:
+packs B: into a new
+file on this drive.
+Omit B: to pack the
+current drive. ZIP
+keeps whole records
+including padding.
 #UNZIP Extract files
 UNZIP CODE.ZIP B:
 writes files to B.

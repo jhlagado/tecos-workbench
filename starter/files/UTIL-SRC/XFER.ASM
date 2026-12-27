@@ -33,6 +33,7 @@ start:
   ld a,b
   and HWBMTX
   ld (Matrix),a
+  call panelCls
 
   ld hl,$80
   ld e,(hl)
@@ -333,6 +334,7 @@ row:
   ld c,TN_LCD
   jp TEC_SVC
 
+%INCLUDE "panel.asm"
 %INCLUDE "wire.asm"
 %INCLUDE "receive.asm"
 %INCLUDE "send.asm"

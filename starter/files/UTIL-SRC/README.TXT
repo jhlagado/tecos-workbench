@@ -9,7 +9,7 @@ C:SYSTEM.
 BUILD
 
 BUILD makes all
-eight here. It takes
+nine here. It takes
 about 3 minutes.
 
 To build one, type
@@ -22,10 +22,11 @@ TAS GLCD GLCD.SVC
 
 Seconds for each:
 
-SHELL  40  HELP   9
+SHELL  44  HELP  12
 VOL    20  XFER  16
-UNZIP  28  GLCD  14
-VDP    13  MON3  28
+UNZIP  28  ZIP   19
+GLCD   14  VDP   14
+MON3   28
 
 Unchanged sources
 give the programs
@@ -135,9 +136,14 @@ HELP.ASM   help text
 VOL.ASM    volumes
  VOL*.ASM
 XFER.ASM   XMODEM
+ PANEL.ASM transfers
  WIRE.ASM  serial
  RECEIVE.ASM
  SEND.ASM
+ZIP.ASM    packer
+ PACKDIR.ASM
+ PACKFILE.ASM
+ PACKOUT.ASM
 UNZIP.ASM  unpacker
  ARCHIVE.ASM
  ZIPNAME.ASM

@@ -8,6 +8,7 @@ Suite     EQU   0
   DB "VOL     COM"
   DB "XFER    COM"
   DB "UNZIP   COM"
+  DB "ZIP     COM"
   DB "GLCD    SVC"
   DB "VDP     SVC"
   DB "MON3    SVC"

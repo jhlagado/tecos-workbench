@@ -1,9 +1,9 @@
 {
   "schema": "tecos-file-recipe-v1",
   "id": "starter",
-  "revision": "127",
+  "revision": "128",
   "name": "Tecos starter",
-  "instruction": "Start on A:WORK with B:STORE. Both are empty. CD lists volumes. CD BASIC then BASIC TIMES opens BASIC. F5 runs, F9 saves and builds, F10 or Ctrl-Q quits. BASIC CAVERND opens Caverns with the room descriptions on disk. CD ASM then LIVE HELLO opens the LIVE example. CD CMDR-SRC, CD TED-SRC or CD TAS-SRC then BUILD assembles the project. BUILD on BASIC-SRC makes BASIC.COM, BASC.COM and BASC.RTL. BUILD on UTIL-SRC makes the shell, VOL, XFER, UNZIP, HELP and the services. BUILD on TECOS-SRC makes the ROM image, TECOS.ROM. BUILD on LIVE-SRC makes LIVE, its banks, LIVEX and HELLO. C:SYSTEM holds the shell, tools and display services. Use CD WORK to return to WORK.",
+  "instruction": "Start on A:WORK with B:STORE. Both are empty. CD lists volumes. CD BASIC then BASIC TIMES opens BASIC. F5 runs, F9 saves and builds, F10 or Ctrl-Q quits. BASIC CAVERND opens Caverns with the room descriptions on disk. CD ASM then LIVE HELLO opens the LIVE example. CD CMDR-SRC, CD TED-SRC or CD TAS-SRC then BUILD assembles the project. BUILD on BASIC-SRC makes BASIC.COM, BASC.COM and BASC.RTL. BUILD on UTIL-SRC makes the shell, VOL, XFER, ZIP, UNZIP, HELP and the services. BUILD on TECOS-SRC makes the ROM image, TECOS.ROM. BUILD on LIVE-SRC makes LIVE, its banks, LIVEX and HELLO. C:SYSTEM holds the shell, tools and display services. Use CD WORK to return to WORK.",
   "profile": "tecos",
   "drives": 3,
   "volumes": [
@@ -111,8 +111,8 @@
           "name": "HELP.TXT",
           "url": "files/HELP.TXT",
           "drive": "SYSTEM",
-          "bytes": 3260,
-          "sha256": "52b42580ff6fb796c2384899f1fa415d5fcbd05ad396d75b74778c97bb30c3f9"
+          "bytes": 3422,
+          "sha256": "6468219d127a4135e58fa56239bbd77811d9079bfcbbf1e8a3db47429e4a2a55"
         }
       ]
     },
@@ -139,8 +139,8 @@
           "name": "XFER.COM",
           "url": "files/XFER.COM",
           "drive": "SYSTEM",
-          "bytes": 1383,
-          "sha256": "228f6fd439ff9efafed3307444da9aab8419b7db1442e91b3c53c5fafdc435ca"
+          "bytes": 1408,
+          "sha256": "be5be74b2f19ac67dafc4c0cbc1c44cc5cfaf93ce41b0e9f9463c7467552bb70"
         }
       ]
     },
@@ -153,8 +153,22 @@
           "name": "UNZIP.COM",
           "url": "files/UNZIP.COM",
           "drive": "SYSTEM",
-          "bytes": 5041,
-          "sha256": "73378f92e0956747674c859ff7b574e3641d78002e4487bec0cd273791e42fb4"
+          "bytes": 5066,
+          "sha256": "177956d338f352dd0de495e71ce96c8d5c8731994f1a8841e29fc26297096304"
+        }
+      ]
+    },
+    {
+      "id": "system-zip-com",
+      "name": "ZIP.COM",
+      "description": "packs a volume: ZIP GAMES.ZIP B:",
+      "files": [
+        {
+          "name": "ZIP.COM",
+          "url": "files/ZIP.COM",
+          "drive": "SYSTEM",
+          "bytes": 2166,
+          "sha256": "767c101cc0431252e796234db987a7c3450bc135875c844a919236808df70c01"
         }
       ]
     },
@@ -1372,7 +1386,7 @@
           "url": "files/CMDR-SRC/BUILD.CMD",
           "drive": "CMDR-SRC",
           "bytes": 263,
-          "sha256": "f2acab2a423b346f6245105f7eab931d08e87c59ca8a8ccf6d697254a418e814"
+          "sha256": "67d82cdc90b505a96414456a6847691b811e9b640e13f1b67c52c18e18ab8ae2"
         }
       ]
     },
@@ -1988,7 +2002,7 @@
           "url": "files/TED-SRC/BUILD.CMD",
           "drive": "TED-SRC",
           "bytes": 259,
-          "sha256": "52291c201e2713c9df7f76dd459f0ed87599e54a6b7e46df002e2ed5e503a9d8"
+          "sha256": "0be7e8d816c7d743a5bfa277da354d630fb8a8e573cada274289f5dbabd57ae1"
         }
       ]
     },
@@ -2506,7 +2520,7 @@
           "url": "files/TAS-SRC/BUILD.CMD",
           "drive": "TAS-SRC",
           "bytes": 259,
-          "sha256": "04752eacb7947240ce13e1ee950d43e2a91a5693bf7a3feff28c8cf30f6b4d4c"
+          "sha256": "30ab7e6a06bba76de9d724d27fea7d2bffcd051f28f37323dd384a2ba5a225b3"
         }
       ]
     },
@@ -5837,8 +5851,22 @@
           "name": "XFER.ASM",
           "url": "files/UTIL-SRC/XFER.ASM",
           "drive": "UTIL-SRC",
-          "bytes": 5658,
-          "sha256": "8dea96e40ec204cc5352d3fbf961b2b9c4cc45ecd51c3a0be7d680ba2674cb79"
+          "bytes": 5697,
+          "sha256": "a0df58bd239fce1ab68991b3d37754f058d26b33dc6acf9d3def9e756fce802b"
+        }
+      ]
+    },
+    {
+      "id": "util-src-panel-asm",
+      "name": "PANEL.ASM",
+      "description": "UTIL source",
+      "files": [
+        {
+          "name": "PANEL.ASM",
+          "url": "files/UTIL-SRC/PANEL.ASM",
+          "drive": "UTIL-SRC",
+          "bytes": 301,
+          "sha256": "5470e7632f2fa4be1537b0f2b68e890a9f5e683a0593e766f434043afe5a8dbc"
         }
       ]
     },
@@ -5893,8 +5921,8 @@
           "name": "UNZIP.ASM",
           "url": "files/UTIL-SRC/UNZIP.ASM",
           "drive": "UTIL-SRC",
-          "bytes": 6154,
-          "sha256": "cf62606e1ca202d6197b8ea9291cb31af285e55f11cbc073ec3c04522efdd47a"
+          "bytes": 6193,
+          "sha256": "7c1bcf4c12f4aff060ae3dcd42bdb6264df88dbaee6cabb6a646bc6d48c91809"
         }
       ]
     },
@@ -5951,6 +5979,62 @@
           "drive": "UTIL-SRC",
           "bytes": 8545,
           "sha256": "787486e246ca660819a3f974c961fe0ed9ea33c7d0c119d785bcd1f34093cad0"
+        }
+      ]
+    },
+    {
+      "id": "util-src-zip-asm",
+      "name": "ZIP.ASM",
+      "description": "UTIL source",
+      "files": [
+        {
+          "name": "ZIP.ASM",
+          "url": "files/UTIL-SRC/ZIP.ASM",
+          "drive": "UTIL-SRC",
+          "bytes": 7425,
+          "sha256": "7832f824f7280d97cbd957d14eb643365e087154c5aac817e263817281636e0e"
+        }
+      ]
+    },
+    {
+      "id": "util-src-packdir-asm",
+      "name": "PACKDIR.ASM",
+      "description": "UTIL source",
+      "files": [
+        {
+          "name": "PACKDIR.ASM",
+          "url": "files/UTIL-SRC/PACKDIR.ASM",
+          "drive": "UTIL-SRC",
+          "bytes": 4074,
+          "sha256": "ed920a719ba5e401b22082bb55e877cd21b655e9a8e1bf2f0d4f28c1dbea0969"
+        }
+      ]
+    },
+    {
+      "id": "util-src-packfile-asm",
+      "name": "PACKFILE.ASM",
+      "description": "UTIL source",
+      "files": [
+        {
+          "name": "PACKFILE.ASM",
+          "url": "files/UTIL-SRC/PACKFILE.ASM",
+          "drive": "UTIL-SRC",
+          "bytes": 2677,
+          "sha256": "f04fd0d57ac474f6c744ed4c33417cb7aac48cf59415901b147e6ab094c143c1"
+        }
+      ]
+    },
+    {
+      "id": "util-src-packout-asm",
+      "name": "PACKOUT.ASM",
+      "description": "UTIL source",
+      "files": [
+        {
+          "name": "PACKOUT.ASM",
+          "url": "files/UTIL-SRC/PACKOUT.ASM",
+          "drive": "UTIL-SRC",
+          "bytes": 2909,
+          "sha256": "b2959663c2ab297cd7f49bc6e193f7513557a48be663b4fd3da72e3b423eae58"
         }
       ]
     },
@@ -6117,8 +6201,8 @@
           "name": "FILES.INC",
           "url": "files/UTIL-SRC/FILES.INC",
           "drive": "UTIL-SRC",
-          "bytes": 314,
-          "sha256": "e88dc96fc8f9305b960b9e2d8f19078a95cb15202d328c3d99d41be002140649"
+          "bytes": 334,
+          "sha256": "2c6bd06c52d50fdc700e02c3977a28504ca853abc2705fada8e071ef4ef3156d"
         }
       ]
     },
@@ -6131,8 +6215,8 @@
           "name": "BUILD.CMD",
           "url": "files/UTIL-SRC/BUILD.CMD",
           "drive": "UTIL-SRC",
-          "bytes": 197,
-          "sha256": "85371b0cd24269c5734fb291aebf807f99c8c559b4f623390f3ff15a2e793d7e"
+          "bytes": 216,
+          "sha256": "6ecd32704a308b3a08c1c636a34dbc7849279ab06234834bbe31a68277652dae"
         }
       ]
     },
@@ -6173,8 +6257,8 @@
           "name": "README.TXT",
           "url": "files/UTIL-SRC/README.TXT",
           "drive": "UTIL-SRC",
-          "bytes": 2339,
-          "sha256": "8f1e0068c77264c97674df64d6d260f05e8051627d23fd871aa8b6c3b6d976f2"
+          "bytes": 2433,
+          "sha256": "3dbe41487f02a36951d7c4a97a535bf79753c9848945d3d4c97a9f4af798783e"
         }
       ]
     },
