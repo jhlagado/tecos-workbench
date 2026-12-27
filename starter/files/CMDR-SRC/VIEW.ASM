@@ -268,8 +268,6 @@ toStop:
 
 HelpV:    DB    "Esc Back     F1 Hel"
   DB 'p'+80h
-HelpE:    DB    "Esc Exit     F1 Hel"
-  DB 'p'+80h
 ViewMsg:  DB    "View onl",'y'+80h
 FullMsg:  DB    "Text ful",'l'+80h
 NotMsg:   DB    "Not saved: text kep"
@@ -305,8 +303,6 @@ EdKeys:   DB    KUP
   DW clipCut
   DB 22
   DW clipIn
-  DB KQUIT
-  DW askSave
   DB 6           ; Ctrl-F
   DW findKey
   DB 18          ; Ctrl-R

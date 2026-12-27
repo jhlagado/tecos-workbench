@@ -190,7 +190,6 @@ ViewTx:   DB    "View    F4 Edi",'t'+80h
 ; viewer's.
 
 HelpEd:
-  DB "Esc Exi",'t'+80h
 EdAsk:
   DB "Enter Save N Discar",'d'+80h
   DB "Enter Split BS De",'l'+80h
@@ -200,6 +199,7 @@ EdAsk:
   DB "^R Replac",'e'+80h
 
 HelpView:
+  DB "Esc Bac",'k'+80h
   DB LCDUP,"/",LCDDOWN,"/"
   DB LCDLEFT,"/",LCDARR
   DB " G",'o'+80h
@@ -208,7 +208,6 @@ HelpView:
   DB "^",LCDLEFT,"/^",LCDARR
   DB " End",'s'+80h
   DB "Shift mark line",'s'+80h
-  DB "^Q/F10 Qui",'t'+80h
   DB "^C Copy line(s",')'+80h
   DB "^F "
 

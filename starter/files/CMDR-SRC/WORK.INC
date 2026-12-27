@@ -162,8 +162,7 @@ FndDst    EQU   FndHdr+2
 ; Zero as the editor starts, as far as
 ; RepStr's length.
 
-ExitEd    EQU   FndDst+2
-Dirty     EQU   ExitEd+1
+Dirty     EQU   FndDst+2
 Vert      EQU   Dirty+1
 EdLeft    EQU   Vert+1
 Clip      EQU   EdLeft+2

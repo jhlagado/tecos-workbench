@@ -72,12 +72,6 @@ edEntry:
   call eolOf     ; the text's line end
   call edSize
   ld hl,HelpV
-  ld a,(EdMode)
-  or a
-  jr z,.help     ; viewing
-  ld hl,HelpE
-
-.help:
   ld (Msg),hl    ; the keys, once
   ld hl,(Buf)
   call goto      ; the text after it
@@ -147,6 +141,8 @@ loop:
   call fix       ; Top, EdLeft, row
   call show
   call key       ; A: the key
+  cp KQUIT       ; F10 belongs to panels
+  jr z,loop
   cp KHELP
   jr nz,.act
   call edHelp
@@ -325,8 +321,6 @@ quit:
 ; Enter saves, N discards
 ; and Escape resumes editing.
 
-askSave:
-  ld (ExitEd),a  ; KQUIT or 0 for Esc
   ld a,(Dirty)
   or a
   jr z,edDone    ; OSSAME

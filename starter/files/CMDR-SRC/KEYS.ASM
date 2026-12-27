@@ -17,12 +17,8 @@ key:
 ; The key that byte A begins.
 
 keySeq:
-  cp 17          ; Ctrl-Q
-  jr nz,.test
-  ld a,KQUIT
-  ret
-
-.test:
+  cp 17          ; ignore Ctrl-Q before
+  jr z,key       ; it drops a selection
   cp ESC
   ret nz
   call escIn
