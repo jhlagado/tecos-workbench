@@ -88,7 +88,7 @@ ask:
 
 ; Row 1 names IX's volume and row 3 the
 ; keys. IX: the active panel after.
-; Delete and remount only accept
+; Delete accepts only
 ; Enter or Escape. Replacement adds
 ; N to skip and A for the whole batch.
 

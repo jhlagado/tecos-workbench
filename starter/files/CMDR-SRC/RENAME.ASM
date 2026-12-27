@@ -47,12 +47,19 @@ fldScr:
 
 ; The keys on row 3, then the screen.
 
+inputRow:
+  ld hl,InputTx
+  jr footer
+
+InputTx:  DB    "Enter OK  Esc Cance"
+  DB 'l'+80h
+
 entRow:
   ld hl,EntTx
 
 footer:
   ld de,Scr+60
-  call text      ; Enter yes  Esc no
+  call text      ; keys for this prompt
   jp fldOut
 
 ; A bytes from HL to DE, then a _ over

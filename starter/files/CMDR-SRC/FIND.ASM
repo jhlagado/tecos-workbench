@@ -243,7 +243,7 @@ findIn:
   ld hl,FndInp+1
   ld a,(FndInp)
   call fldTx
-  call entRow
+  call inputRow
   call getKey    ; hide terminal cursor
   cp ESC
   jr z,.cancel

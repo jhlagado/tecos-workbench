@@ -1,11 +1,11 @@
 {
   "format": "tecos-workbench-build-v1",
   "workbench": {
-    "commit": "7b00defa2227214ab17efdf91ba2651abbfe0d46",
+    "commit": "2c51d6c40262cc3c532914cc40304e44a5f39979",
     "clean": true
   },
   "tecos": {
-    "commit": "88c6dab3335950597c039e7e8a4741c4c1953206",
+    "commit": "c73afd89548e909e165d9ddd0d5d846a8d332c9b",
     "clean": true
   },
   "files": {
@@ -15,7 +15,7 @@
     "assets/index-CcUYB9lI.css": "b0130662fb58d2b3b4587abcebac795e7045440dabb9c3dd0889167d33d5da09",
     "favicon.ico": "e2d694095b941357b0fef993109f7d4b33aea42ef04f5cf8c2c6b78a02581e49",
     "favicon.svg": "5d25785e0003d79b41f327fe2d5189b8e476664902fa927b736edfa828aa51aa",
-    "index.html": "4709bbc341b9e64875cfc7df95b78aca645b10ea84186b2375c997e2f41ee850",
+    "index.html": "dde2a0d2e544b05f49cdfe57ee7a948a62af216cc6294508203cbf4d9f15fa09",
     "roms/tecos.rom": "9b78a683093c51e332b48a6219d992cb65c18d408aa93d166c779dcb6e5e843a",
     "roms/tecos.symbols.json": "7224021e28da59f4941208ca03d250e4665ed7e6fbf6183cb038c4bdc1ab0b06",
     "starter/files/BASC.COM": "8a202b5df6b0cb7c3b4df3aea0c06aaea05f7bafef4d7a8f363acecd9e037606",
@@ -248,17 +248,17 @@
     "starter/files/CMDR-SRC/ABI.INC": "e55bce9476b9dad901c32cc40fe8c7e212f51d29a1f8c0887463afa4a3832f83",
     "starter/files/CMDR-SRC/BAR.ASM": "5d2bbe60bb0d03f8ebee66146b7e8631d94e407b3ebf0d285aff4b70fb44aa21",
     "starter/files/CMDR-SRC/BATCH.ASM": "5195f13dd0e814546f4dc6469c938c6b9c2100cf9f484679f45854b3c1ca05c1",
-    "starter/files/CMDR-SRC/BUILD.CMD": "f74a9866113f75f0e36819a4185ccab683ab8cb30927e1ab7e6ef2f7a0619b8a",
+    "starter/files/CMDR-SRC/BUILD.CMD": "c25c37c9426ad8677ecb6f658ac787175540a7241302268ad681cb4cbe2aaa39",
     "starter/files/CMDR-SRC/CLEAN.CMD": "d88b306e261d3853d267f6fb68ec3610cfca258dc72787d637613a32891deac5",
     "starter/files/CMDR-SRC/CLIP.ASM": "a4d6988731e36f01ea44600bdbbcb2361b3afa2a427fef49a69050d39f8976ec",
     "starter/files/CMDR-SRC/CMDR.ASM": "b06d19804b3a998c20e6d4fc08031904337a2c5c30a333d15d099c5ed69798aa",
-    "starter/files/CMDR-SRC/COPY.ASM": "421b8fcb7e5b0fe11c80904c776e80d875af76aa87e4b70dcc7b1e6a995c2701",
+    "starter/files/CMDR-SRC/COPY.ASM": "8026859a787ed140764495a713b5e7785caec872cf62487ccfb0d28241d42688",
     "starter/files/CMDR-SRC/DIR.ASM": "9e99d48169e8b7ec7f8d04b0fc50c1f6f00553c5329c6bdd9a589df639f13c09",
     "starter/files/CMDR-SRC/DISK.ASM": "a66b350b03b6504806b0e05fd6956bdcee3a1727cedde1b49027ba378c28492e",
     "starter/files/CMDR-SRC/DRAW.ASM": "2f9f4bb5873280c7ee1396db55ca141fc5893d4a5637900276a95f8b089ede32",
     "starter/files/CMDR-SRC/EDIT.ASM": "e09ab11776908ff0640b90c20e02d9fe502366dde210331ecbb771ce0687c89b",
     "starter/files/CMDR-SRC/FILES.INC": "4434ddea61a4a1e2839b3d771dec48cbf752d2f35ed96d9bf4e10428d002b837",
-    "starter/files/CMDR-SRC/FIND.ASM": "b61cfc4c835cab8fafe361570ca40420280ea41c206aaed055fa308022cd39ad",
+    "starter/files/CMDR-SRC/FIND.ASM": "7b4767b80221e71f18cc773aa54179d6e98fa7e784aa3bbe1c8b3abf56fe1e62",
     "starter/files/CMDR-SRC/GLYPHS.ASM": "f30f94c709ec0bf28cb6bb963cc55a04ffafe8f6ebdda8d2f87784602a6b4b18",
     "starter/files/CMDR-SRC/HELP.ASM": "3ca3c6af204dc5646d6b7e2d65576f7ebbb613c5d158b38afae786b5117dc5eb",
     "starter/files/CMDR-SRC/INFO.ASM": "2bd0c96382941f61a27174ce016c724575e69e19ca552d4595be9f877a2f6be5",
@@ -272,7 +272,7 @@
     "starter/files/CMDR-SRC/PANEL.ASM": "5b8279b536d816697881abfab31467f1184222bcffd1849c464e4aef3a4ce4d4",
     "starter/files/CMDR-SRC/README.TXT": "3f30eec5c6d2b05f81c46de1ea81660bb6c22a54403331fcc47e71b4f4787319",
     "starter/files/CMDR-SRC/RECOVER.ASM": "27f4b46c01ea656b75d008d67876358fbba4cfe9fc5ecc234690bc71dc400ae8",
-    "starter/files/CMDR-SRC/RENAME.ASM": "0887f5e4c97719ba704cdd2e84bece59562d35c86cede40b744fbf8ff54e22fe",
+    "starter/files/CMDR-SRC/RENAME.ASM": "dd02587f2cb545909a8dcff5e2b1198ceff93bfb7ff5ffdcf43c11113705573f",
     "starter/files/CMDR-SRC/REVERT.CMD": "5f61c3f9f8f181e9ac1752b4503b5f2740b539fc461a885b347125631d9ebfa3",
     "starter/files/CMDR-SRC/RUN.ASM": "0e844ea567fff43cf2dea1e9188a7dece1e10d18f9a835c964befae6cf0bf8b2",
     "starter/files/CMDR-SRC/SAVE.ASM": "c17f7e6c6b440877ba04b321bcb8888eb962f924c9917843c9154d4e37e182b5",
@@ -282,9 +282,9 @@
     "starter/files/CMDR-SRC/TRANSFER.ASM": "a9c12854b8781b76b0e62d0d9b948f79e4fb0889b9d2df484ee4145b21fc3622",
     "starter/files/CMDR-SRC/VECTORS.ASM": "9ddfb2ba93196e90447490a5819c3700c39807c666060508356091513c4e1764",
     "starter/files/CMDR-SRC/VIEW.ASM": "1abd66f7bf218d05ae46dd8b6e8e1b7c67491e6a927d601acc0b5e9d8071ef57",
-    "starter/files/CMDR-SRC/VOLUME.ASM": "4d569af59fb83e4b46489c340d33414e28680d9164bce5dcbd4b92450a81942e",
+    "starter/files/CMDR-SRC/VOLUME.ASM": "68f05c5a22dd466e0cefbb01435b8926e8dde32b9325cfa388766e72812c070c",
     "starter/files/CMDR-SRC/WORK.INC": "170b3adbc04f39957d2503d759c710c8374ab134bd45f458404540ac3bb42497",
-    "starter/files/CMDR.COM": "8f795fff7615bdf8480ab0fe91f83476958688096bb84517331b05f8a46530d1",
+    "starter/files/CMDR.COM": "ced9fe7a458e6396cc575353db266dc620ae2a1dcb3e6a5d22457237a3040808",
     "starter/files/DEMO.ASM": "b438b5a7d5fbc730fa63e96e56449d965258a6069384d0568981a334f5f19a34",
     "starter/files/DIGTONE.INC": "0117f23c95fb344ebd386a65bae8d6eb0bbed55aa9c05a207f0d48e9d43c9a05",
     "starter/files/GLCD.SVC": "5272bc9dd5d1e4bad56c75a733220ac9c4433d2d867e990083600e959c6d613e",
@@ -432,7 +432,7 @@
     "starter/files/STARTUP.CMD": "e42dded281b8372480c5e0003cefa13a42d8ffadfa7ec1c21f8ae93dbf37cb3e",
     "starter/files/TAS-SRC/ABI.INC": "e55bce9476b9dad901c32cc40fe8c7e212f51d29a1f8c0887463afa4a3832f83",
     "starter/files/TAS-SRC/ARITH.ASM": "04360407a3f5c5f572b8482b2084054af582c1c4c63e5dfb0cc1071632dc3a8f",
-    "starter/files/TAS-SRC/BUILD.CMD": "cb47f5aca590d196c0239fb465a2754353892d9beeeff54f364baf8b897ed806",
+    "starter/files/TAS-SRC/BUILD.CMD": "79c1951c0e10ca1fcd23498ee4af2c00e41b3a0709aec80002f59ddf1d1d59f8",
     "starter/files/TAS-SRC/CLEAN.CMD": "d88b306e261d3853d267f6fb68ec3610cfca258dc72787d637613a32891deac5",
     "starter/files/TAS-SRC/COND.ASM": "7cb230a5f9be7ac5db1f2f4e17079a132cfc211131cfb282ea05e455b5da8151",
     "starter/files/TAS-SRC/DATA.ASM": "9ead91faaf37327e046756afce9781d5c13a88523789cde6201ee639be53feb4",
@@ -523,7 +523,7 @@
     "starter/files/TED-SRC/ABI.INC": "9fc909e659d88011fc014ee7515bcc9d80e13aed8032f80d51fe15f1f5fb26a4",
     "starter/files/TED-SRC/BDOS.ASM": "30b827d0f9ecc9631c3331d904fb213090bf1f4a1bf720a067644477ba4f38e6",
     "starter/files/TED-SRC/BUFFER.ASM": "868c7d76631b57e1292270929e0b1e2cff09281e361ecaade5c750b45f4151af",
-    "starter/files/TED-SRC/BUILD.CMD": "a1a0aa8dc1c334e7c4d8dd6445cd93fa4a0912f2dd271a7a680b17f85a4e62fb",
+    "starter/files/TED-SRC/BUILD.CMD": "a25e82a64b28cd4b2dbe261a91782fde0e472c34df79afa2118262092efa17bd",
     "starter/files/TED-SRC/CLEAN.CMD": "d88b306e261d3853d267f6fb68ec3610cfca258dc72787d637613a32891deac5",
     "starter/files/TED-SRC/CLIPIO.ASM": "f2166c5d0af13b5322d30f928b0864050a165751843d42036d1548a14ab984ef",
     "starter/files/TED-SRC/COMMAND.ASM": "ea107555d0fe2fe7e797f373041b9469ddf4838b7d23cb26142d8b2f8649e823",
@@ -622,6 +622,6 @@
     "starter/files/VOL.COM": "bb3927e4421cb11e8cf1ac798c710fbeb0acf7fbb82979224200350a824d4c16",
     "starter/files/XFER.COM": "be5be74b2f19ac67dafc4c0cbc1c44cc5cfaf93ce41b0e9f9463c7467552bb70",
     "starter/files/ZIP.COM": "767c101cc0431252e796234db987a7c3450bc135875c844a919236808df70c01",
-    "starter/recipe.json": "61748486e75517ea44b825982259ed2fc0d311ee3edf970ddc70a305945f9b21"
+    "starter/recipe.json": "c38c7ba10bbfbb29dcdf9262484855381047a33ac9531385d5ee8979f63e00de"
   }
 }

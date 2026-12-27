@@ -7,7 +7,7 @@
 ; were. A volume on a drive is shown
 ; from that drive. Another goes on the
 ; first free drive from B: that takes
-; it, or, asked first, in place of a
+; it, or in place of a
 ; listed volume on a drive other than
 ; SYSTEM, CMDR's own or the other panel's.
 ; The list lives where a file's text
@@ -115,9 +115,6 @@ volKey:
   call victim
   ld a,NNODRV
   jr c,.note     ; nowhere to go
-  call confirm
-  ld a,NCANC
-  jr c,.note
   call mount
   ld a,NMAP
   jr c,.note     ; the drive kept
@@ -347,33 +344,7 @@ held:
   scf            ; NZ: no such row
   ret
 
-; Ask before volume (DescIx) replaces
-; the one whose row's drive is at HL,
-; on drive (Tgt). NC: Enter,
-; CY: Escape.
-
-confirm:
-  push hl
-  xor a
-  ld (BarOn),a   ; clear list on draw
-  call clrScr
-  ld hl,ReplTx
-  inc de
-  call text      ; Replace
-  ld a,(Tgt)
-  call drvAt
-  pop hl
-  inc hl
-  inc hl         ; its label
-  ld de,Scr+22
-  rst name11
-  ld hl,WithTx
-  ld de,Scr+41
-  call text      ; with
-  ld hl,Desc+16
-  rst name11
-
-; Shared by remount and delete.
+; Delete requires a fresh Enter.
 
 askKey:
   call entRow
@@ -479,7 +450,6 @@ pickRow:
   jp text
 
 ReplTx:   DB    "Replace",SPACE+80h
-WithTx:   DB    "with",SPACE+80h
 EntTx:    DB    "Enter yes  Esc n"
   DB 'o'+80h
 BothTx:   DB    "Bot",'h'+80h
