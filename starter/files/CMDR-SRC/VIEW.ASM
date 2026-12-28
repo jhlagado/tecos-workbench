@@ -142,7 +142,20 @@ drawText:
 
 .none:
   rst isTerm
-  jr nz,.send    ; its own row, blank
+  jr z,.text     ; LCD shares the row
+  call editName
+  ld de,Scr
+  call nameAt    ; up to 12 cells
+  ld de,Scr+13
+  ld hl,HelpV+13 ; F1 Help
+  ld a,(EdCols)
+  cp 33
+  jr c,.keys
+  ld hl,HelpV    ; Esc Back too
+
+.keys:
+  call text
+  jr .send
 
 .text:
   ld a,h

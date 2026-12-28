@@ -70,8 +70,13 @@ edEntry:
   ld b,EDZERO
   call zero
   call eolOf     ; the text's line end
+  rst isTerm
   ld hl,HelpV
-  ld (Msg),hl    ; the keys, once
+  jr z,.hint     ; LCD keys, once
+  ld hl,0        ; terminal footer
+
+.hint:
+  ld (Msg),hl
   ld hl,(Buf)
   call goto      ; the text after it
   jr loop
