@@ -82,6 +82,9 @@ CONSEL:
 
 CONSW:
   ld b,a
+  ld a,(KBSTR+1)
+  cp 3           ; keep queued [1;mX
+  call c,KBCancel
   ld hl,CONDEV
   ld a,(hl)
   ld c,a         ; the display before

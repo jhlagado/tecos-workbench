@@ -11,8 +11,8 @@
 ; sends CSI 115;6u. Shift with Tab sends
 ; back-tab, ESC [ Z. Fn gives } with the
 ; key after Z, ] with period, ` with
-; quote, ~ with backslash. A held key
-; does not repeat.
+; quote, ~ with backslash. Only plain
+; arrows repeat.
 
 ; Poll up to eight rows for a new key.
 ; Starts at KBMASK. NZ ends the poll:
@@ -99,8 +99,10 @@ KBEVAL:
   ld a,e
   ld hl,KBLAST   ; previous scan's key
   cp (hl)
-  ret z          ; still held
+  jr z,KBHeld
   ld (hl),a      ; record releases too
+  ld hl,0
+  ld (KBSTR),hl  ; cancel old repeat
   inc a
   ret z          ; nothing pressed
   ld a,d
@@ -111,6 +113,46 @@ KBEVAL:
 KBNone1:
   xor a
   ret
+
+; Plain arrows use ROM tails. Reuse
+; KBSTR for a complete-scan countdown.
+; A modified tail starts with "[1",
+; outside the count range. A modifier
+; cancels until a fresh press.
+
+KBHeld:
+  ld a,d
+  inc a
+  jr nz,KBCancel
+  ld hl,(KBSTR)
+  ld a,h
+  cp 3
+  jr nc,KBNone1  ; modified tail
+  or l
+  ret z          ; disarmed
+  dec hl
+  ld a,h
+  or l
+  jr z,KBRepeat
+  ld (KBSTR),hl
+  xor a
+  ret
+
+KBCancel:
+  ld hl,0
+  ld (KBSTR),hl
+  xor a
+  ret
+
+KBRepeat:
+  ld hl,190      ; about 100 ms
+  ld a,e
+  sub 3
+  cp 4
+  jr nc,KBCancel
+  ld b,a
+  xor a
+  jr KBArm
 
 KBPair:
   ld a,e
@@ -130,7 +172,12 @@ KBMOD:
   ld b,a         ; arrow index 0..3
   ld a,d
   inc a
-  jr z,KBArrow
+  jr nz,KBModArr
+  ld hl,660      ; about 350 ms at 4 MHz
+KBArm:
+  ld (KBSTR),hl
+  jr KBArrow
+KBModArr:
   cp 3
   jr nz,KBExt
   ld a,4         ; Fn
