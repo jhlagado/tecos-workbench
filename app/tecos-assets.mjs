@@ -23,6 +23,7 @@ import { readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { intelHex } from "../tec-os/tools/diag.mjs";
 import { checkGuestProfile } from "../tools/guest-profile.mjs";
 import { validateNotice } from "../tools/notices.mjs";
 import { cardFiles } from "../tools/tecos.mjs";
@@ -49,6 +50,7 @@ function assets() {
   const files = new Map([
     ["starter/recipe.json", () => readFileSync(resolve(dist, "starter.recipe.json"))],
     ["roms/tecos.rom", () => readFileSync(resolve(dist, "tecos.rom"))],
+    ["roms/tecos.hex", () => Buffer.from(intelHex(readFileSync(resolve(dist, "tecos.rom")), 0))],
     ["roms/tecos.symbols.json", symbols],
     ["FONT-NOTICES.txt", () => notices().external],
   ]);

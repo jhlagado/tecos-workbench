@@ -7,7 +7,7 @@ import type { CardRecord, Origin } from "./db";
 // The card library as the pages see it: a list to read, a way to subscribe to
 // changes, and the commands that change it. The cards live in IndexedDB
 // (db.ts); this module keeps the list in memory and writes every change
-// through. On the first visit the library starts with the starter card.
+// through. A direct visit to Cards leaves an empty library alone.
 
 export type Card = CardRecord;
 export type { Origin };
@@ -56,7 +56,7 @@ async function load() {
   try {
     const cards = await db.allCards();
     set({ status: "ready", cards });
-    if (cards.length === 0 && !(await db.getMeta("started"))) {
+    if (globalThis.location?.hash !== "#/" && cards.length === 0 && !(await db.getMeta("started"))) {
       await db.setMeta("started", Date.now());
       firstStarter = newStarterCard();
       await firstStarter;
@@ -105,15 +105,8 @@ export const useMakingStarter = () =>
 
 export async function newStarterCard() {
   setMaking(1);
-  // A download that stalls is given up, so the build ends and says why.
-  const signal = AbortSignal.timeout(STARTER_MS);
   try {
-    let image: Uint8Array;
-    try {
-      image = await starterCard(undefined, signal);
-    } catch (e) {
-      throw signal.aborted ? new Error(`the starter card's files took longer than ${STARTER_MS / 1000} seconds to download`) : e;
-    }
+    const image = await starterImage();
     return await addCard("Starter card", "starter", image);
   } finally {
     setMaking(-1);
@@ -253,11 +246,28 @@ export function provideRunningImage(give: () => Uint8Array | null) {
   runningImage = give;
 }
 
+async function starterImage() {
+  const signal = AbortSignal.timeout(STARTER_MS);
+  try {
+    return await starterCard(undefined, signal);
+  } catch (e) {
+    throw signal.aborted ? new Error(`the starter card's files took longer than ${STARTER_MS / 1000} seconds to download`) : e;
+  }
+}
+
+function downloadImage(image: Uint8Array, name: string) {
+  download(new Blob([image as Uint8Array<ArrayBuffer>], { type: "application/octet-stream" }), name);
+}
+
+export async function downloadStarter() {
+  downloadImage(await starterImage(), "starter.img");
+}
+
 /** Save the card's image to disk as NAME.img: the emulator's bytes if it is running, else the last version. */
 export async function exportCard(id: string) {
   const card = find(id);
   const image = (library.running === id && runningImage?.()) || (await readImage(id));
-  download(new Blob([image as Uint8Array<ArrayBuffer>], { type: "application/octet-stream" }), `${fileName(card.name)}.img`);
+  downloadImage(image, `${fileName(card.name)}.img`);
   // The file is handed over: the last-used time is bookkeeping, and its
   // failure doesn't make the export one.
   try {

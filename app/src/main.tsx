@@ -18,7 +18,7 @@ const pages = ["/", "/emulator"];
 const pageOf = () => location.hash.replace(/^#/, "") || "/";
 try {
   const last = localStorage.getItem(PAGE_KEY) ?? "/emulator";
-  if (pageOf() === "/" && pages.includes(last) && last !== "/") location.replace(`#${last}`);
+  if (!location.hash && pages.includes(last) && last !== "/") location.replace(`#${last}`);
   addEventListener("hashchange", () => {
     if (pages.includes(pageOf())) localStorage.setItem(PAGE_KEY, pageOf());
   });

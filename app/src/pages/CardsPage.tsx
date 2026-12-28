@@ -3,7 +3,7 @@ import { useLocation } from "wouter";
 
 import { Button } from "@/components/ui/button";
 import { attempt, chooseImport, DeleteCardsDialog, draggingFiles, importCards, startCard, useMakingStarter } from "@/cards/commands";
-import { exportCard, useLibrary, type Card } from "@/cards/store";
+import { downloadStarter, exportCard, useLibrary, type Card } from "@/cards/store";
 import { useTitle } from "@/shell/Shell";
 import { routes } from "@/shell/routes";
 import { CardList, CardTable, type CardActions, type Selection } from "./CardTable";
@@ -18,6 +18,7 @@ export function CardsPage() {
   const [renaming, setRenaming] = useState<Card | null>(null);
   const [deleting, setDeleting] = useState<Card[]>([]);
   const [selection, setSelection] = useState<Selection>({});
+  const [downloading, setDownloading] = useState(false);
   const [dropping, setDropping] = useState(false);
 
   const actions: CardActions = useMemo(() => ({ onRename: setRenaming, onDelete: (card) => setDeleting([card]) }), []);
@@ -56,6 +57,27 @@ export function CardsPage() {
             {makingStarter ? "Making starter card…" : "New starter card"}
           </Button>
         </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+        <span className="font-medium">Downloads</span>
+        <a className="underline underline-offset-4" href="roms/tecos.rom" download="tecos.bin">Tecos ROM (.bin)</a>
+        <a className="underline underline-offset-4" href="roms/tecos.hex" download="tecos.hex">Tecos ROM (Intel HEX)</a>
+        <button
+          className="cursor-pointer underline underline-offset-4 disabled:cursor-wait"
+          disabled={downloading}
+          aria-busy={downloading}
+          onClick={async () => {
+            setDownloading(true);
+            try {
+              await attempt("Download starter card", downloadStarter);
+            } finally {
+              setDownloading(false);
+            }
+          }}
+        >
+          {downloading ? "Preparing starter card…" : "Starter card (.img)"}
+        </button>
       </div>
 
       {status === "loading" && <p className="text-muted-foreground text-sm">Reading the library…</p>}
