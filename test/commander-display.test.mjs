@@ -48,9 +48,11 @@ test("Commander F3 and F4 on TECOS-SRC, edit, save, reload and reopen RAM.ASM", 
     }
     assert.fail("RAM.ASM was not reachable");
   };
-  const check = async (k, expected) => {
+  const panels = () => page.waitForFunction(() => globalThis.tecos.screen().some(row => /^> +RAM\.ASM/.test(row)));
+  // F3 is Commander's viewer. F4 and Enter on an .ASM file start TED.
+  const check = async (k, expected, status = "Esc Back") => {
     await key(k);
-    await seen("Esc Back");
+    await seen(status);
     const rows = await screen(page);
     assert.deepEqual(rows.slice(0, 23), expected.slice(0, 23).map(l => l.slice(0, 40).trimEnd()), k);
     assert.match(rows[23], /F1 Help/);
@@ -60,9 +62,11 @@ test("Commander F3 and F4 on TECOS-SRC, edit, save, reload and reopen RAM.ASM", 
     await check("F3", lines);
     await key("Escape");
     await page.waitForFunction(() => globalThis.tecos.screen().some(row => /^> +\S/.test(row)));
-    await check("F4", lines);
+    await check("F4", lines, "^Q Quit");
+    assert.match((await screen(page))[23], /^TED  RAM\.ASM +L1 C1 /);
     await key("F1");
-    await seen("Ctrl+S Save");
+    await seen("TED Help");
+    await seen("^S Save");
     await key("Escape");
     await seen("Resident workspace");
     await key("Control+ArrowDown");
@@ -73,15 +77,21 @@ test("Commander F3 and F4 on TECOS-SRC, edit, save, reload and reopen RAM.ASM", 
     await seen(";proof ; Resident");
     await key("Control+s");
     await seen("Saved");
-    await key("Escape");
-    await page.waitForFunction(() => globalThis.tecos.screen().some(row => /^> +\S/.test(row)));
+    await key("Control+q");
+    await panels();
     await key("F10");
     await page.waitForFunction(() => globalThis.tecos.screen().some(l => /^A:(WORK|TECOS-SRC)>\s*$/.test(l)));
     await page.waitForFunction(() => document.querySelector("[data-testid=saving]").textContent === "Saved");
     assert.equal(source(await storedImage(page, id)), ";proof " + original);
     await page.reload();
     await select(true);
-    await check("Enter", (";proof " + original).split(/\r?\n/));
+    const saved = (";proof " + original).split(/\r?\n/);
+    await check("F3", saved);
+    await key("Escape");
+    await panels();
+    await check("Enter", saved, "^Q Quit");
+    await key("Control+q");
+    await panels();
     assert.deepEqual(errors, []);
   } catch (e) {
     console.log((await screen(page)).join("\n"));
