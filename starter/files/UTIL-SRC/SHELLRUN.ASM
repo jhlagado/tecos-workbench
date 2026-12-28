@@ -546,7 +546,12 @@ tedLine:
   ret nz
   ld hl,SH_STATE
   set SHB_TED,(hl)
-  ret
+
+; Before the drive change and warm
+; boot, while the whole line is known.
+
+  ld hl,LoadTed
+  jr loading
 
 .match:
   ld a,(hl)
@@ -561,6 +566,18 @@ tedLine:
   ret
 
 TedCmd:   DB    "ted.com"
+
+; Write one row without wrapping on
+; the LCD. Leave the next line free
+; for any loader diagnostic.
+
+loading:
+  ld de,0
+  ld bc,20*256+TN_ROW
+  jp TEC_SVC
+
+LoadTed:  DB    "Loading TED...      "
+LoadCmdr: DB    "Loading Commander..."
 
 ; A final D:CMDR L:file R: or
 ; D:CMDR L: R:file followed by a space
@@ -607,7 +624,10 @@ cmdBack:
 
 .result:
   call didFail
-  jp z,runPart
+  jr nz,.hold
+  ld hl,LoadCmdr
+  call loading
+  jp runPart
 
 .hold:
   call drain
