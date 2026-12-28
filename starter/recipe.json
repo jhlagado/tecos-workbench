@@ -1,7 +1,7 @@
 {
   "schema": "tecos-file-recipe-v1",
   "id": "starter",
-  "revision": "147",
+  "revision": "148",
   "name": "Tecos starter",
   "instruction": "Start on A:WORK with B:STORE. Both are empty. CD lists volumes. CD BASIC then BASIC TIMES opens BASIC. F5 runs, F9 saves and builds, F10 or Ctrl-Q quits. BASIC CAVERND opens Caverns with the room descriptions on disk. CD ASM then LIVE HELLO opens the LIVE example. CD CMDR-SRC, CD TED-SRC or CD TAS-SRC then BUILD assembles the project. BUILD on BASIC-SRC makes BASIC.COM, BASC.COM and BASC.RTL. BUILD on UTIL-SRC makes the shell, HEX, VOL, XFER, ZIP, UNZIP, HELP and the services. BUILD on TECOS-SRC makes the ROM image, TECOS.ROM. BUILD on LIVE-SRC makes LIVE, its banks, LIVEX and HELLO. C:SYSTEM holds the shell, tools and display services. Use CD WORK to return to WORK.",
   "profile": "tecos",
@@ -769,8 +769,8 @@
           "name": "CAVERND.BAS",
           "url": "files/CAVERND.BAS",
           "drive": "BASIC",
-          "bytes": 18500,
-          "sha256": "d91cd1973b3cafa1c3bf7870e801c63fe34aa0854c28928f4dc905ebc017c5c4"
+          "bytes": 20098,
+          "sha256": "d95bfb54fd6af65628048c2c54437466bb9ffd91251053be27f26a33807e94bf"
         }
       ]
     },
@@ -825,8 +825,8 @@
           "name": "CAVERNS.BAS",
           "url": "files/CAVERNS.BAS",
           "drive": "BASIC",
-          "bytes": 28256,
-          "sha256": "c508d80c02f39df13a57341f76eadd45d68487cc73dc93c7a6ef03d909a9e1fe"
+          "bytes": 30647,
+          "sha256": "9b69246f8776596744db3175bcdae2f962737e9b0b64343593595877d890f926"
         }
       ]
     },
@@ -924,7 +924,7 @@
           "url": "files/CMDR-SRC/BUILD.CMD",
           "drive": "CMDR-SRC",
           "bytes": 263,
-          "sha256": "658548bccecccdcdd9489aff19db076cdd8afd2bd6a11022b1f4930a393c81fa"
+          "sha256": "42cadae798b434145a2619803b34379fd69707ad5a673cda31ccc441de447690"
         }
       ]
     },
@@ -1470,7 +1470,7 @@
           "url": "files/TED-SRC/BUILD.CMD",
           "drive": "TED-SRC",
           "bytes": 259,
-          "sha256": "f20c2f4b78cb2d908c17a18c260538ea461f4d6b082650dc905b5ba930b6961e"
+          "sha256": "050c2e45c6653d9e1c20afc1f91edd9730f97bf50dc127d7457d90b92702dee2"
         }
       ]
     },
@@ -2072,7 +2072,7 @@
           "url": "files/TAS-SRC/BUILD.CMD",
           "drive": "TAS-SRC",
           "bytes": 259,
-          "sha256": "1c7d768d031781500a0784ab70554163b5ad9efcea8114b326eea10ae3ef7117"
+          "sha256": "a1077e4d2e8dc1a527d36ae9371ed40361d0a1982ae7179726a5057e70e9af9c"
         }
       ]
     },
