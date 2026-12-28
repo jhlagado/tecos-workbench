@@ -11,7 +11,7 @@ import { findVolume, parseContainer, volumePayload } from "../tec-os/tools/lib/c
 import { CpmVolume } from "../tec-os/tools/lib/cpmfs.mjs";
 import { card, web } from "./lib/page.mjs";
 import { fromTecos } from "./lib/root.mjs";
-import { open, serve } from "./lib/serve.mjs";
+import { LIBRARY, open, serve } from "./lib/serve.mjs";
 import { cardPage, chooseVolume, fileRow } from "./lib/workbench.mjs";
 
 /** Damage MON3.SVC with a block beyond SYSTEM's maximum block number, DSM. Give the card and its read error. */
@@ -65,8 +65,11 @@ test("Card offers the pinned Tecos ROM without a card open", async (t) => {
   const browser = await fromTecos("playwright").chromium.launch();
   t.after(() => browser.close());
   const page = await browser.newPage();
-  await page.goto(`http://127.0.0.1:${server.address().port}/#/cards`);
+  await page.addInitScript(name => localStorage.setItem(`${name}.page`, "/"), LIBRARY);
+  await page.goto(`http://127.0.0.1:${server.address().port}/`);
+  await page.getByRole("heading", { name: "Cards", exact: true }).waitFor();
   await page.getByRole("menubar").getByText("Card", { exact: true }).click();
+  assert.equal(await page.getByRole("menuitem", { name: "Export image" }).isDisabled(), true);
   const pending = page.waitForEvent("download");
   await page.getByRole("menuitem", { name: "Download Tecos ROM" }).click();
   const file = await pending;

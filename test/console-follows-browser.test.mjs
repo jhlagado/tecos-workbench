@@ -1,23 +1,19 @@
-// The next start follows Tecos's console. A card that lost GLCD.SVC, asked
-// to start on the GLCD, gets GLCD.SVC back from the starter card at power-on
-// and starts there, with the GLCD at the top of the left column. On the LCD, CON VDP 80 moves the console and the
-// VDP's width, the VDP comes to the top, and a power cycle comes back on the
-// VDP at 80 columns.
+// Follow the active display across a power cycle. If the selected service
+// was removed, keep the card as it is and explain the missing service.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { card, web } from "./lib/page.mjs";
 import { fromTecos } from "./lib/root.mjs";
+import { storedImage } from "./lib/workbench.mjs";
 import { untilGlcd } from "./lib/glcd.mjs";
 import { isPrompt, untilLcd } from "./lib/lcd.mjs";
 import { open, serve, LIBRARY } from "./lib/serve.mjs";
 import { parseContainer, findVolume, volumePayload } from "../tec-os/tools/lib/container.mjs";
 import { CpmVolume } from "../tec-os/tools/lib/cpmfs.mjs";
 
-async function withoutGlcd() {
-  const image = await card();
-  const v = findVolume(parseContainer(image), "A");
-  new CpmVolume(volumePayload(image, v), v.g).erase("GLCD.SVC");
-  return image;
+function system(image) {
+  const v = findVolume(parseContainer(image), "SYSTEM");
+  return new CpmVolume(volumePayload(image, v), v.g);
 }
 
 const consoleOn = (page, display) => page.waitForFunction((d) => document.querySelector("[data-console]").dataset.console === d, display, { timeout: 60_000 });
@@ -25,9 +21,9 @@ const stored = (page, key) => page.evaluate((k) => localStorage.getItem(k), `${L
 const topLeft = (page) => page.evaluate(() => document.querySelector("[data-testid=glcd-spot], [data-testid=vdp-spot]").dataset.testid);
 const vdpPrompt = (page) => page.waitForFunction(() => globalThis.tecos.screen().some((l) => /^A:WORK>\s*$/.test(l)), null, { timeout: 60_000 });
 
-test("a card without GLCD.SVC starts on the GLCD as asked, and the next start follows CON VDP 80", { timeout: 180_000 }, async (t) => {
+test("a starter card starts on the GLCD as asked, and the next start follows CON VDP 80", { timeout: 180_000 }, async (t) => {
   web();
-  const image = await withoutGlcd();
+  const image = await card();
   const server = await serve();
   t.after(() => server.close());
   const browser = await fromTecos("playwright").chromium.launch();
@@ -36,7 +32,6 @@ test("a card without GLCD.SVC starts on the GLCD as asked, and the next start fo
 
   const glcd = await open(browser, url, image, "glcd", "40");
   await consoleOn(glcd.page, "glcd");
-  // GLCD.SVC is back on the card and Tecos's prompt is on the GLCD, with nothing to report.
   await untilGlcd(glcd.page, (lines) => isPrompt(lines.at(-1)?.trimEnd()), "the prompt on the GLCD");
   assert.equal(await glcd.page.getByTestId("serial").textContent(), "\n[power on]\n");
   assert.equal(await stored(glcd.page, "display"), "glcd");
@@ -66,4 +61,16 @@ test("a card without GLCD.SVC starts on the GLCD as asked, and the next start fo
   await lcd.page.waitForFunction(() => globalThis.tecos.screen().some((l) => /^A:WORK>x{50}\s*$/.test(l)), null, { timeout: 30_000 });
   assert.deepEqual(lcd.errors, []);
   await lcd.context.close();
+
+  const files = system(image);
+  assert.ok(files.find("GLCD.SVC"));
+  files.erase("GLCD.SVC");
+  const missing = await open(browser, url, image, "glcd", "40");
+  // The unchanged STARTUP.CMD starts VDP.SVC before the missing GLCD.SVC.
+  await vdpPrompt(missing.page);
+  await consoleOn(missing.page, "vdp");
+  assert.match(await missing.page.getByTestId("serial").textContent(), /This card has no GLCD\.SVC/);
+  assert.equal(system(await storedImage(missing.page, missing.id)).find("GLCD.SVC"), undefined);
+  assert.deepEqual(missing.errors, []);
+  await missing.context.close();
 });
