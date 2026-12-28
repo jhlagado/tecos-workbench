@@ -45,16 +45,19 @@ Mon3Msg:  DB    "MON3 unavailable$"
 ; line, including warm boots.
 
 SHB_CHN   EQU   1
+SHB_TED   EQU   2
 
 newLine:
   ld hl,SH_STATE
   set SHB_CHN,(hl)
+  res SHB_TED,(hl)
   xor a
   ld (SH_EVENT),a
   ld (SH_ORG),a
   ld (SH_NEXT+1),a
   call firstWd
   jr z,nextCmd
+  call tedLine
   jr nextPart
 
 ; What runs next: the line's next piece,
@@ -91,6 +94,9 @@ nextPart:
   ld hl,(SH_NEXT)
   call split
   call cmdBack
+  ld hl,SH_STATE
+  bit SHB_TED,(hl)
+  jp nz,runPart
   ld a,(SH_ORG)  ; quiet startup
   or a
   jp nz,runPart
@@ -102,6 +108,7 @@ nextPart:
 nextLine:
   ld hl,SH_STATE
   res SHB_CHN,(hl)
+  res SHB_TED,(hl)
   call scrLine
   jr c,askLine   ; no script line
   call firstWd
@@ -466,6 +473,95 @@ Title:    DB    "Tecos $"
 Hint:     DB    " HELP CMDR",CR,LF,"$"
 Room:     DB    " bytes free  CD$"
 
+; Before split cuts the line, recognise
+; D:!TED [args]!marked return. Reject
+; extra commands and conditional runs.
+
+tedLine:
+  call backDrv
+  ret nz
+  ld a,(hl)
+  cp '!'
+  ret nz
+  inc hl
+  call SKIPSP
+  ld a,(hl)
+  and $DF
+  sub 'A'
+  cp 16
+  jr nc,.word
+  inc hl
+  ld a,(hl)
+  cp ':'
+  ret nz
+  inc hl
+
+.word:
+  ld de,TedCmd
+  ld b,3
+  call .match
+  ret nz
+  ld a,(hl)
+  cp '.'
+  jr nz,.end
+  ld b,4
+  call .match
+  ret nz
+  ld a,(hl)
+
+.end:
+  cp '!'
+  jr z,.back
+  cp SPACE
+  ret nz
+
+.args:
+  inc hl
+  ld a,(hl)
+  or a
+  ret z
+  cp '&'
+  ret z
+  cp '!'
+  jr nz,.args
+
+.back:
+  inc hl
+  ld d,h
+  ld e,l
+
+.scan:
+  ld a,(de)
+  or a
+  jr z,.check
+  cp '!'
+  ret z
+  cp '&'
+  ret z
+  inc de
+  jr .scan
+
+.check:
+  call backMark
+  ret nz
+  ld hl,SH_STATE
+  set SHB_TED,(hl)
+  ret
+
+.match:
+  ld a,(hl)
+  or $20
+  ld c,a
+  ld a,(de)
+  cp c
+  ret nz
+  inc hl
+  inc de
+  djnz .match
+  ret
+
+TedCmd:   DB    "ted.com"
+
 ; A final D:CMDR L:file R: or
 ; D:CMDR L: R:file followed by a space
 ; and 1Eh (edited) or 1Fh (association).
@@ -480,12 +576,62 @@ cmdBack:
   or a
   ret nz
   ld hl,(PIECE)
+  call backMark
+  ret nz
+
+.back:
+  xor a
+  ld (de),a      ; strip before echo
+  ld a,(SH_SOPEN)
+  and 9          ; open and line read
+  cp 1           ; new script only
+  jp z,nextCmd   ; SP reset, script next
+  inc de
+  ld a,(de)
+  rrca
+  jr nc,.edited
+  ld hl,SH_STATE
+  bit SHB_TED,(hl)
+  ret z          ; immediate association
+  pop hl
+  jr .result
+
+.edited:
+  pop hl         ; bypass echo
+  ld a,(CURDSK)
+  add a,'A'
+  ld (bc),a      ; follow drive changes
+  ld hl,SH_STATE
+  bit SHB_TED,(hl)
+  jr z,.hold
+
+.result:
+  call didFail
+  jp z,runPart
+
+.hold:
+  call drain
+  ld de,BackMsg
+  call PUTS
+
+.wait:
+  call poll
+  or a
+  jr z,.wait
+  call drain     ; rest of an arrow
+  jp runPart
+
+; HL to DE is the return piece. On
+; success Z, DE at the marker space
+; and BC at the active drive.
+
+backMark:
   ld a,e
   sub l
   cp 15          ; shortest: file is ?
-  ret c
+  jr c,.bad
   cp 27          ; twelve characters
-  ret nc
+  jr nc,.bad
   dec de
   ld a,(de)
   and $FE
@@ -531,7 +677,7 @@ cmdBack:
   ret nz
   ld a,l
   cp e
-  ret nc
+  jr nc,.bad
   inc hl
   call backDrv
   ret nz
@@ -539,33 +685,11 @@ cmdBack:
 .atEnd:
   ld a,l
   cp e
-  ret nz
+  ret
 
-.back:
-  xor a
-  ld (de),a      ; strip before echo
-  ld a,(SH_SOPEN)
-  and 9          ; open and line read
-  cp 1           ; new script only
-  jp z,nextCmd   ; SP reset, script next
-  inc de
-  ld a,(de)
-  rrca
-  ret c          ; immediate association
-  pop hl         ; bypass echo
-  ld a,(CURDSK)
-  add a,'A'
-  ld (bc),a      ; follow drive changes
-  call drain
-  ld de,BackMsg
-  call PUTS
-
-.wait:
-  call poll
-  or a
-  jr z,.wait
-  call drain     ; rest of an arrow
-  jp runPart
+.bad:
+  or 1
+  ret
 
 backDrv:
   ld a,(hl)
