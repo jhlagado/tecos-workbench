@@ -14,10 +14,12 @@ export const LIBRARY = "tecos-workbench";
 /** The planted card's id and name in the library. */
 export const PLANTED = { id: "planted", name: "Planted card" };
 
+let planting = null; // The card open() is putting in the library.
+
 /**
  * Serve app/dist at 127.0.0.1 on the port returned by server.address().port.
- * SEEDIMAGE, if given, is served once at /planted.img. STALL, if given, names
- * the paths whose response sends its headers and a first byte and then never
+ * The card open() is planting is served once at /planted.img. STALL, if given,
+ * names the paths whose response sends its headers and a first byte and then never
  * finishes; server.closeAllConnections() ends them. server.stalled lists each
  * such request as { path, opened, closed }, in milliseconds since the epoch,
  * closed staying null until the browser gives the request up. DELAY, if given,
@@ -25,8 +27,7 @@ export const PLANTED = { id: "planted", name: "Planted card" };
  * asked for.
  */
 export function serve(options = {}) {
-  const { directory = DIST, seedImage: seed = null, stall = () => false, delay = 0 } = typeof options === "string" ? { directory: options } : options;
-  let seedImage = seed;
+  const { directory = DIST, stall = () => false, delay = 0 } = typeof options === "string" ? { directory: options } : options;
   const stalled = [];
   const asked = [];
   const server = createServer(async (req, res) => {
@@ -46,9 +47,9 @@ export function serve(options = {}) {
       res.end("<!doctype html><title>Test setup</title>");
       return;
     }
-    if (req.url === "/planted.img" && seedImage) {
-      const body = Buffer.from(seedImage.buffer, seedImage.byteOffset, seedImage.byteLength);
-      seedImage = null;
+    if (req.url === "/planted.img" && planting) {
+      const body = Buffer.from(planting.buffer, planting.byteOffset, planting.byteLength);
+      planting = null;
       res.writeHead(200, { "content-type": "application/octet-stream", "content-length": body.length, "cache-control": "no-store" });
       res.end(body);
       return;
@@ -79,16 +80,14 @@ export const ALL_OPEN = { lcd: true, glcd: true, vdp: true, panel: true, serial:
  * given), at the same origin, so the emulator starts the card. SETUP, if
  * given, gets the browser context just before the application opens.
  * REUSESETUPPAGE opens the application in the tab that planted the card.
- * SERVERSEED takes the card from the server's /planted.img rather than from a
- * route in the browser.
+ * The card goes by the test server's /planted.img. A route in the browser would
+ * send it as text over the control channel, in several copies.
  */
-export async function open(browser, url, image, display, width, { setup, reuseSetupPage = false, serverSeed = false, route = "#/emulator", contextOptions } = {}) {
+export async function open(browser, url, image, display, width, { setup, reuseSetupPage = false, route = "#/emulator", contextOptions } = {}) {
   const context = await browser.newContext(contextOptions);
-  const plantedUrl = `${url}planted.img`;
-  const plant = (r) => r.fulfill({ status: 200, body: Buffer.from(image.buffer, image.byteOffset, image.byteLength) });
-  if (!serverSeed) await context.route(plantedUrl, plant);
   const planter = await context.newPage();
   await planter.goto(`${url}__test_setup__`); // Set the origin without running the application.
+  planting = image;
   await planter.evaluate(
     async ([display, width, name, card, panes]) => {
       localStorage.setItem(`${name}.display`, display);
@@ -116,9 +115,7 @@ export async function open(browser, url, image, display, width, { setup, reuseSe
     },
     [display, width, LIBRARY, PLANTED, ALL_OPEN],
   );
-  if (reuseSetupPage) {
-    if (!serverSeed) await context.unroute(plantedUrl, plant);
-  } else await planter.close();
+  if (!reuseSetupPage) await planter.close();
   if (setup) await setup(context);
   const page = reuseSetupPage ? planter : await context.newPage();
   const errors = [];

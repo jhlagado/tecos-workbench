@@ -13,7 +13,8 @@ import { assembleProgram } from '../tec-os/tools/lib/assemble.mjs';
 const { chromium } = fromTecos('playwright');
 const sha = b => createHash('sha256').update(b).digest('hex');
 const source = readFileSync(new URL('../tec-os/programs/SNAKE9.ASM', import.meta.url), 'utf8');
-const font = new Map([...source.matchAll(/^\s*DB\s+"(.)",((?:\$[0-9A-F]{2},?){8})\s*$/gm)].map(m => [m[1], [...m[2].matchAll(/\$([0-9A-F]{2})/g)].map(v => parseInt(v[1], 16))]));
+const glyphs = readFileSync(new URL('../tec-os/programs/SNTEXT.INC', import.meta.url), 'utf8');
+const font = new Map([...glyphs.matchAll(/^\s*DB\s+"(.)",((?:\$[0-9A-F]{2},?){8})\s*$/gm)].map(m => [m[1], [...m[2].matchAll(/\$([0-9A-F]{2})/g)].map(v => parseInt(v[1], 16))]));
 const inverse = name => [...name].map(c => font.get(c).map(v => v ^ 31));
 // Snake9's MN3 as TAS SNAKE9 SNAKE9.MN3 builds it from the card's source.
 let snakeBin = null;

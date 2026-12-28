@@ -75,6 +75,9 @@ export function Shell({ children }: { children: ReactNode }) {
             <MenubarItem disabled={!exporting} onSelect={() => exporting && attempt("Export", () => exportCard(exporting))}>
               Export image
             </MenubarItem>
+            <MenubarItem asChild>
+              <a href="roms/tecos.rom" download="tecos.bin">Download Tecos ROM</a>
+            </MenubarItem>
           </MenubarContent>
         </MenubarMenu>
         <MenubarMenu>

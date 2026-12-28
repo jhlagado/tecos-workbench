@@ -47,6 +47,12 @@ function program({ hardware = false, bios = false } = {}) {
   return { bytes: Uint8Array.from(code), fcb, data, afterWrite, afterHardware, spin };
 }
 
+// The shell fills the STARTUP.CMD drive from SH_SYS before input.
+const loadedShell = Buffer.from(shell);
+const startupDrive = shell.indexOf('\0STARTUP CMD');
+assert.ok(startupDrive >= 0);
+loadedShell[startupDrive] = 3; // SYSTEM is C: on the starter card.
+
 function ordinaryInput(f) {
   const m = f.m, memory = m.cpu.hardware.memory;
   const route = memory[s.CONMOD] & 1 ? 'matrix' : 'serial';
@@ -61,7 +67,7 @@ function ordinaryInput(f) {
   // STPOS: startup tried and the shell selected. HFLAG: a prompt's line.
   if ((memory[s.STPOS] & 0x81) === 0x81 && memory[s.HFLAG] === 0xff && back === shellInput.back &&
       sp === shellInput.sp - 2 && buffer === shellInput.buffer &&
-      shell.equals(memory.subarray(0x100, 0x100 + shell.length))) kind = 'shell command input';
+      loadedShell.equals(memory.subarray(0x100, 0x100 + shell.length))) kind = 'shell command input';
   return kind ? { kind, route, sp, back, buffer, pc: m.pc, cycles: m.cycles } : null;
 }
 
@@ -150,7 +156,7 @@ async function fixture({ board = 'serial', fixtureProgram = null, observe = true
     else { assert.ok(Number.isInteger(bootSteps) && bootSteps > 0); for (let i = 0; i < bootSteps; i++) { m.pumpInput(); step(); } }
   } catch (error) {
     console.log(JSON.stringify({ case: 'fixture-boot-failure', board, pc: m.pc, sp: m.cpu.cpu.sp, cycles: m.cycles,
-      card: sha(image), status: observer.status(), observations,
+      card: sha(image), status: observer.status(), observations: observations.slice(-10),
       fixture: fixtureProgram ? { sha256: sha(fixtureProgram.bytes), bytesHex: Buffer.from(fixtureProgram.bytes).toString('hex'),
         labels: Object.fromEntries(Object.entries(fixtureProgram).filter(([name]) => name !== 'bytes')) } : null }));
     throw error;

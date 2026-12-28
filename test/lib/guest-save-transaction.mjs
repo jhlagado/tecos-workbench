@@ -47,9 +47,8 @@ function guestProgram() {
   for (const [at, name] of pointers) { bytes[at] = labels[name] & 255; bytes[at + 1] = labels[name] >> 8; }
   return { bytes: Uint8Array.from(bytes), labels };
 }
-async function testCard(small) {
+async function testCard() {
   const original = await card();
-  if (!small) return original;
   const source = findVolume(parseContainer(original), 'SYSTEM');
   const image = createContainer([{ geometry: 'G2M', label: 'SYSTEM', mount: 'A' }], { drives: 3 });
   const target = findVolume(parseContainer(image), 'A');
@@ -190,21 +189,19 @@ function recorder(name, page, browser, errors, program, pageBuild, imageBytes, a
     },
   };
 }
-async function fixture(t, small, name) {
+async function fixture(t, name) {
   web();
   const build = readFileSync(`${DIST}/build.json`);
   const pageBuild = { ...JSON.parse(build), sha256: sha(build) };
-  const image = await testCard(small), fs = fileSystem(image), program = guestProgram();
-  if (!small) assert.equal(image.length, costCriteria.scope.cardBytes);
+  const image = await testCard(), fs = fileSystem(image), program = guestProgram();
   assert.equal(fs.find('OBSREV.DAT'), undefined);
   fs.write('OBSPEND.DAT', new Uint8Array(512)); fs.write('REVPROBE.COM', program.bytes);
   const v = findVolume(parseContainer(image), 'A'), allocation = fs.find('OBSPEND.DAT').entries[0].blocks[0];
   const block = v.start + allocation * fs.blockBytes / 512;
   const { chromium } = fromTecos('playwright'), browser = await chromium.launch(); t.after(() => browser.close());
-  const server = await serve({ seedImage: image }); t.after(() => server.close());
+  const server = await serve(); t.after(() => server.close());
   const { context, page, errors } = await open(browser, `http://127.0.0.1:${server.address().port}/`, image, 'vdp', '40', {
     reuseSetupPage: true,
-    serverSeed: true,
     setup: context => context.addInitScript(observeTransactions),
   });
   t.after(() => context.close());
@@ -212,7 +209,7 @@ async function fixture(t, small, name) {
 }
 async function baseline(f, hold) {
   const { page, evidence, block } = f;
-  await page.waitForFunction(prompt => globalThis.tecos?.screen().some(line => line.trimEnd() === prompt), small ? 'A:SYSTEM>' : 'A:WORK>', { timeout: 60_000 });
+  await page.waitForFunction(prompt => globalThis.tecos?.screen().some(line => line.trimEnd() === prompt), 'A:SYSTEM>', { timeout: 60_000 });
   await page.waitForFunction(() => document.querySelector('[data-testid=saving]').textContent === 'Saved');
   await page.waitForFunction(() => /^Guest cache: (?:last check: )?0 pending blocks$/.test(globalThis.tecos.guest()));
   const before = await downloadImage(page); evidence.image('before', before);
@@ -239,7 +236,7 @@ async function finalBytes(f, predicted, copies = false) {
 }
 
 export async function pausedSave(t) {
-  const f = await fixture(t, true, 'browser-active-save'), { page, evidence } = f;
+  const f = await fixture(t, 'browser-active-save'), { page, evidence } = f;
   try {
     const { predicted } = await baseline(f, true);
     await page.waitForFunction(() => window.saveProbe.starts.length === 1 && window.saveProbe.putSuccesses === 1 && window.saveProbe.keepReads > 0);

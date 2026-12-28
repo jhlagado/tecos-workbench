@@ -5,6 +5,11 @@ files, with the TEC-1G running Tecos as one of its pages. Everything runs in the
 browser: the cards are kept in the browser's own storage, and nothing is sent
 anywhere.
 
+Choose **Card → Download Tecos ROM** to save the emulator’s 16 KiB ROM as
+`tecos.bin`. This works with no card open. For the assembly source, make a
+starter card and open its TECOS-SRC volume. Read README.TXT there before
+running `BUILD` to make TECOS.ROM.
+
 It has three pages:
 
 - **Cards**, the front page: the card library. New starter card, New blank
