@@ -23,6 +23,7 @@ const STUBS = {
   "@/cards/store": `const h = () => globalThis.__harness;
     export const beginRun = (...a) => h().store.beginRun(...a);
     export const cardToRun = (...a) => h().store.cardToRun(...a);
+    export const duplicateCard = (...a) => h().store.duplicateCard(...a);
     export const endRun = (...a) => h().store.endRun(...a);
     export const provideRunningImage = (...a) => h().store.provideRunningImage(...a);
     export const readImage = (...a) => h().store.readImage(...a);
@@ -177,7 +178,7 @@ export async function emulatorHarness(overrides = {}) {
     document: { hidden: false, activeElement: null, body: null, documentElement: null },
     fetch: async (url) => ({
       ok: true,
-      arrayBuffer: async () => new ArrayBuffer(0),
+      arrayBuffer: async () => new Uint8Array([0xc3, 0, 0xc0, 84, 78, 65, 1]).buffer,
       json: async () => (String(url).endsWith(".json") ? [{ name: "DRVIDX", address: 100 }, { name: "STPOS", address: 10 }] : null),
     }),
     get localStorage() {

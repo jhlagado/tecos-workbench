@@ -1,6 +1,7 @@
 // The emulator module's interface; see emulator.mjs.
 
 export type Snapshot = {
+  customRom: string | null;
   card: { id: string; name: string } | null;
   /** The drives and their volumes, as the machine has them once Tecos has started, else as the card mounts them. */
   drives: { drive: string; index: number; label: string }[];
@@ -49,6 +50,8 @@ export function powerOff(): Promise<void>;
 export function discardUnsaved(): Promise<void>;
 export function keepCard(): void;
 export function editCard(change: (image: Uint8Array) => Uint8Array): Promise<void>;
+export function bootRom(id: string, file?: File): Promise<void>;
+export function restoreRom(): Promise<void>;
 export function powerCycle(): Promise<void>;
 export function reset(): Promise<void>;
 export function setWidth(width: Snapshot["width"]): Promise<void>;

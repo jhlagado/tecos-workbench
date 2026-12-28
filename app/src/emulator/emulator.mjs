@@ -11,16 +11,15 @@
 // on.
 
 import { getMatrixCombosForAscii } from "@jhlagado/debug80-runtime/platforms/tec1g/matrix-keymap";
-import { serializeTec1gUpdateFromRuntimeState } from "@jhlagado/debug80-runtime/platforms/tec1g/update-controller";
-import { Machine, symbolsFromD8 } from "@tecos/host/machine.mjs";
+import { createView, drawPanel, glcdTick } from "./displays.mjs";
+import { loadRom, localRom } from "./rom.mjs";
+import { Machine } from "@tecos/host/machine.mjs";
 import { prepareCard } from "@tecos/host/card.mjs";
 import { parseContainer } from "@tecos/tools/lib/container.mjs";
 import { keyInput, keyText, pumpKeys, queueInput, resetKeys } from "@core/keys.mjs";
 import { Persistence } from "@core/persistence.mjs";
-import { bindGuestProfile, GuestCacheObserver } from "@core/guest-cache.mjs";
-import { isText80, renderText80, renderVdp } from "@core/vdp.mjs";
-import { createLcdRenderer } from "@core/lcd.mjs";
-import { beginRun, cardToRun, endRun, provideRunningImage, readImage, saveRun } from "@/cards/store";
+import { GuestCacheObserver } from "@core/guest-cache.mjs";
+import { beginRun, cardToRun, duplicateCard, endRun, provideRunningImage, readImage, saveRun } from "@/cards/store";
 import { LIBRARY } from "@/edition";
 
 const CPU_HZ = 4_000_000;
@@ -131,13 +130,14 @@ const editable = () => Boolean(state.machine && !state.lifecyclePending && liveD
 // BDOS 3 waits on the hardware reader, independently of CON.
 // The host console queue waits for a different ROM input loop.
 function readingSerial(m) {
-  return Boolean(m && m.pc >= m.symbols.get("BRDWT") && m.pc < m.symbols.get("BRDRX"));
+  return Boolean(!state.run?.firmware && m && m.pc >= m.symbols.get("BRDWT") && m.pc < m.symbols.get("BRDRX"));
 }
 
 function compute() {
   const drives = driveList();
   return {
     card: state.run ? { id: state.run.id, name: state.run.name } : null,
+    customRom: state.run?.firmware?.name ?? null,
     drives: drives.list,
     liveDrives: drives.live,
     editable: editable(),
@@ -214,34 +214,10 @@ function lifecycle(fn) {
   });
 }
 
-async function fetchBytes(url) {
-  const response = await fetch(url, { cache: "no-cache" });
-  if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
-  return new Uint8Array(await response.arrayBuffer());
-}
-
-let rom = null;
-async function loadRom() {
-  rom ??= (async () => {
-    const [bytes, labels] = await Promise.all([
-      fetchBytes("roms/tecos.rom"),
-      fetch("roms/tecos.symbols.json", { cache: "no-cache" }).then((r) => r.json()),
-    ]);
-    const map = symbolsFromD8({ symbols: labels });
-    return { rom: bytes, symbols: map, cacheBinding: await bindGuestProfile(bytes, map) };
-  })();
-  try {
-    return await rom;
-  } catch (error) {
-    rom = null;
-    throw error;
-  }
-}
-
-async function powerOnNow(options) {
+async function powerOnNow(options, firmware = state.run?.firmware) {
   const staged = state.card.slice();
   // A saved card owns its programs. Only prepare its display line.
-  const loaded = await loadRom();
+  const loaded = firmware ?? await loadRom();
   // Fence old frame continuations before preparation or publication.
   state.machine = null;
   state.machineGeneration++;
@@ -271,6 +247,7 @@ async function powerOnNow(options) {
       if (state.machine === machine && state.card === image && persistence.epoch === epoch) persistence.dirty(image, epoch);
     },
   });
+  state.run.firmware = firmware;
   state.machine = machine;
   state.observer = new GuestCacheObserver(machine, loaded.cacheBinding, memoryProfile, image);
   state.width = options.width;
@@ -401,36 +378,72 @@ function insertNow(id, discard) {
   return lifecycle(async () => {
     if (outlived(discard)) return;
     await powerOffNow(discard);
-    // A card that can't be read or isn't a Tecos card is refused before its
-    // run begins, so it gains no version and stays as it was.
-    parseContainer(await readImage(id));
-    const run = await beginRun(id);
-    try {
-      state.run = { id, version: run.version, name: run.name };
-      state.card = run.image;
-      // The bytes the library holds, for telling a write of the same bytes from a change.
-      state.saved = run.image.slice();
-      const info = parseContainer(run.image);
-      state.driveCount = info.drives || 3;
-      state.volumes = info.volumes.map((v) => ({ index: v.index, label: v.label, drive: v.drive }));
-      persistence.adopt(state.card, { stored: true });
-      state.problem = null;
-      await powerOnNow(options);
-    } catch (error) {
-      // The card goes back to the library, so it can be changed or deleted.
-      state.machine = null;
-      state.run = null;
-      state.card = null;
-      state.saved = null;
-      state.volumes = [];
-      persistence.adopt(null);
-      endRun(id);
-      throw error;
-    }
-    startLoop();
+    await startCard(id, options);
   }).catch((error) =>
     error instanceof Unsaved ? refuse(error, () => insert(id, { discard: error.run })) : problem(`The card couldn't be started: ${error.message}`),
   );
+}
+
+async function startCard(id, options, firmware = null) {
+  // A card that can't be read or isn't a Tecos card is refused before its
+  // run begins, so it gains no version and stays as it was.
+  parseContainer(await readImage(id));
+  const run = await beginRun(id);
+  try {
+    state.run = { id, version: run.version, name: run.name };
+    state.card = run.image;
+    // The bytes the library holds, for telling a write of the same bytes from a change.
+    state.saved = run.image.slice();
+    const info = parseContainer(run.image);
+    state.driveCount = info.drives || 3;
+    state.volumes = info.volumes.map((v) => ({ index: v.index, label: v.label, drive: v.drive }));
+    persistence.adopt(state.card, { stored: true });
+    state.problem = null;
+    await powerOnNow(options, firmware);
+  } catch (error) {
+    // The card goes back to the library, so it can be changed or deleted.
+    state.machine = null;
+    state.run = null;
+    state.card = null;
+    state.saved = null;
+    state.volumes = [];
+    persistence.adopt(null);
+    endRun(id);
+    throw error;
+  }
+  startLoop();
+}
+
+// Keep the source card and the copy separate even if the file picker
+// stayed open while another card was inserted.
+export function bootRom(id, file) {
+  const source = state.run;
+  return lifecycle(async () => {
+    if (!source || source.id !== id || source !== state.run) throw new Error("Choose the card to copy again.");
+    const firmware = await localRom(file, state.card);
+    await persistence.autosave();
+    if (!libraryHasCard()) throw new Error("Save the running card before trying another ROM.");
+    const copy = await duplicateCard(source.id);
+    await powerOffNow();
+    try {
+      await startCard(copy.id, { width: state.width, display: state.display }, firmware);
+      state.running = true;
+    } catch (error) {
+      // The card dialog goes away with the old run.
+      problem(`The copy couldn't start: ${error.message}. Choose the original card to restart it.`);
+      throw error;
+    }
+  });
+}
+
+export function restoreRom() {
+  const run = state.run;
+  return lifecycle(async () => {
+    if (run && run === state.run && run.firmware) {
+      await powerOnNow({ width: state.width, display: state.display }, null);
+      state.running = true;
+    }
+  });
 }
 
 /** Power off and let the card go back to the library; DISCARD, a run, lets that run go without unsaved changes. */
@@ -572,6 +585,9 @@ function followWidth(m) {
  * those writes, so the mapping is read only while Tecos waits for input.
  */
 function liveDrives(m) {
+  // A rebuilt ROM may move the input loop. Never authorise a host edit
+  // of the running image on the strength of the supplied symbol map.
+  if (state.run?.firmware) return null;
   const at = m.symbols.get("DRVIDX");
   const pos = m.symbols.get("STPOS");
   if (!m.waitingForInput() || at === undefined || pos === undefined || m.sysCtrl & 0x04 || m.read(pos) < 0x80) return null;
@@ -661,7 +677,16 @@ function advance(now) {
       m.step();
       if (state.machine === m && state.machineGeneration === generation && observed?.machine === m && observed.image === state.card) observed.afterStep(pre);
       else observed?.invalidate();
-      pumpKeys(m);
+      // A rebuilt ROM can move CINLP and CINRX. Pace the serial wire
+      // in guest time instead of waiting for the supplied PC addresses.
+      const key = m.pending?.[0];
+      if (state.run?.firmware && key?.via === "serial") {
+        if (m.cycles >= (m.nextSerial ?? 0)) {
+          m.tec1g.queueSerial([key.code]);
+          m.pending.shift();
+          m.nextSerial = m.cycles + CPU_HZ / 25;
+        }
+      } else pumpKeys(m);
       if ((++n & 1023) === 0 && performance.now() > deadline) break;
     }
     cyclesWindow += m.cycles - start;
@@ -673,7 +698,7 @@ function advance(now) {
     }
   }
   view?.lcd.tick(now);
-  if (view?.glcd) glcdTick(now);
+  if (view?.glcd) glcdTick(view, now);
   if (now - windowStart > 1000) {
     state.mhz = state.machine && state.running ? (cyclesWindow / ((now - windowStart) * 1000)).toFixed(2) : null;
     state.speedWindow++;
@@ -687,222 +712,9 @@ function advance(now) {
 
 let view = null;
 
-/** An off-screen W by H canvas, its context and an image to draw into it. */
-function offscreen(w, h) {
-  const canvas = document.createElement("canvas");
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext("2d");
-  return [canvas, ctx, ctx.createImageData(w, h)];
-}
-
-// Port 02h segment bits: 0 a, 1 f, 2 g, 3 b, 4 dp, 5 c, 6 e and 7 d.
-const SEGMENTS = [
-  ["a", 0, "M8 4h20l-3 4H11z"],
-  ["f", 1, "M6 6l4 4v14l-4 3z"],
-  ["g", 2, "M9 28h18l2 2-2 2H9l-2-2z"],
-  ["b", 3, "M30 6v21l-4-3V10z"],
-  ["dp", 4, "M32 50a2.5 2.5 0 1 0 0.1 0z"],
-  ["c", 5, "M30 33v21l-4-4V36z"],
-  ["e", 6, "M6 33l4 3v14l-4 4z"],
-  ["d", 7, "M11 52h14l3 4H8z"],
-];
-
-function buildDigits(host) {
-  host.replaceChildren();
-  const digits = [];
-  for (let i = 0; i < 6; i += 1) {
-    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg.setAttribute("viewBox", "0 0 36 60");
-    for (const [, bit, d] of SEGMENTS) {
-      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-      path.setAttribute("d", d);
-      path.setAttribute("class", "seg");
-      path.dataset.bit = String(bit);
-      svg.appendChild(path);
-    }
-    host.appendChild(svg);
-    digits.push([...svg.querySelectorAll("path")]);
-  }
-  return digits;
-}
-
-function buildLeds(host) {
-  host.replaceChildren();
-  const leds = [];
-  for (let i = 0; i < 64; i += 1) leds.push(host.appendChild(document.createElement("div")));
-  return leds;
-}
-
 function render(m, now = performance.now()) {
   pullSerial(m);
-  if (!view) return;
-  const p = serializeTec1gUpdateFromRuntimeState(m.tec1g.state);
-  drawVdp(p.tms9918, m.tec1g.state.display.tms9918);
-  setGlcd(p.glcd, p.glcdState);
-  drawDigits(p.digits);
-  drawLeds(p);
-  view.lcd.update(p, now);
-  const latch = `latch ${hex2(m.sysCtrl)}  window ${m.physicalBank < 0 ? "classic" : `bank ${m.physicalBank}`}  caps ${p.capsLock ? "on" : "off"}`;
-  if (view.el.latch.textContent !== latch) view.el.latch.textContent = latch;
-}
-
-const hex2 = (v) => v.toString(16).toUpperCase().padStart(2, "0") + "h";
-
-function drawVdp(vdp, device) {
-  const { vdpCtx, el } = view;
-  if (!vdp?.active) {
-    vdpCtx.fillStyle = "#000";
-    vdpCtx.fillRect(0, 0, el.vdp.width, el.vdp.height);
-    return;
-  }
-  const snapshot = device.stateSnapshot();
-  const r = snapshot.registers;
-  vdpCtx.imageSmoothingEnabled = false;
-  if (isText80(r)) {
-    const [bitmap, ctx, image] = view.wide;
-    renderText80(image, snapshot);
-    ctx.putImageData(image, 0, 0);
-    vdpCtx.drawImage(bitmap, 0, 0, el.vdp.width, el.vdp.height);
-    return;
-  }
-  const [bitmap, ctx, image] = view.vdpBitmap;
-  const ownMode = (r[1] & 0x10) !== 0 || ((r[1] & 0x18) === 0 && (r[0] & 0x02) === 0);
-  renderVdp(image, snapshot, ownMode ? null : vdp.framebuffer);
-  ctx.putImageData(image, 0, 0);
-  vdpCtx.drawImage(bitmap, 0, 0, el.vdp.width, el.vdp.height);
-}
-
-function drawDigits(digits) {
-  for (let i = 0; i < 6; i += 1) {
-    const value = digits?.[5 - i] ?? 0; // Index 5 is leftmost.
-    for (const path of view.digits[i]) path.classList.toggle("on", (value & (1 << Number(path.dataset.bit))) !== 0);
-  }
-}
-
-// Display the last complete matrix scan while scanning continues. After 100
-// ms without a new scan, display the current latched rows instead.
-let ledScan = { id: -1, at: 0, rows: null };
-function drawLeds(p) {
-  const last = p.matrixScanCycles?.at(-1);
-  if (last && last.id !== ledScan.id) ledScan = { id: last.id, at: performance.now(), rows: last.rows };
-  const scanning = ledScan.rows && performance.now() - ledScan.at < 100;
-  const plane = (name, row) => {
-    if (!scanning) return p[name]?.[row] ?? 0;
-    const image = ledScan.rows.find((r) => r.row === row);
-    return image ? image[{ matrix: "red", matrixGreen: "green", matrixBlue: "blue" }[name]] : 0;
-  };
-  for (let row = 0; row < 8; row += 1) {
-    for (let col = 0; col < 8; col += 1) {
-      const bit = 0x80 >> col;
-      const r = plane("matrix", row) & bit ? 255 : 0;
-      const g = plane("matrixGreen", row) & bit ? 220 : 0;
-      const b = plane("matrixBlue", row) & bit ? 255 : 0;
-      view.leds[row * 8 + col].style.background = r || g || b ? `rgb(${r},${g},${b})` : "";
-    }
-  }
-}
-
-// The GLCD's look: a pale blue-grey backlight, which shows between the dots,
-// and a lit and an unlit dot. The board's is yellow-green; this one is the
-// emulator's own.
-const GLCD_LOOK = { back: "#bccce8", lit: [30, 38, 86], unlit: [178, 194, 226] };
-
-// An LCD answers slowly: a dot darkens quickly and fades a little more
-// slowly, so a change shows for a moment as a ghost. Each dot's shade eases
-// toward what the machine set, with these time constants: the panel's feel,
-// kept short so it doesn't get in the way of reading.
-const GLCD_RISE_MS = 8;
-const GLCD_FALL_MS = 22;
-
-/** Take the dots the machine has set as the GLCD's targets; glcdTick shows them. */
-function setGlcd(bytes, glcdState) {
-  const g = view.glcd;
-  const on = glcdState?.displayOn && glcdState?.graphicsOn && bytes;
-  for (let row = 0, i = 0; row < 64; row += 1) {
-    for (let col = 0; col < 128; col += 1, i += 1) {
-      const lit = on && (bytes[row * 16 + (col >> 3)] & (0x80 >> (col & 7))) !== 0 ? 1 : 0;
-      if (g.target[i] !== lit) {
-        g.target[i] = lit;
-        g.settled = false;
-      }
-    }
-  }
-}
-
-/**
- * Move each dot's shade toward its target for the time since the last tick,
- * and draw the GLCD's 128 by 64 dots, each a square with the backlight between
- * them. Nothing is drawn once every dot has settled.
- */
-function glcdTick(now) {
-  const g = view.glcd;
-  const step = fitGlcd(view.el.glcd);
-  if (g.settled && g.step === step) return;
-  const dt = g.at === null ? Infinity : Math.max(0, now - g.at);
-  g.at = now;
-  g.step = step;
-  const rise = 1 - Math.exp(-dt / GLCD_RISE_MS);
-  const fall = 1 - Math.exp(-dt / GLCD_FALL_MS);
-  const [bitmap, ctx, image] = view.glcdBitmap;
-  const { lit, unlit } = GLCD_LOOK;
-  const d = image.data;
-  let settled = true;
-  for (let i = 0, o = 0; i < 8192; i += 1, o += 4) {
-    const target = g.target[i];
-    let level = g.level[i];
-    if (level !== target) {
-      level += (target - level) * (target > level ? rise : fall);
-      if (Math.abs(target - level) < 0.02) level = target;
-      else settled = false;
-      g.level[i] = level;
-    }
-    d[o] = unlit[0] + (lit[0] - unlit[0]) * level;
-    d[o + 1] = unlit[1] + (lit[1] - unlit[1]) * level;
-    d[o + 2] = unlit[2] + (lit[2] - unlit[2]) * level;
-    d[o + 3] = 255;
-  }
-  g.settled = settled;
-  ctx.putImageData(image, 0, 0);
-  const { glcdCtx: out, el } = view;
-  const edge = GLCD_EDGE * step;
-  const width = 128 * step;
-  const height = 64 * step;
-  out.imageSmoothingEnabled = false;
-  out.fillStyle = GLCD_LOOK.back;
-  out.fillRect(0, 0, el.glcd.width, el.glcd.height);
-  out.drawImage(bitmap, edge, edge, width, height);
-  // The backlight between the dots: about a seventh of each dot's pitch.
-  const gap = step >= 4 ? Math.max(1, Math.round(step / 7)) : 0;
-  if (!gap) return;
-  for (let x = edge + step - gap; x < edge + width; x += step) out.fillRect(x, edge, gap, height);
-  for (let y = edge + step - gap; y < edge + height; y += step) out.fillRect(edge, y, width, gap);
-}
-
-/** The glass around the dots, in dots, as on the module. */
-const GLCD_EDGE = 3;
-
-/**
- * Give the GLCD's canvas a whole number of device pixels for each dot, as many
- * as its frame has room for, so every dot and gap is the same size. Returns the
- * dot pitch in canvas pixels.
- */
-function fitGlcd(canvas) {
-  const frame = canvas.parentElement;
-  const ratio = devicePixelRatio || 1;
-  const key = `${frame.clientWidth}@${ratio}`;
-  if (view.glcdFit?.key === key) return view.glcdFit.step;
-  const style = getComputedStyle(frame);
-  const room = frame.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-  const dots = 128 + 2 * GLCD_EDGE;
-  const step = Math.max(1, Math.floor((room * ratio) / dots));
-  view.glcdFit = { key, step };
-  if (canvas.width !== step * dots) {
-    canvas.width = step * dots;
-    canvas.height = step * (64 + 2 * GLCD_EDGE);
-    canvas.style.width = `${(step * dots) / ratio}px`;
-  }
-  return step;
+  if (view) drawPanel(view, m, now);
 }
 
 // ---- Serial terminal
@@ -1127,19 +939,7 @@ function listen(target, type, listener) {
  */
 export function attach(el) {
   detach();
-  view = {
-    el,
-    off: [],
-    vdpCtx: el.vdp.getContext("2d"),
-    glcdCtx: el.glcd.getContext("2d"),
-    glcd: { target: new Uint8Array(8192), level: new Float32Array(8192), at: null, settled: false, step: 0 },
-    vdpBitmap: offscreen(256, 192),
-    wide: offscreen(512, 192),
-    glcdBitmap: offscreen(128, 64),
-    lcd: createLcdRenderer(el.lcd),
-    digits: buildDigits(el.digits),
-    leds: buildLeds(el.leds),
-  };
+  view = createView(el);
   listen(document, "keydown", onKeyDown);
   listen(document, "keyup", onKeyUp);
   listen(window, "blur", onBlur);

@@ -10,6 +10,21 @@ Choose **Card → Download Tecos ROM** to save the emulator’s 16 KiB ROM as
 starter card and open its TECOS-SRC volume. Read README.TXT there before
 running `BUILD` to make TECOS.ROM.
 
+At the prompt, choose **Load ROM…** in the emulator. Boot TECOS.ROM from
+TECOS-SRC or choose a 16 KiB Tecos `.bin` or `.rom` file on your computer.
+Workbench saves the card and starts a copy with the new ROM. The copy stays
+in Cards. Reset and Power cycle keep the ROM. Select the ROM name to restart
+the copy with the supplied ROM. Changing cards or reloading also restores it.
+
+To see the first edit in README.TXT, type `CON TTY`, then type
+`TYPE C:HELP.TXT` in the serial terminal. Look for `[MORE]` at the first
+pause. Only the serial terminal prints this message.
+
+Use a compatible Tecos build. Workbench checks the size, reset jump and
+signature. Its keyboard and display helpers still use the supplied symbol
+map. If you move those routines or their data, the controls may stop working.
+While a local ROM runs, change files from Tecos itself.
+
 It has three pages:
 
 - **Cards**, the front page: the card library. New starter card, New blank

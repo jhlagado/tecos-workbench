@@ -14,7 +14,9 @@ export const LIBRARY = "tecos-workbench";
 /** The planted card's id and name in the library. */
 export const PLANTED = { id: "planted", name: "Planted card" };
 
-let planting = null; // The card open() is putting in the library.
+// Concurrent browser contexts must never receive one another's cards.
+const pending = new Map();
+let nextImage = 0;
 
 /**
  * Serve app/dist at 127.0.0.1 on the port returned by server.address().port.
@@ -47,9 +49,10 @@ export function serve(options = {}) {
       res.end("<!doctype html><title>Test setup</title>");
       return;
     }
-    if (req.url === "/planted.img" && planting) {
+    const planting = pending.get(req.url);
+    if (planting) {
       const body = Buffer.from(planting.buffer, planting.byteOffset, planting.byteLength);
-      planting = null;
+      pending.delete(req.url);
       res.writeHead(200, { "content-type": "application/octet-stream", "content-length": body.length, "cache-control": "no-store" });
       res.end(body);
       return;
@@ -87,13 +90,16 @@ export async function open(browser, url, image, display, width, { setup, reuseSe
   const context = await browser.newContext(contextOptions);
   const planter = await context.newPage();
   await planter.goto(`${url}__test_setup__`); // Set the origin without running the application.
-  planting = image;
+  const path = `/planted.img?id=${++nextImage}`;
+  pending.set(path, image);
   await planter.evaluate(
-    async ([display, width, name, card, panes]) => {
+    async ([display, width, name, card, panes, path]) => {
       localStorage.setItem(`${name}.display`, display);
       localStorage.setItem(`${name}.width`, width);
       localStorage.setItem(`${name}.panes`, JSON.stringify(panes));
-      const bytes = await fetch("planted.img").then((r) => r.arrayBuffer());
+      const response = await fetch(path);
+      if (!response.ok) throw new Error(`Card setup failed: HTTP ${response.status}`);
+      const bytes = await response.arrayBuffer();
       await new Promise((ok, no) => {
         const r = indexedDB.open(name, 1);
         r.onupgradeneeded = () => {
@@ -113,8 +119,8 @@ export async function open(browser, url, image, display, width, { setup, reuseSe
         };
       });
     },
-    [display, width, LIBRARY, PLANTED, ALL_OPEN],
-  );
+    [display, width, LIBRARY, PLANTED, ALL_OPEN, path],
+  ).finally(() => pending.delete(path));
   if (!reuseSetupPage) await planter.close();
   if (setup) await setup(context);
   const page = reuseSetupPage ? planter : await context.newPage();

@@ -98,8 +98,9 @@ function CardView({ card }: { card: Card }) {
 
       {running && (
         <p className="border-b bg-amber-50 px-6 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200" data-testid="in-emulator">
+          {live?.customRom ? "A local ROM is running. Restore the supplied ROM or power off before changing files here." : <>
           In the emulator. Files added or deleted here go on the card while Tecos waits at its prompt, and the machine
-          then resets: work a program hasn't saved is lost, as on the board. What Tecos writes shows here once saved.
+          then resets: work a program hasn't saved is lost, as on the board. What Tecos writes shows here once saved.</>}
         </p>
       )}
       {(problem || read?.problem) && (
@@ -229,7 +230,7 @@ function Files({
   async function upload(list: File[]) {
     if (fixed) {
       toast.error(locked ? `${card.name} is busy in the emulator` : `${volume.label} is read-only`, {
-        description: locked ? "Files go on it while Tecos waits at its prompt." : "Files can't be added to it.",
+        description: locked ? "Power off or wait for the supplied ROM’s prompt." : "Files can't be added to it.",
       });
       return;
     }

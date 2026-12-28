@@ -332,6 +332,7 @@ export function EmulatorPage() {
             Files
           </Link>
         )}
+        {now.card && <RomControl key={now.card.id} card={now.card} active={now.customRom} />}
         <span className="mx-1 h-5 border-l max-sm:hidden" />
         <Button
           variant="outline"
@@ -576,5 +577,58 @@ export function EmulatorPage() {
         enterkeyhint="enter"
       />
     </div>
+  );
+}
+
+function RomControl({ card, active }: { card: { id: string; name: string }; active: string | null }) {
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const change = async (action: () => Promise<void>) => {
+    setError("");
+    setBusy(true);
+    try {
+      await action();
+      setOpen(false);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <Button variant="outline" size="sm" onClick={() => { setError(""); setOpen(true); }}>
+        <span className="max-w-48 truncate">{active ? `ROM: ${active}` : "Load ROM…"}</span>
+      </Button>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Try a Tecos ROM</DialogTitle>
+          <DialogDescription>
+            Finish saving your work first. Booting clears RAM and runs the ROM on a new copy of {card.name}.
+            The copy stays in Cards. Changing cards or reloading the page restores the supplied ROM.
+          </DialogDescription>
+        </DialogHeader>
+        <p className="text-sm">Run BUILD on TECOS-SRC, then return to the prompt and boot the result here.</p>
+        <Button disabled={busy} onClick={() => change(() => emulator.bootRom(card.id))}>
+          Boot TECOS.ROM from card
+        </Button>
+        <label className="grid gap-2 text-sm">
+          Or choose a 16 KiB Tecos ROM on this device
+          <input type="file" accept=".bin,.rom" disabled={busy} className="file:mr-3 file:rounded-md file:border file:px-3 file:py-2"
+            onChange={(event) => {
+              const file = event.currentTarget.files?.[0];
+              event.currentTarget.value = "";
+              if (file) void change(() => emulator.bootRom(card.id, file));
+            }} />
+        </label>
+        {active && (
+          <Button variant="outline" disabled={busy} onClick={() => change(emulator.restoreRom)}>
+            Restart this card with the supplied ROM
+          </Button>
+        )}
+        {error && <p role="alert" className="text-destructive text-sm">{error}</p>}
+      </DialogContent>
+    </Dialog>
   );
 }

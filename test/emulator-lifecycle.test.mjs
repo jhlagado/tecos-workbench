@@ -770,3 +770,35 @@ test("a change made during an autosave is saved after it, so the library ends wi
   assert.ok(!fs(h.store.saves[0].image).find("COPIED.TXT"), "the autosave's own bytes first");
   assert.ok(fs(h.store.saves.at(-1).image).find("COPIED.TXT"), "then the change");
 });
+
+test("a failed save keeps the original machine and refuses a local ROM before making a copy", async () => {
+  const h = await running({ save: async () => { throw new Error("full"); } });
+  const machine = h.state.machine;
+  h.state.card[h.state.card.length - 1] ^= 1;
+  h.persistence.dirty();
+  const bytes = new Uint8Array(16384);
+  bytes.set([0xc3, 0, 0xc0, 84, 78, 65, 1]);
+  const file = { name: "test.bin", size: bytes.length, arrayBuffer: async () => bytes.buffer };
+  await assert.rejects(h.emulator.bootRom("a", file), /Save the running card/);
+  assert.equal(h.state.machine, machine);
+  assert.equal(h.store.running, "a");
+});
+
+test("a ROM request queued behind a card change cannot copy the replacement", async () => {
+  const h = await running();
+  const change = h.emulator.insert("b");
+  await assert.rejects(h.emulator.bootRom("a"), /Choose the card/);
+  await change;
+  assert.equal(h.store.running, "b");
+});
+
+test("failure starting the copy remains visible after the original card dialog unmounts", async () => {
+  const h = await running();
+  h.store.duplicateCard = async () => ({ id: "b" });
+  h.store.beginRun = async () => { throw new Error("storage full"); };
+  const bytes = new Uint8Array(16384);
+  bytes.set([0xc3, 0, 0xc0, 84, 78, 65, 1]);
+  await assert.rejects(h.emulator.bootRom("a", { name: "test.bin", size: bytes.length, arrayBuffer: async () => bytes.buffer }), /storage full/);
+  assert.equal(h.emulator.snapshot().card, null);
+  assert.match(h.emulator.snapshot().problem, /storage full.*original card/);
+});
