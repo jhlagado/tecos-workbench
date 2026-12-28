@@ -175,9 +175,10 @@ less4:
 ; blank cells: on the LCD one marker,
 ; NAME.EXT in twelve cells, a gap and
 ; the size in six. On a terminal the
-; cursor and the mark have a cell each
-; and the name's end meets the size. A
-; row past the last file stays blank.
+; mark and then the cursor have a cell
+; each and the name's end meets the
+; size. A row past the last file stays
+; blank.
 
 drawRow:
   ld (RowPtr),de
@@ -203,13 +204,13 @@ drawRow:
   ld hl,(RowPtr)
   rst isTerm
   jr z,.one      ; the LCD's one cell
-  bit 2,c
-  jr z,.star
-  ld (hl),4      ; the cursor's cell
-  res 2,c
+  bit 1,c
+  jr z,.point
+  ld (hl),2      ; the mark's cell
+  res 1,c
 
-.star:
-  inc hl
+.point:
+  inc hl         ; the cursor's cell
 
 .one:
   ld a,c
