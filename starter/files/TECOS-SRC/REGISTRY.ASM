@@ -372,19 +372,18 @@ EXMAG:
   ret
 
 ; Read the service named by CMDFCB and
-; install it. If its page holds VDP.SVC's
-; or GLCD.SVC's table, select its mode,
-; CRT or UC1, unless the other display
-; service's console is in effect. A
-; display service's load ends CON LCD's
-; choice. Carry set: read/install
-; failed. SVCRC=4 no file staged, 0
-; before INIT, 1 clean
-; failure, 2 pages retained. SVCRA
-; holds INIT's A or 0 after record
-; rejection. Early failures leave it
-; unchanged. Clobbers AF, BC, DE and
-; HL.
+; install it. If its page holds
+; VDP.SVC's or GLCD.SVC's table, select
+; its mode, CRT or UC1, unless the other
+; display service's console is in
+; effect. A display service's load ends
+; CON LCD's choice. Carry set:
+; read/install failed. SVCRC=4 no file
+; staged, 0 before INIT, 1 clean
+; failure, 2 pages retained. SVCRA holds
+; INIT's A or 0 after record rejection.
+; Early failures leave it unchanged.
+; Clobbers AF, BC, DE and HL.
 
 SVCGO:
   ld hl,TPA      ; ordinary CCP has no live image

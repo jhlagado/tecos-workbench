@@ -119,7 +119,8 @@ SVTAB: DW HWSINFO,HWSNO
 
   DW keyAscii
 
-; 22 to 25: character LCD operations, ABI 6.1.
+; 22 to 25: character LCD operations,
+; ABI 6.1.
 
   DW HWSLCM
   DW HWSLWT
@@ -127,7 +128,8 @@ SVTAB: DW HWSINFO,HWSNO
   DW HWSLST
   DW HWSNO
 
-; 27: the LCD's state for a debugger, ABI 6.3.
+; 27: the LCD's state for a debugger,
+; ABI 6.3.
 
   DW HWSLSV
 

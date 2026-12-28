@@ -29,20 +29,38 @@ C: SYSTEM is fixed.
 COPY source dest
 COPY A.TXT B:
 COPY *.ASM B:
-Enter replaces a
-file. Esc cancels.
+On a keypad console,
+Enter replaces.
+On serial, pause
+after each >. Press
+Y at the first >
+and Enter at the
+second.
+N skips this file.
+A replaces the rest.
+On serial, A is only
+for batches.
+Esc cancels.
 #MOVE Move files
 MOVE source dest
 MOVE OLD.TXT NEW.TXT
 renames a file.
 MOVE *.ASM B:
 moves files to B.
+Use the same replace
+choices as COPY.
 #DEL Delete files
 DEL name or pattern
 DEL B:*.ASM
 Check the drive and
 number of files.
+On a keypad console,
 Enter deletes them.
+On serial, pause
+after each >. Press
+Y at the first >
+and Enter at the
+second.
 Esc cancels.
 #TYPE Read text
 TYPE NOTES.TXT

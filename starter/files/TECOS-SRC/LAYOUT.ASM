@@ -106,8 +106,9 @@ CMUC1 EQU 3      ; LCD or GLCD +
 
 BOOTSTK EQU $8000
 
-; Lowest page for resident services. The starter card can
-; lend six fixed-RAM pages to the resident stack.
+; Lowest page for resident services. The
+; starter card can lend six fixed-RAM
+; pages to the resident stack.
 SVCFLOOR EQU $7A00
 
 ; RAM copy of the 17-entry BIOS table.

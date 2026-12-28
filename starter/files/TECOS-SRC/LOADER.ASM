@@ -166,9 +166,10 @@ svcCore:
 ; already in LOADBUF. Full later records
 ; DMA directly to final memory. A mixed
 ; tail stays in scratch. Fall through
-; with HL at metadata, BC=0 and no carry.
-; Refusal returns from svcCore directly;
-; no separate transfer frame is needed.
+; with HL at metadata, BC=0 and no
+; carry. Refusal returns from svcCore
+; directly; no separate transfer frame
+; is needed.
 
 svcImage:
   ld a,(SLDL)    ; selected base page

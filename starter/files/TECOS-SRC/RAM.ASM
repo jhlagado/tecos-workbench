@@ -119,7 +119,8 @@ CONMOD: DS 1     ; effective mode
 ; The character LCD's modes as the last
 ; commands through LCDREC set them, the
 ; ones the panel cannot report: TN_LSAV
-; saves and restores them for a debugger.
+; saves and restores them for a
+; debugger.
 
 LCDEN: DS 1      ; entry mode command
 LCDCT: DS 1      ; display control
@@ -372,14 +373,15 @@ SDXB: DS 1       ; LATEXP for cache line
 CNEXT: DS 1
 CWTYPE: DS 1
 
-; Public JP installed by cold and warm boot.
+; Public JP installed by cold and warm
+; boot.
 
 SvcJump: DS 3
 
 ; Matrix scan state and the pending tail
 ; of an escape sequence. An arrow or Fn
-; key returns ESC first; KBTP then points
-; at KBTN bytes in ROM or KBSTR.
+; key returns ESC first; KBTP then
+; points at KBTN bytes in ROM or KBSTR.
 
 KBMASK: DS 1     ; next row, one bit low
 KBBASE: DS 1     ; row's first key
@@ -461,8 +463,9 @@ PgLine: DS 1     ; the pager's rows
 PgCol: DS 1      ; and column, a word
 HistPos: DS 1
 
-; Housekeeping queue, frozen-round snapshot and private worker stack.
-; The high state still ends at C000h.
+; Housekeeping queue, frozen-round
+; snapshot and private worker stack. The
+; high state still ends at C000h.
 
 HKQ: DS 30
 HKROUND: DS 30

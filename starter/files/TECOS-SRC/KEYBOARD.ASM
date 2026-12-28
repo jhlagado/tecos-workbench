@@ -6,13 +6,13 @@
 ; toggles Caps Lock. Fn+1 to Fn+9 and
 ; Fn+0 send xterm's F1 to F10; Fn with
 ; an arrow sends Page Up, Page Down,
-; Home and End, and Shift
-; or Ctrl or both modify the arrow.
-; Ctrl-Shift-S sends CSI 115;6u.
-; Shift with Tab sends back-tab, ESC [ Z.
-; Fn gives } with the key after Z, ] with
-; period, ` with quote, ~ with backslash.
-; A held key does not repeat.
+; Home and End, and Shift or Ctrl or
+; both modify the arrow. Ctrl-Shift-S
+; sends CSI 115;6u. Shift with Tab sends
+; back-tab, ESC [ Z. Fn gives } with the
+; key after Z, ] with period, ` with
+; quote, ~ with backslash. A held key
+; does not repeat.
 
 ; Poll up to eight rows for a new key.
 ; Starts at KBMASK. NZ ends the poll:
@@ -169,8 +169,8 @@ KBMake:
 
 ; Queue tail B (1 the first) of KBTAILS
 ; and send ESC. CINTAKE gives the tail
-; after it. A tail ends at its first byte
-; from 40h after the first.
+; after it. A tail ends at its first
+; byte from 40h after the first.
 
 KBTAILN:
   ld hl,KBTAILS

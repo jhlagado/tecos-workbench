@@ -1,4 +1,8 @@
 
+; Volume helpers: forget every mount,
+; compare 32-bit block numbers and other
+; small routines that VOL and VOLSVC use.
+
 ; Clear DRVTAB and following DRVIDX,
 ; then BUFOK. Return A=0/Z, carry clear,
 ; B=0 and HL past the indices. Change

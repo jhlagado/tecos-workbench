@@ -30,7 +30,7 @@ start:
   jr z,pack
   cp 'C'
   ld de,Use
-  jp nz,fail
+  jp nz,fail     ; none: say how
   ld hl,Built
   call drop      ; the two .BIN
   ld de,GoneMsg
@@ -49,7 +49,7 @@ write:
 ; C000h lies 4000h in from 8000h.
 
   ld hl,FULL/128
-  ld (Fcb+33),hl
+  ld (Fcb+33),hl ; its record number
   ld de,Buffer
   ld c,26
   call BDOS
@@ -57,7 +57,7 @@ write:
   call file
   or a
   jp nz,badFile
-  ld hl,(Buffer)    ; WSBASE
+  ld hl,(Buffer) ; WSBASE
   ld de,Digits
   ld a,h
   call hex
@@ -133,8 +133,8 @@ pack:
   or a
   sbc hl,de
   jp c,badFile
-  ld (Free),hl
-  ld b,h
+  ld (Free),hl   ; and the count to
+  ld b,h         ; fill
   ld c,l
   pop hl
   push hl
@@ -148,13 +148,16 @@ pack:
   dec bc
   jr .fill
 
+; The ROM must start with its jump and
+; then TNA, the mark programs check.
+
 .filled:
   pop hl
   ld de,(Used)
   or a
   sbc hl,de
   ld (From),hl   ; the ROM's first byte
-  inc hl
+  inc hl         ; over the jump
   inc hl
   inc hl
   ld de,Sign
@@ -232,7 +235,10 @@ count:
   ld c,9
   jp BDOS
 
-; HL in decimal.
+; HL in decimal. Divide by 10 a bit at a
+; time: A holds the remainder, which is
+; the last digit, and the call prints
+; the digits before it first.
 
 number:
   xor a

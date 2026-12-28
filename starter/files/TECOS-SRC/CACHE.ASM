@@ -274,11 +274,16 @@ CWRERR:
   ld a,c
   ret
 
-; A bounded first-dirty pass tries each queued line once. CFLUSH skips
-; line A; NLINES means none. CFLALL is the same no-exclusion pass for warm
-; boot. Failures stay dirty and queued. Return A=excluded and Z only when
-; every attempted write succeeds. Changes BC/DE/HL/F. Directory callers
-; exclude their unpublished metadata until all data prerequisites succeed.
+; A bounded first-dirty pass tries each
+; queued line once. CFLUSH skips line A;
+; NLINES means none. CFLALL is the same
+; no-exclusion pass for warm boot.
+; Failures stay dirty and queued. Return
+; A=excluded and Z only when every
+; attempted write succeeds. Changes
+; BC/DE/HL/F. Directory callers exclude
+; their unpublished metadata until all
+; data prerequisites succeed.
 
 CFLALL:
   ld a,NLINES
@@ -306,11 +311,16 @@ CFSEND:
   dec b
   ret
 
-; Take the first clean line cyclically from CNEXT. When all are dirty,
-; make one bounded first-dirty pass, then use any clean slot it freed.
-; Retain every failed line; if none can be freed return NZ and advance
-; CNEXT. Successful allocation returns Z with A=line. The caller fills/tags
-; it. Changes AF/BC/DE/HL; writeback restores the current BIOS mapping.
+; Take the first clean line cyclically
+; from CNEXT. When all are dirty, make
+; one bounded first-dirty pass, then use
+; any clean slot it freed. Retain every
+; failed line; if none can be freed
+; return NZ and advance CNEXT.
+; Successful allocation returns Z with
+; A=line. The caller fills/tags it.
+; Changes AF/BC/DE/HL; writeback
+; restores the current BIOS mapping.
 
 CTAKE:
   call CTSCAN
@@ -335,8 +345,10 @@ CTDONE:
   or 1
   ret
 
-; Return A=line and NZ for a clean slot. If none exists, A is the
-; replacement cursor and Z is set. No dirty line is discarded.
+; Return A=line and NZ for a clean slot.
+; If none exists, A is the replacement
+; cursor and Z is set. No dirty line is
+; discarded.
 CTSCAN:
   ld b,NLINES
   ld a,(CNEXT)
@@ -606,10 +618,14 @@ CPFLSH:
   ld (CPEND),a
   ret
 
-; Console input drains all held-behind data before waiting. A failed
-; line remains queued; report pending/recovered retry state without changing
-; the flush's result. CANY permits the cheaper pending-line path when only
-; CPEND can be dirty. Return A=0/Z or A=1/NZ; keep DE.
+; Console input drains all held-behind
+; data before waiting. A failed line
+; remains queued; report
+; pending/recovered retry state without
+; changing the flush's result. CANY
+; permits the cheaper pending-line path
+; when only CPEND can be dirty. Return
+; A=0/Z or A=1/NZ; keep DE.
 
 CKEY:
   ld a,(CANY)

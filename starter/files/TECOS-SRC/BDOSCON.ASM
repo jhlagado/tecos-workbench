@@ -191,8 +191,9 @@ TABLOOP:
   ret
 
 ; Output C without tab expansion. CHKKEY
-; keeps a ready key for the next read. Save BC over that check,
-; then enter ECHORAW.
+; keeps a ready key for the next read.
+; Save BC over that check, then enter
+; ECHORAW.
 
 OUTONE:
   push bc        ; save output byte

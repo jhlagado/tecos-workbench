@@ -1,8 +1,37 @@
 TECOS ROM SOURCES
 
 This volume holds
-the sources of the
-Tecos ROM.
+all the sources of
+the Tecos ROM. Read
+them, change them
+and build your own.
+
+CD A:TECOS-SRC
+puts this volume on
+A:. Use TED to edit
+and Ctrl-S to save.
+
+TRY IT
+
+The prompt shows
+[more] when a list
+fills the screen. In
+TEXT.ASM on line 20
+change [more] to
+[MORE]. Keep the
+rest of the line.
+
+Quit TED with F10
+and type BUILD. It
+ends with
+Not the ROM in use
+because this ROM is
+now your own.
+
+Change it back and
+BUILD again. It ends
+with
+Same as this ROM.
 
 BUILD
 
@@ -76,6 +105,28 @@ about 390 more names
 in this build with
 one display service
 loaded.
+
+WHERE TO START
+
+ROM.ASM lists every
+part and says what
+it does. Read BOOT
+to see Tecos start
+and SERVICES to see
+the ROM calls. The
+font is in FONT.ASM.
+Commands such as DIR
+are in the shell, on
+UTIL-SRC.
+
+SHARING
+
+Tecos is free under
+the GNU GPL, version
+3 or later. You can
+change it and give
+it away. Give your
+sources with it.
 
 THE FILES
 

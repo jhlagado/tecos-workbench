@@ -304,9 +304,19 @@ LCPUT:
   ld a,$FF
   ld (LCAT),a
   pop af
-  push af
+  xor (hl)       ; changed bits
+  cp $80         ; only the underline?
+  jr nz,.glyph
+  xor (hl)       ; keep TN_LCD's text
+  ld (hl),a      ; update shadow only
+  jr .mode
+
+.glyph:
+  xor (hl)       ; recover new cell
   call LCSYNC
-  pop af
+  ld a,(hl)
+
+.mode:
   rla
   jr c,.on
   ld a,(LCDCT)

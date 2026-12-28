@@ -277,41 +277,117 @@ showName:
   ld b,3
   jp PUTTRIM     ; omit padding
 
-; Discard pending input before showing
-; choices. Matrix keys only fire on a
-; new press. A serial terminal repeats a
-; held key, so wait for half a second
-; with none. Read the console in scripts
-; too, leaving the next line alone.
+; Discard pending input, show choices
+; and read the console, even in scripts.
+; Matrix consoles take a fresh Enter.
+; Serial consoles take Y then Enter,
+; discarding input through each cue
+; and waiting for a quiet interval.
+; Returns NC to proceed, C to skip, or
+; jumps to cancel on bare Esc.
 
 ask:
-  push de        ; keep choice text
+  ld (AskMsg),de    ; keep choice text
+  ld c,TN_INFO
+  call TEC_SVC
+  ld a,l         ; width, 0 on serial
+  or a
+  ld a,0         ; 0: matrix console
+  jr nz,.show
+  inc a          ; 1: serial, unarmed
 
-  call drain
+.show:
+  ld (AskSt),a   ; set console state
+  call drain     ; drop prior input
+  ld a,(AskSt)
+  ld de,(AskMsg)    ; choice text
+  or a           ; matrix console?
+  jr z,.plain
+  push de        ; keep choice text
+  ld de,SerAsk   ; serial Y prefix
+  call putRaw
   pop de
-  call PUTS      ; show choices
-  ld de,EscTxt
-  call PUTS
+  inc de         ; skip CR,LF in text
+  inc de
+  call choices   ; show choices and Esc
+  ld de,NlTxt
+  call putRaw    ; end prompt line
+  call drain     ; drop whole prompt
+  jr .cue        ; show unarmed >
+
+.plain:
+  call choices   ; show matrix choices
 
 .key:
   call poll      ; no echo
+  or a
+  jr z,.key      ; wait for a key
   cp 27
   jr z,.esc
   cp CR
-  jr z,.yes      ; fresh Enter
-  and $DF        ; fold case
+  jr z,.cr
+  and $DF        ; fold ASCII case
   ld b,a
   ld a,(Action)
-  or a
-  jr z,.key      ; DEL has two choices
+  or a           ; DEL has no N or A
+  jr z,.delKey
   ld a,b
   cp 'A'
   jr z,.all      ; replace the rest
   cp 'N'
-  jr nz,.key     ; ignore other keys
+  jr nz,.delKey
+
+.skip:
   call CRLF
   scf            ; skip just this file
   ret
+
+.delKey:
+  ld a,(AskSt)
+  or a           ; matrix ignores rest
+  jr z,.key
+  ld c,a         ; state: 1 or 2
+  ld a,b
+  cp 'Y'
+  jr nz,.disarm  ; other key disarms
+  dec c          ; already armed?
+  jr nz,.key
+  call drain     ; drop queued bytes
+  jr nz,.reset   ; premature: disarm
+  ld de,ArmTxt   ; Y + Enter confirms
+  call putRaw
+  call drain     ; drop ack-time input
+  jr nz,.reset   ; premature: disarm
+  ld a,2         ; armed if cue is quiet
+  ld (AskSt),a
+
+.cue:
+  call cue       ; accept only Esc or N
+  jr z,.key      ; quiet, take answers
+  cp 27
+  jp z,cancel    ; isolated Esc
+  and $DF
+  cp 'N'
+  jr nz,.disarm
+  ld a,(Action)
+  or a           ; DEL cannot skip
+  jr nz,.skip
+  jr .disarm
+
+.cr:
+  ld a,(AskSt)
+  dec a          ; 1: serial unarmed
+  jr z,.key      ; ignore unarmed CR
+  jr .yes        ; 0 matrix, 2 armed
+
+.disarm:
+  ld a,(AskSt)
+  cp 2           ; was serial armed?
+  jr nz,.key     ; stay 0 or 1
+
+.reset:
+  ld a,1         ; back to unarmed
+  jp .show
 
 ; Esc alone cancels. An arrow or
 ; function key sends more bytes at once.
@@ -319,14 +395,16 @@ ask:
 
 .esc:
   call soon
-  jr z,cancel    ; Esc stops batch
+  jp z,cancel    ; Esc stops batch
 
 .rest:
   call soon
   jr nz,.rest
-  jr .key
+  jr .disarm     ; sequence disarms Y
 
 .all:
+  call canAll
+  jr z,.disarm   ; serial single file
   ld (All),a     ; the rest of the batch
 
 .yes:
@@ -334,26 +412,103 @@ ask:
   or a           ; NC confirms
   ret
 
-drain:
-  ld c,TN_INFO
-  call TEC_SVC
-  ld a,l         ; width, 0 on serial
-  or a
-  ld bc,1        ; one idle poll
-  jr nz,.idle
-  ld b,2         ; 513, a ms each
+; Print the choices at DE. For COPY
+; and MOVE add A where available.
 
-.idle:
-  call within
-  jr nz,drain    ; start again
+choices:
+  call putRaw
+  ld a,(Action)
+  or a           ; DEL has no A
+  jr z,.esc
+  call canAll
+  jr z,.esc
+  ld de,AllTxt
+  call putRaw
+
+.esc:
+  ld de,EscTxt
+  jp putRaw
+
+; NZ for matrix or a serial batch.
+
+canAll:
+  ld a,(AskSt)
+  or a
+  jr nz,.serial
+  inc a          ; matrix keeps A
+  ret
+
+.serial:
+  ld hl,(DNUM)
+  dec hl
+  ld a,h
+  or l
+  ret
+
+; Send dollar-ended text at DE via
+; direct output, without CHKKEY polling.
+
+putRaw:
+  ld a,(de)
+  cp '$'         ; end of string?
+  ret z
+  push de
+  ld e,a
+  call conOut    ; raw console byte
+  pop de
+  inc de
+  jr putRaw
+
+; Show > and require quiet even if TX
+; hid an escape prefix. Return a lone
+; byte, 1 for a burst or 0 for quiet.
+
+cue:
+  ld e,'>'
+  call conOut
+  ld b,0         ; no input seen
+  jr drTail
+
+; Discard ready input. Allow time for
+; escape tails. NZ if a byte was read.
+
+drain:
+  ld b,0         ; no input seen
+
+drMore:
+  push bc
+  call poll
+  pop bc
+  or a
+  jr z,drEnd     ; input is quiet
+  ld b,1         ; saw at least one
+  cp 27          ; escape prefix?
+  jr nz,drMore
+
+drTail:
+  push bc
+  call soon      ; wait for quiet
+  pop bc
+  jr z,drMore
+  ld c,a         ; byte received
+  ld a,b
+  or a           ; already saw input?
+  ld b,c         ; keep the first byte
+  jr z,drTail
+  ld b,1         ; mark multiple bytes
+  jr drTail
+
+drEnd:
+  ld a,b         ; NZ if any input
+  or a
   ret
 
 ; A key within some 40 ms. Z for none.
 
 soon:
-  ld bc,40       ; a ms each
+  ld b,40        ; a ms each
 
-; A key within BC polls. Z for none.
+; A key within B polls. Z for none.
 
 within:
   push bc
@@ -361,16 +516,15 @@ within:
   pop bc
   or a
   ret nz         ; a key came
-  dec bc
-  ld a,b
-  or c
-  jr nz,within   ; until BC is zero
+  djnz within    ; until B is zero
   ret
 
 ; Poll the console without echo.
 
 poll:
   ld e,$FF       ; input request
+
+conOut:
   ld c,6         ; direct console
   jp BDOS
 
@@ -641,172 +795,6 @@ placed:
   jp fileFail
 
 ; Step to the next name.
-
-another:
-  ld hl,(Here)   ; current node
-  ld de,16       ; fixed stride
-  add hl,de
-  ld (Here),hl
-  ld de,(DNEXT)  ; past last node
-  or a
-  sbc hl,de      ; Z ends the batch
-  jr z,fileEnd
-  call CRLF      ; between results
-  jp fileNext
-
-bakFail:
-  ld hl,Backup
-  call showName  ; recovery name
-  ld de,OldKept
-  jr fileFail
-
-; Report the failing operation.
-
-noWrite:
-  ld de,DiskFull
-  cp 2           ; no free block
-  jr z,discard
-  ld de,DirFull
-  cp 1           ; extent unavailable
-  jr z,discard
-  ld de,WriteErr    ; other write error
-  jr discard
-
-badRead:
-  ld hl,FCBONE   ; the source failed
-  ld de,ReadErr  ; incomplete input
-  jr discName
-
-noClose:
-  ld de,CloseErr
-
-; Remove the output. Close it first, to
-; publish its allocations before freeing
-; them. DE is the cause, and HL the file
-; it names.
-
-discard:
-  ld hl,Target
-
-discName:
-  push hl
-  push de
-  call DOSSEQ    ; publish the output
-  DB 16*2+1
-  call DOSSEQ    ; delete it
-  DB 19*2+1
-  pop de
-  pop hl
-  inc a          ; FF means failure
-  jr nz,nameFail
-  ld hl,CFCB     ; report leftover
-  ld de,DelFail
-  jr nameFail
-
-srcLock:
-  ld de,Locked
-  jr srcFail
-
-readFail:
-  ld de,ReadErr  ; open failed
-
-srcFail:
-  ld hl,FCBONE
-  jr nameFail
-
-diskFail:
-  ld a,h
-  cp 2           ; protected drive?
-  jr z,readOnly
-  ld de,DiskErr  ; other disk error
-  jr fileFail
-
-readOnly:
-  ld de,Locked
-
-destFail:
-  ld hl,Target
-
-nameFail:
-  push de        ; keep cause
-  call showName
-  call CRLF
-  pop de
-
-fileFail:
-  call PUTS      ; describe failure
-
-failEnd:
-  call failCode  ; set FF00h
-
-fileEnd:
-  ld e,0         ; normal handling
-  call errMode
-  jp BDONE       ; resume shell
-
-errMode:
-  ld c,45        ; set error mode
-  jp BDOS
-
-; Rename DE to HL. Z on failure.
-
-rename:
-  push de        ; old FCB
-  ex de,hl
-  ld bc,16
-  add hl,bc      ; second half
-  ex de,hl
-  ld c,12        ; drive and name
-  ldir
-  pop de         ; first half again
-  ld c,23        ; rename all extents
-  call BDOS
-  inc a          ; FF means failure
-  ret
-
-; Search every extent, including files
-; without extent zero. Z means absent.
-
-exists:
-  push de        ; probe FCB
-  ex de,hl
-  ld bc,12       ; offset of EX
-  add hl,bc
-  ld (hl),'?'    ; match any extent
-  pop de
-  ld c,17        ; search first
-  call BDOS
-  inc a          ; slot plus one
-  ret nz         ; found
-  ld a,h         ; extended error?
-  or a
-  ret z          ; absent
-  jr diskFail
-
-; Find a free name in CFCB. At most
-; 512 entries, so three digits suffice.
-
-tempName:
-  ld a,(Target)
-  ld (CFCB),a    ; destination drive
-  ld de,CFCB+1
-  ld bc,11       ; name template
-  ldir
-
-.try:
-  ld de,CFCB
-  call exists    ; already in use?
-  ret z          ; free name
-  ld hl,CFCB+8   ; units digit
-
-.digit:
-  inc (hl)       ; next candidate
-  ld a,(hl)
-  cp '9'+1       ; decimal carry?
-  jr c,.try
-  ld (hl),'0'    ; reset this digit
-  dec hl         ; next higher place
-  jr .digit
 
 %INCLUDE "SHELLOP2.ASM"
 

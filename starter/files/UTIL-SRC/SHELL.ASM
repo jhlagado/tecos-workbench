@@ -236,11 +236,11 @@ SHTAB:
   DB 0
 
 ; The image and its variables end
-; below 1900h. Reserve 512 directory
+; below 1A00h. Reserve 512 directory
 ; nodes, then a 36-byte FCB and 48
 ; bytes of stack below the TPA floor.
 
-DBASE     EQU   $1900
+DBASE     EQU   $1A00
 CFCB      EQU   DBASE+$2140
 CFEX      EQU   CFCB+12
 STKTOP    EQU   CFCB+36+48
@@ -294,4 +294,6 @@ All       EQU   CdList
 Here      EQU   CdName
 Left      EQU   Here+2
 Local     EQU   Left+2
+AskSt     EQU   Local+1
+AskMsg    EQU   AskSt+1
 

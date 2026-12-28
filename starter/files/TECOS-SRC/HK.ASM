@@ -1,6 +1,9 @@
-; Dirty lines keep their first-dirty order. A frozen round contains cache
-; line numbers; deleting a line invalidates its old round entry before the
-; line can be reused. New arrivals join the next round.
+; Dirty lines keep their first-dirty
+; order. A frozen round contains cache
+; line numbers; deleting a line
+; invalidates its old round entry before
+; the line can be reused. New arrivals
+; join the next round.
 
 HKADD:
   push af
@@ -96,13 +99,20 @@ HKDEND:
   pop af
   ret
 
-; Try one eligible line. A failed line stays queued; the frozen round is
-; nevertheless advanced, so it cannot starve other work or be postponed
-; indefinitely by new arrivals. Caller provides maskable/bank exclusion.
-; While HKERR is zero, held lines are passed over: CANY = L+2, the logged
-; drive's line still filling, and CPEND = L+1, another drive's pending
-; line. The round is renewed at most once, so a round of held lines writes
-; nothing. During a failure episode the hold is off.
+; Try one eligible line. A failed line
+; stays queued; the frozen round is
+; nevertheless advanced, so it cannot
+; starve other work or be postponed
+; indefinitely by new arrivals. Caller
+; provides maskable/bank exclusion.
+; While HKERR is zero, held lines are
+; passed over: CANY = L+2, the logged
+; drive's line still filling, and CPEND
+; = L+1, another drive's pending line.
+; The round is renewed at most once, so
+; a round of held lines writes nothing.
+; During a failure episode the hold is
+; off.
 
 HKONE:
   ld a,(HKCNT)
@@ -154,8 +164,10 @@ hkNext:
   jr z,hkNext
   ret            ; live line below FFh
 
-; Snapshot current first-dirty order for a bounded complete pass. The
-; caller excludes a directory line when its data prerequisites are pending.
+; Snapshot current first-dirty order for
+; a bounded complete pass. The caller
+; excludes a directory line when its
+; data prerequisites are pending.
 HKRESET:
   xor a
   ld (HKRPOS),a
@@ -171,8 +183,10 @@ HKRESET:
   xor a
   ret
 
-; Mark public nesting before service. Explicit private safe points share
-; the worker without pretending that the BDOS is generally reentrant.
+; Mark public nesting before service.
+; Explicit private safe points share the
+; worker without pretending that the
+; BDOS is generally reentrant.
 HKENTER:
   push af
   ld a,(HKDEP)
@@ -271,12 +285,17 @@ HKWORK:
   pop af
   ret
 
-; Report one pending warning per failure episode, then acknowledge a
-; recovered retry. These messages describe cache writes, not file closure
-; or browser persistence. Silent returned-error mode defers the notice.
-; Console callbacks return normally and retain the logical caller's BDOS
-; reentry restriction even though this worker owns the physical stack.
-; No public API return registers are borrowed.
+; Report one pending warning per failure
+; episode, then acknowledge a recovered
+; retry. These messages describe cache
+; writes, not file closure or browser
+; persistence. Silent returned-error
+; mode defers the notice. Console
+; callbacks return normally and retain
+; the logical caller's BDOS reentry
+; restriction even though this worker
+; owns the physical stack. No public API
+; return registers are borrowed.
 HKNOTICE:
   ld a,(ERRMODE)
   inc a
@@ -305,8 +324,10 @@ HKNCLR:
   ld (HKERR),a
   jp PUTS
 
-; The outer hardware/BIOS handler used the original return slot. Restore
-; its PC without borrowing result registers or adding a handler stack word.
+; The outer hardware/BIOS handler used
+; the original return slot. Restore its
+; PC without borrowing result registers
+; or adding a handler stack word.
 HKAPIRET:
   call HKLEAVE
   push hl
@@ -314,10 +335,15 @@ HKAPIRET:
   ex (sp),hl
   ret
 
-; Nested BIOS entries tail-enter their original handler under the existing
-; logical operation. An outer entry replaces its caller return with HKAPIRET.
-; HKSP is scratch only after entry service has returned and before handler
-; dispatch; this short setup makes no callback or internal service point.
+; Nested BIOS entries tail-enter their
+; original handler under the existing
+; logical operation. An outer entry
+; replaces its caller return with
+; HKAPIRET. HKSP is scratch only after
+; entry service has returned and before
+; handler dispatch; this short setup
+; makes no callback or internal service
+; point.
 HKBENTER:
   push af
   ld a,(HKDEP)

@@ -14,16 +14,18 @@
 ; No NMI exclusion.
 
 ; Dispatch C through SVTAB, preserving
-; B/C/DE/HL. C>=TN_COUNT returns
-; TN_EBAD with those registers unchanged.
-; An outer call replaces its return word with HKAPIRET; nested calls
-; inherit that context. Dispatch still uses four temporary caller bytes.
-; Changes AF and service-defined regs.
-; TN_GLYPH goes straight to FNTGLY, never
-; a housekeeping point: it touches no
-; disk or cache, and a driver drawing
-; at depth 0 must not have the worker
-; print through it mid-draw.
+; B/C/DE/HL. C>=TN_COUNT returns TN_EBAD
+; with those registers unchanged. An
+; outer call replaces its return word
+; with HKAPIRET; nested calls inherit
+; that context. Dispatch still uses four
+; temporary caller bytes. Changes AF and
+; service-defined regs. TN_GLYPH goes
+; straight to FNTGLY, never a
+; housekeeping point: it touches no disk
+; or cache, and a driver drawing at
+; depth 0 must not have the worker print
+; through it mid-draw.
 
 SVCDSP:
   ld a,c
@@ -129,8 +131,8 @@ svLcd:
 
 ; A bad argument, a bad service number
 ; or a retired service, TN_FONT (15)
-; among them: TN_EBAD through the failure
-; exit.
+; among them: TN_EBAD through the
+; failure exit.
 
 HWSNO:
 HWBAD:
@@ -488,7 +490,8 @@ SVROWN:
   ld a,TN_ENODV
   jp HWERR
 
-; Character LCD commands and streams use the bounded busy check.
+; Character LCD commands and streams use
+; the bounded busy check.
 HWSLCM:
   ld a,b
   or a

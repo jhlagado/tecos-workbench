@@ -124,16 +124,17 @@ DIAGNZ:
 
 ; Warm boot: disable maskable IRQs.
 ; Select LATCLAS, update LATCHV, then
-; load BSTK in that bank. Release
-; VDP before rebuilding page zero.
-; This gives no hardware NMI guarantee.
-; Clear busy bit 7 and reset
-; CCP/BDOS writable state. Restore
-; active video and full scroll region.
-; Attempt CWBOOT flush, then enter CCP
-; with PZDU in C. Failure retains pending data and sets CHPOS's drop
-; bit; a notice follows the active error mode before entering CCP.
-; Never returns.
+; load BSTK in that bank. Release VDP
+; before rebuilding page zero. This
+; gives no hardware NMI guarantee. Clear
+; busy bit 7 and reset CCP/BDOS writable
+; state. Restore active video and full
+; scroll region. Attempt CWBOOT flush,
+; then enter CCP with PZDU in C. Failure
+; retains pending data and sets CHPOS's
+; drop bit; a notice follows the active
+; error mode before entering CCP. Never
+; returns.
 
 WBOOTR:
   di

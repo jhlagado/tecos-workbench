@@ -600,10 +600,10 @@ MNFILL:
   ret
 
 ; Build DPH: A=drive 0..2. Clear +0..7,
-; store DIRBUF/DPB/CSVDUM at
-; +8/+10/+12 and retain ALV at +14. ALVINIT supplies
-; that pointer. Keep C/IX. Change
-; AF/B/DE/HL.
+; store DIRBUF/DPB/CSVDUM at +8/+10/+12
+; and retain ALV at +14. ALVINIT
+; supplies that pointer. Keep C/IX.
+; Change AF/B/DE/HL.
 
 MNDPH:
   call DPHADR
