@@ -59,10 +59,15 @@ VTOUT:
   call VTLF
   pop de
 
+; The first cell after a clear takes
+; the shell's message off row 0. Kept
+; in line, as it runs for every cell.
+
 VTNOWR:
-  push de
-  call VTCELL
-  pop de
+  ld hl,SHVIS
+  bit 7,(hl)
+  ld (hl),1      ; cells to read
+  call nz,VTMSG
   ld a,e
   ld hl,(VROW)
   ld b,l
@@ -75,19 +80,16 @@ VTCOL:
   ld (VCOL),a
   ret
 
-; Cells are about to be written: record
-; it, and take the shell's message off
-; row 0 if it is still there. Cursor
-; stays. Changes AF/BC/DE/HL and driver
-; registers.
+; Clear row 0, the shell's message.
+; Keeps DE and the cursor. Changes
+; AF/BC/HL and driver registers.
 
-VTCELL:
-  ld hl,SHVIS
-  bit 7,(hl)
-  ld (hl),1      ; cells to read
-  ret z
+VTMSG:
+  push de
   ld bc,0
-  jp VCLREOL
+  call VCLREOL
+  pop de
+  ret
 
 ; Control byte A=C: CR sets column 0, LF
 ; moves down without changing column.

@@ -1,7 +1,7 @@
 {
   "schema": "tecos-file-recipe-v1",
   "id": "starter",
-  "revision": "154",
+  "revision": "155",
   "name": "Tecos starter",
   "instruction": "Start on A:WORK with B:STORE. Both are empty. CD lists volumes. CD BASIC then BASIC TIMES opens BASIC. F5 runs, F9 saves and builds, F10 or Ctrl-Q quits. BASIC CAVERND opens Caverns with the room descriptions on disk. CD ASM then LIVE HELLO opens the LIVE example. CD CMDR-SRC, CD TED-SRC or CD TAS-SRC then BUILD assembles the project. BUILD on BASIC-SRC makes BASIC.COM, BASC.COM and BASC.RTL. BUILD on UTIL-SRC makes the shell, HEX, VOL, XFER, ZIP, UNZIP, HELP and the services. BUILD on TECOS-SRC makes the ROM image, TECOS.ROM. BUILD on LIVE-SRC makes LIVE, its banks, LIVEX and HELLO. C:SYSTEM holds the shell, tools and display services. Use CD WORK to return to WORK.",
   "profile": "tecos",
@@ -924,7 +924,7 @@
           "url": "files/CMDR-SRC/BUILD.CMD",
           "drive": "CMDR-SRC",
           "bytes": 263,
-          "sha256": "0df4bcb59235839f65a07a8a2837205715a886b76f75a9b77598dbde4bd39e1c"
+          "sha256": "08bb041d70efbfbbadaae43148b2bc43d746a4e1883560517e6c974a151231a9"
         }
       ]
     },
@@ -1512,7 +1512,7 @@
           "url": "files/TED-SRC/BUILD.CMD",
           "drive": "TED-SRC",
           "bytes": 259,
-          "sha256": "570027a73ac69f80f7e6aa8e527ab760bd52ee75964ad438ff036415c8fbc344"
+          "sha256": "8b0414f6e15a03976d785a8046995053f17bed45185a899811f635cfe840f0d7"
         }
       ]
     },
@@ -2114,7 +2114,7 @@
           "url": "files/TAS-SRC/BUILD.CMD",
           "drive": "TAS-SRC",
           "bytes": 259,
-          "sha256": "8c10fc68d3d74afb668faff236fd175801a839b8a0aaf2f589b3b15eabf627e4"
+          "sha256": "2b1dd41686533525e68420be7f2085522f4620101fe14d625f62d378e482b4ee"
         }
       ]
     },
@@ -8427,8 +8427,8 @@
           "name": "SERVICES.ASM",
           "url": "files/TECOS-SRC/SERVICES.ASM",
           "drive": "TECOS-SRC",
-          "bytes": 12755,
-          "sha256": "78450ef1530311f1ed6a4ee3d7389396dc4994c5d1b2e7423375cd99e833f8a8"
+          "bytes": 12804,
+          "sha256": "083020e63fe3bbe9b20d71405f1dcaa85faa162a120084f80ede9e4af2269b70"
         }
       ]
     },
@@ -8483,8 +8483,8 @@
           "name": "TERM.ASM",
           "url": "files/TECOS-SRC/TERM.ASM",
           "drive": "TECOS-SRC",
-          "bytes": 10906,
-          "sha256": "46aca0e06b218a56fabdb2db3fd0752f3d4f3362a35bfc5301c4ba0384d18e51"
+          "bytes": 10958,
+          "sha256": "30a1021a1c941909ae506fdd25e9ed3d0aef30568518f518c075c38221577822"
         }
       ]
     },

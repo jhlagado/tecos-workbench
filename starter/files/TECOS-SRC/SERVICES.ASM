@@ -469,19 +469,19 @@ SVROW1:
   push hl
   push de
   push bc
-  call VTCELL    ; before the row's read
-  pop bc
-  pop de
-  push de
-  push bc
+  ld hl,SHVIS
+  bit 7,(hl)     ; the shell's message
+  ld (hl),a      ; cells to read
+  call nz,VTMSG  ; before the read
   ld b,d
   call VRDROW    ; the row to LINEBUF
   pop bc
   pop de
-  ld a,e
-  call LBADR     ; HL=LINEBUF+E
-  ex de,hl       ; DE: the cells, H=row
-  ld a,h
+  ld a,d         ; the row
+  ld d,0
+  ld hl,LINEBUF
+  add hl,de
+  ex de,hl       ; DE: the cells
   pop hl         ; HL: the text
   ld c,b
   ld b,0
