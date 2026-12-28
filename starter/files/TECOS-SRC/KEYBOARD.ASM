@@ -145,7 +145,7 @@ KBCancel:
   ret
 
 KBRepeat:
-  ld hl,190      ; about 100 ms
+  ld hl,95       ; about 50 ms
   ld a,e
   sub 3
   cp 4

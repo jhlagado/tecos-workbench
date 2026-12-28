@@ -1,23 +1,23 @@
 {
   "format": "tecos-workbench-build-v1",
   "workbench": {
-    "commit": "91d7545427c0818b20bd56f64a780fbf4b061297",
+    "commit": "04b325d0f633d09f702f69782e00c9de74f5fdd4",
     "clean": true
   },
   "tecos": {
-    "commit": "b3502f30002ec26c41520ef0404b97182c4f0f95",
+    "commit": "08279b57f86a27102165b6c9594df045c9ea3ebb",
     "clean": true
   },
   "files": {
     "FONT-NOTICES.txt": "577c3e97edcf1d7e183f4b668ec93a3125c90a414a6203fb3194ba6a6c612b41",
     "apple-touch-icon.png": "f51a160628599eb74ce8ab2a9e52f0a6f55cf038dc676e4f17aaac73860a4558",
-    "assets/index-Cr0YFQ-b.js": "ec67d84448631f6120e035f6314193538ff58dd0490c33a69f777c9daa8dbdda",
     "assets/index-DJ1ZzAOd.css": "ffe6921aa22380ef0c21c1946c8bd76b7dc94078480169c6c88790db49533918",
+    "assets/index-ZZ6SN35n.js": "901b2bd7a3db198a63bbf6d227b32fedf83588c9e0c66740881b0ceb8060ca21",
     "favicon.ico": "e2d694095b941357b0fef993109f7d4b33aea42ef04f5cf8c2c6b78a02581e49",
     "favicon.svg": "5d25785e0003d79b41f327fe2d5189b8e476664902fa927b736edfa828aa51aa",
-    "index.html": "5ba5af6c2566027ad2ef7e97e47317ccbe6aed800bf6866123186f4c062e7175",
-    "roms/tecos.hex": "e677f82ace6435d78ce4b0091a69062a2d787a3a44903f1abf2ac07b4e700049",
-    "roms/tecos.rom": "200b286f1c3b2322dc5207730e16fcd5be756bebdefccb55ca39f456bb512928",
+    "index.html": "5ac50ce2638ce65db969208890bc2722e5970c8596207154288fac21833b4056",
+    "roms/tecos.hex": "ae31090e1474e73d658ca1bf5b962e95671553db7ccacee062d540953f5ccc9a",
+    "roms/tecos.rom": "e206b48e7a39ba0df6b9b4fed683604dc076dbfb4a8fbf6b9a887b8f459540e0",
     "roms/tecos.symbols.json": "340100e3429cbc572a721a6ac1ed82eccc7e97fdd33d58de4871472ac9bb3889",
     "starter/files/BASC.COM": "8a202b5df6b0cb7c3b4df3aea0c06aaea05f7bafef4d7a8f363acecd9e037606",
     "starter/files/BASC.RTL": "f731d277e7b00f55ef35449e5c08546ae9d6443bb2f03c9b9a11aa35557f1a24",
@@ -249,7 +249,7 @@
     "starter/files/CMDR-SRC/ABI.INC": "e55bce9476b9dad901c32cc40fe8c7e212f51d29a1f8c0887463afa4a3832f83",
     "starter/files/CMDR-SRC/BAR.ASM": "5d2bbe60bb0d03f8ebee66146b7e8631d94e407b3ebf0d285aff4b70fb44aa21",
     "starter/files/CMDR-SRC/BATCH.ASM": "68f8be42af38dd0d65df447e7e7c2e9db614b73980f3d87d2b26d9adf7e9fe53",
-    "starter/files/CMDR-SRC/BUILD.CMD": "e1e4cb80117789c7f762ae8e5f6a1690f8213684bce2f48ee22cef134bbca977",
+    "starter/files/CMDR-SRC/BUILD.CMD": "e0aa2c3750255fdb68cdac375c502de7726e7fc837b6dfb9520165a5d75cc579",
     "starter/files/CMDR-SRC/CLEAN.CMD": "d88b306e261d3853d267f6fb68ec3610cfca258dc72787d637613a32891deac5",
     "starter/files/CMDR-SRC/CLIP.ASM": "6346c2fd647cfb6c4f1ba34ade8f4a2abdfc8bf998ac5b43599e11ab45f68ed2",
     "starter/files/CMDR-SRC/CMDR.ASM": "1b2ee017c53445dc15fbe110ac8f7667227eecbac62496b3e1aff45158b98d23",
@@ -433,7 +433,7 @@
     "starter/files/STARTUP.CMD": "e42dded281b8372480c5e0003cefa13a42d8ffadfa7ec1c21f8ae93dbf37cb3e",
     "starter/files/TAS-SRC/ABI.INC": "e55bce9476b9dad901c32cc40fe8c7e212f51d29a1f8c0887463afa4a3832f83",
     "starter/files/TAS-SRC/ARITH.ASM": "31e70415d000073d1024fbb77ddc97d40aa4719fa3c70c2d3b326672035205de",
-    "starter/files/TAS-SRC/BUILD.CMD": "3037f05da75586f6af011d99e06bfb879b83e1a6d078ea718389de98ddb0bb56",
+    "starter/files/TAS-SRC/BUILD.CMD": "affbcb4bf52c4398c655b43a0890dd8b3dc01c02e9fe76ce6d4122f95599ef54",
     "starter/files/TAS-SRC/CLEAN.CMD": "d88b306e261d3853d267f6fb68ec3610cfca258dc72787d637613a32891deac5",
     "starter/files/TAS-SRC/COND.ASM": "7cb230a5f9be7ac5db1f2f4e17079a132cfc211131cfb282ea05e455b5da8151",
     "starter/files/TAS-SRC/DATA.ASM": "2981530286aa32cf496f9f008a2f8f326f3de9bdbd14e73baaa0d25f9d35f50a",
@@ -496,7 +496,7 @@
     "starter/files/TECOS-SRC/FORMAT.ASM": "7987dde7cdebec46bb6cee209806a30089d32863133d1bbc7d2e868bcd7ddde1",
     "starter/files/TECOS-SRC/GEOM.ASM": "b85aacf6ee0a99f557805662a05f16d268a754e2a1e7d4b7c638119c230ef401",
     "starter/files/TECOS-SRC/HK.ASM": "9c6f638adec0869b7e1224a6a79cf2d3e93973ac72e6ef3566d55c0da2f9cee7",
-    "starter/files/TECOS-SRC/KEYBOARD.ASM": "95b65156b5f7ec8fe03bee1de0b625b11b629bafb1ab1117cfb6ce66e99643a4",
+    "starter/files/TECOS-SRC/KEYBOARD.ASM": "7b1c8972873a02013db1e24474ccba16de6272d044df96b9f2cbe36f27160ccc",
     "starter/files/TECOS-SRC/LAYOUT.ASM": "1b36988f131fa63e1e3478849bcd5d1c3fbdb447abbf88880c55fd8a73e47caa",
     "starter/files/TECOS-SRC/LCD.ASM": "9ec53c71842c74589c49f6bdd96605c7b69ca3c972be28cb3f34a5a26a12a1e1",
     "starter/files/TECOS-SRC/LOADER.ASM": "fc74eb670f89c563fcc668a5990dc9a2fc506c91a450b7829c56a81c380897fa",
@@ -525,7 +525,7 @@
     "starter/files/TED-SRC/ABI.INC": "9fc909e659d88011fc014ee7515bcc9d80e13aed8032f80d51fe15f1f5fb26a4",
     "starter/files/TED-SRC/BDOS.ASM": "30b827d0f9ecc9631c3331d904fb213090bf1f4a1bf720a067644477ba4f38e6",
     "starter/files/TED-SRC/BUFFER.ASM": "868c7d76631b57e1292270929e0b1e2cff09281e361ecaade5c750b45f4151af",
-    "starter/files/TED-SRC/BUILD.CMD": "a1fa4891fc2d7bf724b4d28d074de4695b297437f3ab186e6e21476db5221a1e",
+    "starter/files/TED-SRC/BUILD.CMD": "b70740a5c7ba8b3c7982be49a05e5a0b210874cac041808aaac216b3503afeb8",
     "starter/files/TED-SRC/CLEAN.CMD": "d88b306e261d3853d267f6fb68ec3610cfca258dc72787d637613a32891deac5",
     "starter/files/TED-SRC/CLIPIO.ASM": "f2166c5d0af13b5322d30f928b0864050a165751843d42036d1548a14ab984ef",
     "starter/files/TED-SRC/COMMAND.ASM": "ea107555d0fe2fe7e797f373041b9469ddf4838b7d23cb26142d8b2f8649e823",
@@ -624,6 +624,6 @@
     "starter/files/VOL.COM": "bb3927e4421cb11e8cf1ac798c710fbeb0acf7fbb82979224200350a824d4c16",
     "starter/files/XFER.COM": "be5be74b2f19ac67dafc4c0cbc1c44cc5cfaf93ce41b0e9f9463c7467552bb70",
     "starter/files/ZIP.COM": "767c101cc0431252e796234db987a7c3450bc135875c844a919236808df70c01",
-    "starter/recipe.json": "f7cf86fb0d5abf0955cbbaf663f09aa0545bbe22a0f0fd2b60b602200e5ff66e"
+    "starter/recipe.json": "9f293385e72b0e9bb389ab52364ced5262fcbb623fdadfafc65a2649c1c3be58"
   }
 }
