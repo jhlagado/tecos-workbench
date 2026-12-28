@@ -187,7 +187,7 @@ export async function changeImage(id: string, change: (image: Uint8Array) => Uin
   const image = change(await readImage(id));
   const before = find(id);
   const card = { ...before, size: image.length, version: before.version + 1, lastUsed: Date.now() };
-  await db.saveCard(card, image);
+  await db.saveCard(card, image, before);
   cached = { id, version: card.version, image };
   replace(card);
   return image;
@@ -202,7 +202,7 @@ export async function beginRun(id: string) {
   const image = await readImage(id);
   const before = find(id);
   const card = { ...before, version: before.version + 1, lastUsed: Date.now() };
-  await db.saveCard(card, image);
+  await db.saveCard(card, image, before);
   cached = { id, version: card.version, image };
   set({ cards: library.cards.map((c) => (c.id === id ? card : c)), running: id });
   return { image: image.slice(), version: card.version, name: card.name };

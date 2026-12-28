@@ -30,12 +30,14 @@ async function library(indexedDB) {
   return context.__db;
 }
 
-/** An IndexedDB that fails at WHERE: "open", "write", "read", or nowhere ("none", with no records). */
-function failing(where) {
+/** An IndexedDB that fails at WHERE: "open", "write", "read", or nowhere ("none"), with STORED as every card's record. */
+function failing(where, stored) {
+  const puts = [];
   const later = (f) => setTimeout(f, 0);
   const closes = { count: 0 };
   return {
     closes,
+    puts,
     open() {
       const request = {};
       later(() => {
@@ -57,7 +59,7 @@ function failing(where) {
               });
             const get = () => {
               const r = {};
-              later(() => (where === "read" ? ((r.error = new Error("read failed")), r.onerror?.()) : ((r.result = undefined), r.onsuccess?.())));
+              later(() => (where === "read" ? ((r.error = new Error("read failed")), r.onerror?.()) : ((r.result = stored), r.onsuccess?.())));
               return r;
             };
             const getAll = () => {
@@ -65,7 +67,7 @@ function failing(where) {
               later(() => ((r.result = []), r.onsuccess?.()));
               return r;
             };
-            tx.objectStore = () => ({ get, getAll, put: settle, delete: settle });
+            tx.objectStore = () => ({ get, getAll, put: (value) => (puts.push(value), settle()), delete: settle });
             return tx;
           },
         };
@@ -82,6 +84,28 @@ test("saving a card throws when IndexedDB won't open, or a write fails", async (
   for (const where of ["open", "write"]) {
     const db = await library(failing(where));
     await assert.rejects(db.saveCard(record, new Uint8Array(4)), /open refused|quota exceeded/, where);
+  }
+});
+
+test("a card another tab has stored since isn't overwritten", async () => {
+  const image = new Uint8Array(4);
+  const next = { ...record, version: 2, lastUsed: 9 };
+  const other = { ...record, version: 2, lastUsed: 5 };
+  for (const [stored, ...save] of [
+    [other, next, image, record], // both tabs make version 2
+    [{ ...record, lastUsed: 5 }, next, image, record], // version 1 saved again since it was read
+    [{ ...other, version: 3 }, next, image], // the other tab runs it: this run's save
+    [other, { ...record, name: "Renamed" }], // a rename from before
+    [undefined, next, image], // deleted
+  ]) {
+    const store = failing("none", stored);
+    await assert.rejects((await library(store)).saveCard(...save), /in another tab/);
+    assert.equal(store.puts.length, 0, "nothing stored");
+  }
+  for (const [stored, ...save] of [[record, next, image, record], [next, { ...next, lastUsed: 10 }, image], [undefined, record, image]]) {
+    const store = failing("none", stored);
+    await (await library(store)).saveCard(...save);
+    assert.equal(store.puts.length, 2, "the image and its record");
   }
 });
 
