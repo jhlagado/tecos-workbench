@@ -1,4 +1,4 @@
-; TED source, Tecos starter 146
+; TED source, Tecos starter 147
 ; Unchanged, it builds C:'s TED.COM.
 ; SHA-256 of the program's 14406
 ; bytes, without the padding after
