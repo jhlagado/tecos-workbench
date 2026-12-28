@@ -308,7 +308,8 @@ BDOSRME:
 ShBlk:
 STPOS: DS 1      ; bit 0 shell selected
                  ; bit 4 no new row
-                 ; bits 5-6 the shell's
+                 ; bits 1-3, 5-6 the
+                 ; shell's
                  ; bit 7 started
 CHPOS: DS 1      ; why the shell runs
 STFLAG: DS 1     ; a command's A: FFh
@@ -449,7 +450,13 @@ SVCGEN: DS 1     ; removal generation
 ; restores them.
 
 EXBACK: DS 1
-  DS 1           ; keep CVSLOT at BF62h
+
+; What the console shows since it was
+; last cleared, for SHELL.COM: 0 no
+; cells, 80h only the shell's message on
+; row 0, else cells. Kept by warm boot.
+
+SHVIS: DS 1
 
 ; The armed COM launch: 0, or a
 ; resident service's callback, entered

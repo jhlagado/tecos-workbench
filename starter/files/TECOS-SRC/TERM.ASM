@@ -59,7 +59,20 @@ VTOUT:
   call VTLF
   pop de
 
+; The first cell after a clear takes
+; the shell's message off row 0.
+
 VTNOWR:
+  ld hl,SHVIS
+  bit 7,(hl)
+  ld (hl),1      ; cells to read
+  jr z,VTDRAW
+  push de
+  ld bc,0
+  call VCLREOL
+  pop de
+
+VTDRAW:
   ld a,e
   ld hl,(VROW)
   ld b,l
@@ -464,6 +477,8 @@ VTED:
 ; including DE/HL in supplied drivers.
 
 VTCLS:
+  xor a
+  ld (SHVIS),a   ; nothing to read
   ld bc,0
 
 VTEDL:

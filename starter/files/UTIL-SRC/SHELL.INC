@@ -53,4 +53,11 @@ SHE_MON3  EQU   6
 SH_TOP    EQU   $BF56
 SH_SVC    EQU   $BF5E
 SH_PAGE   EQU   $BF64
+
+; The cells shown since the console was
+; cleared, src/ram.asm's SHVIS, and the
+; console's columns, 0 on serial.
+
+SH_VIS    EQU   $BF61
+SH_WID    EQU   $BFEA
 

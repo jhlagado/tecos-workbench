@@ -12,7 +12,9 @@
 ; other panel's file as its parameter.
 ; Direct Enter on a script stops
 ; there. SHELL skips a marked return
-; when an earlier piece opened one.
+; when an earlier piece opened one. It
+; waits for a key after output or a
+; failure.
 ; Enter on any other file runs the
 ; command CMDR.EXT gives its type, and
 ; comes back to the file, or with none
@@ -56,7 +58,8 @@ runKey:
   jr nz,.args
   dec c          ; CMD last in nameIn
   jp z,runEnd    ; also at ROM prompt
-  jp runGo       ; A zero
+  ld a,$1F       ; return if quiet
+  jp runGo
 
 .args:
 
@@ -124,7 +127,7 @@ runKey:
   jr z,.noCmd    ; no command at all
   pop af
   jr nz,runFld
-  ld a,$1F       ; immediate association
+  ld a,$1F       ; keep the drive
   jr runGo
 
 .noCmd:
@@ -178,7 +181,7 @@ runFld:
   jr z,.space
   or a
   ret z          ; no command to run
-  ld a,$1E       ; hold typed output
+  ld a,$1E       ; follow the drive
 
 ; End the line at DE with CMDR and both
 ; drives, give the screen back and

@@ -42,23 +42,27 @@ Mon3Msg:  DB    "MON3 unavailable$"
 ; place of the rest of this one, as
 ; typed.
 
-; Private bit 1 lasts for this BDOS 47
-; line, including warm boots.
+; Private bits 1 to 3 last for this BDOS
+; 47 line, including warm boots: any
+; such line, one of Commander's with no
+; echo, and one to hold at [key].
 
 SHB_CHN   EQU   1
-SHB_TED   EQU   2
+SHB_QT    EQU   2
+SHB_HOLD  EQU   3
 
 newLine:
   ld hl,SH_STATE
   set SHB_CHN,(hl)
-  res SHB_TED,(hl)
+  res SHB_QT,(hl)
+  res SHB_HOLD,(hl)
   xor a
   ld (SH_EVENT),a
   ld (SH_ORG),a
   ld (SH_NEXT+1),a
   call firstWd
   jr z,nextCmd
-  call tedLine
+  call quiet
   jr nextPart
 
 ; What runs next: the line's next piece,
@@ -96,7 +100,7 @@ nextPart:
   call split
   call cmdBack
   ld hl,SH_STATE
-  bit SHB_TED,(hl)
+  bit SHB_QT,(hl)
   jp nz,runPart
   ld a,(SH_ORG)  ; quiet startup
   or a
@@ -109,7 +113,7 @@ nextPart:
 nextLine:
   ld hl,SH_STATE
   res SHB_CHN,(hl)
-  res SHB_TED,(hl)
+  res SHB_QT,(hl)
   call scrLine
   jr c,askLine   ; no script line
   call firstWd
@@ -474,85 +478,107 @@ Title:    DB    "Tecos $"
 Hint:     DB    " HELP",CR,LF,"$"
 Room:     DB    " bytes free$"
 
-; Before split cuts the line, recognise
-; D:!TED [args]!marked return. Reject
-; extra commands and conditional runs.
+; Before split cuts the line, see if it
+; ends in Commander's marked return. If
+; so clear the screen and echo nothing.
+; A space shows whether this console
+; counts cells in SH_VIS: serial and a
+; ROM before starter 153 do not, so the
+; line is held.
 
-tedLine:
-  call backDrv
-  ret nz
-  ld a,(hl)
-  cp '!'
-  ret nz
-  inc hl
-  call SKIPSP
-  ld a,(hl)
-  and $DF
-  sub 'A'
-  cp 16
-  jr nc,.word
-  inc hl
-  ld a,(hl)
-  cp ':'
-  ret nz
-  inc hl
+quiet:
+  ld de,(SH_NEXT)
 
-.word:
-  ld de,TedCmd
-  ld b,3
-  call .match
-  ret nz
-  ld a,(hl)
-  cp '.'
-  jr nz,.end
-  ld b,4
-  call .match
-  ret nz
-  ld a,(hl)
-
-.end:
-  cp '!'
-  jr z,.back
-  cp SPACE
-  ret nz
-
-.args:
-  inc hl
-  ld a,(hl)
-  or a
-  ret z
-  cp '&'
-  ret z
-  cp '!'
-  jr nz,.args
-
-.back:
-  inc hl
-  ld d,h
-  ld e,l
+.piece:
+  ld l,e
+  ld h,d
 
 .scan:
   ld a,(de)
   or a
-  jr z,.check
-  cp '!'
-  ret z
-  cp '&'
-  ret z
+  jr z,.last
   inc de
-  jr .scan
+  cp '!'
+  jr nz,.scan
+  jr .piece
 
-.check:
+.last:
   call backMark
   ret nz
   ld hl,SH_STATE
-  set SHB_TED,(hl)
+  set SHB_QT,(hl)
+  xor a
+  ld (SH_VIS),a
+  ld e,SPACE
+  call PUTC      ; keeps HL
+  ld a,(SH_VIS)
+  or a
+  jr nz,.clear
+  set SHB_HOLD,(hl)
 
-; Before the drive change and warm
-; boot, while the whole line is known.
+.clear:
+  ld de,0
+  call setCode   ; no old failure
+  ld de,ClsMsg
+  call PUTS
 
+; Commander's drive change comes first.
+; Another alone needs no message.
+
+  ld hl,(SH_NEXT)
+  inc hl
+  inc hl
+  inc hl
+  call SKIPSP
+  call .drive
+  cp '!'
+  ret z
+  ld de,TedCmd
+  ld b,3
+  call .match
+  jr nz,.work
+  cp '.'
+  jr nz,.end
+  ld b,4
+  call .match
+  jr nz,.work
+
+.end:
+  cp '!'
+  jr z,.ted
+  cp SPACE
+
+.ted:
   ld hl,LoadTed
-  jr loading
+  jr z,.show
+
+.work:
+  ld hl,Working
+
+.show:
+  call loading
+  ld a,$80       ; only the message
+  ld (SH_VIS),a
+  ret
+
+; Past D: at HL if there. A is the byte
+; at HL.
+
+.drive:
+  inc hl
+  ld a,(hl)
+  inc hl
+  cp ':'
+  jr z,.byte
+  dec hl
+  dec hl
+
+.byte:
+  ld a,(hl)
+  ret
+
+; Z: B bytes at HL match DE's in either
+; case. A is the byte after them.
 
 .match:
   ld a,(hl)
@@ -564,6 +590,8 @@ tedLine:
   inc hl
   inc de
   djnz .match
+  ld a,(hl)
+  cp a
   ret
 
 TedCmd:   DB    "ted.com"
@@ -578,6 +606,7 @@ loading:
   jp TEC_SVC
 
 LoadTed:  DB    "Loading TED...      "
+Working:  DB    "Working...          "
 LoadCmdr: DB    "Loading Commander..."
 
 ; Commander gives the LCD back as it
@@ -587,11 +616,11 @@ LoadCmdr: DB    "Loading Commander..."
 
 loadEnd:
   ld hl,SH_STATE
-  bit SHB_TED,(hl)
+  bit SHB_QT,(hl)
   ret z
   ld a,(SH_NEXT+1)
   or a
-  ret nz         ; still launching TED
+  ret nz         ; still on the line
   ld c,TN_INFO
   call TEC_SVC
   bit 3,b        ; LCD console
@@ -621,7 +650,9 @@ LoadOff:  DB    27,"[H",27,"[K$"
 
 ; A final D:CMDR L:file R: or
 ; D:CMDR L: R:file followed by a space
-; and 1Eh (edited) or 1Fh (association).
+; and 1Eh (edited, so follow the drive)
+; or 1Fh. A line with a failed piece, or
+; with cells to read, waits for a key.
 ; split left DE just past the piece.
 ; All of SH_LINE is on the same page.
 
@@ -629,6 +660,14 @@ cmdBack:
   ld hl,SH_STATE
   bit SHB_CHN,(hl)
   ret z
+  push de
+  call didFail   ; the piece before
+  pop de
+  jr z,.last
+  ld hl,SH_STATE
+  set SHB_HOLD,(hl)
+
+.last:
   ld a,(SH_NEXT+1)
   or a
   ret nz
@@ -643,27 +682,24 @@ cmdBack:
   and 9          ; open and line read
   cp 1           ; new script only
   jp z,nextCmd   ; SP reset, script next
+  pop hl         ; bypass echo
   inc de
   ld a,(de)
   rrca
-  jr nc,.edited
-  ld hl,SH_STATE
-  bit SHB_TED,(hl)
-  ret z          ; immediate association
-  pop hl
-  jr .result
-
-.edited:
-  pop hl         ; bypass echo
+  jr c,.result
   ld a,(CURDSK)
   add a,'A'
   ld (bc),a      ; follow drive changes
-  ld hl,SH_STATE
-  bit SHB_TED,(hl)
-  jr z,.hold
 
 .result:
-  call didFail
+  ld hl,SH_STATE
+  bit SHB_HOLD,(hl)
+  jr nz,.hold
+  ld a,(SH_WID)
+  or a
+  jr z,.hold     ; changed to serial
+  ld a,(SH_VIS)
+  add a,a        ; not the message
   jr nz,.hold
   ld hl,LoadCmdr
   call loading
