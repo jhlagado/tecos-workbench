@@ -466,8 +466,12 @@ SVROW1:
   ld a,b
   or a
   ret z          ; B=0: A=0, NC
-  ld (SHVIS),a   ; cells to read
   push hl
+  push de
+  push bc
+  call VTCELL    ; before the row's read
+  pop bc
+  pop de
   push de
   push bc
   ld b,d

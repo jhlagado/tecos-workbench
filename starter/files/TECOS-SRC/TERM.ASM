@@ -59,20 +59,10 @@ VTOUT:
   call VTLF
   pop de
 
-; The first cell after a clear takes
-; the shell's message off row 0.
-
 VTNOWR:
-  ld hl,SHVIS
-  bit 7,(hl)
-  ld (hl),1      ; cells to read
-  jr z,VTDRAW
   push de
-  ld bc,0
-  call VCLREOL
+  call VTCELL
   pop de
-
-VTDRAW:
   ld a,e
   ld hl,(VROW)
   ld b,l
@@ -84,6 +74,20 @@ VTDRAW:
 VTCOL:
   ld (VCOL),a
   ret
+
+; Cells are about to be written: record
+; it, and take the shell's message off
+; row 0 if it is still there. Cursor
+; stays. Changes AF/BC/DE/HL and driver
+; registers.
+
+VTCELL:
+  ld hl,SHVIS
+  bit 7,(hl)
+  ld (hl),1      ; cells to read
+  ret z
+  ld bc,0
+  jp VCLREOL
 
 ; Control byte A=C: CR sets column 0, LF
 ; moves down without changing column.
