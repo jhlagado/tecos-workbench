@@ -454,6 +454,8 @@ dosCall:
   ret
 
 %INCLUDE "dir.asm"
+%INCLUDE "sort.asm"
+%INCLUDE "entry.asm"
 %INCLUDE "panel.asm"
 %INCLUDE "keys.asm"
 %INCLUDE "glyphs.asm"
@@ -472,6 +474,7 @@ dosCall:
 %INCLUDE "batch.asm"
 %INCLUDE "rename.asm"
 %INCLUDE "run.asm"
+%INCLUDE "runline.asm"
 %INCLUDE "clip.asm"
 %INCLUDE "help.asm"
 %INCLUDE "find.asm"
