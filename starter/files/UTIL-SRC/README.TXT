@@ -9,7 +9,7 @@ C:SYSTEM.
 BUILD
 
 BUILD makes all
-nine here. It takes
+ten here. It takes
 about 3 minutes.
 
 To build one, type
@@ -17,6 +17,7 @@ its line from
 BUILD.CMD without
 the C:, such as
 
+TAS HEX
 TAS VOL
 TAS GLCD GLCD.SVC
 
@@ -133,6 +134,7 @@ SHELL.ASM  shell
  SHELL*.ASM
  SHELL.INC  ROM data
 HELP.ASM   help text
+HEX.ASM    hex view
 VOL.ASM    volumes
  VOL*.ASM
 XFER.ASM   XMODEM

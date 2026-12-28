@@ -165,7 +165,7 @@ SameMsg:  DB    "Unchange",'d'+80h
   DB "Cancelle",'d'+80h
   DB "Not save",'d'+80h
   DB "Low memor",'y'+80h
-  DB "Not tex",'t'+80h
+  DB "Panel ful",'l'+80h
   DB "Change",'d'+80h
   DB "No driv",'e'+80h
   DB "Not mappe",'d'+80h

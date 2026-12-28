@@ -26,7 +26,7 @@
 ; The field below serves every prompt
 ; for a name.
 
-NPFULL    EQU   27
+NPFULL    EQU   7
 
 ; Ctrl or Shift with F3 or F4: a file
 ; to view or edit, by name.

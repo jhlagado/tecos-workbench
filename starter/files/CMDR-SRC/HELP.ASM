@@ -139,7 +139,7 @@ text:
 
 ; Rows end at the byte with bit 7 set.
 
-HelpTC:
+HelpCmdr:
   DB "F1 Help",SPACE+80h
   DB HSCROLL+80h
   DB HBACK+80h

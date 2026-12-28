@@ -1,2 +1,5 @@
 BAS=BASIC $
+ASM=TED $
+INC=TED $
+TXT=TED $
 

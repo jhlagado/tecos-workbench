@@ -5,6 +5,7 @@ Suite     EQU   0
 
   DB "SHELL   COM"
   DB "HELP    COM"
+  DB "HEX     COM"
   DB "VOL     COM"
   DB "XFER    COM"
   DB "UNZIP   COM"

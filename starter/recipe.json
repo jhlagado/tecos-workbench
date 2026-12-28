@@ -1,9 +1,9 @@
 {
   "schema": "tecos-file-recipe-v1",
   "id": "starter",
-  "revision": "141",
+  "revision": "142",
   "name": "Tecos starter",
-  "instruction": "Start on A:WORK with B:STORE. Both are empty. CD lists volumes. CD BASIC then BASIC TIMES opens BASIC. F5 runs, F9 saves and builds, F10 or Ctrl-Q quits. BASIC CAVERND opens Caverns with the room descriptions on disk. CD ASM then LIVE HELLO opens the LIVE example. CD CMDR-SRC, CD TED-SRC or CD TAS-SRC then BUILD assembles the project. BUILD on BASIC-SRC makes BASIC.COM, BASC.COM and BASC.RTL. BUILD on UTIL-SRC makes the shell, VOL, XFER, ZIP, UNZIP, HELP and the services. BUILD on TECOS-SRC makes the ROM image, TECOS.ROM. BUILD on LIVE-SRC makes LIVE, its banks, LIVEX and HELLO. C:SYSTEM holds the shell, tools and display services. Use CD WORK to return to WORK.",
+  "instruction": "Start on A:WORK with B:STORE. Both are empty. CD lists volumes. CD BASIC then BASIC TIMES opens BASIC. F5 runs, F9 saves and builds, F10 or Ctrl-Q quits. BASIC CAVERND opens Caverns with the room descriptions on disk. CD ASM then LIVE HELLO opens the LIVE example. CD CMDR-SRC, CD TED-SRC or CD TAS-SRC then BUILD assembles the project. BUILD on BASIC-SRC makes BASIC.COM, BASC.COM and BASC.RTL. BUILD on UTIL-SRC makes the shell, HEX, VOL, XFER, ZIP, UNZIP, HELP and the services. BUILD on TECOS-SRC makes the ROM image, TECOS.ROM. BUILD on LIVE-SRC makes LIVE, its banks, LIVEX and HELLO. C:SYSTEM holds the shell, tools and display services. Use CD WORK to return to WORK.",
   "profile": "tecos",
   "drives": 3,
   "volumes": [
@@ -111,22 +111,22 @@
           "name": "CMDR.COM",
           "url": "files/CMDR.COM",
           "drive": "SYSTEM",
-          "bytes": 12448,
-          "sha256": "8b7cbe9b54e04a1be413645b813c0e4631bf2b50128774e070f6818b976875ab"
+          "bytes": 12477,
+          "sha256": "d649a19522b299adab149833819d72db191fcfd467e6e306b6276689556bbe75"
         }
       ]
     },
     {
       "id": "system-cmdr-ext",
       "name": "CMDR.EXT",
-      "description": "Enter on a .BAS file in Commander opens the BASIC editor",
+      "description": "Commander opens BAS in BASIC and ASM, INC and TXT in TED",
       "files": [
         {
           "name": "CMDR.EXT",
           "url": "files/CMDR.EXT",
           "drive": "SYSTEM",
-          "bytes": 14,
-          "sha256": "9c8cf12a89fc1837a768b297677c106497057f7d97e07dbbffc5687a4cc63f19"
+          "bytes": 47,
+          "sha256": "0ae1038f0521cd83e6d672315c4db26487738abe6ffebb83cb971ca46ccd95fe"
         }
       ]
     },
@@ -169,6 +169,20 @@
           "drive": "SYSTEM",
           "bytes": 3745,
           "sha256": "c5767dceb087b7968bf306eba6330bbfa681cd77121b6b232693b4fb9611787a"
+        }
+      ]
+    },
+    {
+      "id": "system-hex-com",
+      "name": "HEX.COM",
+      "description": "read-only byte viewer: HEX B:FILE.BIN",
+      "files": [
+        {
+          "name": "HEX.COM",
+          "url": "files/HEX.COM",
+          "drive": "SYSTEM",
+          "bytes": 1001,
+          "sha256": "c57607e323a00076ae8516f98168de44689672148ea532b386d5b6ec0213d230"
         }
       ]
     },
@@ -881,8 +895,8 @@
           "name": "BAR.ASM",
           "url": "files/CMDR-SRC/BAR.ASM",
           "drive": "CMDR-SRC",
-          "bytes": 4543,
-          "sha256": "5d2bbe60bb0d03f8ebee66146b7e8631d94e407b3ebf0d285aff4b70fb44aa21"
+          "bytes": 4545,
+          "sha256": "e7c1d2ca9a5fd103057f6bedc853aa173f7250603899d0611405c1e9234a637d"
         }
       ]
     },
@@ -910,7 +924,7 @@
           "url": "files/CMDR-SRC/BUILD.CMD",
           "drive": "CMDR-SRC",
           "bytes": 263,
-          "sha256": "c57eaafee134c226e4862d4709581633a72d91b33828fa0289352b943eb288dc"
+          "sha256": "a649c3bd86237bd372ea585532cab7e2526c90c842f4bb5b2404c601e000ff87"
         }
       ]
     },
@@ -951,8 +965,8 @@
           "name": "CMDR.ASM",
           "url": "files/CMDR-SRC/CMDR.ASM",
           "drive": "CMDR-SRC",
-          "bytes": 9479,
-          "sha256": "1b2ee017c53445dc15fbe110ac8f7667227eecbac62496b3e1aff45158b98d23"
+          "bytes": 9442,
+          "sha256": "681f9e987a7148fc0c7c7e474d1198733a473085aa2f5534307e8ca2844c06fe"
         }
       ]
     },
@@ -965,8 +979,8 @@
           "name": "COPY.ASM",
           "url": "files/CMDR-SRC/COPY.ASM",
           "drive": "CMDR-SRC",
-          "bytes": 6493,
-          "sha256": "8f30b7be5cfa8820156d188d0f9c676d508a74d9bd9429510bb3db3e61ce7fe3"
+          "bytes": 6437,
+          "sha256": "e5695b6172943ca2a963c0b02eb5c8b46c09a640a02382f50b6be305a8f096bc"
         }
       ]
     },
@@ -1063,8 +1077,8 @@
           "name": "GLYPHS.ASM",
           "url": "files/CMDR-SRC/GLYPHS.ASM",
           "drive": "CMDR-SRC",
-          "bytes": 2530,
-          "sha256": "f30f94c709ec0bf28cb6bb963cc55a04ffafe8f6ebdda8d2f87784602a6b4b18"
+          "bytes": 2532,
+          "sha256": "4bb0517859374bccee0b8f2ad9ec05dba0c24bb9e236472aa48d3794c09ebd0a"
         }
       ]
     },
@@ -1077,8 +1091,8 @@
           "name": "HELP.ASM",
           "url": "files/CMDR-SRC/HELP.ASM",
           "drive": "CMDR-SRC",
-          "bytes": 4000,
-          "sha256": "3ca3c6af204dc5646d6b7e2d65576f7ebbb613c5d158b38afae786b5117dc5eb"
+          "bytes": 4002,
+          "sha256": "3a576ca8bb7e44a7b99836c730099c976e01a4428c3da502d09fc9982ee641f6"
         }
       ]
     },
@@ -1133,8 +1147,8 @@
           "name": "LOAD.ASM",
           "url": "files/CMDR-SRC/LOAD.ASM",
           "drive": "CMDR-SRC",
-          "bytes": 5805,
-          "sha256": "257d515dcc2dd93a09903e809f4244f5220bc577d740483861413b6660ffe360"
+          "bytes": 5767,
+          "sha256": "a35d1d8cacd5ea009fa46b514ab7d9d2b472abeb8a5ba3b661ce0ed8ecebbf75"
         }
       ]
     },
@@ -1175,8 +1189,8 @@
           "name": "NEW.ASM",
           "url": "files/CMDR-SRC/NEW.ASM",
           "drive": "CMDR-SRC",
-          "bytes": 5998,
-          "sha256": "bf6f320473e8cf452b8d8ff7b55f8e5528a8d7371b41807e5b2e01a8162e92d1"
+          "bytes": 5997,
+          "sha256": "537eb9811c004b6ff82cb5d8459e866a5d0299cd481c6eb70f2e26498948b1df"
         }
       ]
     },
@@ -1273,8 +1287,8 @@
           "name": "RUN.ASM",
           "url": "files/CMDR-SRC/RUN.ASM",
           "drive": "CMDR-SRC",
-          "bytes": 7436,
-          "sha256": "a654fa72ff312fdadeb583a48b243e008258b0fbd7833542fc830fced3c8db49"
+          "bytes": 7892,
+          "sha256": "578d3e2ccf387458d1e74549bd3ccb09793dac6648fac99d23519b31c1679967"
         }
       ]
     },
@@ -1456,7 +1470,7 @@
           "url": "files/TED-SRC/BUILD.CMD",
           "drive": "TED-SRC",
           "bytes": 259,
-          "sha256": "85f43253fd186d82f38d5d611b3316084a31204792b787e0b49b9491c743a817"
+          "sha256": "2a73405218b99188f7fc28d17924cdce4ce91477b60a0562d8a8740e79251084"
         }
       ]
     },
@@ -2058,7 +2072,7 @@
           "url": "files/TAS-SRC/BUILD.CMD",
           "drive": "TAS-SRC",
           "bytes": 259,
-          "sha256": "e3f42c4ccd51053342c58773d4b2db3fad73e696975d9813e14d096133cb1e9f"
+          "sha256": "384b5d9b7b0ec97daf48c11bb18dfc06a49031699f7f420345867496002bfa9e"
         }
       ]
     },
@@ -5613,8 +5627,8 @@
           "name": "BUILD.CMD",
           "url": "files/UTIL-SRC/BUILD.CMD",
           "drive": "UTIL-SRC",
-          "bytes": 216,
-          "sha256": "6ecd32704a308b3a08c1c636a34dbc7849279ab06234834bbe31a68277652dae"
+          "bytes": 235,
+          "sha256": "b5fd63dc9cee039f140f4849f6c40aeeafac7a0a3d61d3d7d91c8a327d457cf5"
         }
       ]
     },
@@ -5641,8 +5655,8 @@
           "name": "FILES.INC",
           "url": "files/UTIL-SRC/FILES.INC",
           "drive": "UTIL-SRC",
-          "bytes": 334,
-          "sha256": "2c6bd06c52d50fdc700e02c3977a28504ca853abc2705fada8e071ef4ef3156d"
+          "bytes": 354,
+          "sha256": "f9b3518965f0db5b3777aa371aa7937858371a257c29b162a3bbca5e25b35f5a"
         }
       ]
     },
@@ -5671,6 +5685,20 @@
           "drive": "UTIL-SRC",
           "bytes": 5172,
           "sha256": "b2eb7045a56297f42504fd9f2829a75bbdc0e27a5f6431427273360b1d49d927"
+        }
+      ]
+    },
+    {
+      "id": "util-src-hex-asm",
+      "name": "HEX.ASM",
+      "description": "UTIL source",
+      "files": [
+        {
+          "name": "HEX.ASM",
+          "url": "files/UTIL-SRC/HEX.ASM",
+          "drive": "UTIL-SRC",
+          "bytes": 6405,
+          "sha256": "4a0dec3f36f3420505f8ea7bedd47eef8f51fbb26625a0858ba8e33ab4db3912"
         }
       ]
     },
@@ -5879,8 +5907,8 @@
           "name": "README.TXT",
           "url": "files/UTIL-SRC/README.TXT",
           "drive": "UTIL-SRC",
-          "bytes": 2433,
-          "sha256": "3dbe41487f02a36951d7c4a97a535bf79753c9848945d3d4c97a9f4af798783e"
+          "bytes": 2462,
+          "sha256": "2fd51c092d949e4714bb7b141ecdf9b7b612a7f89d804b0c1443da9b59412381"
         }
       ]
     },

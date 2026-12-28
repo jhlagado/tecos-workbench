@@ -16,7 +16,7 @@
 ; Enter on any other file runs the
 ; command CMDR.EXT gives its type, and
 ; comes back to the file, or with none
-; edits it.
+; views it.
 ; The line is built in the default
 ; DMA record, which function 47 takes.
 ; At most 3 prefix, 39 command, 27
@@ -27,7 +27,8 @@ RUNMAX    EQU   39
 EXTCAP    EQU   1024
 
 runKey:
-  call modOn     ; Mode: OMEDIT, CR odd
+  xor a          ; Enter defaults to view
+  call modOn
   and 2          ; Ctrl with Enter
   push af        ; Ctrl until resolved
   rst panLd
@@ -50,7 +51,7 @@ runKey:
 .prog:
   ld de,RUNTXT
   pop hl
-  call nameAt    ; the file, typed
+  call runSafe   ; the file, typed
   pop af
   jr nz,.args
   dec c          ; CMD last in nameIn
@@ -84,7 +85,7 @@ runKey:
 ; Another file: the command CMDR.EXT
 ; gives its type, each $ the file with
 ; its drive. With no command, or one
-; too long for the line, edit it.
+; too long for the line, view it.
 
 .data:
   pop hl
@@ -128,7 +129,7 @@ runKey:
 
 .noCmd:
   pop af
-  jp z,edit      ; Shift or not
+  jp z,edit
 
 .blank:
   ld de,RUNTXT   ; no preset command
@@ -189,13 +190,10 @@ runGo:
   ld a,'!'
   ld (de),a
   inc de
-  ld a,(ExeDrv)
-  add a,'A'
-  ld (de),a      ; where CMDR came from
-  inc de
+  call exeAt
   ld hl,BackTx
-  ld bc,6
-  ldir           ; :CMDR and a space
+  ld bc,5
+  ldir           ; CMDR and a space
   xor a
   call runPan    ; the left panel
   ld a,SPACE
@@ -227,6 +225,18 @@ runEnd:
   call BDOS
   jp done
 
+; Use the viewer beside Commander.
+
+runHex:
+  ld de,RUNTXT
+  call exeAt
+  ld hl,HexTx
+  ld bc,4
+  ldir
+  call runName
+  ld a,$1F
+  jr runGo
+
 ; At DE panel A's drive and a colon,
 ; then its file's name when it is the
 ; active one.
@@ -248,15 +258,44 @@ runName:
 runCur:
   push de
   rst panLd
-  jr z,.empty
+  jr nz,.file
+  pop de
+  ld a,'?'       ; select empty panel
+  jr putA
+
+.file:
   call entAddr
   pop de
+
+; Reject shell separators in any file
+; name, including the return selection.
+; Abort the whole line before BDOS 47.
+
+runSafe:
+  push hl
+  ld b,11
+
+.byte:
+  ld a,(hl)
+  inc hl
+  cp '!'
+  jr z,.bad
+  cp '&'
+  jr z,.bad
+  djnz .byte
+  pop hl
   jp nameAt
 
-.empty:
-  pop de
-  ld a,'?'       ; select this panel
-  jr putA        ; without a file
+.bad:
+  ld sp,StkTop
+  call act
+  ld a,NBADN
+  ld (Shown),a
+  jp main
+
+exeAt:
+  ld a,(ExeDrv)
+  jr drvAt
 
 ; At DE IX's drive letter and a colon.
 
@@ -446,5 +485,6 @@ SvcTx:    DB    "SVC"
 Mn3Tx:    DB    "MN3"
 CmdTx:    DB    "CMD"
 ExtName:  DB    "CMDR    EXT"
-BackTx:   DB    ":CMDR "
+BackTx:   DB    "CMDR "
+HexTx:    DB    "HEX "
 

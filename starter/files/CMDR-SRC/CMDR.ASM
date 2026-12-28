@@ -88,9 +88,7 @@ NREAD     EQU   2
 NSAME     EQU   3
 NCANC     EQU   4
 NSAVE     EQU   5
-NLARGE    EQU   28
 NROOM     EQU   6
-NTEXT     EQU   7
 NGONE     EQU   8
 NNODRV    EQU   9
 NMAP      EQU   10
@@ -335,7 +333,7 @@ panKey:
   jr z,quitKey
   cp KHELP
   ret nz
-  ld hl,HelpTC
+  ld hl,HelpCmdr
   call help
   call draw
   xor a

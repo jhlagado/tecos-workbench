@@ -162,24 +162,20 @@ file:
   ld a,NGONE
   jr .no
 
-.not:
-  ld a,NTEXT
-  jr .no
-
 .fault:
   dec a          ; 1: short or a hole
   jr z,.gone
 
 .disk:
   ld a,NREAD
-  jr .no
-
-.room:
-  ld a,NLARGE
 
 .no:
   scf
   ret
+
+.room:
+.not:
+  jp runHex
 
 ; The size the panel listed, then the
 ; records before the last within the

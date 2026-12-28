@@ -25,7 +25,7 @@ bar:
   ld bc,10*256+'1'
   cp 41
   jr c,.key
-  ld hl,HelpTC   ; full names from Help
+  ld hl,HelpCmdr   ; full names from Help
   ld de,Scr+10
 
 .key:
