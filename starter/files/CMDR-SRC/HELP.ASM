@@ -145,7 +145,8 @@ HelpCmdr:
   DB HBACK+80h
   DB "F2 Renam",'e'+80h
   DB "F3 Vie",'w'+80h
-  DB "F4 TED/BASI",'C'+80h
+  DB "F4 Edi",'t'+80h
+  DB "(TED/BASIC",')'+80h
   DB "F5 Cop",'y'+80h
   DB "F6 Mov",'e'+80h
   DB "F7 Volume",'s'+80h

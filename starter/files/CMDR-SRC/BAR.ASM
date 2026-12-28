@@ -51,20 +51,15 @@ bar:
   jr .gap
 
 ; The first ten F rows give the full
-; names. Skip the scrolling hints and
-; copy the word after the key.
+; names. A key's space is the first one
+; after the last name, so rows between
+; them have none. Copy the word after.
 
 .wide:
   ld a,(hl)
   inc hl
-  cp 'F'
-  jr nz,.wide
-
-.digit:
-  ld a,(hl)
-  inc hl
   cp SPACE
-  jr nz,.digit
+  jr nz,.wide
   call text
   cp SPACE       ; F1 has its own gap
   jr z,.next
