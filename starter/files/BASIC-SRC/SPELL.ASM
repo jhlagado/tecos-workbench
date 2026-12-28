@@ -446,8 +446,8 @@ pCompare:
   ld a,(de)
   cp 13
   jr z,pkFinis
-  cp 1
-  jr z,pkOmit
+  or a
+  jp m,pkNamed
   ld c,$80
   cp (hl)
   jr z,pkSame
@@ -521,6 +521,12 @@ pkFinis:
   push ix
   pop de
   ret
+
+; A later letter of a name is itself.
+pkNamed:
+  and 127
+  call pkEmit
+  jr pkOmit
 
 ; Z when the source is the canonical
 ; byte folded to lower case.

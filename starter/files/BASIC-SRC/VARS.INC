@@ -43,11 +43,6 @@ PkLimit   EQU   EdVars+68
 
 ; The variables are zero after a load.
 
-; The last letter dropped from a name in
-; the row being scanned. The high byte
-; is 0 if the row kept its spelling.
-
-Respelt   EQU   EdVars+18
 Unswept   EQU   EdVars+66
 current   EQU   EdVars+70
 after     EQU   EdVars+72
@@ -74,9 +69,7 @@ Staging   EQU   EdVars+100
 RetSP     EQU   EdVars+101
 RetPC     EQU   EdVars+103
 Loading   EQU   EdVars+105
-WriteOut  EQU   EdVars+106
 WasCR     EQU   EdVars+107
-Sum       EQU   EdVars+108
 NewTail   EQU   EdVars+110
 CellsAt    EQU   EdVars+112
 Replace   EQU   EdVars+114

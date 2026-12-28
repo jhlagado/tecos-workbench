@@ -141,18 +141,8 @@ pState:
   ldir
   ret
 
-; Stream ASCII with CRLF between rows.
-; The compiler hashes the same stream.
+; Write ASCII with CRLF between rows.
 pSave:
-  ld a,1
-  jr pStream
-bcHash:
-pHash:
-  xor a
-pStream:
-  ld (WriteOut),a
-  ld hl,$FFFF
-  ld (Sum),hl
   ld hl,(Win)
 pSaveRow:
   ld a,(Changed)
@@ -189,41 +179,22 @@ pSaveCh:
   ld a,(hl)
   cp 13
   jr z,pSep
-  call pSend
+  push hl
+  call ioPut
+  pop hl
   inc hl
   jr pSaveCh
 pSep:
   pop hl
   call pAtEnd
-  jr z,pFinish
-  ld a,13
-  call pSend
-  ld a,10
-  call pSend
-  jr pSaveRow
-pFinish:
-  ld a,(WriteOut)
-  or a
-  ret nz
-  ld a,26
-  ld hl,(Sum)
-  jp bcByte
-pSend:
+  ret z
   push hl
-  ld b,a
-  ld a,(WriteOut)
-  or a
-  ld a,b
-  jr z,pCrc
+  ld a,13
+  call ioPut
+  ld a,10
   call ioPut
   pop hl
-  ret
-pCrc:
-  ld hl,(Sum)
-  call bcByte
-  ld (Sum),hl
-  pop hl
-  ret
+  jr pSaveRow
 
 ; Validate all offsets before moving
 ; any byte of the live document.

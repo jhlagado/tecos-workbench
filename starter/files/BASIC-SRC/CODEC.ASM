@@ -3,10 +3,6 @@
 ; Input at PkLine ends in CR. Output
 ; at PkStart includes spelling edits.
 
-; The last letter dropped from a name in
-; the row being scanned. The high byte
-; is 0 if the row kept its spelling.
-
 pkInit:
   ld hl,(Win)
   push hl
@@ -29,7 +25,6 @@ pkStage:
   ld (PkBody),hl
   xor a
   ld (PkIndexV),a
-  ld (Respelt+1),a
   ld (PkSP),sp
   ld hl,LoadTop
   ld de,PkSave
@@ -89,8 +84,6 @@ pkRaw:
   inc de
   ld (de),a
   inc de
-  inc a
-  ld (Respelt+1),a
 pkRawC:
   ld a,(hl)
   cp 13
@@ -297,8 +290,10 @@ pkNext:
 
 ; HL at slot, A kind and B slot.
 ; The scanner has excluded registers.
-; Mark excess letters in the spelling
-; copy only. CALL names stay intact.
+; Two letters tell a name. Mark the rest
+; with bit 7 in the spelling copy, so that
+; pkDiff keeps them in the row's script.
+; A run never reads them.
 pkTrim:
   push af
   ld a,(FKind)
@@ -332,13 +327,11 @@ pkRead:
   dec b
   jr pkSpace
 pkErase:
-  ld (hl),1
-  ld (Respelt),hl
+  set 7,(hl)
 pkSpace:
   inc hl
   jr pkLetter
 pTrimEnd:
-  call pkJoin
   pop hl
   pop bc
 pkKept:
@@ -479,57 +472,6 @@ pkIndex:
   ld b,0
   add hl,bc
   ret
-
-; If removing the tail joins a name
-; to a keyword, check both possible
-; starts against the real keyword list.
-pkJoin:
-  ld a,(hl)
-  call upper
-  cp 'A'
-  ret c
-  cp 'Z'+1
-  ret nc
-  dec hl
-  ld a,(hl)
-  cp 1
-  ret nz
-  push hl
-  inc hl
-  ld de,PkCanon+2
-  ld bc,10
-  ldir
-  pop hl
-  push hl
-  ld de,PkCanon+1
-pkPrior:
-  dec hl
-  ld a,(hl)
-  cp 1
-  jr z,pkPrior
-  ld (de),a
-  dec hl
-  ld a,(hl)
-  dec de
-  ld (de),a
-  ld hl,PkCanon
-  call pkWordQ
-  jr nc,pkGap
-  ld hl,PkCanon+1
-  call pkWordQ
-  pop hl
-  ret c
-  push hl
-pkGap:
-  pop hl
-  ld (hl),32
-  ret
-pkWordQ:
-  ld a,(hl)
-  call upper
-  cp 'A'
-  ret c
-  jp kWord
 
 ; HL is the exclusive end. Do not
 ; let an unfinished row touch a key.

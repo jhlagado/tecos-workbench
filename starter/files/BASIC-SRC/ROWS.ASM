@@ -139,10 +139,7 @@ pFlush:
   call pSwap
   pop af
   ld (Dirty),a
-  ld a,(Respelt+1)
-  or a
-  ret z
-  jp pRowOut
+  ret
 
 ; Copy one CR-terminated source row, or
 ; one at HL to DE from pCopyCh.

@@ -1,6 +1,7 @@
-; F9 uses the same transactional
-; save as Ctrl-S. Only chain names the
-; editor can parse back as one BAS file.
+; F9 saves as Ctrl-S does, but leaves the
+; file of an unchanged program alone. Only
+; chain names the editor can parse back as
+; one BAS file.
 
 bcLaunch:
   ld hl,BcTool
@@ -12,18 +13,31 @@ bcLaunch:
   call ioFind
   ld de,BcMiss
   jp z,edError
-  call docFile
+  ld a,(DocName+1)
+  sub 'n'        ; untitled: a new file
+  sub 1
+  sbc a,a
+  ld hl,Dirty
+  or (hl)
+  push af        ; Z if unchanged
+  call nz,docFile
+  pop af
+  push af
+  call z,docFcb
   ld hl,FileFCB+9
   ld de,BasType
   ld b,3
 bcCheck:
   ld a,(de)
   cp (hl)
-  jr nz,bcBad
+  jp nz,bcBad
   inc hl
   inc de
   djnz bcCheck
-  call saveDoc
+  pop af
+  call nz,saveDoc
+  call bcHash
+  push hl
 
 ; The compiler is on the tool's drive. DMA
 ; is back at 0080h.
@@ -57,9 +71,7 @@ bcTail:
   or a
   sbc hl,bc
   call bcWord
-  push de
-  call bcHash
-  pop de
+  pop hl
   call bcWord
   xor a
   ld (de),a
@@ -86,8 +98,30 @@ bcBit:
   djnz bcNib
   ret
 
-; Match the compiler's CRC over the
-; CRLF file including the first ^Z.
+; The compiler's CRC of the document's
+; file, with its ^Z if it has one. At the
+; end of the last record Offset is 128.
+; A file that is left alone can have other
+; line ends than a save writes.
+
+bcHash:
+  call ioRead
+  ld hl,$FFFF
+
+bcSumCh:
+  push hl
+  call ioGet
+  pop hl
+  cp 26
+  jr z,bcSumEnd
+  call bcByte
+  jr bcSumCh
+
+bcSumEnd:
+  ld a,(Offset)
+  rla
+  ret c
+  ld a,26
 
 bcByte:
   xor h

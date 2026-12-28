@@ -110,7 +110,7 @@ pCopyAll:
   ld a,(DocName+1)
   cp 'n'         ; Untitled
   jr z,pNewClip
-  call docFile
+  call docFcb
   call pOwn
 pNewClip:
   call pRange

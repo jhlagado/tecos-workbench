@@ -45,10 +45,12 @@ edRoom:
 ; the document, or ask for one if it is
 ; untitled.
 docFile:
-  ld hl,DocName
   ld a,(DocName+1)
   cp 'n'         ; mixed-case Untitled
   jr z,docPrm
+
+docFcb:
+  ld hl,DocName
   ld a,'$'
   ld bc,15
   cpir
