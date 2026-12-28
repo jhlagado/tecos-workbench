@@ -21,20 +21,25 @@ test("the running starter card keeps the last TECOS-SRC file in place", async (t
     const main = document.querySelector("main");
     await document.fonts.ready;
     main.scrollTop = main.scrollHeight;
-    const samples = new Set();
+    const upload = [...row.closest('[aria-label="Files"]').querySelectorAll("button")]
+      .find(button => button.textContent.startsWith("Upload"));
+    const samples = new Set(), disabled = new Set();
     const start = performance.now();
     do {
       await new Promise(requestAnimationFrame);
+      disabled.add(upload.disabled);
       const bottom = row.getBoundingClientRect().bottom;
       samples.add(JSON.stringify([main.scrollHeight, main.scrollTop, bottom]));
-    } while (performance.now() - start < 3000);
+    } while (performance.now() - start < (disabled.size === 2 ? 3000 : 15000));
     return {
       samples: [...samples],
+      uploadStates: disabled.size,
       remaining: main.scrollHeight - main.clientHeight - main.scrollTop,
       visible: row.getBoundingClientRect().top >= main.getBoundingClientRect().top &&
         row.getBoundingClientRect().bottom <= main.getBoundingClientRect().bottom,
     };
   });
+  assert.equal(positions.uploadStates, 2, "Upload was both enabled and disabled during the scroll check");
   assert.equal(positions.samples.length, 1, positions.samples.join(" vs "));
   assert.ok(Math.abs(positions.remaining) <= 1);
   assert.ok(positions.visible);

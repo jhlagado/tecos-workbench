@@ -154,8 +154,10 @@ removed. Workbench adjusts the display line in STARTUP.CMD and preserves
 your shell choice.
 
 Create a new starter card to try the current release alongside your own
-card. On a first visit Workbench creates one automatically. The download
-has a 15 second limit. You can choose another card while it downloads.
+card. The emulator creates a starter card when you first open it with
+an empty library. Opening Cards directly leaves the library empty.
+The starter download has a 15 second limit. You can choose another
+card while it downloads.
 
 ## Running a card
 
