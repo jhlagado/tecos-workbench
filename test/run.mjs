@@ -5,6 +5,9 @@ import { spawn } from "node:child_process";
 import { readdirSync } from "node:fs";
 import { build } from "./lib/assets.mjs";
 
+// The full suite checks the packaged Commander. Only standalone tests may substitute a candidate.
+delete process.env.CMDR_TEST_BINARY;
+
 const first = "build-manifest.test.mjs";
 const run = (files) => new Promise((done) => spawn(process.execPath, ["--test", "--test-concurrency=1", ...files.map((f) => `test/${f}`)], { stdio: "inherit", env: { ...process.env, APP_BUILT: "1" } }).on("exit", (code) => done(code ?? 1)));
 const began = Date.now();
