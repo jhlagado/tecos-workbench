@@ -34,6 +34,8 @@ function set(next: Partial<Library>) {
 }
 
 const replace = (card: Card) => set({ cards: library.cards.map((c) => (c.id === card.id ? card : c)) });
+/** The same after an image save, keeping a name given while it was being stored. */
+const replaceImage = (card: Card) => replace({ ...card, name: find(card.id).name });
 
 export function subscribe(listener: () => void) {
   listeners.add(listener);
@@ -188,7 +190,7 @@ export async function changeImage(id: string, change: (image: Uint8Array) => Uin
   const card = { ...before, size: image.length, version: before.version + 1, lastUsed: Date.now(), saved: newId() };
   await db.saveCard(card, image, before);
   cached = { id, version: card.version, image };
-  replace(card);
+  replaceImage(card);
   return image;
 }
 
@@ -203,7 +205,7 @@ export async function beginRun(id: string) {
   const card = { ...before, version: before.version + 1, lastUsed: Date.now(), saved: newId() };
   await db.saveCard(card, image, before);
   cached = { id, version: card.version, image };
-  set({ cards: library.cards.map((c) => (c.id === id ? card : c)), running: id });
+  set({ cards: library.cards.map((c) => (c.id === id ? { ...card, name: c.name } : c)), running: id });
   return { image: image.slice(), version: card.version, name: card.name };
 }
 
@@ -214,7 +216,7 @@ export async function saveRun(id: string, version: number, image: Uint8Array) {
   const card = { ...before, size: image.length, lastUsed: Date.now(), saved: newId() };
   await db.saveCard(card, image, before);
   cached = { id, version, image: image.slice() };
-  replace(card);
+  replaceImage(card);
 }
 
 /** The emulator has let the card go. */
