@@ -307,28 +307,28 @@ relFld:
   ld c,FK_REL
   call opVal
   jr nz,fwd1
-  push de        ; The field waits.
-  push hl        ; The target waits.
-  call here      ; DE is the field's own
-                 ; address.
-  pop hl
-  inc de         ; A jump counts from
-                 ; the byte after it.
-  or a
-  sbc hl,de      ; HL is the distance.
-  pop de         ; DE is the field
-                 ; again.
-  ld a,l
-  rlca           ; Bit 7 of the low byte
-                 ; goes to carry.
-  sbc a,a        ; A is that bit
-                 ; repeated: 00h or FFh.
-  cp h           ; A signed byte's high
-                 ; byte is just that.
-  jp nz,erFar    ; The target is out of
-                 ; range.
-  ld a,l
+  call relDist
+  jp nz,erFar
   jr emit1
+
+; For a known or patched jump, HL is
+; the target and DE the field in RAM.
+; Return the distance in A, Z if it
+; fits a signed byte. Keep DE.
+
+relDist:
+  push de
+  call addrOf
+  inc de         ; Past the field.
+  or a
+  sbc hl,de
+  pop de
+  ld a,l
+  rlca           ; Extend bit 7.
+  sbc a,a
+  cp h           ; Check the high byte.
+  ld a,l
+  ret
 
 ; opRef marks the field at DE for a
 ; driver, or queues operand IX's

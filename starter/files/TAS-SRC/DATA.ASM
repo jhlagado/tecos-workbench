@@ -557,9 +557,15 @@ SPLFCB    EQU   FLDLIM+2
 
 SPLBUF    EQU   $0100
 
+; Reservation mode and its span.
+
+BSSON     EQU   SPLFCB+36
+BSSLO     EQU   BSSON+1
+BSSHI     EQU   BSSLO+2
+
 ; The image starts here.
 
-IMAGE     EQU   SPLFCB+36
+IMAGE     EQU   BSSHI+2
 
 ; Memory less address, at 0100h.
 

@@ -8,6 +8,13 @@
 ; number in A and runs on through the
 ; rest into error.
 
+; RAM overlaps a fixed address or
+; the output image.
+
+erBss:
+  ld a,36
+  DB 1           ; Skip erUse.
+
 ; The command line named no source.
 
 erUse:

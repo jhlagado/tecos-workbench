@@ -1,12 +1,7 @@
-; MAKEROM.COM does the parts of BUILD
-; that TAS can't.
-;
-; MAKEROM /W writes WSBASE.ASM from the
-;   word PROBE.ASM puts at C000h
-; MAKEROM /P takes the ROM out of
-;   TECOS.BIN and fills it to 16 KiB
-; MAKEROM /C deletes all that BUILD
-;   makes
+; BUILD makes a full Workbench image.
+; /D removes a stale ROM before TAS runs.
+; /P fills the space after the code.
+; /C deletes the files BUILD made.
 
   ORG $0100
 
@@ -15,64 +10,35 @@ CR        EQU   13
 LF        EQU   10
 FULL      EQU   $4000
 
-; TECOS.BIN loads here. It can't be over
-; 32 KiB and a record.
+; Allow a record for the trailer and
+; one for detecting excess input.
 
 Image     EQU   $1000
-Limit     EQU   Image+$8080
+Limit     EQU   Image+FULL+256
 
 start:
-  ld sp,Image    ; below TECOS.BIN
+  ld sp,Image    ; below PACK.BIN
   ld a,($83)     ; the letter after /
-  cp 'W'
-  jr z,write
+  cp 'D'
+  jr z,discard
   cp 'P'
   jr z,pack
   cp 'C'
   ld de,Use
   jp nz,fail     ; none: say how
   ld hl,Built
-  call drop      ; the two .BIN
+  call drop
   ld de,GoneMsg
   jp finish
 
-; Write the workspace's address. The old
-; ROM file goes first, so that a build
-; that stops leaves none.
-
-write:
+discard:
   ld hl,RomName
   call delete
-  ld hl,ProbeBin
-  call open
-
-; C000h lies 4000h in from 8000h.
-
-  ld hl,FULL/128
-  ld (Fcb+33),hl ; its record number
-  ld de,Buffer
-  ld c,26
-  call BDOS
-  ld c,33        ; read random
-  call file
-  or a
-  jp nz,badFile
-  ld hl,(Buffer) ; WSBASE
-  ld de,Digits
-  ld a,h
-  call hex
-  ld a,l
-  call hex
-  ld hl,BaseName
-  ld de,Text
-  ld b,1         ; one record
-  call save
   jp 0
 
-; Take the ROM out of TECOS.BIN: before
-; it lies the empty workspace, after it
-; its length, FFh and the zeros that
-; fill the last record.
+; PACK.BIN ends with a length, FFh and
+; record padding. Replace the trailer
+; with the erased chip value.
 
 pack:
   ld hl,(6)      ; the TPA's end
@@ -100,7 +66,7 @@ pack:
   ld hl,Limit
   or a
   sbc hl,de
-  jr nc,.read    ; more to load
+  jr nz,.read    ; more to load
   jp badFile
 
 .end:
@@ -127,6 +93,14 @@ pack:
   ld d,(hl)
   dec hl
   ld e,(hl)      ; DE = bytes used
+  push hl
+  or a
+  sbc hl,de      ; trailer minus length
+  ld bc,Image
+  or a
+  sbc hl,bc      ; must be Image
+  jp nz,badFile
+  pop hl
   ld (Used),de
   push hl        ; the first free byte
   ld hl,FULL
@@ -137,7 +111,6 @@ pack:
   ld b,h         ; fill
   ld c,l
   pop hl
-  push hl
 
 .fill:
   ld a,b
@@ -152,11 +125,7 @@ pack:
 ; then TNA, the mark programs check.
 
 .filled:
-  pop hl
-  ld de,(Used)
-  or a
-  sbc hl,de
-  ld (From),hl   ; the ROM's first byte
+  ld hl,Image
   inc hl         ; over the jump
   inc hl
   inc hl
@@ -172,7 +141,7 @@ pack:
   djnz .sign
 
   ld hl,RomName
-  ld de,(From)
+  ld de,Image
   ld b,FULL/128
   call save
   ld hl,Scraps
@@ -183,7 +152,7 @@ pack:
   ld de,FreeMsg
   ld hl,(Free)
   call count
-  ld hl,(From)   ; against the ROM that
+  ld hl,Image   ; against the ROM that
   ld de,$C000    ; is running
 
 .same:
@@ -207,7 +176,7 @@ finish:
   call BDOS
   jp 0
 
-; Neither of these is what BUILD makes.
+; Reject a missing or damaged trailer.
 
 badFile:
   ld de,BadMsg
@@ -263,27 +232,6 @@ number:
   ld e,a
   ld c,2
   jp BDOS
-
-; A as two hex digits at DE.
-
-hex:
-  push af
-  rrca
-  rrca
-  rrca
-  rrca
-  call .digit
-  pop af
-
-.digit:
-  and 15
-  add a,$90      ; to hex
-  daa
-  adc a,$40
-  daa
-  ld (de),a
-  inc de
-  ret
 
 ; Write B records from DE to the file
 ; named at HL.
@@ -378,7 +326,7 @@ name:
   djnz .clear
   ret
 
-Use:      DB    "MAKEROM /W /P /C$"
+Use:      DB    "MAKEROM /D /P /C$"
 MemMsg:   DB    "Not enough memory$"
 NoneMsg:  DB    "Nothing built yet$"
 BadMsg:   DB    "Not a Tecos build$"
@@ -392,29 +340,15 @@ DiffMsg:  DB    "Not the ROM in use$"
 Crlf:     DB    CR,LF,"$"
 Sign:     DB    "TNA"
 
-; WSBASE.ASM's one line.
-
-Text:     DB    "WSBASE EQU $"
-Digits:   DB    "0000",CR,LF,26
-  DS 128-($-Text),26
-
-; What BUILD makes, from the last file
-; to keep to those /P deletes.
-
 Built:
 RomName:  DB    "TECOS   ROM"
-BaseName: DB    "WSBASE  ASM"
-          DB    "TECOS   TBG"
           DB    "MAKEROM COM"
           DB    "MAKEROM TBG"
 Scraps:
-ProbeBin: DB    "PROBE   BIN"
-          DB    "PROBE   TBG"
-BinName:  DB    "TECOS   BIN"
+          DB    "PACK    TBG"
+BinName:  DB    "PACK    BIN"
           DB    0
 Used:     DW    0
 Free:     DW    0
-From:     DW    0
 Fcb:      DS    36
-Buffer    EQU   $0080
 

@@ -4,6 +4,7 @@
 ; within the EdRows rows.
 
 fix:
+  push af        ; redraw requested
   call gapSt
   ld (EdStart),hl
   ld de,0        ; DE: the column
@@ -29,6 +30,8 @@ fix:
 .keep:
   xor a
   ld (Vert),a
+  pop af
+  ld c,a         ; keep through .back
   ex de,hl
   ld de,(EdLeft)
   rst subDE      ; HL: its cell
@@ -45,6 +48,7 @@ fix:
 ; columns before the cursor, from 0.
 
 .left:
+  ld c,0         ; columns changed
   ld hl,(Col)
   ld de,(EdStep)
   add hl,de
@@ -83,6 +87,7 @@ fix:
   jr .back
 
 .top:
+  ld c,0         ; rows changed
   ld (Top),hl
 
 .found:
@@ -99,32 +104,45 @@ fix:
 ; text's last of four rows, or a row of
 ; its own. Then put the cursor.
 
+paint:
+  ld a,c         ; zero: all rows
+  or a
+  jr z,show
+  jp p,edNote    ; an arrow
+  ld hl,(EdStart)
+  ld a,(Row)
+  ld b,a
+  jr drawText
+
+edNote:
+  ld a,(MsgRow)
+  ld b,a
+  ld c,0
+  jr drawText
+
+; Find enters here after a dialogue.
+
 show:
   call leaveBox
-  ld hl,(Top)    ; HL: the line, below
-  ld b,0         ; 0100h after the last
+  ld hl,(Top)
+  ld bc,0
 
-.row:
-  push bc        ; B: the row
+drawText:
   call clrScr
-  pop bc
   push bc
   ld a,(MsgRow)
   cp b
   jr nz,.text
-  ld de,(Msg)
-  ld a,d
-  or e
+  ld a,(Msg+1)   ; texts above page 0
+  or a
   jr z,.none
-  ex de,hl
-  ld de,Scr
+  ld hl,(Msg)    ; DE: Scr
   call text
   jr .send
 
 .none:
-  ld a,(EdRows)
-  cp b
-  jr z,.send     ; its own row, blank
+  rst isTerm
+  jr nz,.send    ; its own row, blank
 
 .text:
   ld a,h
@@ -147,10 +165,13 @@ show:
   call edSend
   pop hl
   pop bc
+  ld a,c
+  or a
+  jr nz,edNote
   inc b
   ld a,(MsgRow)
   cp b
-  jr nc,.row
+  jr nc,drawText
   ld a,(Col)
   ld hl,EdLeft
   sub (hl)

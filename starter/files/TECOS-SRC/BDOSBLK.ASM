@@ -309,11 +309,11 @@ DIV16S:
   ret
 
 ; Advance PARAM's FCB extent and open
-; it. EX wraps after 31. On wrap,
-; increment the six-bit S2 module while
-; preserving bit 7.
-; Returns A=0 with matched entry fields
-; copied into the FCB or A=1 if absent.
+; it through EXOPEN. EX wraps after 31.
+; On wrap, increment the six-bit S2
+; module while preserving bit 7.
+; Returns as NEXTFIND, with EXBACK armed
+; and the old EX/S2 in TARGEX/TARGS2.
 ; Clobbers every register.
 
 NEXTEXT:
@@ -321,14 +321,15 @@ NEXTEXT:
   ld a,(hl)
   inc a
   and $1F        ; wrap EX at 32
-  ld (hl),a
-
-; No EX wrap: leave S2 unchanged.
-
-  jr nz,NEXTFIND
+  ld (TARGEX),a
   inc hl
   inc hl
   ld a,(hl)      ; S2
+
+; No EX wrap: S2 unchanged. Z is still
+; the AND's.
+
+  jr nz,NEXTS2
   ld b,a
   and $3F
   inc a
@@ -337,7 +338,21 @@ NEXTEXT:
   ld a,b
   and $80        ; with S2's bit 7 kept
   or c
-  ld (hl),a
+
+NEXTS2:
+  ld (TARGS2),a  ; the next EX/S2
+
+; Swap TARGEX/TARGS2 into PARAM's FCB,
+; keeping its old EX/S2 there, and arm
+; EXBACK. Until the caller settles the
+; extent, a BDOS error restores the old
+; EX/S2 to match the FCB's RC and map
+;. Open as NEXTFIND.
+
+EXOPEN:
+  call EXSWAP    ; target in, old kept
+  ld a,1
+  ld (EXBACK),a  ; armed for BDERR
 
 ; Open PARAM's FCB extent as EX/S2
 ; stand. Search in OPENMOD=1 and copy a

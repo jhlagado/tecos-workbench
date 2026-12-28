@@ -359,9 +359,7 @@ drawPick:
   ld b,0
 
 .row:
-  push bc
   call clrScr
-  pop bc
   push bc
   ld a,(VList+PTOP)
   add a,b

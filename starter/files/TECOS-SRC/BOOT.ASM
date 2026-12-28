@@ -252,7 +252,7 @@ MEMINIT:
   ld hl,$8000
   ld de,$8001
   ld bc,$3FFF
-  ld (hl),0
+  ld (hl),l      ; L=0 at 8000h
   ldir
   jp tagFill
 
@@ -431,6 +431,7 @@ CPMIG:
   inc hl
   djnz CPMIG
   xor a
+  ld (EXBACK),a  ; no open in progress
   ld (BUFOK),a
   ret
 

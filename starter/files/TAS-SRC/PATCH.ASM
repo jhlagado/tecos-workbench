@@ -118,32 +118,7 @@ patch:
   jr .put
 
 .rel:
-  push de        ; Kind 3 counts from
-                 ; the byte after the
-                 ; field.
-  push hl        ; The field and value
-                 ; wait.
-  ld hl,(DELTA)  ; The field's memory
-                 ; less DELTA is its
-                 ; address.
-  ex de,hl
-  or a           ; HL holds the field's
-                 ; address.
-  sbc hl,de
-  inc hl         ; One past the field.
-  ex de,hl
-  pop hl
-  or a
-  sbc hl,de      ; Distance from the end
-                 ; of the field.
-  pop de
-  ld a,l         ; The distance must be
-                 ; a signed byte.
-  rlca
-  sbc a,a
-  cp h
-  ld a,l         ; Keeps Z of the
-                 ; compare.
+  call relDist
   jr z,.put
   call atPlace   ; Out of range: report
                  ; at the reference.

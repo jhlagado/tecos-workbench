@@ -1,9 +1,9 @@
-; TAS source, Tecos starter 135
+; TAS source, Tecos starter 136
 ; Unchanged, it builds C:'s TAS.COM.
-; SHA-256 of the program's 11835
+; SHA-256 of the program's 11960
 ; bytes, without the padding after
 ; them in the card file:
-; ff70bcf343b5479ca079db7c5f39676e
-; 716f51dffb6293a18e7bf7512aeb6150
+; 2586eaeadb9cf5ac6fb7ac8550b703af
+; 24209ff7ae7546318a215bee098c1b92
 C:TAS TAS TAS.COM
 

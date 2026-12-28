@@ -658,12 +658,17 @@ TxtHigh:
 
 here:
   ld de,(PTR)
+
+; Convert DE from memory to address.
+; Keep A, BC and HL.
+
+addrOf:
   push hl        ; HL must survive for
                  ; the parser.
   ld hl,(DELTA)
   ex de,hl
   or a
-  sbc hl,de      ; Cursor less DELTA.
+  sbc hl,de      ; Memory less DELTA.
   ex de,hl
   pop hl
   ret

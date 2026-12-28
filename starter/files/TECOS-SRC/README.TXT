@@ -11,13 +11,33 @@ puts this volume on
 A:. Use TED to edit
 and Ctrl-S to save.
 
+RAW ROM
+
+TAS TECOS.ASM
+with TECOS.BIN as
+the second name
+makes the ROM from
+C000h to the last
+byte of code. Type
+the whole command
+on one line.
+
+TAS TECOS.ASM
+TECOS.BIN
+
+For Intel HEX use
+TECOS.HEX instead.
+Card files occupy
+whole records of
+128 bytes.
+
 TRY IT
 
-The prompt shows
-[more] when a list
-fills the screen. In
-TEXT.ASM on line 20
-change [more] to
+Only the serial
+terminal prints
+[more] at a pause.
+In TEXT.ASM on line
+20 change [more] to
 [MORE]. Keep the
 rest of the line.
 
@@ -27,6 +47,20 @@ ends with
 Not the ROM in use
 because this ROM is
 now your own.
+
+In Workbench choose
+Load ROM then boot
+TECOS.ROM from the
+card. It starts a
+copy. Type CON TTY
+then type this in
+the serial terminal:
+
+TYPE C:HELP.TXT
+
+Look for [MORE].
+Return to the
+original card.
 
 Change it back and
 BUILD again. It ends
@@ -63,28 +97,25 @@ BUILD made.
 
 HOW IT WORKS
 
-PROBE.ASM measures
-the workspace below
-BF00h. MAKEROM puts
-its start address in
-WSBASE.ASM.
+WSBASE.ASM sets the
+start of RAM.
+RAM.ASM uses BSS to
+reserve addresses.
+ORG in RESET.ASM
+starts the output.
+Only BUILD adds the
+FFh fill for the
+Workbench image.
 
-TECOS.ASM then takes
-in ROM.ASM, which
-lists the ROM's
-parts in order.
-MAKEROM cuts out the
-ROM's own bytes and
-fills the rest with
-FFh.
-
-Add a variable to
-RAM.ASM and BUILD
-moves the workspace
-to fit. If the ROM
-is over 16 KiB the
-build stops and
-leaves no TECOS.ROM.
+To add three bytes
+before ShBlk, first
+lower WSBASE by
+three. BSS overlap
+means the layout
+crosses a fixed
+address. Leave the
+shell and BIOS in
+place.
 
 The shell on C: uses
 fixed addresses just
@@ -97,14 +128,6 @@ the shell there.
 Keep a working ROM
 chip before you try
 a new one.
-
-SPACE
-
-TAS has room for
-about 390 more names
-in this build with
-one display service
-loaded.
 
 WHERE TO START
 

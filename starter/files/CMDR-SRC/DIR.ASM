@@ -116,10 +116,11 @@ setPan:
   ret
 
 ; Scr all spaces, DE its start and HL
-; kept. LDIR, as every draw pays for it.
+; and BC kept. Every draw pays for it.
 
 clrScr:
   push hl
+  push bc
   ld hl,Scr
   push hl
   ld de,Scr+1
@@ -127,6 +128,7 @@ clrScr:
   ld (hl),SPACE
   ldir
   pop de
+  pop bc
   pop hl
   ret
 

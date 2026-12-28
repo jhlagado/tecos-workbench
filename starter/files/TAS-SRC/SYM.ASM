@@ -201,12 +201,7 @@ recFill:
   pop hl
   push hl
   call recNum    ; Its number and case.
-  ld de,RNAME
-  add hl,de
-  ex de,hl
-  ld hl,NAMBUF   ; The name is stored as
-                 ; it stands in NAMBUF.
-  ld a,(NAMLEN)
+  call namePair
   ld c,a
   ld b,0
   ldir
@@ -260,15 +255,21 @@ nameLen:
 
 nameEq:
   push hl
-  ld de,RNAME
-  add hl,de      ; HL at the name in the
-                 ; record.
-  ex de,hl
-  ld hl,NAMBUF
-  ld a,(NAMLEN)
+  call namePair
   ld b,a
   call nameCmp
   pop hl
+  ret
+
+; DE at the stored name, HL at its
+; source spelling and A the length.
+
+namePair:
+  ld de,RNAME
+  add hl,de
+  ex de,hl
+  ld hl,NAMBUF
+  ld a,(NAMLEN)
   ret
 
 ; In a table, advance DE past the word

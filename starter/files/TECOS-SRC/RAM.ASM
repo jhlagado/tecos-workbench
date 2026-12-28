@@ -8,7 +8,7 @@
 ; CMDBUF's size and invalidates BUFOK.
 ; Other warm work can update kept state.
 
-  ORG WSBASE
+  BSS WSBASE
 KBSTR: DS 5      ; modified arrow tail
 
 ; Cache controls moved below the BIOS
@@ -304,6 +304,7 @@ BDOSRME:
 ; agree. docs/shell-interface.md states
 ; who writes each byte.
 
+  BSS $BE4C
 ShBlk:
 STPOS: DS 1      ; bit 0 shell selected
                  ; bit 4 no new row
@@ -348,7 +349,8 @@ ShEnd:
 ; orders. SDXB=0 keeps the saved latch
 ; view.
 
-  ORG RAMBIOS+BIOSLEN
+  BSS RAMBIOS
+  BSS RAMBIOS+BIOSLEN
 
 SDBYTE: DS 1     ; 0 block, 1 byte
                  ; address
@@ -441,11 +443,13 @@ SVCHEAD:
                  ; none
 SVCGEN: DS 1     ; removal generation
 
-; Two reserved bytes, once the resident
-; shell's hook, hold CVSLOT and KBSLOT
-; at their published addresses.
+; Nonzero while TARGEX/TARGS2 hold the
+; EX/S2 an FCB had before an extent
+; change that has not settled. BDERR
+; restores them.
 
-  DS 2
+EXBACK: DS 1
+  DS 1           ; keep CVSLOT at BF62h
 
 ; The armed COM launch: 0, or a
 ; resident service's callback, entered

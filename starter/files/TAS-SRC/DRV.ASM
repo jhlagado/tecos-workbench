@@ -131,13 +131,7 @@ lookSym:
 ; its end.
 
 drvFin:
-  ld hl,(DELTA)  ; A driver is assembled
-                 ; at 0100h.
-  ld de,IMGD100
-  or a
-  sbc hl,de      ; DELTA must be its
-                 ; value for 0100h.
-  jp nz,erBase
+  call comBase
   call lenOf     ; Nothing has slid in a
                  ; driver.
   ld (DRVN),hl   ; Everything so far is

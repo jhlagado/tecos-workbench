@@ -222,15 +222,9 @@ opShl:
   jr z,copyV
 
 .loop:
-  ld a,(VL+2)    ; Keep the sign to
-                 ; compare after
-                 ; shifting.
-  ld c,a
-  ld hl,VL
-  call shl3      ; One bit of the left
-                 ; value, in place.
-  ld a,(VL+2)
-  xor c
+  call shlLeft
+  sbc a,a        ; Old sign from carry.
+  xor (hl)       ; New sign in bit 7.
   jp m,erRng     ; A shift that changes
                  ; the sign is
                  ; refused.
@@ -275,6 +269,12 @@ opShr:
   rr (hl)
   djnz .loop     ; One bit per loop.
   jr copyV
+
+; shlLeft selects VL. Both entries
+; leave HL at the high byte.
+
+shlLeft:
+  ld hl,VL
 
 ; shl3 shifts the three bytes at HL
 ; left, with carry the bit out.
@@ -384,10 +384,7 @@ opMul:
   rlca           ; Its top bit must be
                  ; clear to double it.
   jp c,erRng
-  ld hl,VL       ; One place left for
-                 ; the next multiplier
-                 ; bit.
-  call shl3
+  call shlLeft
   jr .loop
 
 .done:
@@ -456,9 +453,7 @@ divide:
 .loop:
   push bc        ; The count survives
                  ; the calls below.
-  ld hl,VL       ; VL shifts: its top
-                 ; bit goes to carry.
-  call shl3
+  call shlLeft
   ld hl,VA       ; That bit enters the
                  ; bottom of VA.
   call rl3

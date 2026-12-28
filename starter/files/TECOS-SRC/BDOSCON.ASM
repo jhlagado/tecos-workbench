@@ -44,8 +44,14 @@ BADSECT:
 ; line. The normal warm-boot hook ends
 ; the transient. No path resumes the
 ; internal caller.
+; First, an unsettled extent change
+; gets its old EX/S2 back, so the FCB's
+; EX/S2, RC and map agree.
 
 BDERR:
+  push hl        ; save message
+  call EXUNDO    ; keeps B, the code
+  pop hl
 
   ld a,(ERRMODE)
   cp $FE         ; FEh/FFh return modes

@@ -288,4 +288,9 @@ Msgs:
 ; "rename failed"
 
   DB $16,"name",$10+$80
+
+; 36: erBss
+; "BSS overlap"
+
+  DB "BSS overla",'p'+$80
 

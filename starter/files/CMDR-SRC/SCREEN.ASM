@@ -17,11 +17,28 @@ scrSet:
   ld (Size),hl   ; columns, then rows
   xor a
   ld (CurOn),a   ; no editor's cursor
-  ld a,b
-  and HWBGLCD+HWBVDC
-  ld (Term),a
-  ld a,h         ; 4, 8 or 24 rows
-  ld (Height),a
+
+; The text's columns and rows, the row
+; of its messages and the step sideways.
+; Both modes use the console size.
+; Only the LCD shares its last text
+; row with messages.
+
+  ld de,-12
+  ld a,h
+  dec a
+  ld (MsgRow),a
+  cp 3
+  jr z,.set
+  dec h
+  ld a,20
+  sub l
+  and $FC        ; -1 to -4 on GLCD
+  ld e,a         ; VDP -12, -20, -60
+
+.set:
+  ld (EdCols),hl ; and EdRows
+  ld (EdStep),de
 
 ; Page and LastB from Height: one band
 ; pages by 4, GLCD by 6 and VDP by 21.
@@ -293,7 +310,7 @@ leaveBox:
   ld a,(BarOn)
   dec a
   ret nz
-  jp clear
+  jr clear
 
 ; BarOn is 1 while a dialogue owns
 ; the display. Keep it between keys.

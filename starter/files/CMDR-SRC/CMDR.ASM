@@ -168,7 +168,6 @@ start:
   ld de,TtyMsg
   jr z,.no       ; no display console
   push hl        ; display dimensions
-  push bc        ; and devices
   ld hl,VecTab   ; the vectors
   ld de,isTerm
   ld bc,VECLEN
@@ -177,7 +176,6 @@ start:
   ld c,VEC3LEN
   ldir           ; the other three
   call wsRoom    ; HL: the room left
-  pop bc
   pop hl
   ld de,MemMsg
   jr nc,.fits    ; tables fit
@@ -361,6 +359,7 @@ dispatch:
 keyIn:
   ld b,a
 
+keyB:
 .find:
   ld a,(hl)
   inc hl

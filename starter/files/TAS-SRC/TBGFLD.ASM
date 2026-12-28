@@ -653,15 +653,6 @@ fnQ:
   pop bc
   ret
 
-; Restart the statement at its ORG.
-
-tsOrg0:
-  push de
-  call here
-  ld (STA),de
-  pop de
-  ret
-
 ; dbgGlob ends the file: the last
 ; scope's privates, then the sections
 ; from the spool, the names, the label

@@ -454,7 +454,7 @@ tsOp:
 ; by its number in DIRTAB.
 
 DKIND:
-  DB 0,8,1,2,6,7,3,4,5,0,9
+  DB 0,8,1,2,6,7,3,4,5,0,9,19
 
 ; tsEqu takes an equate. Keeps all
 ; registers.
@@ -577,7 +577,12 @@ tsEnd0:
   ld a,c         ; A label's record
                  ; places nothing.
   cp 11
-  jr nz,.count
+  jr z,.empty
+  ld a,(BSSON)   ; RAM has no bytes
+  or a           ; in the image.
+  jr z,.count
+
+.empty:
   ld hl,0
 
 .count:

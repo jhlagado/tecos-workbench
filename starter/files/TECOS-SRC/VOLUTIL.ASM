@@ -12,12 +12,12 @@
 UNMOUNT:
   ld hl,DRVTAB
   ld b,MAXDRV*DRVESZ+MAXDRV
+  xor a          ; zero and Z survive
 
 UNM:
-  ld (hl),0
+  ld (hl),a
   inc hl
   djnz UNM
-  xor a
   ld (BUFOK),a
   ret
 

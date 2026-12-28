@@ -1,4 +1,4 @@
-; The directives: ORG, DS, ALIGN, DB, DW
+; BSS, ORG, DS, ALIGN, DB, DW
 ; and strings, plus END. Each handler is
 ; entered from operate with HL at its
 ; operands and ends at stmtEnd.
@@ -19,6 +19,60 @@ DIRTAB:   DW    erUnk   ; 0, EQU with no
   DW erDir       ; 9, INCBIN: not
                  ; supported.
   DW stmtEnd     ; 10, END: no output.
+  DW doBss       ; 11, BSS.
+
+; In BSS only DS and origins can move
+; the cursor. END remains harmless.
+
+bssOp:
+  ld a,(de)
+  cp $13+1       ; ORG.
+  ret z
+  cp $13+4       ; DS.
+  ret z
+  sub $13+10     ; END or BSS.
+  cp 2
+  ret c
+  jp erDir
+
+; BSS uses the same address record as
+; ORG. PTR stays at IMAGE throughout.
+; The span includes gaps between fixed
+; structures. Its end may only advance.
+
+doBss:
+  call noDrv
+  call conPos
+  push hl
+  call atBase    ; A slide always keeps
+  jp nz,erDir    ; a non-empty tail.
+  ld hl,(BSSHI)
+  ld bc,(BSSLO)
+  or a
+  sbc hl,bc
+  add hl,bc      ; Z still means empty.
+  jr nz,.check
+  ld (BSSLO),de
+
+.check:
+  ex de,hl
+  or a
+  sbc hl,de
+  jp c,erBss
+  add hl,de
+  ex de,hl
+  ld a,1
+  ld (BSSON),a
+  ld (BSSHI),de
+  jr setBase
+
+; Test for an empty image. Keep DE.
+
+atBase:
+  push de
+  call lenOf
+  pop de
+  ret
 
 ; doOrg sets the cursor. Before any byte
 ; exists it only moves the base address,
@@ -29,33 +83,24 @@ DIRTAB:   DW    erUnk   ; 0, EQU with no
 
 doOrg:
   call conAbs
+  xor a
+  ld (BSSON),a
   push hl
-  ld hl,(PTR)    ; Has anything been
-                 ; emitted or reserved
-                 ; yet?
-
-; Same as the start: nothing yet.
-
-  ld bc,IMAGE
-  or a
-  sbc hl,bc
-  jr nz,.later   ; Bytes exist: the
-                 ; slower path.
+  call atBase
+  jr nz,orgLater    ; Bytes exist.
 
 ; No: address DE will be at
 ; memory IMAGE.
 
-  ld hl,IMAGE
-  or a
-  sbc hl,de      ; DELTA is memory less
-                 ; address.
-  ld (DELTA),hl  ; All later addresses
-                 ; follow from this.
-  call tsOrg0
+setBase:
+  ld (STA),de    ; Origin record.
+
+movePc:
+  call setDelta
   pop hl
   jp stmtEnd
 
-.later:
+orgLater:
   push de
   call here      ; DE is the cursor's
                  ; address.
@@ -70,7 +115,7 @@ doOrg:
   ld b,h
   ld c,l         ; BC is the gap.
   pop hl
-  jr gap         ; Zeros to the target,
+  jp gap         ; Zeros to the target,
                  ; then the line's end.
 
 ; doDs handles DS count and DS
@@ -81,6 +126,24 @@ doOrg:
 
 doDs:
   call conAbs
+  ld a,(BSSON)
+  or a
+  jr z,.emit
+  ld a,c         ; No negative counts.
+  or a
+  jp nz,erRng
+  ld a,d
+  or e
+  call nz,waitData
+  push hl
+  ld hl,(BSSHI)
+  add hl,de      ; Keep $ representable.
+  jp c,erFull
+  ld (BSSHI),hl
+  ex de,hl
+  jr movePc      ; No fill may follow.
+
+.emit:
   ld b,d
   ld c,e         ; BC is the count.
   ld a,b
@@ -111,11 +174,7 @@ doDs:
 ; be absolute.
 
 doAlign:
-  call con0
-  ld a,c
-  or a
-  jp nz,erRng    ; A negative boundary
-                 ; is refused.
+  call conPos
   ld a,d
   or e
   jp z,erRng     ; So is zero.
@@ -164,6 +223,15 @@ fillD:
   ld (SRCP),hl
   jp fullFil
 
+; Require a non-negative constant.
+
+conPos:
+  call con0
+  ld a,c
+  or a
+  ret z
+  jp erRng
+
 ; con0 reads a directive's constant: DE
 ; its value, B its kind. conAbs refuses
 ; a kind in a driver as well, for ORG
@@ -187,6 +255,8 @@ absQ:
   or a
   ret z          ; Absolute passes
                  ; always.
+
+noDrv:
   ld a,(DRVMODE)
   or a
   ret z          ; Not a driver: any

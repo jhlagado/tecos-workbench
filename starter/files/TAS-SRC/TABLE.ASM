@@ -2,7 +2,7 @@
 ; the name less its first letter, which
 ; MnIdx has chosen, bit 7 on its last
 ; byte, followed by a descriptor.
-; 1..18 count forms, $13..$1D select
+; 1..18 count forms, $13..$1E select
 ; directives. Shared forms use one
 ; byte each. $40..$53 select ALU,
 ; shift and bit operations. The rest
@@ -58,6 +58,8 @@ MNLA:
   DB 0           ; The end of A's.
 
 MNLB:
+  ISTR "SS"      ; BSS.
+  DB $13+11
   ISTR "IT"      ; BIT.
   DB $51         ; Shared: bit.
   DB 0           ; The end of B's.

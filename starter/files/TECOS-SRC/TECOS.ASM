@@ -1,10 +1,7 @@
-; The whole ROM, for BUILD on the card.
-; ROM.ASM starts at the workspace below
-; the ROM. MAKEROM finds the ROM's own
-; bytes from the count and FFh after it.
+; TAS TECOS.ASM TECOS.BIN
+; TAS TECOS.ASM TECOS.HEX
+; RAM.ASM reserves RAM with BSS.
+; RESET.ASM starts output at C000h.
 
 %INCLUDE "../../src/rom.asm"
-
-  DW $-$C000
-  DB $FF
 

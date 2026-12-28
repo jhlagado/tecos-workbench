@@ -190,13 +190,16 @@ piece:
   jp nz,erUnk    ; A label or an equate
                  ; cannot be here.
 
-; Only $13 to $1D select a directive.
+; Only $13 to $1E select a directive.
 ; tsOp preserves the index and carry.
 
 operate:
+  ld a,(BSSON)
+  or a
+  call nz,bssOp
   ld a,(de)
   sub $13
-  cp 11
+  cp 12
   call tsOp
   jp nc,doIns
   ld de,DIRTAB

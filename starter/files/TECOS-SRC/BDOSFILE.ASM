@@ -451,45 +451,38 @@ MAKEFCB:
   cp $FF
   ret z          ; FFh, FCB unchanged
 
-  call FCBEX     ; keep requested EX
-  inc hl
-  ld (hl),0
-  inc hl
-  ld a,(hl)
-  and $3F        ; keep module bits
-  ld (hl),a
-  inc hl         ; RC then 16-byte map
-  ld b,17        ; exclude CR/random
-  xor a
-
-MAKEZERO:
-  ld (hl),a
-  inc hl
-  djnz MAKEZERO
-
-; Publish USERNO and FCB bytes 1..31 to
-; the empty MATCHPTR entry, then set S2
-; bit 7 only in the caller FCB. Drive,
-; CR and random bytes are not copied.
-; Raise DIRUSED to one-past-slot SRCHIDX
-; if needed and save it through DUSAVE
-; before WRITEDIR. Return RETCODE after
-; success. FCB/mark changes precede the
-; write and are not rolled back here.
+; Build the entry in the directory
+; buffer. Keep the caller's old map
+; until WRITEDIR succeeds so EXUNDO
+; can return to the prior extent.
 
   ld hl,(MATCHPTR)
   ld a,(USERNO)
   ld (hl),a
   inc hl
-  ex de,hl       ; entry destination +1
+  ex de,hl       ; entry byte 1
   ld hl,(PARAM)
   inc hl
-  ld bc,31       ; name through map
+  ld bc,12       ; name through EX
   ldir
+  xor a
+  ld (de),a      ; S1
+  inc de
+  inc hl
+  ld a,(hl)      ; caller S2
+  and $3F
+  ld (de),a      ; module on disk
+  inc de
+  ld b,17        ; RC and the map
+  xor a
 
-  ld de,14       ; caller S2 offset
-  call FCBOFF    ; caller FCB, not entry
-  set 7,(hl)     ; mark unmodified
+MAKEZERO:
+  ld (de),a
+  inc de
+  djnz MAKEZERO
+
+; Raise the search limit before writing.
+; A failed write can leave it high.
 
   ld hl,(SRCHIDX)
 
@@ -502,7 +495,24 @@ MAKEZERO:
   call DUSAVE    ; save raised DPH mark
 
 MAKEUSED:
-  call WRITEDIR  ; state already changed
+  call WRITEDIR
+
+; Import S1 through the end of the map.
+; Mark only the caller's S2 unmodified.
+; Keep CR and the random record.
+
+  ld bc,13
+  ld hl,(PARAM)
+  add hl,bc
+  ex de,hl       ; caller S1
+  ld hl,(MATCHPTR)
+  add hl,bc      ; directory S1
+  ld c,19
+  ldir
+  call FCBEX
+  inc hl
+  inc hl
+  set 7,(hl)
 
   ld a,(RETCODE)
   ret

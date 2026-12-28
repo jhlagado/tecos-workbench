@@ -32,7 +32,7 @@
   DB "Bad cop",'y'+80h
   DB "Split nam",'e'+80h
 SaveMsg:  DB    "Save",'d'+80h
-  DB "Copie",'d'+80h
+ClipTx:   DB    "Copie",'d'+80h
   DB "Move",'d'+80h
   DB "Delete",'d'+80h
   DB "Rename",'d'+80h

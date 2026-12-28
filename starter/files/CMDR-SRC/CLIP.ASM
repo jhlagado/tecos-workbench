@@ -487,6 +487,5 @@ selMark:
   ld (hl),'*'
   ret
 
-ClipTx:   DB    "Copie",'d'+80h
 ClipNo:   DB    "Clipboard erro",'r'+80h
 

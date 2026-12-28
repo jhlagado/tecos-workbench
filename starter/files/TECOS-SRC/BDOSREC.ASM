@@ -88,7 +88,9 @@ WRITEBAD:
 ; extent. A failed close or full
 ; directory returns A=1 with the old
 ; EX/S2 and CR=128 so a later write can
-; retry.
+; retry. So does a disk error returned
+; to the program before the next extent
+; is open or made.
 ; Clobbers every register.
 
 ADVEXT:
@@ -96,41 +98,29 @@ ADVEXT:
   inc a          ; Z: close returned FFh
   ld a,1         ; failure: keep CR128
   ret z
-  call FCBEX
-  ld e,(hl)      ; save old EX/S2
-  inc hl
-  inc hl
-  ld d,(hl)      ; S2 is EX+2
-  push de        ; for failed make
-  call NEXTEXT   ; open next extent
+  call NEXTEXT   ; open next, keep old
   or a
   jr z,EXTCLEAR  ; found: map in FCB
   call MAKEFCB   ; make missing extent
   inc a
   jr z,EXTFULL   ; FFh: directory full
 
-; Next extent ready: set CR=0 and return
-; A=0. Pop the saved EX/S2 word without
-; restoring it.
+; Next extent ready: set CR=0, settle
+; the extent and return A=0.
 
 EXTCLEAR:
-  pop de         ; discard saved EX/S2
   call FCBCR
   xor a
   ld (hl),a      ; first extent record
+  ld (EXBACK),a  ; extent settled
   ret            ; A=0: extent ready
 
-; No new directory entry: restore EX/S2
-; from the saved stack word. CR remains
-; 128. Return A=1.
+; No new directory entry: restore the
+; old EX/S2 from TARGEX/TARGS2. CR
+; remains 128. Return A=1.
 
 EXTFULL:
-  call FCBEX
-  pop de         ; E: old EX, D: old S2
-  ld (hl),e
-  inc hl
-  inc hl
-  ld (hl),d      ; both put back
+  call EXUNDO    ; old EX/S2 back
   ld a,1         ; directory full
   ret
 
@@ -183,11 +173,18 @@ READSEQ:
 ; Close before reopen replaces the map.
 ; Publish this FCB's new blocks and
 ; record count to the directory first.
+; A disk error returned to the program
+; during the open leaves the old EX/S2
+; and CR=128. Otherwise the
+; FCB keeps the next EX/S2, found or
+; not, as CP/M 2.2 does.
 
   call CLOSEFCB
   inc a
   jr z,READ_EOF  ; FFh: the close failed
   call NEXTEXT   ; open next extent
+  ld hl,EXBACK
+  ld (hl),0      ; extent settled
   or a
 
 ; No next extent on disk.
@@ -367,39 +364,42 @@ RANDPREP:
   jr z,RANDPOS   ; same extent: set CR
 
 ; Close first to publish the old FCB's
-; RC and map. EXSWAP puts the requested
-; EX/S2 in the FCB and saves the old
-; identity in TARGEX/TARGS2. Open the
-; requested extent or continue at
-; RANDMISS. Open sets S2 bit 7.
+; RC and map. EXOPEN puts the requested
+; EX/S2 in the FCB, saves the old
+; identity in TARGEX/TARGS2 and arms
+; EXBACK, so a disk error returned to
+; the program restores it.
+; Open the requested extent or continue
+; at RANDMISS. Open sets S2 bit 7.
 
 RANDOPEN:
   call CLOSEFCB
   inc a          ; Z: close returned FFh
   ld a,3         ; failed close
   jr z,RANDFAIL
-  call EXSWAP    ; swap old/target ID
-  call NEXTFIND  ; open target into FCB
+  call EXOPEN    ; open target into FCB
   or a
 
 ; Target extent has no directory entry.
 
   jr nz,RANDMISS
 
-; Set CR=SEQREC. Return carry clear and
-; A=0 with the target extent ready.
+; Set CR=SEQREC and settle the extent.
+; Return carry clear and A=0 with the
+; target extent ready.
 
 RANDPOS:
   call FCBCR
   ld a,(SEQREC)
   ld (hl),a      ; CR on the record
   xor a          ; 0 and no carry: ready
+  ld (EXBACK),a  ; extent settled
   ret
 
 ; Absent extent: a read returns 4. A
 ; write makes the extent or returns 5
 ; for a full directory.
-; On either failure, EXSWAP restores the
+; On either failure, EXUNDO restores the
 ; old EX/S2 to match the surviving
 ; RC/map, so a later call opens the
 ; target again. Returns as RANDPREP.
@@ -416,7 +416,7 @@ RANDMISS:
 
 RANDBACK:
   ld b,a         ; save error for swap
-  call EXSWAP    ; restore old EX/S2
+  call EXUNDO    ; restore old EX/S2
   ld a,b
 
 ; Return carry set with error code A.
@@ -424,6 +424,19 @@ RANDBACK:
 RANDFAIL:
   scf            ; target not ready
   ret
+
+; While EXBACK is armed, disarm it and
+; swap back the old EX/S2 that EXOPEN
+; kept in TARGEX/TARGS2. RANDBACK,
+; EXTFULL and BDERR use it.
+; Keeps B. Clobbers A, C, DE and HL.
+
+EXUNDO:
+  ld hl,EXBACK
+  ld a,(hl)
+  ld (hl),0      ; disarmed
+  or a
+  ret z          ; nothing to restore
 
 ; Swap PARAM's FCB EX/S2 with adjacent
 ; TARGEX/TARGS2. Used to select the

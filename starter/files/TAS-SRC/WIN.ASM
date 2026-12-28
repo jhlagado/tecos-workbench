@@ -60,9 +60,7 @@ slide:
   jp z,erFull    ; Less than a record:
                  ; nothing can go.
   push hl
-  ld hl,(WRECN)  ; WRECN is zero until
-  ld a,h         ; the first slide
-  or l           ; opens the file.
+  call slidQ
   call z,wOpen
   pop bc         ; BC is the bytes to
                  ; send.
@@ -112,16 +110,20 @@ slide:
   add hl,de      ; Carry: the window
                  ; would pass 10000h.
   jp c,erFull
-  ld hl,(DELTA)  ; Memory less address
-                 ; falls by the bytes
-                 ; moved.
-  or a
-  sbc hl,de      ; DE is still the bytes
-                 ; that left.
-  ld (DELTA),hl
+  ex de,hl       ; New window origin.
+  call setDelta
   call wWrap     ; The cursor must not
                  ; have passed FFFFh.
   pop hl
+  ret
+
+; DE is the address at IMAGE.
+
+setDelta:
+  ld hl,IMAGE
+  or a
+  sbc hl,de
+  ld (DELTA),hl
   ret
 
 ; orgOf gives HL the window's first
@@ -133,6 +135,15 @@ orgOf:
   ld bc,(DELTA)
   or a
   sbc hl,bc      ; HL is that address.
+  ret
+
+; Z until the first slide has written
+; a record to the work file.
+
+slidQ:
+  ld hl,(WRECN)
+  ld a,h
+  or l
   ret
 
 ; lenOf gives HL the window's length:
@@ -270,14 +281,7 @@ wSpan:
 ; Keeps HL and A.
 
 pendH:
-  push hl
-  ex de,hl       ; HL is the field.
-  ld de,(DELTA)
-  or a
-  sbc hl,de      ; Memory less DELTA is
-                 ; its address.
-  ex de,hl       ; DE is the address.
-  pop hl
+  call addrOf
   jp pendV       ; pendV takes the
                  ; address as it would a
                  ; field.
@@ -563,22 +567,47 @@ fullFil:
 ; goes with the window's start at the
 ; file's start.
 
+; Check the whole image against BSS
+; before restoring the file origin.
+; The last byte is $-1 even when the
+; image ends exactly at 10000h.
+
+bssCheck:
+  ld hl,(BSSHI)
+  ld de,(BSSLO)
+  or a
+  sbc hl,de
+  ret z
+  call slidQ
+  ld hl,(WBASE)
+  jr nz,.start
+  call lenOf
+  ret z
+  call orgOf
+
+.start:
+  ld de,(BSSHI)
+  or a
+  sbc hl,de
+  ret nc         ; Entirely above.
+  call here
+  dec de
+  ex de,hl
+  ld de,(BSSLO)
+  or a
+  sbc hl,de
+  ret c
+  jp erBss
+
 outHook:
-  ld hl,(WRECN)  ; Records written?
-  ld a,h
-  or l
+  call bssCheck
+  call slidQ
   jp z,output    ; None: the whole image
                  ; is in memory.
   call wWrap     ; Check the final
                  ; cursor as well.
-  ld hl,IMAGE
   ld de,(WBASE)
-  or a           ; DE is the file's
-                 ; first address.
-  sbc hl,de      ; Now IMAGE less
-                 ; DELTA is that
-                 ; address.
-  ld (DELTA),hl
+  call setDelta
   jp output
 
 ; outTail writes the last records and

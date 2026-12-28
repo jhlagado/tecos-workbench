@@ -28,25 +28,14 @@ output:
   call typeQ     ; NZ: not a COM.
   jr nz,.span
 
-; The address of the image's first byte.
-
-  call orgOf     ; Memory less DELTA is
-                 ; the address.
-  ld de,$0100
-  or a
-  sbc hl,de      ; The address must be
-                 ; exactly 0100h.
-  jp nz,erBase
+  call comBase
 
 .span:
   call lenOf     ; HL is the length, DE
                  ; IMAGE.
   ex de,hl       ; DE has the length, HL
                  ; IMAGE.
-  ld bc,(DELTA)
-  or a
-  sbc hl,bc      ; HL is the first
-                 ; address.
+  call orgOf     ; First address.
   add hl,de      ; Carry means past
                  ; 10000h.
   jr nc,.fits    ; Exactly at 10000h is
@@ -57,11 +46,19 @@ output:
                  ; 10000h is refused.
 
 .fits:
-  ld hl,(WRECN)  ; Make the work file
-  ld a,h         ; unless a slide
-  or l           ; already did.
+  call slidQ
   call z,outMk
   jp outTail
+
+; COM and SVC both start at 0100h.
+
+comBase:
+  ld hl,(DELTA)
+  ld de,IMGD100
+  or a
+  sbc hl,de
+  ret z
+  jp erBase
 
 ; outMk makes the work file NAME.$$O,
 ; removing any left from an earlier

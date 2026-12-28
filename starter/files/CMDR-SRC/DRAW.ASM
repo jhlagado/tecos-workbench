@@ -335,9 +335,7 @@ draw:
 ; for file 0, row 1 for file -1.
 
 .four:
-  push bc
   call clrScr
-  pop bc
   ld a,(ix+PCNT)
   or (ix+PCNT+1)
   jr z,.none

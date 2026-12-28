@@ -70,46 +70,11 @@ edEntry:
   ld b,EDZERO
   call zero
   call eolOf     ; the text's line end
-  call edSize
   ld hl,HelpV
   ld (Msg),hl    ; the keys, once
   ld hl,(Buf)
   call goto      ; the text after it
   jr loop
-
-; The text's columns and rows, the row
-; of its messages and the step sideways.
-; The viewer takes all of
-; the GLCD and the VDP, with messages on
-; the bottom row. The LCD and the editor
-; have 4 rows of 20, with a message over
-; the last.
-
-edSize:
-  ld hl,4*256+20
-  ld de,-12
-  ld c,3
-  ld a,(EdMode)
-  or a
-  jr nz,.set     ; editing
-  rst isTerm
-  jr z,.set
-  ld hl,(Size)
-  dec h
-  ld c,h
-  ld a,20
-  sub l
-  ld e,a         ; -12, -20 or -60
-  inc a
-  jr nz,.set
-  ld e,$FC       ; -4: 21 columns
-
-.set:
-  ld (EdCols),hl ; and EdRows
-  ld (EdStep),de
-  ld a,c
-  ld (MsgRow),a
-  ret
 
 ; Resume from the returned text, HL
 ; and BC, with the cursor and top row
@@ -138,28 +103,21 @@ again:
 ; acts.
 
 loop:
+  xor a          ; full redraw on entry
+
+.paint:
   call fix       ; Top, EdLeft, row
-  call show
+  call paint
   call key       ; A: the key
   cp KQUIT       ; F10 belongs to panels
   jr z,loop
   cp KHELP
   jr nz,.act
-  call edHelp
-  jr loop        ; keep the text view
-
-.act:
-  ld hl,0
-  ld (Msg),hl    ; no message
-  call do
-  jr loop
-
 ; Hide the text cursor while reading
 ; help and turn it on for the redraw.
 ; The viewer gets the read-only keys.
 ; Help uses the whole display.
 
-edHelp:
   call curHide
   ld hl,HelpView
   ld a,(EdMode)
@@ -169,7 +127,32 @@ edHelp:
 
 .view:
   call help
-  jp curShow
+  call curShow
+  jr loop        ; keep the text view
+
+.act:
+  ld hl,0
+  ld (Msg),hl    ; no message
+  push af
+  call do
+  pop bc         ; B: original key
+
+; A plain arrow changes just the cursor.
+; A printable key changes one line.
+; A selection, a shared message row
+; or a new viewport needs every row.
+
+  rst isTerm
+  jr z,loop
+  ld a,(SelWas)
+  or a
+  jr nz,loop
+  ld a,b
+  sub SPACE
+  cp KLEFT+1-SPACE
+  jr nc,loop
+  sub DELCH-SPACE ; DEL zero, text < 0
+  jr .paint
 
 ; Run key A's handler from EdKeys with
 ; A the key. Others are characters to
@@ -194,8 +177,7 @@ do:
 
 .plain:
   ld hl,EdKeys
-  ld a,b
-  jp keyIn       ; returns to loop
+  jp keyB        ; returns to loop
 
 ; A key not in the table.
 

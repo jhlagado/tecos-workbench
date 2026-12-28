@@ -103,16 +103,16 @@ NewRec    EQU   NewOn+1
 ; editor's cursor, 0Eh when shown, and
 ; XLim, the first byte tRows changes.
 
-Term      EQU   NewRec+ESIZE
-Size      EQU   Term+1
+Size      EQU   NewRec+ESIZE
 CurOn     EQU   Size+2
 XLim      EQU   CurOn+1
 
 ; The panel's rows, a multiple of 4,
 ; last band and rows per page.
 
-Height    EQU   XLim+1
-LastB     EQU   Height+1
+Height    EQU   Size+1
+LastB     EQU   XLim+1
+Term      EQU   LastB     ; 0 on LCD
 Page      EQU   LastB+1
 
 ; The panel being drawn: its cursor's
