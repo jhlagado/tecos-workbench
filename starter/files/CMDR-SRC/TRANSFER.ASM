@@ -280,14 +280,46 @@ renew:
   jp panFix
 
 ; HL: the file IX lists named by the
-; 11 bytes at DE, through the chains
-; scan left. CY: none.
+; 11 bytes at DE. Search [BC,HL)
+; as sorting retired the scan chains.
 
 look:
-  call findNm
-  ld h,b
-  ld l,c
-  ret
+  push de
+  rst panLd
+  ex de,hl
+  pop de
+  ld bc,0
+
+.seek:
+  or a
+  sbc hl,bc
+  scf
+  ret z          ; empty interval
+  add hl,bc
+  push hl        ; upper bound
+  add hl,bc
+  srl h
+  rr l           ; midpoint
+  push bc
+  push hl
+  push de
+  call sameEnt   ; key vs midpoint
+  pop de
+  pop hl
+  pop bc
+  jr c,.lower
+  pop bc         ; old upper bound
+  ret z          ; found, NC
+  inc hl
+  push bc
+  ld b,h
+  ld c,l
+  pop hl
+  jr .seek
+
+.lower:
+  pop af         ; discard old upper
+  jr .seek
 
 ; BC: up to (Room) of (Todo) records,
 ; taken from it. Z: none.
