@@ -471,8 +471,8 @@ UseExit:  DB    "EXIT$"
 UseStart: DB    "WELCOME$"
 UseAmp:   DB    "command &command$"
 Title:    DB    "Tecos $"
-Hint:     DB    " HELP CMDR",CR,LF,"$"
-Room:     DB    " bytes free  CD$"
+Hint:     DB    " HELP",CR,LF,"$"
+Room:     DB    " bytes free$"
 
 ; Before split cuts the line, recognise
 ; D:!TED [args]!marked return. Reject
