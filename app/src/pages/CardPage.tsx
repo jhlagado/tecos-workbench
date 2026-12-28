@@ -378,8 +378,11 @@ function Files({
         </div>
       )}
 
-      {!fixed && (
-        <p className="text-muted-foreground hidden text-center text-xs md:block">Drop files here to add them to {volume.label}.</p>
+      {/* Prompt detection can change between frames. Keep the hint and scroll height stable. */}
+      {!volume.readOnly && (
+        <p className="text-muted-foreground hidden text-center text-xs md:block">
+          {running ? "When Upload is enabled, drop" : "Drop"} files here to add them to {volume.label}.
+        </p>
       )}
       {dropping && (
         <div className="border-primary bg-background/80 pointer-events-none absolute inset-2 flex items-center justify-center rounded-lg border-2 border-dashed text-sm font-medium">
