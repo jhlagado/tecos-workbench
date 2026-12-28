@@ -14,7 +14,7 @@
 ; there. SHELL skips a marked return
 ; when an earlier piece opened one.
 ; Enter on any other file runs the
-; command TC.EXT gives its type, and
+; command CMDR.EXT gives its type, and
 ; comes back to the file, or with none
 ; edits it.
 ; The line is built in the default
@@ -81,7 +81,7 @@ runKey:
   call act
   jr runFld
 
-; Another file: the command TC.EXT
+; Another file: the command CMDR.EXT
 ; gives its type, each $ the file with
 ; its drive. With no command, or one
 ; too long for the line, edit it.
@@ -276,7 +276,7 @@ putA:
   inc de
   ret
 
-; Read TC.EXT from CMDR's own drive to
+; Read CMDR.EXT from CMDR's own drive to
 ; WsEnd, EXTCAP bytes at most, and
 ; find the line for the type at (Nm):
 ; TYP=command, or *=command for any
@@ -445,6 +445,6 @@ ComTx:    DB    "COM"
 SvcTx:    DB    "SVC"
 Mn3Tx:    DB    "MN3"
 CmdTx:    DB    "CMD"
-ExtName:  DB    "TC      EXT"
+ExtName:  DB    "CMDR    EXT"
 BackTx:   DB    ":CMDR "
 
