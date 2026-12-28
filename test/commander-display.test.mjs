@@ -34,21 +34,21 @@ test("Commander F3 and F4 on TECOS-SRC, edit, save, reload and reopen RAM.ASM", 
     }
     await key("Enter");
     await seen("A:TECOS-SRC");
-    await page.waitForFunction(() => globalThis.tecos.screen().some(row => /^> +\S/.test(row)));
+    await page.waitForFunction(() => globalThis.tecos.screen().some(row => /^ >\S/.test(row)));
     if (fromEnd) {
       await key("Control+ArrowRight");
       await seen("RAM.ASM");
     }
     for (let i = 0; i < 52; i++) {
-      if ((await screen(page)).some(row => /^> *RAM\.ASM/.test(row))) return;
-      const current = (await screen(page)).find(l => l.startsWith(">"));
+      if ((await screen(page)).some(row => /^ >RAM\.ASM/.test(row))) return;
+      const current = (await screen(page)).find(l => l.startsWith(" >"));
       await key(fromEnd ? "ArrowUp" : "ArrowDown");
-      await page.waitForFunction(prev => globalThis.tecos.screen().some(l => l.startsWith(">") && l.trimEnd() !== prev),
+      await page.waitForFunction(prev => globalThis.tecos.screen().some(l => l.startsWith(" >") && l.trimEnd() !== prev),
         current, { timeout: 10000 });
     }
     assert.fail("RAM.ASM was not reachable");
   };
-  const panels = () => page.waitForFunction(() => globalThis.tecos.screen().some(row => /^> +RAM\.ASM/.test(row)));
+  const panels = () => page.waitForFunction(() => globalThis.tecos.screen().some(row => /^ >RAM\.ASM/.test(row)));
   // F3 is Commander's viewer. F4 and Enter on an .ASM file start TED.
   const check = async (k, expected, status = "Esc Back") => {
     await key(k);
@@ -61,7 +61,7 @@ test("Commander F3 and F4 on TECOS-SRC, edit, save, reload and reopen RAM.ASM", 
     await select();
     await check("F3", lines);
     await key("Escape");
-    await page.waitForFunction(() => globalThis.tecos.screen().some(row => /^> +\S/.test(row)));
+    await page.waitForFunction(() => globalThis.tecos.screen().some(row => /^ >\S/.test(row)));
     await check("F4", lines, "^Q Quit");
     assert.match((await screen(page))[23], /^TED  RAM\.ASM +L1 C1 /);
     await key("F1");
@@ -97,4 +97,35 @@ test("Commander F3 and F4 on TECOS-SRC, edit, save, reload and reopen RAM.ASM", 
     console.log((await screen(page)).join("\n"));
     throw e;
   }
+});
+
+test("Commander shows the mark before the pointer in both panels", { timeout: 60_000 }, async t => {
+  const image = await commanderCard();
+  for (const name of ["WORK", "STORE"]) for (const file of ["ONE.TXT", "TWO.TXT"])
+    disk(image, name).write(file, Buffer.from("TEXT\r\n\x1a"));
+  const server = await serve();
+  t.after(() => server.close());
+  const browser = await fromTecos("playwright").chromium.launch();
+  t.after(() => browser.close());
+  const { page, errors } = await open(browser, `http://127.0.0.1:${server.address().port}/`, image, "vdp", 40);
+  await prompt(page);
+  await type(page, "cmdr\n");
+  // Rows 1 and 2 of the active panel: the gutter's two cells, then the name.
+  const gutters = async (column, one, two) => {
+    try {
+      await page.waitForFunction(([x, want]) => globalThis.tecos.screen().slice(1, 3)
+        .every((row, i) => row.slice(x).startsWith(want[i])), [column, [`${one}ONE.TXT`, `${two}TWO.TXT`]], { timeout: 10_000 });
+    } catch (e) {
+      throw new Error(`${one} and ${two} at column ${column}:\n${(await screen(page)).join("\n")}`, { cause: e });
+    }
+  };
+  for (const column of [0, 20]) {
+    await gutters(column, " >", "  ");
+    await page.keyboard.press("Space");
+    await gutters(column, "* ", " >"); // Space marks and moves down
+    await page.keyboard.press("ArrowUp");
+    await gutters(column, "*>", "  ");
+    await page.keyboard.press("Tab");
+  }
+  assert.deepEqual(errors, []);
 });
