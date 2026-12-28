@@ -1,7 +1,7 @@
 {
-  "rom": "bdfb7246c7f2530c1f570ec86a6391a68f92b19c4294623862471094dbe015df",
-  "d8": "8f1ea94adff4668c55d1a2b39c1bde384ca313be6863943a875c5cd42132212b",
-  "symbolMap": "b8df884ebdd5cd35cad1d737c3155b5635fa0d8b91f0effa498cc52d69d48217",
+  "rom": "b5edbc11b35ac204b114ad7ed8747526efb0e50a82a91395aa13ed90a3bf23be",
+  "d8": "9c631d6558e9d6a1615ee08634a83fd23c44f79e61088ec03c039755f2cec443",
+  "symbolMap": "7571e22a06228d870e455ec1d417955fd75f215c76b3639ac0e69d7e83d353ad",
   "memoryProfile": {
     "ram96": false,
     "windowRam": true,
@@ -22,7 +22,7 @@
     {
       "symbol": "MEMINIT",
       "offset": 0,
-      "bytes": "3a4000f604d3ff21008011018001ff3f75edb0c342f4"
+      "bytes": "3a4000f604d3ff21008011018001ff3f75edb0c346f4"
     },
     {
       "symbol": "TAGFILL",
@@ -32,12 +32,12 @@
     {
       "symbol": "BENTRY",
       "offset": 0,
-      "bytes": "ed73bebd314cbe21eae0e5ed53c1bdcdbaf5"
+      "bytes": "ed73bebd314cbe21eae0e5ed53c1bdcdbef5"
     },
     {
       "symbol": "RETWORD",
       "offset": 0,
-      "bytes": "cdf8f57d44ed7bbebdc9"
+      "bytes": "cdfcf57d44ed7bbebdc9"
     },
     {
       "symbol": "SVCDSP",
@@ -47,17 +47,17 @@
     {
       "symbol": "HKBENTER",
       "offset": 0,
-      "bytes": "f53aa6bfb7201d3aa7bfb72017f1cdbaf5e322a9bfe1e3226fbc2179f6e3e52aa9bfe3c9f1c9"
+      "bytes": "f53aa6bfb7201d3aa7bfb72017f1cdbef5e322a9bfe1e3226fbc217df6e3e52aa9bfe3c9f1c9"
     },
     {
       "symbol": "HKAPIRET",
       "offset": 0,
-      "bytes": "cdf8f5e52a6fbce3c9"
+      "bytes": "cdfcf5e52a6fbce3c9"
     },
     {
       "symbol": "HKWORK",
       "offset": 0,
-      "bytes": "ed73a9bf31e5bfc5d5e5dde5fde5f53e0132a7bfcd71c8f1b7c45df5cda2c8cd46f6af32a7bffde1dde1e1d1c1ed7ba9bff1c9"
+      "bytes": "ed73a9bf31e5bfc5d5e5dde5fde5f53e0132a7bfcd71c8f1b7c461f5cda2c8cd4af6af32a7bffde1dde1e1d1c1ed7ba9bff1c9"
     },
     {
       "symbol": "HKNOTICE",
@@ -67,7 +67,7 @@
     {
       "symbol": "BCONIN",
       "offset": 0,
-      "bytes": "cd01f4cdc3c920233043cd5ccfcdc5ca28fbcdd3c9f5cd69"
+      "bytes": "cd05f4cdc3c920233043cd5ccfcdc5ca28fbcdd3c9f5cd69"
     },
     {
       "symbol": "CINMX",
