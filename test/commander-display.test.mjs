@@ -1,0 +1,90 @@
+// Use the starter's real ROM sources and the browser's keyboard. Compare
+// both modes to the file on disk, independently of Commander's variables.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { commanderCard, disk } from "./lib/commander.mjs";
+import { fromTecos } from "./lib/root.mjs";
+import { open, serve } from "./lib/serve.mjs";
+import { prompt, screen, storedImage, type } from "./lib/workbench.mjs";
+
+test("Commander F3 and F4 on TECOS-SRC, edit, save, reload and reopen RAM.ASM", { timeout: 180_000 }, async t => {
+  const image = await commanderCard();
+  const source = bytes => Buffer.from(disk(bytes, "TECOS-SRC").read("RAM.ASM", { text: true })).toString("latin1");
+  const original = source(image);
+  const lines = original.split(/\r?\n/);
+  const server = await serve();
+  t.after(() => server.close());
+  const browser = await fromTecos("playwright").chromium.launch();
+  t.after(() => browser.close());
+  const { page, id, errors } = await open(browser, `http://127.0.0.1:${server.address().port}/`, image, "vdp", 40);
+  const key = k => page.keyboard.press(k);
+  const seen = text => page.waitForFunction(s => globalThis.tecos.screen().some(row => row.includes(s)), text);
+  const select = async (fromEnd = false) => {
+    await prompt(page);
+    await type(page, "cmdr\n");
+    await seen("No files");
+    await key("F7");
+    await seen("TECOS-SRC");
+    const picker = await screen(page);
+    const target = picker.findIndex(l => l.includes("TECOS-SRC"));
+    assert.ok(target > 0);
+    for (let i = 1; i <= target; ++i) {
+      await key("ArrowDown");
+      await page.waitForFunction(n => globalThis.tecos.screen()[n].trimStart().startsWith(">"), i);
+    }
+    await key("Enter");
+    await seen("A:TECOS-SRC");
+    await page.waitForFunction(() => globalThis.tecos.screen().some(row => /^> +\S/.test(row)));
+    if (fromEnd) {
+      await key("Control+ArrowRight");
+      await seen("RAM.ASM");
+    }
+    for (let i = 0; i < 52; i++) {
+      if ((await screen(page)).some(row => /^> *RAM\.ASM/.test(row))) return;
+      const current = (await screen(page)).find(l => l.startsWith(">"));
+      await key(fromEnd ? "ArrowUp" : "ArrowDown");
+      await page.waitForFunction(prev => globalThis.tecos.screen().some(l => l.startsWith(">") && l.trimEnd() !== prev),
+        current, { timeout: 10000 });
+    }
+    assert.fail("RAM.ASM was not reachable");
+  };
+  const check = async (k, expected) => {
+    await key(k);
+    await seen("Esc Back");
+    const rows = await screen(page);
+    assert.deepEqual(rows.slice(0, 23), expected.slice(0, 23).map(l => l.slice(0, 40).trimEnd()), k);
+    assert.match(rows[23], /F1 Help/);
+  };
+  try {
+    await select();
+    await check("F3", lines);
+    await key("Escape");
+    await page.waitForFunction(() => globalThis.tecos.screen().some(row => /^> +\S/.test(row)));
+    await check("F4", lines);
+    await key("F1");
+    await seen("Ctrl+S Save");
+    await key("Escape");
+    await seen("Resident workspace");
+    await key("Control+ArrowDown");
+    await page.waitForFunction(() => !globalThis.tecos.screen()[0].includes("Resident workspace"));
+    await key("Control+ArrowUp");
+    await seen("Resident workspace");
+    await page.keyboard.type(";proof ", { delay: 60 });
+    await seen(";proof ; Resident");
+    await key("Control+s");
+    await seen("Saved");
+    await key("Escape");
+    await page.waitForFunction(() => globalThis.tecos.screen().some(row => /^> +\S/.test(row)));
+    await key("F10");
+    await page.waitForFunction(() => globalThis.tecos.screen().some(l => /^A:(WORK|TECOS-SRC)>\s*$/.test(l)));
+    await page.waitForFunction(() => document.querySelector("[data-testid=saving]").textContent === "Saved");
+    assert.equal(source(await storedImage(page, id)), ";proof " + original);
+    await page.reload();
+    await select(true);
+    await check("Enter", (";proof " + original).split(/\r?\n/));
+    assert.deepEqual(errors, []);
+  } catch (e) {
+    console.log((await screen(page)).join("\n"));
+    throw e;
+  }
+});

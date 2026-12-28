@@ -1,15 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { findVolume, parseContainer, volumePayload } from "../tec-os/tools/lib/container.mjs";
-import { CpmVolume } from "../tec-os/tools/lib/cpmfs.mjs";
-import { card } from "./lib/assets.mjs";
+import { commanderCard, disk } from "./lib/commander.mjs";
 import { fromTecos } from "./lib/root.mjs";
 import { open, serve } from "./lib/serve.mjs";
 
 test("Commander handles Ctrl and Shift with F3 to F6, F8, help, commands and exit from the keyboard and touch controls", { timeout: 120_000 }, async (t) => {
-  const image = await card();
-  const work = findVolume(parseContainer(image), "WORK");
-  new CpmVolume(volumePayload(image, work), work.g).write("STARTUP.CMD", Buffer.from("DIR\r\n\x1a"));
+  const image = await commanderCard();
+  disk(image, "WORK").write("STARTUP.CMD", Buffer.from("DIR\r\n\x1a"));
   const server = await serve();
   const { chromium } = fromTecos("playwright");
   const browser = await chromium.launch();
@@ -145,11 +142,9 @@ test("Commander handles Ctrl and Shift with F3 to F6, F8, help, commands and exi
 });
 
 test("desktop name fields, Ctrl+R, single-file replacement and F7 from WORK to BASIC and back", { timeout: 90_000 }, async (t) => {
-  const image = await card();
-  const work = findVolume(parseContainer(image), "WORK");
-  new CpmVolume(volumePayload(image, work), work.g).write("NOTE.TXT", Buffer.from("FIRST LINE\r\n\x1a"));
-  const store = findVolume(parseContainer(image), "STORE");
-  new CpmVolume(volumePayload(image, store), store.g).write("NOTE.TXT", Buffer.from("OTHER\r\n\x1a"));
+  const image = await commanderCard();
+  disk(image, "WORK").write("NOTE.TXT", Buffer.from("FIRST LINE\r\n\x1a"));
+  disk(image, "STORE").write("NOTE.TXT", Buffer.from("OTHER\r\n\x1a"));
   const server = await serve();
   const { chromium } = fromTecos("playwright");
   const browser = await chromium.launch();
