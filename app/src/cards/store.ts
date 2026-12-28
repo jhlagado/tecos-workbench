@@ -82,8 +82,8 @@ function freeName(name: string) {
 
 async function addCard(name: string, origin: Origin, image: Uint8Array) {
   const now = Date.now();
-  const card: Card = { id: newId(), name: freeName(name), origin, size: image.length, created: now, lastUsed: now, version: 1 };
-  await db.saveCard(card, image);
+  const card: Card = { id: newId(), name: freeName(name), origin, size: image.length, created: now, lastUsed: now, version: 1, saved: newId() };
+  await db.saveCard(card, image, null);
   set({ cards: [...library.cards, card], problem: null });
   askToKeep();
   return card;
@@ -152,16 +152,15 @@ export async function deleteCards(ids: string[]) {
 }
 
 export async function renameCard(id: string, name: string) {
-  const card = { ...find(id), name };
-  await db.saveCard(card);
-  replace(card);
+  await db.changeCard(id, { name });
+  replace({ ...find(id), name });
 }
 
 /** Mark the card as used now: run or exported. */
 export async function touchCard(id: string) {
-  const card = { ...find(id), lastUsed: Date.now() };
-  await db.saveCard(card);
-  replace(card);
+  const lastUsed = Date.now();
+  await db.changeCard(id, { lastUsed });
+  replace({ ...find(id), lastUsed });
 }
 
 function find(id: string) {
@@ -186,7 +185,7 @@ export async function changeImage(id: string, change: (image: Uint8Array) => Uin
   notRunning(id);
   const image = change(await readImage(id));
   const before = find(id);
-  const card = { ...before, size: image.length, version: before.version + 1, lastUsed: Date.now() };
+  const card = { ...before, size: image.length, version: before.version + 1, lastUsed: Date.now(), saved: newId() };
   await db.saveCard(card, image, before);
   cached = { id, version: card.version, image };
   replace(card);
@@ -201,7 +200,7 @@ export async function changeImage(id: string, change: (image: Uint8Array) => Uin
 export async function beginRun(id: string) {
   const image = await readImage(id);
   const before = find(id);
-  const card = { ...before, version: before.version + 1, lastUsed: Date.now() };
+  const card = { ...before, version: before.version + 1, lastUsed: Date.now(), saved: newId() };
   await db.saveCard(card, image, before);
   cached = { id, version: card.version, image };
   set({ cards: library.cards.map((c) => (c.id === id ? card : c)), running: id });
@@ -212,8 +211,8 @@ export async function beginRun(id: string) {
 export async function saveRun(id: string, version: number, image: Uint8Array) {
   const before = library.cards.find((c) => c.id === id);
   if (!before || before.version !== version) throw new Error("the card is no longer in the library as the emulator started it");
-  const card = { ...before, size: image.length, lastUsed: Date.now() };
-  await db.saveCard(card, image);
+  const card = { ...before, size: image.length, lastUsed: Date.now(), saved: newId() };
+  await db.saveCard(card, image, before);
   cached = { id, version, image: image.slice() };
   replace(card);
 }

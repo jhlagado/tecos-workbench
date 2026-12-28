@@ -83,30 +83,35 @@ const record = { id: "c1", name: "Test card", origin: "blank", size: 4, created:
 test("saving a card throws when IndexedDB won't open, or a write fails", async () => {
   for (const where of ["open", "write"]) {
     const db = await library(failing(where));
-    await assert.rejects(db.saveCard(record, new Uint8Array(4)), /open refused|quota exceeded/, where);
+    await assert.rejects(db.saveCard(record, new Uint8Array(4), null), /open refused|quota exceeded/, where);
   }
 });
 
 test("a card another tab has stored since isn't overwritten", async () => {
   const image = new Uint8Array(4);
-  const next = { ...record, version: 2, lastUsed: 9 };
-  const other = { ...record, version: 2, lastUsed: 5 };
+  const mine = { ...record, saved: "a" };
+  const next = { ...mine, version: 2, saved: "b" };
   for (const [stored, ...save] of [
-    [other, next, image, record], // both tabs make version 2
-    [{ ...record, lastUsed: 5 }, next, image, record], // version 1 saved again since it was read
-    [{ ...other, version: 3 }, next, image], // the other tab runs it: this run's save
-    [other, { ...record, name: "Renamed" }], // a rename from before
-    [undefined, next, image], // deleted
+    [{ ...next, saved: "c" }, next, image, mine], // both tabs make version 2
+    [{ ...mine, saved: "c" }, next, image, mine], // version 1 saved again since it was read
+    [{ ...next, version: 3, saved: "c" }, { ...next, saved: "d" }, image, next], // the other tab runs it: this run's save
+    [undefined, next, image, mine], // deleted
   ]) {
     const store = failing("none", stored);
     await assert.rejects((await library(store)).saveCard(...save), /in another tab/);
     assert.equal(store.puts.length, 0, "nothing stored");
   }
-  for (const [stored, ...save] of [[record, next, image, record], [next, { ...next, lastUsed: 10 }, image], [undefined, record, image]]) {
+  // A new card, a run's first version from a record without a stamp, and a save after the other tab's rename.
+  for (const [stored, ...save] of [[undefined, mine, image, null], [record, next, image, record], [{ ...next, name: "Renamed" }, { ...next, saved: "c" }, image, next]]) {
     const store = failing("none", stored);
     await (await library(store)).saveCard(...save);
     assert.equal(store.puts.length, 2, "the image and its record");
+    assert.equal(store.puts[1].name, stored?.name ?? record.name);
   }
+  // A rename or an export keeps the other tab's stamp, so an old copy is still refused after it.
+  const store = failing("none", { ...next, saved: "c" });
+  await (await library(store)).changeCard(record.id, { name: "Renamed" });
+  assert.deepEqual({ ...store.puts[0] }, { ...next, saved: "c", name: "Renamed" });
 });
 
 test("a card with no saved image says so by name, and a read that fails throws its own error", async () => {

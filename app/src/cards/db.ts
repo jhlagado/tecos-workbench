@@ -14,6 +14,8 @@ export type CardRecord = {
   created: number;
   lastUsed: number;
   version: number;
+  /** Which save the image is from: new with each, so a tab can tell its copy is old. Older records have none. */
+  saved?: string;
 };
 
 type VersionRecord = { card: string; version: number; saved: number; image: ArrayBuffer };
@@ -88,29 +90,34 @@ export async function latestImage(card: CardRecord) {
   return new Uint8Array(found.image);
 }
 
+/** Change only FIELDS of the stored card, so nothing another tab saved is undone. */
+export async function changeCard(id: string, fields: Partial<Pick<CardRecord, "name" | "lastUsed">>) {
+  const db = await open();
+  const tx = db.transaction(CARDS, "readwrite");
+  const stored = await result(tx.objectStore(CARDS).get(id) as IDBRequest<CardRecord | undefined>);
+  if (!stored) throw new Error("the card was deleted in another tab");
+  tx.objectStore(CARDS).put({ ...stored, ...fields });
+  await done(tx);
+}
+
 /**
- * Store RECORD and, if given, IMAGE as its version, dropping versions past
- * KEEP. Another tab may have stored the card since this one read it, so the
- * stored version has to be RECORD's own. A new version starts from BEFORE, the
- * record it was made from, which has to be stored unchanged.
+ * Store RECORD and its IMAGE, dropping versions past KEEP. BEFORE is the
+ * record this tab last had, or null for a new card. Another tab may have
+ * stored an image since, so the stored one has to be BEFORE's. The name is
+ * the stored one, which another tab may have changed.
  */
-export async function saveCard(record: CardRecord, image?: Uint8Array, before?: CardRecord) {
+export async function saveCard(record: CardRecord, image: Uint8Array, before: CardRecord | null) {
   const db = await open();
   const tx = db.transaction([CARDS, VERSIONS], "readwrite");
   const stored = await result(tx.objectStore(CARDS).get(record.id) as IDBRequest<CardRecord | undefined>);
-  const current = before
-    ? stored?.version === before.version && stored.lastUsed === before.lastUsed
-    : stored
-      ? stored.version === record.version
-      : record.version === 1 && image !== undefined;
-  if (!current) throw new Error(`${record.name} was opened or changed in another tab${before ? ". Reload this page to use it" : ""}`);
-  if (image) {
-    const versions = tx.objectStore(VERSIONS);
-    versions.put({ card: record.id, version: record.version, saved: Date.now(), image: own(image) } satisfies VersionRecord);
-    const oldest = record.version - KEEP;
-    if (oldest >= 0) versions.delete(IDBKeyRange.bound([record.id, 0], [record.id, oldest]));
+  if (stored?.version !== before?.version || stored?.saved !== before?.saved) {
+    throw new Error(`${record.name} was opened or changed in another tab${before?.version === record.version ? "" : ". Reload this page to use it"}`);
   }
-  tx.objectStore(CARDS).put(record);
+  const versions = tx.objectStore(VERSIONS);
+  versions.put({ card: record.id, version: record.version, saved: Date.now(), image: own(image) } satisfies VersionRecord);
+  const oldest = record.version - KEEP;
+  if (oldest >= 0) versions.delete(IDBKeyRange.bound([record.id, 0], [record.id, oldest]));
+  tx.objectStore(CARDS).put({ ...record, name: stored?.name ?? record.name });
   await done(tx);
 }
 
