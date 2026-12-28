@@ -8,6 +8,7 @@
 ; it isn't taken again at the next load.
 
 shellRun:
+  call loadEnd
   ld a,(SH_EVENT)
   ld b,a
   bit SHE_BOOT,b
@@ -578,6 +579,45 @@ loading:
 
 LoadTed:  DB    "Loading TED...      "
 LoadCmdr: DB    "Loading Commander..."
+
+; Commander gives the LCD back as it
+; found it. On its next handoff remove
+; only the restored loading row. Use
+; the idle command buffer for TN_LSAV.
+
+loadEnd:
+  ld hl,SH_STATE
+  bit SHB_TED,(hl)
+  ret z
+  ld a,(SH_NEXT+1)
+  or a
+  ret nz         ; still launching TED
+  ld c,TN_INFO
+  call TEC_SVC
+  bit 3,b        ; LCD console
+  ret z
+  ld hl,LBUF
+  ld bc,TN_LSAV
+  call TEC_SVC
+  ret c
+  ld hl,LBUF
+  ld bc,256+TN_LSAV
+  call TEC_SVC
+  ld hl,LBUF
+  ld de,LoadCmdr
+  ld b,20
+
+.same:
+  ld a,(de)
+  cp (hl)
+  ret nz
+  inc hl
+  inc de
+  djnz .same
+  ld de,LoadOff
+  jp PUTS
+
+LoadOff:  DB    27,"[H",27,"[K$"
 
 ; A final D:CMDR L:file R: or
 ; D:CMDR L: R:file followed by a space
