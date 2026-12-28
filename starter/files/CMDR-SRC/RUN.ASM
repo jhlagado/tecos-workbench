@@ -225,13 +225,30 @@ runEnd:
   call BDOS
   jp done
 
-; Use the viewer beside Commander.
+; F4 ignores associations. Compare
+; the type without attribute bits.
+
+runEdit:
+  ld hl,Fcb+9
+  ld de,BasicTx
+  ld b,3
+  call nameEq
+  ld hl,BasicTx
+  ld c,6
+  jr z,runTool
+  ld hl,TedTx
+  jr runFour
 
 runHex:
+  ld hl,HexTx
+
+runFour:
+  ld c,4
+
+runTool:
   ld de,RUNTXT
   call exeAt
-  ld hl,HexTx
-  ld bc,4
+  ld b,0
   ldir
   call runName
   ld a,$1F
@@ -485,6 +502,8 @@ SvcTx:    DB    "SVC"
 Mn3Tx:    DB    "MN3"
 CmdTx:    DB    "CMD"
 ExtName:  DB    "CMDR    EXT"
-BackTx:   DB    "CMDR "
+BackTx    EQU   ExtName
 HexTx:    DB    "HEX "
+TedTx:    DB    "TED "
+BasicTx:  DB    "BASIC "
 

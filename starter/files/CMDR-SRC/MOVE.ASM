@@ -298,33 +298,4 @@ edAfter:
 .nz:
   or a           ; NZ: text has no 0
   ret
-
-; Eol from the first line end: CR LF
-; unless it is a bare LF. Text with no
-; line end takes CR LF.
-
-eolOf:
-  ld a,2
-  ld (Eol),a
-  ld hl,(Buf)
-  ld bc,(Len0)
-  ld a,b
-  or c
-  ret z          ; empty
-  ld a,LF
-  cpir
-  ret nz         ; no line end
-  dec hl
-  dec hl         ; before the LF
-  call subBuf
-  jr c,.lf       ; the first byte
-  add hl,de
-  ld a,(hl)
-  cp CR
-  ret z
-
-.lf:
-  ld a,1
-  ld (Eol),a
-  ret
 

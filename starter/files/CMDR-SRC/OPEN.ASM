@@ -5,13 +5,8 @@
 
 run:
   call clear     ; the panel off
-  call mine      ; CY: view only
-  ld a,(Mode)
-  jr nc,.any
-  xor a
-
-.any:
-  and 1          ; OMVIEW or OMEDIT
+  ld a,(NewOn)   ; only new files edit
+  and 1
 
 .enter:
   ld hl,WsEnd
@@ -40,13 +35,6 @@ run:
   dec b
   dec b
   ret z          ; save and leave
-  ld a,(Len)
-  and $7F
-  jr z,.kept
-  ld hl,Mode
-  set 7,(hl)     ; padded with 1Ah
-
-.kept:
   ld a,OMWROTE
   jr .enter
 

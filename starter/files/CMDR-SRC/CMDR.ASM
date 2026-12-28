@@ -138,14 +138,8 @@ start:
   ld hl,ABITAB
   ld de,Sig
   ld b,3
-
-.sig:
-  ld a,(de)
-  cp (hl)        ; "TNA"
+  call same      ; "TNA"
   jr nz,.abi
-  inc hl
-  inc de
-  djnz .sig
   ld a,(hl)
   cp 6           ; major 6
   jr nz,.abi

@@ -1,11 +1,9 @@
 ; CMDR's editor entry, included by
-; cmdr.asm. F3 views and F4 edits the
-; current file in the editor of
-; edit.asm. CMDR reads the file into
-; the text at WsEnd and keeps all file
-; I/O. A save request goes to
-; save.asm. A failed save reopens
-; the editor with the text.
+; cmdr.asm. F3 buffers text at WsEnd.
+; F4 checks the same records in DMA,
+; then launches BASIC or TED. Protected
+; files stay in the viewer. Only new
+; files use the integrated editor.
 ;
 ; Mode holds the mode in bit 0 and the
 ; file's form from the read: bit 7 a
@@ -73,8 +71,6 @@ edNew:
   ld l,b
   ld (Len),hl
   call txtRoom
-  ld a,$81       ; OMEDIT, 1Ah ends it
-  ld (Mode),a
   ld a,3         ; edited, not saved
   ld (NewOn),a
   xor a
@@ -196,10 +192,21 @@ file:
   pop bc         ; BC: the records
   jr nz,.gone    ; another size
   ld (Recs),bc
-  call txtRoom   ; where text goes
+  push bc
+  call mine      ; protected: view only
+  pop bc
+  ld hl,Mode
+  jr nc,.mode
+  ld (hl),0
+
+.mode:
+  call txtRoom   ; keeps BC
   ld a,b
   or c
-  jp z,.end      ; empty
+  ld a,(Mode)
+  jp z,.done     ; empty
+  rra
+  jr c,.read     ; F4 needs no buffer
   dec bc
   ld d,c
   ld e,0
@@ -208,6 +215,8 @@ file:
   rr e           ; DE: records - 1
   rst subDE      ; times 128
   jr c,.room
+
+.read:
   call dmaDef    ; records to 0080h
 
 ; Check each record, then copy its text
@@ -293,6 +302,8 @@ file:
   djnz .byte
   ld a,c
   ld (Mode),a
+  rra
+  jr c,.skip     ; external editor
   ld c,e
   ld hl,(BDOS+1)
   ld de,(TxtEnd)
@@ -317,7 +328,10 @@ file:
   bit 6,a
   jp nz,.not     ; ends with a CR
 
-.end:
+.done:
+  rra
+  jp c,runEdit
+
   ld hl,(TxtEnd)
   ld de,WsEnd
   rst subDE

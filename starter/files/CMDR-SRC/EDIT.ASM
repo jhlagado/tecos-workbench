@@ -1,8 +1,8 @@
 ; CMDR's viewer and quick editor,
 ; included by cmdr.asm. It ends the key
 ; table. F3 views the current file's
-; text and F4 also edits it and asks CMDR
-; to save.
+; text. New files use the editor until
+; the panel returns.
 ;
 ; Entry: A mode, HL text, BC length,
 ; DE capacity; text ends at (0006h).
@@ -69,7 +69,14 @@ edEntry:
   ld hl,Dirty    ; to RepStr's length
   ld b,EDZERO
   call zero
-  call eolOf     ; the text's line end
+  ld hl,Mode     ; checked on input
+  ld a,1
+  bit 5,(hl)     ; bare LF
+  jr nz,.eol
+  inc a          ; otherwise CR LF
+
+.eol:
+  ld (Eol),a
   rst isTerm
   ld hl,HelpV
   jr z,.hint     ; LCD keys, once
@@ -312,7 +319,7 @@ quit:
   or a
   jr z,edDone    ; OSSAME
   call curHide
-  call editName
+  ld hl,NewRec
   call clrScr
   call nameAt
   ld hl,BackKey

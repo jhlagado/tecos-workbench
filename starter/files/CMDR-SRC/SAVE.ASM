@@ -12,9 +12,8 @@
 ; step. A $$$ or BAK type takes $$0 or
 ; BA0 for that name instead. The text
 ; keeps its own line ends. A 1Ah ends
-; it and pads its last record, unless
-; the old file had none and the text
-; fills whole records. The attribute
+; it and pads its last record.
+; The attribute
 ; bits are not kept.
 ;
 ; No step replaces the file at once. A
@@ -53,7 +52,7 @@ svDo:
 
 .on:
   call user
-  call editName
+  ld hl,NewRec
   ld de,Nm
   rst name11
   ld (Ent),hl    ; its end record
@@ -138,11 +137,7 @@ svDo:
   call textRecs  ; the whole records
   ld (Full),hl
   ld (Recs),hl
-  ld a,(Mode)
-  and $80        ; the old file's 1Ah
-  or c
-  ld b,0
-  jr z,.write    ; no part record
+  ld b,0         ; always add 1Ah
   inc hl
   ld (Recs),hl
   ld hl,WsEnd
