@@ -6,16 +6,12 @@ pRange:
 pSpan:
   push hl
   push bc
-  ld hl,(Anchor)
-  ld a,h
-  or l
+  call pMarkedQ
   jr nz,pOrder
   ld h,d
   ld l,e
 pOrder:
-  or a
-  sbc hl,de
-  add hl,de
+  call pCmpPair
   jr nc,pBounds
   ex de,hl
 pBounds:
@@ -40,15 +36,11 @@ pMark:
 ; Carry if HL is in [Low,High). HL kept.
 pInSel:
   ld de,(Low)
-  or a
-  sbc hl,de
-  add hl,de
+  call pCmpPair
   ccf
   ret nc
   ld de,(High)
-  or a
-  sbc hl,de
-  add hl,de
+  call pCmpPair
   ret
 
 ; Cut deletes only after publication.
@@ -82,10 +74,7 @@ pRemove:
   ld hl,(Low)
   call pPrior
   push hl
-  ld hl,(Stage)
-  ld de,(NewTail)
-  or a
-  sbc hl,de
+  call pSpanLen
   pop hl
   jr nz,pDrop
   ld (LowBack),hl
@@ -134,9 +123,7 @@ pCopyEnd:
   pop hl
   jr c,pAbort
   ld de,(High)
-  or a
-  sbc hl,de
-  add hl,de
+  call pCmpPair
   jr nz,pCopyRow
   call cbFinish
   ret nc
@@ -193,9 +180,7 @@ pPaste:
 pPasteG:
   ld (KwMode),a
   call pRange
-  ld hl,(Anchor)
-  ld a,h
-  or l
+  call pMarkedQ
   jr nz,pRepRows
   ld hl,(Low)
   ld (High),hl
@@ -212,13 +197,7 @@ pPasteCh:
   jr c,pPasteE
   cp 10
   jr z,pPasteLn
-  ld (hl),a
-  ld de,PkLine+255
-  or a
-  sbc hl,de
-  jp nc,pLong
-  add hl,de
-  inc hl
+  call pPutByte
   jr pPasteCh
 pPasteLn:
   ld (hl),13
@@ -231,10 +210,7 @@ pPasteE:
   ld de,PkLine
   sbc hl,de
   call nz,pAppend
-  ld hl,(NewTail)
-  ld de,(Stage)
-  or a
-  sbc hl,de
+  call pSpanLen
   call pClsOff
   jp nz,pDrop
   call pRevert

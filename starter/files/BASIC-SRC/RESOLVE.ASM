@@ -32,9 +32,7 @@ collect:
 rawText:
   ld de,(after)
 rawLoop:
-  or a
-  sbc hl,de
-  add hl,de
+  call pCmpPair
   jr z,collect
   ld a,(hl)
   inc hl
@@ -254,9 +252,7 @@ findRow:
   call lkheader
   ld hl,(after)
   ld de,(pending)
-  or a
-  sbc hl,de
-  add hl,de
+  call pCmpPair
   jr c,findRow
   ld a,3         ; undefined label
   jr fault

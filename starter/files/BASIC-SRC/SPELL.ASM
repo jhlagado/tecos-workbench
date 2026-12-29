@@ -53,7 +53,7 @@ pkTag:
   cp 11
   jr z,pkByte
   cp 10
-  jr z,pkQuote
+  jp z,pkQuote
   cp 9
   jp z,pkReg
   cp 18
@@ -255,18 +255,7 @@ pkFirstL:
   cp 26
   jr nc,pkWrote
   push de
-  ld e,a
-  ld d,b
-  ld hl,KEYWORDS
-  add hl,de
-  ld e,(hl)
-  ld hl,KWNOLIST
-  cp 13
-  jr c,pkBase
-  ld hl,KWL_N-1
-
-pkBase:
-  add hl,de
+  call kwList
   pop de
   jr pkEntry
 
@@ -597,10 +586,7 @@ pkLabel:
 ; The canonical text is the row.
   ex de,hl
   ld de,PkCanon
-  or a
-  sbc hl,de
-  ld b,h
-  ld c,l
+  call pDiffBC
   ex de,hl
   ld de,PkLine
   ldir
@@ -677,10 +663,7 @@ pkDraft:
   inc hl
   ex de,hl
   ld hl,(PkLimit)
-  or a
-  sbc hl,de
-  ld b,h
-  ld c,l
+  call pDiffBC
   ex de,hl
   ld de,PkLine
   jr z,pkDone

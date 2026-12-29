@@ -90,8 +90,7 @@ edFnEnd:
   pop de
   cp '~'
   jr nz,edIgnore
-  ld hl,WantCol
-  ld (hl),255
+  call pWantEnd
   push de
   jp pFlush
 edFn10:

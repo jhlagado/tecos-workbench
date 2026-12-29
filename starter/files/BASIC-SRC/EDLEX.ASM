@@ -6,8 +6,7 @@
 kWord:
   push hl        ; to restore on a miss
   ld c,a         ; folded first letter
-  ld a,(KwMode)
-  or a
+  call pkClsQ
   jr nz,kwLeadOk ; classic mode
   ld a,(PkPrev)
   or a
@@ -31,18 +30,8 @@ kwLeadOk:
   ld a,(hl)
   cp 'A'
   jr c,kwNone
-  ld e,c
-  ld d,0
-  ld hl,KEYWORDS
-  add hl,de
-  ld e,(hl)
   ld a,c
-  cp 13
-  ld hl,KWNOLIST
-  jr c,kwBase
-  ld hl,KWL_N-1
-kwBase:
-  add hl,de
+  call kwList
   ex de,hl
   pop hl         ; the source again
   push hl
@@ -70,8 +59,7 @@ kwChar:
   rla            ; the last byte?
   jr nc,kwChar
   ld c,a         ; last char << 1
-  ld a,(KwMode)
-  or a
+  call pkClsQ
   jr nz,kwHit    ; classic mode
   ld a,c
   srl a          ; last char & 7Fh
@@ -168,5 +156,26 @@ idNo:
   ret
 idYes:
   scf
+  ret
+
+pkClsQ:
+  ld a,(KwMode)
+  or a
+  ret
+
+; A = initial minus A. HL returns its
+; spelling list for scan and display.
+kwList:
+  ld e,a
+  ld d,0
+  ld hl,KEYWORDS
+  add hl,de
+  ld e,(hl)
+  cp 13
+  ld hl,KWNOLIST
+  jr c,kwBase
+  ld hl,KWL_N-1
+kwBase:
+  add hl,de
   ret
 

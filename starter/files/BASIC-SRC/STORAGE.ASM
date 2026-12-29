@@ -75,13 +75,7 @@ pAscii:
   cp 127
   jp nc,ioError
 pStore:
-  ld (hl),a
-  ld de,PkLine+255
-  or a
-  sbc hl,de
-  jp nc,pLong
-  add hl,de
-  inc hl
+  call pPutByte
   jr pRead
 pEof:
   ld (hl),13
@@ -92,18 +86,12 @@ pEof:
 ; bytes never overflow the line buffers.
   ld hl,(Win)
   ld de,(MemTop)
-  or a
-  sbc hl,de
-  ld b,h
-  ld c,l         ; BC = N (names bytes)
+  call pDiffBC
   push bc
   ex de,hl       ; HL = MemTop
   ld de,(NewTail)
   call pMove     ; Names at [NewTail, +N)
-  ld hl,(NewTail)
-  ld de,(Stage)
-  or a
-  sbc hl,de      ; HL = R (rows bytes)
+  call pSpanLen
   pop bc         ; BC = N
   push bc
   push hl
@@ -159,8 +147,7 @@ pLoaded:
   ld (Anchor),hl
   call pFresh
 pNamed:
-  ld a,(KwMode)
-  or a
+  call pkClsQ
   jr nz,pImpDone
   ld hl,FileFCB
   jp docSet
@@ -211,8 +198,7 @@ edImport:
 ; An error keeps the top row and drops
 ; the preferred column.
 pCancel:
-  ld hl,WantCol
-  ld (hl),255
+  call pWantEnd
   call pClsOff
   push de
   call pRevert
@@ -249,9 +235,7 @@ pSaveRow:
   or a
   jr z,pStored
   ld de,(Cursor)
-  or a
-  sbc hl,de
-  add hl,de
+  call pCmpPair
   jr nz,pStored
   call rowAfter
   push hl
@@ -306,10 +290,7 @@ pNextRow:
   call rowAfter
 pAtEnd:
   ld de,(TextEnd)
-  or a
-  sbc hl,de
-  add hl,de
-  ret
+  jp pCmpPair
 pStage:
   ld a,(Loading)
   or a
@@ -344,10 +325,7 @@ pAppend:
   call pLook
   ld hl,(PkTail)
   ld de,(PkStart)
-  or a
-  sbc hl,de
-  ld b,h
-  ld c,l
+  call pDiffBC
   ld de,(NewTail)
   add hl,de
   ld (NewTail),hl
@@ -443,10 +421,7 @@ pSpareN:
 ; Foot. The next Run needs the card.
 pLetGo:
   ld de,KeepTop
-  or a
-  sbc hl,de
-  ld b,h
-  ld c,l
+  call pDiffBC
   ld hl,Foot
   ld (Base),hl
   ex de,hl
@@ -512,9 +487,7 @@ pMove:
   ld a,b
   or c
   ret z
-  or a
-  sbc hl,de
-  add hl,de
+  call pCmpPair
   ret z
   jr c,pkHigher
   ldir
@@ -527,5 +500,22 @@ pkHigher:
   dec hl
   ex de,hl
   lddr
+  ret
+
+pSpanLen:
+  ld hl,(NewTail)
+  ld de,(Stage)
+  or a
+  sbc hl,de
+  ret
+
+pPutByte:
+  ld (hl),a
+  ld de,PkLine+255
+  or a
+  sbc hl,de
+  jp nc,pLong
+  add hl,de
+  inc hl
   ret
 

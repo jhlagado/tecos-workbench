@@ -10,8 +10,7 @@ tkIsE:
   and $DF
   cp 'E'
   ret nz         ; not an E
-  ld a,(KwMode)
-  or a
+  call pkClsQ
   jr nz,tkIsEC   ; classic mode
   dec hl
   ld a,(hl)
@@ -242,9 +241,7 @@ keyMiss:
 keyEnd:
   push de
   ld de,(MemTop)
-  or a
-  sbc hl,de
-  add hl,de
+  call pCmpPair
   pop de
   ret
 
@@ -305,8 +302,7 @@ bzTNew:
   ld a,b
 keyCheck:
   ld d,a         ; own slot
-  ld a,(KwMode)
-  or a
+  call pkClsQ
   call nz,impPair
   ld a,d
   ret

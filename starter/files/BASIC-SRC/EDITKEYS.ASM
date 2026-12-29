@@ -33,7 +33,7 @@ edReply:
   call pArrive
 edWipe:
   ld de,Clear
-  jp edMsg
+  jr edMsg
 
 edQuit:
   call edAsk

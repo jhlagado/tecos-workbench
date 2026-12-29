@@ -73,8 +73,7 @@ impNext:
 ; unsupported keywords. Report raw text
 ; once, ignoring empty editor rows.
 impCheck:
-  ld a,(KwMode)
-  or a
+  call pkClsQ
   ret z
   ld hl,(PkBody)
   inc hl

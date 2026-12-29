@@ -9,9 +9,7 @@ pAt:
   call pAnchor
   jp pPage
 pPlain:
-  ld hl,(Anchor)
-  ld a,h
-  or l
+  call pMarkedQ
   jp z,pPlace
   call pClear
   jp pRedraw
@@ -81,9 +79,7 @@ pWant:
 ; selection redraws the row being left
 ; and any other step the row reached.
 pExtend:
-  ld hl,(Anchor)
-  ld a,h
-  or l
+  call pMarkedQ
   jr nz,pMarked
   ld hl,(Cursor)
   ld (Anchor),hl
@@ -421,9 +417,7 @@ pColumn0:
 ; the first row, Down only while rows
 ; remain below the page.
 pAnchor:
-  ld hl,(Anchor)
-  ld a,h
-  or l
+  call pMarkedQ
   ret nz
   ld hl,(Cursor)
   ld (Anchor),hl
@@ -497,8 +491,7 @@ pStop:
 ; Escape alone drops the preferred
 ; column and any selection.
 pEscape:
-  ld hl,WantCol
-  ld (hl),255
+  call pWantEnd
   call pClear
   jp z,pWait
   jp pRedraw
@@ -508,9 +501,7 @@ pEscape:
 ; the selected rows on it are drawn
 ; again. The cursor row is the caller's.
 pClear:
-  ld hl,(Anchor)
-  ld a,h
-  or l
+  call pMarkedQ
   ret z
   ld hl,0
   ld (Anchor),hl
@@ -596,4 +587,15 @@ Star:     DB    27,"[H*$"
 ; Messages go to the title row.
 PkHead:   DB    27,"[0m",27,"[H"
 Erase:    DB    27,"[K$"
+
+pMarkedQ:
+  ld hl,(Anchor)
+  ld a,h
+  or l
+  ret
+
+pWantEnd:
+  ld hl,WantCol
+  ld (hl),255
+  ret
 

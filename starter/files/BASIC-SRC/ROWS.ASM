@@ -45,10 +45,7 @@ pTopOk:
 
 ; Make room and move the records in.
 pSplice:
-  ld hl,(NewTail)
-  ld de,(Stage)
-  or a
-  sbc hl,de
+  call pSpanLen
   push hl        ; R, the records
   ex de,hl
   ld hl,(High)
@@ -61,10 +58,7 @@ pSplice:
   call nc,pGrow
   ld hl,(Low)
   ld de,(MemTop)
-  or a
-  sbc hl,de
-  ld b,h
-  ld c,l         ; names and rows
+  call pDiffBC
   pop hl
   push hl
   ex de,hl
@@ -102,9 +96,7 @@ pFollow:
   ld d,(hl)
   push hl
   ld hl,(Low)
-  or a
-  sbc hl,de
-  add hl,de
+  call pCmpPair
   ex de,hl
   jr nc,pMoves
   push de
@@ -208,9 +200,7 @@ pHere:
 
 pInsert:
   push af
-  ld hl,(Anchor)
-  ld a,h
-  or l
+  call pMarkedQ
   jr z,pOrd
   call pRange
   pop af
@@ -272,11 +262,7 @@ pChanged:
   jp pRedraw
 
 pRub:
-  ld hl,(Anchor)
-  ld a,h
-  or l
-  jp nz,pKill
-  call pEdit
+  call pCutEdit
   ld a,(Pos)
   or a
   jr z,pJoin
@@ -336,11 +322,7 @@ pJoin:
   jp pClose
 
 pSplit:
-  ld hl,(Anchor)
-  ld a,h
-  or l
-  jp nz,pKill
-  call pEdit
+  call pCutEdit
   call pOne
   ld hl,Draft
   call pCopy
@@ -374,9 +356,7 @@ pSplit:
 ; when already at the first one.
 pPrior:
   ld de,(Win)
-  or a
-  sbc hl,de
-  add hl,de
+  call pCmpPair
   ret z
   ld (Target),hl
   call pIndex
@@ -403,9 +383,7 @@ pFindRow:
   push hl
   call rowAfter
   ld de,(Target)
-  or a
-  sbc hl,de
-  add hl,de
+  call pCmpPair
   jr z,pGot
   pop de
   jr pFindRow
@@ -515,4 +493,23 @@ pBindRow:
   ld (Rebind),a
   call pClsOff   ; restore entry mode
   jp pkSweep
+
+pDiffBC:
+  or a
+  sbc hl,de
+  ld b,h
+  ld c,l
+  ret
+
+pCmpPair:
+  or a
+  sbc hl,de
+  add hl,de
+  ret
+
+pCutEdit:
+  call pMarkedQ
+  jp z,pEdit
+  pop hl
+  jp pKill
 

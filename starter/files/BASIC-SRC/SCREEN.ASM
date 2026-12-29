@@ -104,8 +104,7 @@ pLookUp:
 pUnused:
   jr pWait
 pCommand:
-  ld hl,WantCol
-  ld (hl),255
+  call pWantEnd
   push de
   ld c,a
   ld a,b
@@ -370,9 +369,7 @@ pTop:
   ld c,2
 pOnPage:
   ld de,(Cursor)
-  or a
-  sbc hl,de
-  add hl,de
+  call pCmpPair
   jr z,pRowIs
   call rowAfter
   inc c
@@ -547,8 +544,7 @@ edArrow:
   ld b,a         ; NavKey
   cp 'C'
   jp c,pTravel
-  ld hl,WantCol
-  ld (hl),255
+  call pWantEnd
   ld a,(KeyArg)
   cp 5
   ld a,b

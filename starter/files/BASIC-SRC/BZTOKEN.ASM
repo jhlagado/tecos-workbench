@@ -48,8 +48,7 @@ bzLine:
   sub '0'
   cp 10
   jr c,blNum
-  ld a,(KwMode)
-  or a
+  call pkClsQ
   jp nz,pkRaw    ; classic import warns
   ld de,$FA00    ; no source number
   jr blBody
@@ -97,17 +96,16 @@ tkLoop:
   jr c,tkCopy
   cp ','         ; a comma
   jr z,tkCopy
-  ld c,$AC       ; the * token
+  ld c,$AC
   cp '*'
   jr z,tkOp
-  ld c,$AA       ; the + token
-  cp '+'
-  jr z,tkOp
-  ld c,$AB       ; the - token
-  cp '-'
-  jr z,tkOp
-  ld c,$AD       ; the / token
-  jr tkOp
+  sub '+'
+  srl a
+  add a,$AA
+  cp $AC
+  jr nz,tkCopy
+  inc a          ; / is ADh
+  jr tkCopy
 
 ; Digits to @: a number, ? for PRINT,
 ; < = and > as tokens, and the rest
@@ -123,15 +121,11 @@ tkMid:
   ld c,$99       ; PRINT
   cp '?'
   jr z,tkOp
-  ld c,$B3       ; <
-  cp '<'
-  jr z,tkOp
-  ld c,$B2       ; =
-  cp '='
-  jr z,tkOp
-  ld c,$B1       ; >
-  cp '>'
-  jr nz,tkCopy   ; @
+  jr nc,tkCopy   ; @
+  ; < = > descend from B3h.
+  cpl
+  add a,$F0
+  jr tkCopy
 
 ; Write the token in C.
 
@@ -194,8 +188,7 @@ tkAlpha:
   pop bc         ; drop the letter
   call tkLower   ; lowercase keyword
   ld c,a
-  ld a,(KwMode)
-  or a
+  call pkClsQ
   call nz,tkClsPre
   ld a,c
   cp $96         ; DEF: DEFINT and
@@ -204,8 +197,7 @@ tkAlpha:
   jp z,tkLoop
 tkNotDef:
   ld c,a
-  ld a,(KwMode)
-  or a
+  call pkClsQ
   call nz,tkClsPst
   ld a,c
   cp $83         ; DATA
@@ -382,8 +374,7 @@ tkNLoop:
   ld a,(hl)
   call isIdent
   jr nc,tkNEnd
-  ld a,(KwMode)
-  or a
+  call pkClsQ
   jr z,tkNKeep
   ld a,(FKind)
   cp 6           ; FN name stays whole
@@ -479,8 +470,7 @@ tkNMark:
 ; Only a leading name can define a label.
 ; A then or else may start an assignment.
 tkLabel:
-  ld a,(KwMode)
-  or a
+  call pkClsQ
   ret nz
   push hl
   call tdSpace
@@ -669,8 +659,7 @@ tkNumBnd:
   ret z          ; space separated
   cp 9
   ret z          ; tab separated
-  ld a,(KwMode)
-  or a
+  call pkClsQ
   jp z,pkRaw     ; symbolic rejects
 ; Classic input falls through.
 
@@ -693,10 +682,7 @@ tkInsSp:
   inc hl
   ld (PkEndIn),hl
   dec hl
-  or a
-  sbc hl,de      ; BC = bytes to move
-  ld b,h
-  ld c,l
+  call pDiffBC
   pop de         ; DE = old PkEndIn (dst)
   ld h,d
   ld l,e

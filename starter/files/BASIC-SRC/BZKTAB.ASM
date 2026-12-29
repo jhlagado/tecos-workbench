@@ -90,8 +90,7 @@ tdOther:
 
 tkDefCls:
   push af
-  ld a,(KwMode)
-  or a
+  call pkClsQ
   jr z,tkDcRet
   pop af
   push af
@@ -122,8 +121,7 @@ tdMatch:
   ld de,tdWords
   call tdTry
   ret nc
-  ld a,(KwMode)
-  or a
+  call pkClsQ
   scf
   ret z          ; symbolic: INT/SNG/STR
   ld de,tdOld
