@@ -59,7 +59,7 @@ nonempty:
   jr z,firstLin  ; line 0 may be first
 
 ; The number must be above the last
-; one: lower or equal is orderErr.
+; one: lower is orderErr, equal dupErr.
 
   ld hl,(NUMBER)
   ld de,(LASTLINE)
@@ -68,7 +68,7 @@ nonempty:
   jp c,orderErr  ; lower
   ld a,h
   or l
-  jp z,orderErr  ; the same number
+  jp z,dupErr    ; the same number
 
 firstLin:
   ld hl,(NUMBER)

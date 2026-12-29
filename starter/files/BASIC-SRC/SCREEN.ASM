@@ -426,12 +426,17 @@ pSizeOk:
 ; The title: column 1 for the change
 ; mark, the name, then each part of the
 ; key hints that still fits the width.
-; After a save, say so instead.
+; After a save or for a new file, say
+; so instead.
 pHead:
   ld a,(Noted)
   or a
   jr z,pTitled
   ld de,SavedMsg
+  dec a
+  jr z,pSaid
+  ld de,NewMsg
+pSaid:
   call pNote
   ld de,DocName
   jr pNoteCh

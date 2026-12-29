@@ -1,18 +1,36 @@
 ; Draft, transaction backup and search
 ; fields share the idle runtime stack.
 
+; The file named at the start. A name
+; with no file is a new program. The
+; load reports a pattern or an error.
+edFirst:
+  ld hl,FileFCB+1
+  ld bc,11
+  ld a,'?'
+  cpir
+  jr z,edLoad
+  call ioFind
+  jr nz,edLoad
+  ld a,h         ; BDOS error class
+  or a
+  jr nz,edLoad
+  ld a,3
+  ld (Noted),a
+  jp pNamed
+
 ; Rows stage at the foot of the gap and
 ; new names below the old ones. A failed
 ; Open restores the previous dictionary.
 ; Old rows remain in place until the end.
 edLoad:
 pLoad:
-  call ioRead
   ld hl,LoadTop
   ld de,PkState
   call pState
   ld a,1
   ld (Loading),a
+  call ioRead
   ld hl,(MemTop)
   ld (Win),hl
   call pkInit
@@ -111,6 +129,7 @@ pEof:
   ld l,a
   ld (Anchor),hl
   call pFresh
+pNamed:
   ld hl,FileFCB
   jp docSet
 

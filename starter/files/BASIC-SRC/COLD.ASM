@@ -47,7 +47,7 @@ bootLoad:
   ld de,BcArgs
   ld bc,128
   ldir
-  call edLoad
+  call edFirst
 
 ; The tail is at BcArgs, a return
 ; has /, cursor, CRC, physical row and

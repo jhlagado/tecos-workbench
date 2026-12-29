@@ -206,10 +206,28 @@ HelpText:
   DB 0
 CtrlTxt:  DB    "Ctrl+$"
 
+; One in a file being opened names it.
 edError:
-  call pCancel
   ld sp,EdStkTop
+  ld a,(Loading)
+  push af
+  call pCancel
   call pNote
+  pop af
+  or a
+  jr z,edErrKey
+  ld a,32
+  call pOut
+  dec b
+  push bc        ; B the room left
+  ld hl,FileFCB
+  ld de,INBUF
+  push de
+  call docText
+  pop de
+  pop bc
+  call pNoteCh
+edErrKey:
   call pDismiss
   jp edShow
 
@@ -226,5 +244,5 @@ WantCol:  DB    0
 
 MsgMem:   DB    "Out of memory$"
 Unfin:    DB    "Unfinished line$"
-Dupl:     DB    "Duplicate label$"
+Dupl:     DB    "Duplicate line$"
 

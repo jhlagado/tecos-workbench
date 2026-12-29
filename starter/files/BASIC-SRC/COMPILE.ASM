@@ -156,5 +156,5 @@ bcBad:
 BcTool:   DB    "BASC    COM"
 BcMiss:   DB    "No BASC.COM$"
 BcBas:    DB    "Save as .BAS$"
-Making:   DB    "Building $"
+Making:   DB    "Build $"
 

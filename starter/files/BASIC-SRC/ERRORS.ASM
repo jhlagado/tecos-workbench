@@ -110,6 +110,12 @@ orderErr:
   ld de,OrdMsg   ; out-of-order line
   jr error       ; never returns
 
+; The same line number twice running.
+
+dupErr:
+  ld de,DupMsg
+  jr error       ; never returns
+
 ; Print the $-ended text at DE, then
 ; " close failed" and a newline. pr9
 ; prints only the text. All registers
