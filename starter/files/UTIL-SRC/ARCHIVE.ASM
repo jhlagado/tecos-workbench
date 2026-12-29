@@ -200,7 +200,7 @@ walk:
   ld hl,(Entries)
   ld a,h
   or l
-  jp z,checkEnd
+  jr z,checkEnd
   dec hl
   ld (Entries),hl
   ld hl,Header

@@ -25,7 +25,7 @@ block:
   dec a
   jr z,fixed
   dec a
-  jp nz,fail
+  jr nz,fail
   call dynamic
   jp tables
 
@@ -551,25 +551,26 @@ disBase:
           DB    1,32,12,1,48,12
           DB    1,64,13,1,96,13
 
+; Decoder workspace follows the image.
 scratch:
-saved:    DS    2
-cursor:   DS    2
-valid:    DS    2
-bits:     DS    1
-final:    DS    1
-nlit:     DS    2
-ndist:    DS    2
-left:     DS    2
-vector:   DS    2
-size:     DS    2
-start:    DS    2
-free:     DS    2
-clWidth:  DS    19
-widths:   DS    256
-endWidth: DS    64
-litTab:   DS    60
-disTab:   DS    60
-litList:  DS    576
-disList:  DS    64
-limit:
+saved     EQU   scratch
+cursor    EQU   saved+2
+valid     EQU   cursor+2
+bits      EQU   valid+2
+final     EQU   bits+1
+nlit      EQU   final+1
+ndist     EQU   nlit+2
+left      EQU   ndist+2
+vector    EQU   left+2
+size      EQU   vector+2
+start     EQU   size+2
+free      EQU   start+2
+clWidth   EQU   free+2
+widths    EQU   clWidth+19
+endWidth  EQU   widths+256
+litTab    EQU   endWidth+64
+disTab    EQU   litTab+60
+litList   EQU   disTab+60
+disList   EQU   litList+576
+limit     EQU   disList+64
 

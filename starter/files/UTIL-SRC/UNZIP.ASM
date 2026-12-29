@@ -108,8 +108,7 @@ ceiling:
   ld hl,Checking
   call status
   ld hl,Hint
-  ld b,2
-  call row
+  call row2
   call capacity
   call zipDir
   call walk
@@ -212,8 +211,7 @@ leftover:
   ld bc,5
   ldir
   ld hl,LeftMsg
-  ld b,2
-  call row
+  call row2
   ld de,$FF00
   jr exit
 
@@ -251,8 +249,7 @@ poll:
 result:
   push hl
   ld hl,Blank
-  ld b,2
-  call row
+  call row2
   pop hl
 status:
   ld b,1
@@ -288,6 +285,8 @@ title:
   djnz .copy
   ld b,0
   jr showRow
+row2:
+  ld b,2
 row:
   ld de,Line
   ld c,20
@@ -364,11 +363,11 @@ Temp:     DB    0,"UNZ00000$$$"
           DS    24
 Line:     DS    20
 Panel:    DS    1
+Matrix:   DS    1
 
 %INCLUDE "inflate.asm"
 
-Matrix    EQU   limit
-Home      EQU   Matrix+1
+Home      EQU   limit
 Drive     EQU   Home+1
 Source    EQU   Drive+1
 Target    EQU   Source+36

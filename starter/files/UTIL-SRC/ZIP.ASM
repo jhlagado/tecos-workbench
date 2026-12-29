@@ -119,13 +119,11 @@ keys:
   ld hl,Reading
   call status
   ld hl,Hint
-  ld b,2
-  call row
+  call row2
   ld a,'?'       ; any extent
   ld (Archive+12),a
   ld de,Archive
-  ld c,17
-  call lookup
+  call find17
   ld hl,Exists
   jp nz,error
 
@@ -245,8 +243,7 @@ leftover:
   ld bc,5
   ldir
   ld hl,LeftMsg
-  ld b,2
-  call row
+  call row2
   ld de,$FF00
   jr exit
 
@@ -288,8 +285,7 @@ poll:
 result:
   push hl
   ld hl,Blank
-  ld b,2
-  call row
+  call row2
   pop hl
 status:
   ld b,1
@@ -322,6 +318,8 @@ title:
   jr showRow
 
 ; Message HL on row B, space padded.
+row2:
+  ld b,2
 row:
   ld de,Line
   ld c,20
@@ -390,8 +388,6 @@ Need:     DW    0
 Pos:      DB    0,0,0
 Used:     DB    0
 Last:     DW    Index
-Temp:     DB    0,"ZIP00000$$$"
-          DS    24
 
 ; Central header. Bytes 6 to 31 also
 ; serve as bytes 4 to 29 of the local
@@ -416,12 +412,18 @@ Count:    DW    0,0
 DirSize:  DS    4
 DirPos:   DS    4
 Comment:  DW    0
+; The low-memory report uses these
+; before workspace is available.
+Panel:    DB    0
+Matrix:   DB    0
+Line:     DS    20
+
+; Initialise the FCB tail at create.
+Temp:     DB    0,"ZIP00000$$$"
 limit:
 
 ; Workspace below the CRC table.
-Panel     EQU   limit
-Matrix    EQU   Panel+1
-Home      EQU   Matrix+1
+Home      EQU   limit+24
 Drive     EQU   Home+1
 Shown     EQU   Drive+1
 Archive   EQU   Shown+2
@@ -433,8 +435,7 @@ Work      EQU   Step+2
 Left      EQU   Work+2
 Free      EQU   Left+2
 Text      EQU   Free+3
-Line      EQU   Text+13
-LowEnd    EQU   Line+20
+LowEnd    EQU   Text+13
 
 ; Buffers, stack and the file index
 ; above it. Both volume sizes have 512

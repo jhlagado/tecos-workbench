@@ -6,9 +6,7 @@ capacity:
   dec a
   ld e,a
   ld c,14
-  call BDOS
-  or a
-  jp nz,diskErr
+  call bdosOk
   ld c,31
   call BDOS
   ld de,3
@@ -18,15 +16,12 @@ capacity:
   inc hl
   ld a,(hl)
   ld (ExtMask),a
-  ld de,Data
-  call dma
+  call dmaData
   ld a,(Drive)
   dec a
   ld e,a
   ld c,46
-  call BDOS
-  or a
-  jp nz,diskErr
+  call bdosOk
   ld hl,Data
   ld de,Remain
   call copy3
@@ -56,6 +51,12 @@ capacity:
   ld c,18
   jr .scan
 
+bdosOk:
+  call BDOS
+  jr chkDisk
+
+dmaData:
+  ld de,Data
 dma:
   ld c,26
   jp BDOS
@@ -66,6 +67,7 @@ lookup:
   inc a
   ret nz
   ld a,h
+chkDisk:
   or a
   jp nz,diskErr
   ret
@@ -179,8 +181,7 @@ nameEq:
   ret
 
 extract:
-  ld de,Data
-  call dma
+  call dmaData
   ld hl,Unpack
   call status
   ld a,(Drive)
@@ -297,9 +298,7 @@ extract:
   jp z,leftover
   ld c,48
   call BDOS
-  or a
-  jp nz,diskErr
-  ret
+  jp chkDisk
 .bad:
   ld hl,BadCRC
   jp error
@@ -382,8 +381,7 @@ putByte:
 save:
   push ix
   call poll
-  ld de,Data
-  call dma
+  call dmaData
   ld de,Temp
   ld c,21
   call BDOS

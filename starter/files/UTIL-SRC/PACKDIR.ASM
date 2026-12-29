@@ -16,15 +16,15 @@ room:
   dec a
   ld e,a
   ld c,46
-  call BDOS
-  or a
-  jp nz,diskErr
+  call bdosOk
   ld a,(Drive)
   dec a
 select:
   ld e,a
   ld c,14
+bdosOk:
   call BDOS
+okZero:
   or a
   jp nz,diskErr
   ret
@@ -37,14 +37,14 @@ dma:
 ; nothing matches, else A is the slot
 ; plus one. H tells a disk error from an
 ; ordinary miss.
+find17:
+  ld c,17
 lookup:
   call BDOS
   inc a
   ret nz
   ld a,h
-  or a
-  jp nz,diskErr
-  ret
+  jr okZero
 
 ; Visit every directory entry. Index
 ; user area 0 and note the others.

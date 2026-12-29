@@ -3,14 +3,20 @@
 ; Make the archive under the first free
 ; temporary name.
 create:
+  ld hl,Temp+12
+  ld b,24
+  xor a
+.zero:
+  ld (hl),a
+  inc hl
+  djnz .zero
   ld a,(Archive)
   ld (Temp),a
 .pick:
   ld a,'?'       ; any extent
   ld (Temp+12),a
   ld de,Temp
-  ld c,17
-  call lookup
+  call find17
   jr z,.make
   ld hl,Temp+8
   ld b,5
@@ -199,10 +205,7 @@ finish:
   jp leftover
 .flush:
   ld c,48        ; flush to the card
-  call BDOS
-  or a
-  jp nz,diskErr
-  ret
+  jp bdosOk
 
 close:
   ld de,Temp
