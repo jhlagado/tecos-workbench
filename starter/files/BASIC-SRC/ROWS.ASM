@@ -125,9 +125,8 @@ pStays:
   ld (hl),e
   ret
 
-; Commit a changed row. The screen shows
-; the draft, so draw the row again only
-; if the scanner respelled a name.
+; Redraw the committed row to show
+; keyword case, names and spacing.
 pFlush:
   ld a,(Changed)
   or a
@@ -141,7 +140,7 @@ pFlush:
   call pSwap
   pop af
   ld (Dirty),a
-  ret
+  jp pRowOut
 
 ; Copy one CR-terminated source row, or
 ; one at HL to DE from pCopyCh.

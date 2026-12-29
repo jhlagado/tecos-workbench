@@ -74,6 +74,7 @@ blnEnd:
   ld a,c
   or a           ; no digit?
   jp z,pkRaw
+  call tkNumBnd
   push hl        ; the body
 blFirst:
   ld a,(hl)
@@ -184,7 +185,11 @@ tkHigh:
 
 tkPunCt:
   cp '^'
-  jr nz,tkCopy   ; [ \ ] _ `
+  jr z,tkCaret
+  cp '_'
+  jp z,pkRaw     ; stray _
+  jr tkCopy      ; [ \ ] `
+tkCaret:
   ld c,$AE       ; the ^ token
   jr tkOp
 
@@ -197,21 +202,35 @@ tkTop:
 ; if one begins here, or a name.
 
 tkAlpha:
+  ld (PkName),hl ; word start in PkSrc
   push af        ; the letter
   push de        ; kWord uses DE
   call kWord     ; A = its token
   pop de
   jr c,tkNameA   ; none does
   pop bc         ; drop the letter
+  call tkLower   ; lowercase keyword
+  ld c,a
+  ld a,(KwMode)
+  or a
+  call nz,tkClsPre
+  ld a,c
+  cp $96         ; DEF: DEFINT and
+  jr nz,tkNotDef
+  call tkDefTy
+  jp z,tkLoop
+tkNotDef:
+  ld c,a
+  ld a,(KwMode)
+  or a
+  call nz,tkClsPst
+  ld a,c
   cp $83         ; DATA
   jr z,tkData
   cp $8F         ; REM
   jr z,tkRem
   cp $A5         ; FN
   jp z,tkFn
-  cp $96         ; DEF: DEFINT and
-  call z,tkDefTy
-  jp z,tkLoop
   cp $CC
   call z,tkNoCall
   cp $D8
@@ -240,7 +259,7 @@ tkNameA:
 
 tkCtrl:
   cp 9           ; a tab
-  jr z,tkSkip
+  jp z,tkSkip
 
 ; edToken checked the source length
 ; before scanning. Finish the token
@@ -362,71 +381,57 @@ tkFnUp:
 
 ; A name, its first letter in A, upper
 ; case, at HL. C is 6 for FN's, else 0.
-; Only two characters count, spaces in
-; it are skipped, and it ends at a
-; keyword, as crunch and NAMEKEY have
-; it, except that FN's holds all its
-; letters. Then $ or %, and ( for an
-; array.
+; Letters, digits and underscores follow,
+; up to 16 characters. Longer names are
+; rejected without truncation. Then $ or
+; %, and ( for an array.
 
 tkName:
   ld (PkName),hl
   ld (CvOut),de  ; the writer
-  ld e,a         ; the first
-  ld d,0         ; no second yet
+  ld e,a         ; first letter (upper)
   call tkCName   ; 7 for CALL's
   ld (FKind),a   ; 6 for FN
+  ld b,1         ; length so far
   inc hl
 
 tkNLoop:
   ld a,(hl)
-  cp 32          ; spaces in it go
-  jr z,tkNSkip
-  cp 9
-  jr z,tkNSkip
-  cp '0'         ; below the digits
-  jr c,tkNEnd
-  cp '9'+1       ; a digit
-  jr c,tkNChar
-  call upper
-tkNUp:
-  cp 'A'         ; a letter?
-  jr c,tkNEnd
-  cp 'Z'+1
+  call isIdent
   jr nc,tkNEnd
-  push de        ; the key
-  push af
-  push hl        ; kWord moves it
-  ld c,a         ; the letter
+  ld a,(KwMode)
+  or a
+  jr z,tkNKeep
   ld a,(FKind)
-  cp 6           ; FN's name is whole
-  jr z,tkNoKw
-  ld a,c
-  call kWord     ; one begins?
-  jr c,tkNoKw
-  pop hl         ; at the keyword
-  pop af
-  pop de         ; the key
-  jr tkNEnd      ; the name ends
-
-tkNoKw:
-  pop hl         ; the letter's place
-  pop af         ; the letter
-  pop de         ; the key
-
-tkNChar:
-  inc d
-  dec d          ; a second yet?
-  jr nz,tkNSkip
-  ld d,a         ; the second
-
-tkNSkip:
-  inc hl         ; the next byte
+  cp 6           ; FN name stays whole
+  jr z,tkNKeep
+  ld a,(hl)
+  call upper
+  cp 'A'
+  jr c,tkNKeep
+  cp 'Z'+1
+  jr nc,tkNKeep
+  push bc
+  push de
+  push hl
+  call kWord     ; classic keyword ends name
+  pop hl
+  pop de
+  pop bc
+  jr nc,tkNEnd
+tkNKeep:
+  inc b
+  ld a,b
+  cp 17          ; past 16 chars?
+  jp nc,pkLongN
+  inc hl
   jr tkNLoop
 
 ; Its suffix and kind, then the slot.
 
 tkNEnd:
+  ld a,b
+  ld (NameLen),a
   ld a,(FKind)
   or a           ; FN's name?
   jr nz,tkNSlot
@@ -476,7 +481,6 @@ tkNSlot:
   dec a
 
 tkNMark:
-  call pkTrim
   inc a          ; the marker, 1 to 7
   ld de,(CvOut)
   ld (de),a
@@ -529,6 +533,7 @@ tkNDone:
   jr z,tkNText
   call tkIsE     ; an exponent?
   jr z,tkNText
+  call tkNumBnd
   ld a,(PkDest)
   or a
   jp nz,pkInt
@@ -602,6 +607,7 @@ tkTKeep:
 ; rest of the text.
 
 tkTDone:
+  call tkNumBnd
   push hl        ; the source
   ld hl,(LenPl)
   ld (hl),c
@@ -609,211 +615,146 @@ tkTDone:
   ld b,4
   jp tkBodyB
 
-; Return Z when the byte at HL is E or
-; e and no keyword begins there, so it
-; is an exponent. BC, DE and HL
-; survive; A changes.
+; In symbolic mode, reject a number
+; touching a letter, digit or '_' with
+; no space or tab between them. In
+; classic mode, insert a separating
+; space into PkSrc.
+; Preserves BC, DE and HL; AF changes.
 
-tkIsE:
+tkNumBnd:
   ld a,(hl)
-  and $DF
-  cp 'E'
-  ret nz         ; not an E
+  call isIdent
+  ret nc         ; space, punct or CR
+  dec hl
+  ld a,(hl)
+  inc hl
+  cp 32
+  ret z          ; space separated
+  cp 9
+  ret z          ; tab separated
+  ld a,(KwMode)
+  or a
+  jp z,pkRaw     ; symbolic rejects
+; Classic input falls through.
+
+; Insert ' ' at HL in PkSrc and step HL
+; past it. Preserves AF, BC, DE.
+; Rejects as raw if line would pass 255.
+
+tkInsSp:
+  push af
   push bc
   push de
+  ex de,hl       ; DE = insert point
+  ld hl,(PkEndIn)
+  ld bc,PkSrc+256
+  or a
+  sbc hl,bc
+  jp nc,pkRaw    ; would exceed 255
+  add hl,bc      ; HL = PkEndIn
   push hl
-  call kWord     ; does one?
-  jr c,tkIExp    ; no: an exponent
-  or $FF         ; a keyword: NZ
-  jr tkIeNo
-
-tkIExp:
-  xor a          ; Z: an exponent
-
-tkIeNo:
-  pop hl
+  inc hl
+  ld (PkEndIn),hl
+  dec hl
+  or a
+  sbc hl,de      ; BC = bytes to move
+  ld b,h
+  ld c,l
+  pop de         ; DE = old PkEndIn (dst)
+  ld h,d
+  ld l,e
+  dec hl         ; HL = old last (src)
+  lddr
+  ex de,hl       ; HL = insert point
+  ld (hl),32
+  inc hl         ; past inserted space
   pop de
   pop bc
+  pop af
   ret
 
-; &H and hex digits: the value as a
-; signed word, as crunch has it, a
-; negative one after a D0h mark. A
-; point after it makes it a number as
-; written, its digits then the rest. An
-; & with no H is copied.
+; Classic leading word boundary before
+; a matched keyword (except OR of ERROR).
+; C = token. Preserves C and DE.
 
-tkHex:
-  inc hl         ; past the &
-  ld a,(hl)
-  and $DF        ; an H or h
-  cp 'H'
-  jr z,thVal
-  ld a,'&'       ; the & alone
-  ld (de),a
-  inc de
-  jp tkLoop
-
-thVal:
-  inc hl         ; the first digit
-  ld (CvOut),de  ; the writer
-  ld de,0        ; the value so far
-
-thDigit:
-  ld a,(hl)
-  cp 'a'         ; fold lower case
-  jr c,thUp
-  sub 32
-
-thUp:
-  sub '0'
-  jr c,thDone    ; below the digits
-  cp 10          ; 0 to 9
-  jr c,thAdd
-  sub 7          ; A follows 9
-  cp 10          ; between 9 and A?
-  jr c,thDone
-  cp 16          ; past F?
-  jr nc,thDone
-
-thAdd:
-  ex de,hl       ; HL = the value
-  add hl,hl      ; up four bits
-  add hl,hl
-  add hl,hl
-  add hl,hl
-  or l           ; the digit in
-  ld l,a
-  ex de,hl
-  inc hl         ; the next digit
-  jr thDigit
-
-; A negative word gets the mark and
-; keeps its size.
-
-thDone:
-  bit 7,d        ; negative?
-  jr z,thPos
+tkClsPre:
   push hl
-  ld hl,(CvOut)
-  ld (hl),$D0    ; the mark
-  inc hl
-  ld (CvOut),hl
+  push bc
+  ld a,c
+  ld hl,ImpUns
+  ld bc,11
+  cpir
+  jr nz,impOk
+  ld hl,ImpWarn
+  set 2,(hl)
+impOk:
+  pop bc
   pop hl
-  xor a
-  sub e          ; DE = its size
-  ld e,a
-  sbc a,a        ; the borrow
-  sub d
-  ld d,a
-
-thPos:
-  ld a,(hl)
-  cp '.'         ; a point follows?
-  jr z,thText
-  bit 7,d        ; 32768?
-  jr nz,thText
-  jp pkInt
-
-; As written: the value's digits, then
-; the rest of the number.
-
-thText:
-  push hl        ; the source
-  ld hl,(CvOut)
-  ld (hl),BZNUM  ; the marker
-  inc hl
-  ld (LenPl),hl  ; its length's place
-  inc hl
-  ex de,hl       ; HL = value, DE writes
-  call wDec      ; its digits, C many
-  pop hl         ; the source
-  ld b,0         ; no point or E yet
-  jp tkTLoop
-
-; Return Z when nothing but spaces and
-; tabs lies between HL and the line's
-; end, so the line has no body. AF
-; changes.
-
-bzTFind:
-  ld hl,(Win)
-  ld a,(NSlots)
-  or a
-  jr z,bzTNew
-  ld b,a
-  ld a,e
-  ld e,b
-  ld bc,-4
-keyScan:
-  add hl,bc
-  cp (hl)
-  jr z,keyMaybe
-keyNext:
-  dec e
-  jr nz,keyScan
-  ld e,a
-  jr bzTNew
-keyMaybe:
-  inc hl
-  ld a,(hl)
-  cp d
-  inc hl
-  jr nz,keyMiss
-  ld a,(FKind)
-  xor (hl)
-  and 7
-  jr nz,keyMiss
-  inc hl
-  ld a,(hl)
-  ret
-keyMiss:
-  dec hl
-  dec hl
-  ld a,(hl)
-  jr keyNext
-bzTNew:
-  ld a,(NSlots)
-  cp 255         ; full?
-  jp z,pkFull
-  inc a
-  ld (NSlots),a  ; one more used
-  dec hl
-  dec hl
-  dec hl
-  dec hl
-  ld (MemTop),hl
-  push de
+  ld a,c
+  cp $B0         ; OR after ERR?
+  jr nz,tkPreChk
+  ld a,(PkPrev)
+  cp $D3
+  ret z
+tkPreChk:
   push hl
-  ld de,(LResv)
-  or a           ; clear borrow
-  sbc hl,de      ; still above?
-  pop hl
-  pop de
-  jp c,pkFull
-  ld (hl),e      ; the first
-  inc hl
-  ld (hl),d      ; the second
-  inc hl
-  ex de,hl
   ld hl,(PkName)
+  dec hl
   ld a,(hl)
-  and 32
-  ld hl,FKind
-  or (hl)
-  ld (de),a
-  and 7
-  ex de,hl
   inc hl
-  ld de,nNum
-  cp 2
-  jr nz,ownSlot
-  inc de
-ownSlot:
-  ld a,(de)
-  ld (hl),a
-  inc a
-  ld (de),a
-  dec a
+  call isIdent
+  call c,tkInsSp
+  pop hl
+  ret nc
+  inc hl         ; HL += 1
   ret
+
+; Classic trailing word boundary after a
+; matched keyword (except ERR before OR).
+; For REM/DATA leave HL at the space.
+; C = token. Preserves C and DE.
+
+tkClsPst:
+  dec hl
+  ld a,(hl)
+  inc hl
+  cp '('         ; TAB(, SPC( or KEY(
+  jr nz,tkEndKw
+  push hl
+  ld hl,PkNest
+  inc (hl)
+  pop hl
+  ret
+tkEndKw:
+  cp 'A'         ; $ or # ends a word
+  ret c
+  ld a,(hl)
+  call isIdent
+  ret nc
+  ld a,c
+  cp $D3         ; ERR of ERROR?
+  jr nz,tkPostSp
+  ld a,(hl)
+  call upper
+  cp 'O'
+  jr nz,tkPostSp
+  inc hl
+  ld a,(hl)
+  dec hl
+  call upper
+  cp 'R'
+  ret z
+tkPostSp:
+  call tkInsSp
+  ld a,c
+  cp $8F         ; REM keeps space
+  jr z,tkPostBk
+  cp $83         ; DATA keeps space
+  ret nz
+tkPostBk:
+  dec hl
+  ret
+
+%include "BZTOK2.ASM"
 

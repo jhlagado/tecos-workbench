@@ -16,7 +16,7 @@ PkCanon   EQU   PkSrc+256
 PkTop     EQU   PkCanon+704
 PkLens    EQU   PkTop+2
 EdVars    EQU   PkLens+47
-EDSIZE    EQU   129
+EDSIZE    EQU   131
 PkSP      EQU   EdVars+0
 PkBody    EQU   EdVars+2
 PkEndIn   EQU   EdVars+4
@@ -87,8 +87,10 @@ Row       EQU   EdVars+123
 Column    EQU   EdVars+124
 PageX     EQU   EdVars+125
 Origin    EQU   EdVars+128
+KwMode    EQU   EdVars+129
+NameLen   EQU   EdVars+130
 ; Digits and the end of a sequence.
-DecBuf    EQU   EdVars+129
+DecBuf    EQU   EdVars+EDSIZE
 EdStack   EQU   DecBuf+9
 EdStkTop  EQU   EdStack+512
 

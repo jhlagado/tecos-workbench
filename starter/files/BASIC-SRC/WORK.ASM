@@ -343,7 +343,9 @@ NOUTKEY   EQU   NOUTWAT+2
 FcActive  EQU   NOUTKEY+2
 FbOn      EQU   FcActive+1
 BcSum     EQU   FbOn+1
-STKBASE   EQU   BcSum+2
+NmLen     EQU   BcSum+2
+NmBuf     EQU   NmLen+1
+STKBASE   EQU   NmBuf+16
 
 ; The compiler's stack: 256 bytes. The
 ; native qualification's deepest use is

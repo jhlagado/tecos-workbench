@@ -86,6 +86,8 @@ Exports:
   DW EDKEY
   DB "DIRTY EQU ",0
   DW DIRTY
+  DB "CLASSIC EQU ",0
+  DW CLASSIC
   DB "HOME EQU ",0
   DW HOME
   DB "BASE EQU ",0

@@ -8,6 +8,7 @@ GORAIS    EQU   XGORAIS+4*Shift
 
 %include "DECWIDE.ASM"
 %include "DECSTATE.ASM"
+SrcNum    EQU   0    ; VAL and INPUT
 %include "DECPARSE.ASM"
 %include "DECF32.ASM"
 ; The error exits of the decimal parser

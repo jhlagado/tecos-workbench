@@ -339,6 +339,14 @@ cplxErr:
   ld b,CFCLEN
   jr cError
 
+; An identifier longer than 16
+; characters.
+
+longErr:
+  ld hl,ClngMsg  ; ?NAME TOO LONG
+  ld b,CLNGLEN
+  jr cError
+
 overR:
   ld hl,NovMsg   ; ?OVERFLOW
   ld b,NOVLEN

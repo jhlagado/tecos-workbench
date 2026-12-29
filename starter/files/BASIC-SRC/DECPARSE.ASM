@@ -125,7 +125,11 @@ DPNODIG:
   jr nz,DPEXPO
   ld a,(DOPT)
   bit 2,a        ; a second one ends
-  jr nz,DPEND    ; the number
+%IF SrcNum
+  jp nz,DPEND    ; the number, too far
+%ELSE
+  jr nz,DPEND
+%ENDIF
   set 2,a        ; the point is seen
   ld (DOPT),a
   call DADV
@@ -135,11 +139,25 @@ DPNODIG:
 ; nothing, so VAL("1E+") is 1, as in
 ; the reference, but the E and its sign
 ; are still consumed. Only a capital E
-; is taken.
+; is taken. In a source literal, option
+; bit 0, an E after a space or a TAB
+; starts a name, so the number ends.
+; SrcNum leaves that test out of VAL.
 
 DPEXPO:
   cp 'E'         ; an exponent?
   jr nz,DPEND
+%IF SrcNum
+  dec hl
+  ld a,(hl)
+  cp 33          ; after a blank?
+  jr nc,DPEADJ
+  ld a,(DOPT)
+  rra            ; a source literal?
+  jr c,DPEND     ; E is a name
+
+DPEADJ:
+%ENDIF
   call DADV      ; past the E
   call DPEEK     ; and a sign?
   cp '-'

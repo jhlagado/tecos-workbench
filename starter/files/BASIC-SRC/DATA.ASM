@@ -298,6 +298,8 @@ NDivMsg:  DB    "?DIVISION BY ZERO"
 NDIVLEN   EQU   $-NDivMsg+ERRINLEN
 CfcMsg:   DB    "?FORMULA TOO COMPLEX"
 CFCLEN    EQU   $-CfcMsg+ERRINLEN
+ClngMsg:  DB    "?NAME TOO LONG"
+CLNGLEN   EQU   $-ClngMsg+ERRINLEN
 
 
 BcDrive:  DB    "A:"

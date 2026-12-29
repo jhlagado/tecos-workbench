@@ -23,6 +23,7 @@ FWORK     EQU   NUMWORK
 NwBase:
 %include "DECWIDE.ASM"
 NpBase:
+SrcNum    EQU   1    ; source literals
 %include "DECPARSE.ASM"
 %include "DECF32.ASM"
 %include "NUMBIND.ASM"

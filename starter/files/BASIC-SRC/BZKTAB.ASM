@@ -2,8 +2,11 @@ tkDefTy:
   push hl        ; at the type
   push de        ; the writer
   call tdSpace   ; spaces go
+  ld (PkName),hl
   call tdMatch
   jr c,tdOther
+  call tkLower   ; lowercase int/sng/str
+  call tkDefCls
   dec a
   ld c,a
 
@@ -74,24 +77,67 @@ tdDone:
   xor a          ; Z: done
   ret
 
-tdMatch:
-  push hl        ; same shape as kWord
-  ld de,tdWords
-  jp kwNext
-
-; Retain the two old mixed endings.
-
-tdWords:  DB    1,"SN",$C7
-          DB    2,"IN",$D4
-          DB    3,"ST",$D2
-          DB    1,"SN",$D2
-          DB    3,"ST",$C7,0
 tdOther:
   pop de         ; the writer
   pop hl         ; at the type again
   ld a,$96       ; DEF
   or a           ; NZ
   ret
+
+; In classic mode rewrite legacy SNR/STG
+; to sng/str and separate a touching
+; ident char after DEFINT/DEFSNG/DEFSTR.
+
+tkDefCls:
+  push af
+  ld a,(KwMode)
+  or a
+  jr z,tkDcRet
+  pop af
+  push af
+  cp 2           ; INT needs no fix
+  jr z,tkDcSp
+  dec hl
+  ld b,'g'       ; SNR -> sng
+  cp 1
+  jr z,tkDcFix
+  ld b,'r'       ; STG -> str
+tkDcFix:
+  ld a,(hl)
+  cp b
+  jr z,tkDcNx
+  ld (hl),b
+  call spLog
+tkDcNx:
+  inc hl
+tkDcSp:
+  ld a,(hl)
+  call isIdent
+  call c,tkInsSp
+tkDcRet:
+  pop af
+  ret
+
+tdMatch:
+  ld de,tdWords
+  call tdTry
+  ret nc
+  ld a,(KwMode)
+  or a
+  scf
+  ret z          ; symbolic: INT/SNG/STR
+  ld de,tdOld
+tdTry:
+  push hl        ; same shape as kWord
+  jp kwNext
+
+; Legacy mixed endings stay classic only.
+
+tdWords:  DB    1,"SN",$C7
+          DB    2,"IN",$D4
+          DB    3,"ST",$D2,0
+tdOld:    DB    1,"SN",$D2
+          DB    3,"ST",$C7,0
 
 ; Skip spaces and tabs at HL. Only AF
 ; and HL change.
@@ -207,6 +253,20 @@ tkRBack:
   sub 'A'
   cp 26
   jr nc,tkRNo
+  ld a,(NameLen)
+  cp 3           ; 1 or 2 letters only
+  jr nc,tkRNo
+  ld d,0
+  dec a
+  jr z,tkR1
+  push hl
+  ld hl,(PkName)
+  inc hl
+  ld a,(hl)
+  call upper
+  ld d,a
+  pop hl
+tkR1:
   push hl
   ld b,10
   call regFind

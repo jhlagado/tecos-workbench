@@ -110,7 +110,7 @@ pCommand:
   ld c,a
   ld a,b
   sub 4
-  cp 6
+  cp 7
   ld a,c
   jp c,pFlush    ; then the command
   ret

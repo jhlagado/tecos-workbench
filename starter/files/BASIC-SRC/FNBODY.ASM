@@ -20,38 +20,62 @@ fbCrunch:
   jp lxPut
 
 fbName:
+  ld (de),a      ; write FN token
+  inc de
+
+fbSpc:
+  ld a,(hl)
+  cp ' '
+  jr z,fbKeep
+  cp 9           ; or a tab
+  jr nz,fbFirst
+
+fbKeep:
+  ld (de),a      ; keep leading space
+  inc de
+  inc hl
+  jr fbSpc
+
+fbFirst:
+  call upper
+  cp 'A'         ; name starts with
+  jr c,fbDone    ; a letter
+  cp 'Z'+1
+  jr nc,fbDone
+
+fbBody:
   ld (de),a
   inc de
-  ld a,(hl)
   inc hl
-  cp ' '
-  jr z,fbName
-  cp 9
-  jr z,fbName
+  ld a,(hl)
   call upper
-  call isNChar
-  jr c,fbName
-  dec hl         ; past the name
+  call isIdent   ; letter, digit or _
+  jr c,fbBody
+
+fbDone:
   jp lxMain
 
-; Read FN's name at HL as nameKey does.
+; Read FN's name at HL using nmScan.
 ; Carry is set unless ( follows the
-; name, so one with a suffix is refused
-; and DEFSTR and DEFINT mean nothing.
+; name (after optional spaces), so a
+; suffix is refused and DEFTAB does not
+; apply. Names past 16 characters raise
+; longErr inside nmScan.
 
 fbFnKey:
-  push hl
-
-fbFnSkip:
-  call nameChr
-  inc hl
-  call isNChar
-  jr c,fbFnSkip
-  pop hl
+  push bc        ; match nameKey ABI
+  call nmScan    ; C = len, NmBuf filled
+  jr c,fbFnNo
+  call spaces    ; skip spaces to (
   cp '('
+  jr nz,fbFnNo
+  xor a          ; kind 0 (f32/FN)
+  jp nmIntern    ; pops BC, returns DE
+
+fbFnNo:
+  pop bc
   scf
-  ret nz
-  jp nameKey
+  ret
 
 ; DE = the payload of slot A, after its
 ; tag. A slot is five bytes and there

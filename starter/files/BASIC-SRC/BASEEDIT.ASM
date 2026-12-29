@@ -38,6 +38,7 @@ KeyEdit   EQU   1
 %include "SCREEN.ASM"
 %include "ROWS.ASM"
 %include "STORAGE.ASM"
+%include "IMPORT.ASM"
 %include "ACTIONS.ASM"
 %include "KEYS.ASM"
 
@@ -64,6 +65,8 @@ Exports:
   DW EDERROR
   DB "PNEXTROW EQU ",0
   DW PNEXTROW
+  DB "EDBOOTC EQU ",0
+  DW EDBOOTC
   DB "%ENDIF",13,10
   DW $-Exports
   DB $FF

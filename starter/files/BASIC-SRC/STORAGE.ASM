@@ -87,39 +87,68 @@ pEof:
   ld (hl),13
   call pAppend
 
-; The names wait in the line buffers while
-; the rows move to the top of memory.
+; Place [Names][Rows] at top of memory
+; in place so name tables past 1,216
+; bytes never overflow the line buffers.
   ld hl,(Win)
   ld de,(MemTop)
   or a
   sbc hl,de
   ld b,h
-  ld c,l
+  ld c,l         ; BC = N (names bytes)
   push bc
-  ex de,hl
-  ld de,PkLine
-  call pMove
+  ex de,hl       ; HL = MemTop
+  ld de,(NewTail)
+  call pMove     ; Names at [NewTail, +N)
   ld hl,(NewTail)
   ld de,(Stage)
   or a
-  sbc hl,de
+  sbc hl,de      ; HL = R (rows bytes)
+  pop bc         ; BC = N
+  push bc
+  push hl
+  ld a,b
+  or c
+  jr z,pNoNames
+  ld b,h
+  ld c,l         ; BC = R
+  ld hl,(Stage)
+  call pRev
+  pop hl         ; R
+  pop bc         ; N
+  push bc
+  push hl
+  ld hl,(NewTail)
+  call pRev
+pNoNames:
+  pop hl         ; R
+  pop bc         ; N
+  push bc
+  add hl,bc      ; R + N
   ld b,h
   ld c,l
   ld hl,(TextEnd)
   or a
-  sbc hl,bc
-  ld (Win),hl
-  ld (Cursor),hl
-  ex de,hl
-  call pMove
-  pop bc
-  ld hl,(Win)
-  or a
-  sbc hl,bc
+  sbc hl,bc      ; new MemTop
   ld (MemTop),hl
   ex de,hl
-  ld hl,PkLine
+  ld hl,(Stage)
+  push bc
   call pMove
+  pop bc
+  pop de         ; N
+  ld a,d
+  or e
+  jr z,pLoaded
+  push de
+  ld hl,(MemTop)
+  call pRev
+  pop de
+pLoaded:
+  ld hl,(MemTop)
+  add hl,de      ; new Win
+  ld (Win),hl
+  ld (Cursor),hl
   xor a
   ld (Loading),a
   ld (Rebind),a
@@ -130,17 +159,69 @@ pEof:
   ld (Anchor),hl
   call pFresh
 pNamed:
+  ld a,(KwMode)
+  or a
+  jr nz,pImpDone
   ld hl,FileFCB
   jp docSet
+pImpDone:
+  ld (Dirty),a
+  jr pClsOff
+
+; Recognise /C before reading any rows.
+; A compiler return has a longer tail.
+edBootC:
+  ld a,c
+  or a
+  ret z
+  ld a,(hl)
+  call upper
+  cp 'C'
+  ret nz
+  push hl
+  push bc
+impSpace:
+  dec c
+  jr z,impHit
+  inc hl
+  ld a,(hl)
+  cp 33
+  jr c,impSpace
+  pop bc
+  pop hl
+  ret
+impHit:
+  pop bc
+  pop hl
+  pop af         ; leave cold start
+  ld a,32
+  ld (DocName+8),a
+  ld a,1
+  ld (KwMode),a
+  ld a,($5D)
+  cp 32
+  jr nz,edImport
+  ld hl,Classic
+  inc (hl)
+  jp edShow
+edImport:
+  call edLoad
+  jp edShow
 
 ; An error keeps the top row and drops
 ; the preferred column.
 pCancel:
   ld hl,WantCol
   ld (hl),255
+  call pClsOff
   push de
   call pRevert
   pop de
+  ret
+
+pClsOff:
+  ld a,(Classic)
+  ld (KwMode),a
   ret
 
 ; Restore the dictionary an Open or a
@@ -255,8 +336,11 @@ pSpace:
   ret
 pAppend:
   ld hl,(NewTail)
+  xor a
+  ld (ImpWarn),a
   call pkStage
   jr c,pFull
+  call impCheck
   call pLook
   ld hl,(PkTail)
   ld de,(PkStart)
@@ -397,6 +481,30 @@ pSaved:
   ld bc,256
   ldir
   jp pRowOut
+
+; Reverse BC bytes starting at HL.
+pRev:
+  ld a,b
+  or c
+  ret z
+  ld d,h
+  ld e,l
+  add hl,bc
+  dec hl
+pRevLp:
+  or a
+  sbc hl,de
+  ret c
+  ret z
+  add hl,de
+  ld a,(de)
+  ld b,(hl)
+  ld (hl),a
+  ld a,b
+  ld (de),a
+  inc de
+  dec hl
+  jr pRevLp
 
 ; Move BC bytes from HL to DE in the
 ; direction safe for overlap.

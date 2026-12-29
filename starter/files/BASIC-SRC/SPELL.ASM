@@ -217,8 +217,11 @@ pkFirstL:
   ld a,(hl)
   and 127        ; 0 the sign mark
   jr z,pkWrote
+  push af
+  call pkLowA    ; lowercase keywords
   ld (de),a
   inc de
+  pop af
   sub 'A'
   cp 26
   jr nc,pkWrote
@@ -252,6 +255,7 @@ pkEntry:
 pLetters:
   ld a,(hl)
   and 127
+  call pkLowA    ; lowercase keywords
   ld (de),a
   inc de
   bit 7,(hl)
@@ -276,7 +280,7 @@ PkFirst:  DB    $C5,$C6,$CE,$44
           DB    $50,$D0,$C3,$CC
           DB    $C3,$C3,$D3,$CF
           DB    $C3,$C7,$CE,$54
-          DB    $D4,$46,$53,$D4
+          DB    $D4,$C6,$53,$D4
           DB    $CE,$D3,$2B,$2D
           DB    $2A,$2F,$5E,$C1
           DB    $CF,$3E,$3D,$3C
@@ -293,33 +297,35 @@ PkFirst:  DB    $C5,$C6,$CE,$44
           DB    $D8,$CD,$48,$D3
           DB    $4B,$C3,$D9
 
-; String scalars use their own index.
-; All other slots are numeric cells.
-; Slots count up in the order of keys,
-; so slot C is key C or a later one.
+; Find the packed name entry for marker A
+; (1..7) and slot (HL), copy its exact
+; first spelling to (DE), then append %
+; or $ when the kind needs one.
 pkVar:
   ld c,(hl)
   inc hl
-  push hl
-  push de
-  ld b,a
-  ld l,c
-  ld h,0
-  add hl,hl
-  add hl,hl
-  ex de,hl
+  push hl        ; token stream
+  push de        ; PkCanon output
+  ld b,a         ; marker 1..7
   ld hl,(Win)
-  or a
-  sbc hl,de
-  pop de
 
 pkKey:
-  dec hl
+  dec hl         ; meta
   ld a,(hl)
-  dec hl
+  push af
+  rrca
+  rrca
+  rrca
+  and 15
+  inc a          ; len (1..16)
+  ld e,a
+  ld d,0
+  dec hl         ; slot
+  ld a,(hl)
   cp c
   jr nz,pkNot
-  ld a,(hl)
+  pop af
+  push af
   and 7
   inc a
   cp b
@@ -331,38 +337,22 @@ pkKey:
   jr z,pkFound
 
 pkNot:
-  dec hl
-  dec hl
+  pop af
+  or a
+  sbc hl,de      ; entryStart
   jr pkKey
 
-; The case of a name is that of its
-; first letter when the key was made,
-; as bit 5 of the kind. A digit has that
-; bit set already. The kind's suffix is
-; always written, so a row that leaves
-; it to a DEF type drops it by script.
 pkFound:
-  ld a,(hl)
-  and 32
-  ld c,a
-  dec hl
-  dec hl
-
-; The two letters at HL in case C, then
-; the suffix of marker B.
-pkPair:
-  ld a,(hl)
-  or c
-  ld (de),a
-  inc de
-  inc hl
-  ld a,(hl)
-  pop hl
+  pop af
   or a
-  jr z,pkSuffix
-  or c
-  ld (de),a
-  inc de
+  sbc hl,de      ; ch0 (entryStart)
+  ld c,e
+  ld a,b
+  ld b,0
+  pop de         ; PkCanon output
+  ldir
+  pop hl         ; token stream
+  ld b,a
 
 pkSuffix:
   ld a,b
@@ -395,8 +385,17 @@ pkRegAt:
   jr nz,pkRegAt
   ld bc,-5
   add hl,bc
-  ld bc,$0120    ; no suffix
-  jr pkPair
+  ld a,(hl)
+  or 32
+  ld (de),a
+  inc de
+  inc hl
+  ld a,(hl)
+  pop hl
+  or a
+  jp z,pkMore
+  or 32
+  jp pkChar
 
 ; Row length delimits the script.
 ; 1 skips a canonical byte. ASCII
@@ -446,8 +445,6 @@ pCompare:
   ld a,(de)
   cp 13
   jr z,pkFinis
-  or a
-  jp m,pkNamed
   ld c,$80
   cp (hl)
   jr z,pkSame
@@ -522,12 +519,6 @@ pkFinis:
   pop de
   ret
 
-; A later letter of a name is itself.
-pkNamed:
-  and 127
-  call pkEmit
-  jr pkOmit
-
 ; Z when the source is the canonical
 ; byte folded to lower case.
 pkCased:
@@ -539,6 +530,7 @@ pkCased:
 
 pkLower:
   ld a,(hl)
+pkLowA:
   cp 'A'
   ret c
   cp 'Z'+1

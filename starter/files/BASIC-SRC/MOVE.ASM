@@ -399,6 +399,9 @@ pLinkErr:
   dec a
   jr z,pLinkAt
   ld de,NoLabel
+  dec a
+  jr z,pLinkAt
+  ld de,NameLong
 pLinkAt:
   jp edError
 pFault:
@@ -565,6 +568,8 @@ Keys:     DB    8
           DW    pYank
           DB    22
           DW    pPaste
+          DB    16
+          DW    pCPaste
           DB    24
           DW    pCut
           DB    1
@@ -579,7 +584,7 @@ Keys:     DB    8
           DW    edQuit
           DB    19
           DW    edSave
-KeyTotal  EQU   11
+KeyTotal  EQU   12
 
 pAll:
   ld hl,(TextEnd)

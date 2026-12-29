@@ -2,6 +2,7 @@
 ; outlives a run.
 
 Dirty:    DB    0
+Classic:  DB    0
 Running:  DB    0
 Console:  DB    0
 ; The default drive at the start, 0 for A.
@@ -27,8 +28,10 @@ SaveAt:   DW    0
 ; to the next.
 Seed:     DW    $1234,$5A4A
 Builder:  DB    "BASC "
-DocName:  DB    "Untitled$"
-          DS    6
+; /C replaces the first terminator with
+; a space until the first successful save.
+DocName:  DB    "Untitled$/C$"
+          DS    3
 
 ; The scanner's names and types. See
 ; LAYOUT.INC for the fields.

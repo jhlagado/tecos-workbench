@@ -4,12 +4,18 @@ edOpen:
   call edAsk
   ld de,OpenMsg
   call edName
+  xor a
+  ld (KwMode),a
   call edLoad
+  xor a
+  ld (Classic),a
   jp edShow
 edSave:
+  call impFlush
   call docFile
   jr docSave
 edSavAs:
+  call impFlush
   call docPrm
 docSave:
   call saveDoc

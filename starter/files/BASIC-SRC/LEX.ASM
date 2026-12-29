@@ -25,7 +25,7 @@ crunch:
   push hl        ; the start, returned
   ld d,h         ; DE writes, HL reads
   ld e,l
-  ld c,0         ; bit 0: in DATA
+  ld c,0         ; bit 0: DATA, bit 1: digit
 
 lxMain:
   ld a,(hl)
@@ -34,43 +34,73 @@ lxMain:
   cp 34          ; a quote, even in DATA
   jp z,lxQuote
   bit 0,c        ; in DATA's items?
-  jr nz,lxData
+  jp nz,lxData
   cp 32          ; a space stays
-  jr z,lxCopy
+  jr z,lxClrC
   cp 9           ; and so does a tab
-  jr z,lxCopy
+  jr z,lxClrC
   cp '?'         ; short for PRINT
-  jr z,lxQuery
+  jp z,lxQuery
   cp '&'         ; a hex constant?
-  jr z,lxHex
+  jp z,lxHex
   call upper
   cp '0'         ; below the digits?
   jr nc,lxHigh
 
 ; Of the bytes below the digits only
 ; the operators * + - and / are
-; keywords. A bracket or a comma is
-; copied without a search.
+; keywords. A decimal point joins a
+; numeric literal (blocking a keyword
+; on its right); other punctuation
+; clears the left-boundary flag.
 
   cp 39          ; apostrophe ends code
   jp z,lxEnd
   cp '*'         ; below the four?
-  jr c,lxCopy
+  jr c,lxClrC
   cp ','         ; between them
-  jr z,lxCopy
-  cp '.'         ; and again
-  jr z,lxCopy
+  jr z,lxClrC
+  cp '.'         ; decimal point
+  jr z,lxDig
   jr lxLook
 
-; Digits, colon and semicolon begin no
-; keyword.
+; Digits set bit 1 of C (left boundary
+; for keywords); colon and semicolon
+; clear it. A letter after a digit must
+; begin an exponent (E[+-]?digit), and a
+; leading _ fails.
 
 lxHigh:
-  cp 60          ; below <
-  jr c,lxCopy
+  cp '9'+1       ; a digit?
+  jr c,lxDig
+  cp 60          ; : or ;
+  jr c,lxClrC
+  cp '_'         ; stray underscore?
+  jp z,synErr
+  bit 1,c        ; digit right before?
+  jr z,lxLook
+  cp 'A'         ; letter after digit?
+  jr c,lxLook
+  cp 'Z'+1
+  jr nc,lxLook
+  cp 'E'         ; exponent only
+  jp nz,synErr
+  call lxExpOk   ; E[+-]?digit?
+  jp c,synErr
+  ld a,'E'       ; copy exponent E
+  jr lxClrC
+
+lxDig:
+  set 1,c        ; digit ends here
+  jr lxCopy
+
+lxClrC:
+  res 1,c        ; non-word byte
+  jr lxCopy
 
 lxLook:
-  push bc        ; the DATA flag
+  res 1,c        ; keyword or operator
+  push bc        ; the flags
   push de        ; the writing cursor
   call kWord
   pop de
@@ -92,6 +122,23 @@ lxNotDat:
 lxOther:
   ld a,(hl)      ; kWord lost the byte
   call upper     ; part of a name
+  ld (de),a
+  inc hl
+  inc de
+  cp 'A'         ; started a word?
+  jr c,lxBack
+  cp 'Z'+1
+  jr nc,lxBack
+
+lxWord:
+  ld a,(hl)
+  call upper
+  call isIdent   ; letter, digit or _
+  jr nc,lxBack
+  ld (de),a
+  inc hl
+  inc de
+  jr lxWord
 
 lxCopy:
   inc hl         ; one byte as it is
@@ -99,9 +146,12 @@ lxCopy:
 lxPut:
   ld (de),a
   inc de
-  jr lxMain
+
+lxBack:
+  jp lxMain
 
 lxQuery:
+  res 1,c        ; PRINT is a keyword
   inc hl         ; past the ?
   ld a,$99       ; the PRINT token
   jr lxPut
@@ -132,7 +182,7 @@ lxHex:
   jr z,lxhVal
   dec hl         ; no: the & alone
   ld a,'&'
-  jr lxCopy
+  jr lxClrC
 
 lxhVal:
   inc hl         ; the first digit
@@ -195,7 +245,8 @@ lxhPos:
   ld (de),a
   inc de
   pop hl         ; the source
-  pop bc         ; the DATA flag
+  pop bc         ; the flags
+  set 1,c        ; hex ends on a digit
   jp lxMain
 
 ; Write one decimal digit of HL at DE,
@@ -231,6 +282,7 @@ lxhPut:
 ; One left open ends with the line.
 
 lxQuote:
+  res 1,c        ; quote breaks left word
   ld (de),a      ; the opening quote
   inc de
   inc hl
@@ -278,11 +330,12 @@ lxEnd:
 ; single list would give.
 
 ; Match a keyword at HL, folding the
-; source's case. On a match, return
-; carry clear and the token in A and
-; KToken, with HL past the spelling.
-; Otherwise return carry set with HL
-; unchanged. BC and DE change.
+; source's case, as a whole word.
+; On a match, return carry clear and the
+; token in A and KToken, with HL past
+; the spelling. Otherwise return carry
+; set with HL unchanged. BC and DE
+; change.
 
 kWord:
   push hl        ; to restore on a miss
@@ -325,12 +378,29 @@ kwChar:
   inc de
   rla            ; the last byte?
   jr nc,kwChar
+  srl a          ; last char & 7Fh
+  cp 'A'         ; $, #, ( or operator?
+  jr c,kwHit
+  cp 'Z'+1       ; ^ ends a word too
+  jr nc,kwHit
+  ld a,(hl)
+  call upper
+  call isIdent   ; continues an ident?
+  jr nc,kwHit
+  call kwComp    ; ERROR / DEFINT..STR?
+  jr c,kwNoBnd
+
+kwHit:
   pop af         ; drop this try's start
   pop af         ; and the original
   ld a,b         ; the token
   ld (KToken),a
   or a           ; matched: carry clear
   ret
+
+kwNoBnd:
+  pop hl         ; DE already at next
+  jr kwNext
 
 kwFail:
   pop hl         ; try the same source
@@ -345,5 +415,90 @@ kwSkip:
 kwNone:
   pop hl         ; nothing consumed
   scf
+  ret
+
+; Check compound keywords ERROR (ERR+OR)
+; and DEFINT/DEFSNG/DEFSTR using the
+; same token-and-tail table format as
+; KEYWORDS. Return NC if matched, C
+; otherwise. Preserves B, DE and HL.
+
+kwComp:
+  push de
+  ld de,KwCmpT
+
+kwCmpL:
+  ld a,(de)
+  or a           ; end of table?
+  jr z,kwCmpN
+  inc de
+  cp b           ; this token?
+  jr nz,kwCmpS
+  push hl        ; try this tail
+
+kwCmpC:
+  ld a,(hl)
+  call upper
+  ld c,a
+  ld a,(de)
+  and $7F
+  cp c           ; matches?
+  jr nz,kwCmpM
+  inc hl
+  ld a,(de)
+  inc de
+  rla            ; last byte of tail?
+  jr nc,kwCmpC
+  ld a,(hl)
+  call upper
+  call isIdent   ; C if ident continues
+  pop hl
+  pop de
+  ret            ; NC if whole compound
+
+kwCmpM:
+  pop hl
+
+kwCmpS:
+  ld a,(de)
+  inc de
+  rla            ; skip to next entry
+  jr nc,kwCmpS
+  jr kwCmpL
+
+kwCmpN:
+  pop de
+  scf
+  ret
+
+KwCmpT:   DB    $D3,"O",$D2
+          DB    $96,"IN",$D4
+          DB    $96,"SN",$C7
+          DB    $96,"ST",$D2
+          DB    0
+
+; Return NC when HL at E begins a valid
+; numeric exponent (E[+-]?digit), else
+; C. Preserves BC, DE and HL.
+
+lxExpOk:
+  push hl
+  inc hl
+  ld a,(hl)
+  cp '+'
+  jr z,lxeSgn
+  cp '-'
+  jr nz,lxeDig
+
+lxeSgn:
+  inc hl
+  ld a,(hl)
+
+lxeDig:
+  pop hl
+  cp '0'
+  ret c
+  cp '9'+1
+  ccf
   ret
 

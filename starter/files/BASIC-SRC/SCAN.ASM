@@ -76,6 +76,17 @@ firstLin:
   ld a,1         ; a line is recorded
   ld (LINSEEN),a
   pop hl
+  dec hl         ; byte before body is
+  ld a,(hl)      ; space, tab or digit
+  inc hl
+  cp '0'         ; space or tab?
+  jr c,scCrun
+  ld a,(hl)
+  call upper
+  call isIdent   ; digit touching word?
+  jp c,synErr
+
+scCrun:
   push hl        ; lNote changes HL
   call lNote     ; the line's address
   pop hl

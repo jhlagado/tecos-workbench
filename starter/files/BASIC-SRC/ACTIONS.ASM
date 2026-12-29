@@ -184,7 +184,14 @@ pOwnSkip:
 
 ; Stage native token rows. A retry
 ; after a sweep reopens at record 0.
+; Ctrl-P pastes using classic mode.
+pCPaste:
+  ld a,2
+  jr pPasteG
 pPaste:
+  xor a
+pPasteG:
+  ld (KwMode),a
   call pRange
   ld hl,(Anchor)
   ld a,h
@@ -219,7 +226,7 @@ pPasteLn:
   jr pPasteR
 pPasteE:
   or a
-  jr nz,pClipErr
+  jp nz,pClipErr
   ld (hl),13
   ld de,PkLine
   sbc hl,de
@@ -228,6 +235,7 @@ pPasteE:
   ld de,(Stage)
   or a
   sbc hl,de
+  call pClsOff
   jp nz,pDrop
   call pRevert
   jp pPlace

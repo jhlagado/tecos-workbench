@@ -1,6 +1,27 @@
 
+; Match a keyword at HL, its first letter
+; folded in A. KwMode 0 requires whole
+; words (BZ-83/85/86); nonzero keeps the
+; classic scan for explicit /C import.
 kWord:
   push hl        ; to restore on a miss
+  ld c,a         ; folded first letter
+  ld a,(KwMode)
+  or a
+  jr nz,kwLeadOk ; classic mode
+  dec hl
+  ld a,(hl)
+  inc hl
+  call isIdent   ; preceded by ident?
+  jr nc,kwLeadOk
+  ld a,(PkPrev)
+  cp $D3         ; OR after ERR?
+  jr nz,kwNone
+  ld a,c
+  cp 'O'
+  jr nz,kwNone
+kwLeadOk:
+  ld a,c
   sub 'A'        ; folded by caller
   inc hl
   ld c,a
@@ -45,11 +66,29 @@ kwChar:
   inc de
   rla            ; the last byte?
   jr nc,kwChar
+  ld c,a         ; last char << 1
+  ld a,(KwMode)
+  or a
+  jr nz,kwHit    ; classic mode
+  ld a,c
+  srl a          ; last char & 7Fh
+  cp 'A'         ; $, #, ( end a word
+  jr c,kwHit
+  ld a,(hl)
+  call isIdent   ; C if [A-Za-z0-9_]
+  jr nc,kwHit
+  call kwComp    ; ERROR / DEFINT..STR?
+  jr c,kwNoBnd
+kwHit:
   pop af         ; drop this try's start
   pop af         ; and the original
   ld a,b         ; the token
   or a           ; matched: carry clear
   ret
+
+kwNoBnd:
+  pop hl         ; DE already at next entry
+  jr kwNext
 
 kwFail:
   pop hl         ; try the same source
@@ -63,6 +102,68 @@ kwSkip:
 
 kwNone:
   pop hl         ; nothing consumed
+  scf
+  ret
+
+; Check compound keywords ERROR (ERR+OR)
+; and DEFINT/DEFSNG/DEFSTR. Return NC if
+; matched, C otherwise. Preserves B,DE,HL.
+kwComp:
+  ld a,b
+  cp $D3         ; ERROR = ERR + OR?
+  jr nz,kwDefQ
+  push hl
+  ld a,(hl)
+  call upper
+  cp 'O'
+  jr nz,kwErrNo
+  inc hl
+  ld a,(hl)
+  call upper
+  cp 'R'
+  jr nz,kwErrNo
+  inc hl
+  ld a,(hl)
+  call isIdent
+  pop hl
+  ret            ; C if ident after OR
+kwErrNo:
+  pop hl
+  scf
+  ret
+kwDefQ:
+  cp $96         ; DEFINT/DEFSNG/DEFSTR?
+  jr nz,kwCmpNo
+  push bc
+  push hl
+  push de
+  call tdMatch
+  pop de
+  pop hl
+  pop bc
+  ret
+kwCmpNo:
+  scf
+  ret
+
+; Return C if A is a letter, digit or '_'.
+; Only AF changes.
+isIdent:
+  cp '_'
+  jr z,idYes
+  cp '0'
+  jr c,idNo
+  cp '9'+1
+  ret c
+  and $DF
+  cp 'A'
+  jr c,idNo
+  cp 'Z'+1
+  ret c
+idNo:
+  or a
+  ret
+idYes:
   scf
   ret
 

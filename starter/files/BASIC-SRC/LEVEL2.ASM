@@ -291,8 +291,14 @@ defS2:
   cp d           ; R or G?
   jp nz,synErr
 
+; INT is a whole word already. SNG and
+; STR must be too, as in DEF SNGA.
+
 defNext:
   inc hl         ; past the spelling
+  ld a,(hl)
+  call isIdent   ; the word goes on?
+  jp c,synErr
 
 ; C is the kind for each range: 0 f32,
 ; 1 integer and 2 string.

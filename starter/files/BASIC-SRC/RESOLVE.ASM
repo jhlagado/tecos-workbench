@@ -23,8 +23,12 @@ collect:
   call lkheader
   jr z,walkEnd
   ld a,d
-  inc a          ; raw row is FFFF
+  inc a          ; raw row is high FF
   jr nz,token
+  ld a,e
+  cp $FE         ; name > 16 chars
+  ld a,4
+  jp z,fault
 rawText:
   ld de,(after)
 rawLoop:

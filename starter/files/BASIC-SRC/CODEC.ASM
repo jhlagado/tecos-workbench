@@ -74,14 +74,21 @@ pkFull:
   call pkUndo
   scf
   ret
+pkLongN:
+  ld a,$FE       ; raw row: name > 16
+  jr pkRawC0
 pkRaw:
+  ld a,$FF
+pkRawC0:
   ld sp,(PkSP)
+  push af
   call pkUndo
+  pop af
   ld hl,PkLine
   ld de,(PkBody)
-  ld a,$FF
   ld (de),a
   inc de
+  ld a,$FF
   ld (de),a
   inc de
 pkRawC:
@@ -181,11 +188,16 @@ pkRoomy:
   jr c,pkObsEnd  ; a name or literal
   jr nz,pkRight
   inc (hl)
-
 pkRight:
   cp ')'
   jr nz,pkTest
+  ld a,(hl)
   dec (hl)
+  or a           ; unmatched close
+  jr nz,pkObsEnd
+  ld hl,ImpWarn
+  set 2,(hl)
+  jr pkObsEnd
 
 pkTest:
   dec hl
@@ -288,56 +300,6 @@ pkNext:
   pop hl
   jp tkLoop
 
-; HL at slot, A kind and B slot.
-; The scanner has excluded registers.
-; Two letters tell a name. Mark the rest
-; with bit 7 in the spelling copy, so that
-; pkDiff keeps them in the row's script.
-; A run never reads them.
-pkTrim:
-  push af
-  ld a,(FKind)
-  cp 7
-  jr z,pkKept
-  push bc
-  push hl
-  ; Recover the scanner's source
-  ; from below the saved registers.
-  ld hl,8
-  add hl,sp
-  ld e,(hl)
-  inc hl
-  ld d,(hl)
-  ld hl,(PkName)
-  ld b,2
-pkLetter:
-  ld a,h
-  cp d
-  jr nz,pkRead
-  ld a,l
-  cp e
-  jr z,pTrimEnd
-pkRead:
-  ld a,(hl)
-  cp '0'
-  jr c,pkSpace
-  ld a,b
-  or a
-  jr z,pkErase
-  dec b
-  jr pkSpace
-pkErase:
-  set 7,(hl)
-pkSpace:
-  inc hl
-  jr pkLetter
-pTrimEnd:
-  pop hl
-  pop bc
-pkKept:
-  pop af
-  ret
-
 ; Do not allow the interpreter to take
 ; a branch without its two cache bytes.
 pkLast:
@@ -370,11 +332,21 @@ pkMust:
   ret z
   jp pkRaw
 
-; Reclaim deleted names. The map holds
-; separate numeric and string pages.
-; First mark live slots, then compact
-; keys in allocation order and update
-; the operands. No program copy.
+; Decode meta A to the name length in
+; BC with carry clear.
+pkLen:
+  rrca
+  rrca
+  rrca
+  and 15
+  inc a          ; len (1..16)
+  ld c,a
+  ld b,0
+  ret
+
+; The map has numeric and string pages.
+; Mark live slots and compact the names
+; in allocation order before remapping.
 pkSweep:
   ld hl,PkCanon
   ld de,PkCanon+1
@@ -395,37 +367,66 @@ pkSweep:
   ld a,b
   or a
   ret z
-  ld hl,(Win)
+  ld hl,(Win)    ; src
+  ld d,h
+  ld e,l         ; dst
 pkEntryK:
-  push bc
-  dec hl
+  push bc        ; remaining entries
+  dec hl         ; meta
+  ld a,(hl)
+  dec hl         ; old slot
   ld c,(hl)
-  dec hl
-  ld (PkName),hl ; bit 5 its case
-  ld b,(hl)
-  dec hl
-  ld d,(hl)
-  dec hl
-  ld e,(hl)
-  push hl
-  push de
-  ld a,b
+  push de        ; save dst
+  push hl        ; save src-2
+  push af        ; save meta
   and 7
-  ld (FKind),a
   inc a
   call pkMap
-  pop de
   ld a,(hl)
   or a
   jr z,pkDead
-  push hl
-  call bzTFind
-  pop hl
+  pop af         ; meta
+  push af
+  and 7          ; kind
+  ld de,nNum
+  cp 2
+  jr nz,pkSwSlot
+  inc de
+pkSwSlot:
+  ld a,(de)      ; new slot
   ld (hl),a
+  inc a
+  ld (de),a
+  dec a
+  ld c,a         ; C = new slot
+  ld hl,NSlots
+  inc (hl)
+  pop af         ; A = meta
+  pop hl         ; HL = src-2
+  pop de         ; DE = dst
+  dec de
+  ld (de),a      ; dst-1 = meta
+  dec de
+  ex de,hl
+  ld (hl),c      ; dst-2 = new slot
+  ex de,hl
+  call pkLen
+  dec hl         ; src-3 (last char)
+  dec de         ; dst-3
+  lddr           ; overlap-safe copy
+  inc hl         ; next src
+  inc de         ; next dst
+  jr pkSwNext
 pkDead:
-  pop hl
+  pop af         ; meta
+  pop hl         ; src-2
+  pop de         ; dst unchanged
+  call pkLen
+  sbc hl,bc      ; next src
+pkSwNext:
   pop bc
   djnz pkEntryK
+  ld (MemTop),de
   ld a,1
   ld (PkPass),a
 pkWalk:

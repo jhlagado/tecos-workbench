@@ -45,6 +45,7 @@ edAsk:
   call edPrompt
   call edAnswer
   ret nz
+  call impFlush
   call docFile
   jp saveDoc
 
@@ -84,7 +85,10 @@ edRead:
   jr nz,edSkip
   call edMore
   cp 255
-  jp z,edShow
+  jr nz,edSeq
+  call pCancel
+  jp edShow
+edSeq:
   cp 'O'
   jr z,edTail
   cp '['
@@ -195,7 +199,8 @@ HelpText:
   DB 1,"R Replac",'e'+$80
   DB 1,"C Copy line",'s'+$80
   DB 1,"X Cut line",'s'+$80
-  DB 1,"V Paste abov",'e'+$80
+  DB 1,"V Past",'e'+$80
+  DB 1,"P Classic past",'e'+$80
   DB 1,"A Select al",'l'+$80
   DB "Shift+arrows Selec",'t'+$80
   DB "Type over selectio",'n'+$80
@@ -245,4 +250,5 @@ WantCol:  DB    0
 MsgMem:   DB    "Out of memory$"
 Unfin:    DB    "Unfinished line$"
 Dupl:     DB    "Duplicate line$"
+NameLong: DB    "Name too long$"
 

@@ -86,6 +86,8 @@ edReset:
   ld b,EDSIZE
   call edZero
   ld (Running),a ; a refused Run set it
+  ld a,(Classic)
+  ld (KwMode),a
   ld a,255
   ld (WantCol),a
   jp pFresh

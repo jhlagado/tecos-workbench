@@ -32,34 +32,41 @@ edMain:
   ld (Cursor),hl
   call pkInit
   call edReset
-  ld a,($5D)
-  cp 32
-  jp z,edShow
+  ld hl,Record
+  ld de,BcArgs
+  ld bc,128
+  ldir
   ld a,(FileFCB+9)
   cp 32
   jr nz,bootLoad
   ld hl,BasType
   ld de,FileFCB+9
-  ld bc,3
+  ld c,3
   ldir
 bootLoad:
-  ld hl,Record
-  ld de,BcArgs
-  ld bc,128
-  ldir
-  call edFirst
-
-; The tail is at BcArgs, a return
-; has /, cursor, CRC, physical row and
-; the diagnostic. Each word is A..P.
-
+; Both LDIRs finish with BC zero. Keep
+; the tail for a possible compiler reply.
   ld hl,BcArgs
   ld c,(hl)
-  ld b,0
   inc hl
+  ld a,c
+  or a
+  jr z,bootOpen
   ld a,'/'
   cpir
-  jp nz,edShow
+  call z,edBootC
+bootOpen:
+  ld a,($5D)
+  cp 32
+  jp z,edShow
+  push hl
+  push bc
+  call edFirst
+  pop bc
+  pop hl
+
+; After /, cursor, CRC, physical row
+; and the diagnostic. Words use A..P.
   ld a,c
   cp 14
   jp c,edShow
