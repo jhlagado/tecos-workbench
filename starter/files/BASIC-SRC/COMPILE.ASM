@@ -36,6 +36,16 @@ bcCheck:
   djnz bcCheck
   pop af
   call nz,saveDoc
+
+; The compiler writes on a clear screen.
+; An error from here draws the page again.
+  ld de,Clear
+  call edMsg
+  ld de,Making
+  call edMsg
+  ld de,DocName
+  call edMsg
+  call pFresh
   call bcHash
   push hl
 
@@ -146,4 +156,5 @@ bcBad:
 BcTool:   DB    "BASC    COM"
 BcMiss:   DB    "No BASC.COM$"
 BcBas:    DB    "Save as .BAS$"
+Making:   DB    "Building $"
 

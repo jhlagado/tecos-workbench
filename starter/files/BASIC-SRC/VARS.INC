@@ -28,6 +28,7 @@ PkPrev    EQU   EdVars+14
 PkDest    EQU   EdVars+15
 PkNest    EQU   EdVars+16
 PkBack    EQU   EdVars+17
+Noted     EQU   EdVars+19
 PkSave    EQU   EdVars+20
 ; What the scanner writes before it
 ; reads.

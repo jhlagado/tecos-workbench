@@ -13,6 +13,8 @@ edSavAs:
   call docPrm
 docSave:
   call saveDoc
+  ld a,1
+  ld (Noted),a
   jp edShow
 saveDoc:
   call pOwn
@@ -132,5 +134,6 @@ docNext:
 OpenMsg:  DB    "Open: $"
 RepFile:  DB    "Replace? Enter/Esc$"
 SaveMsg:  DB    "File:$"
+SavedMsg: DB    "Saved $"
 BasType:  DB    "BAS"
 

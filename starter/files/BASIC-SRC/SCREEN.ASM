@@ -62,6 +62,19 @@ pWait:
   jp nz,pChoose
   call edKey
 
+; The first key after a save puts the
+; title back.
+pTyped:
+  ld hl,Noted
+  bit 0,(hl)
+  jr z,pKey
+  ld (hl),0
+  push af
+  call pHead
+  call pWin
+  call pPos
+  pop af
+
 ; A key the editor does not use changes
 ; nothing. Any other but an escape
 ; sequence drops the preferred column.
@@ -147,7 +160,7 @@ pOther:
 ; alone, as it may move the records.
   ld hl,Some
   ld (hl),0
-  jp pKey
+  jp pTyped
 
 ; A row left as it is sends nothing. The
 ; cursor goes back after the last row.
@@ -413,7 +426,16 @@ pSizeOk:
 ; The title: column 1 for the change
 ; mark, the name, then each part of the
 ; key hints that still fits the width.
+; After a save, say so instead.
 pHead:
+  ld a,(Noted)
+  or a
+  jr z,pTitled
+  ld de,SavedMsg
+  call pNote
+  ld de,DocName
+  jr pNoteCh
+pTitled:
   call pTitle
   ld a,(Dirty)
   or a
