@@ -261,18 +261,22 @@ pStart:
   pop de
   ld (Clip),de
 
-; Set the variables here, as the editor
-; has the room for it.
+; Saving was the last way back through
+; the editor stack. Start below RunVars
+; before clearing them. Only pVars (six
+; bytes with its return) and pHeld use
+; this stack before the loader takes over.
   ld hl,RunVars
+  ld sp,hl
   ld de,RunVars+1
   ld bc,VarsLen-1
-  ld (hl),0
+  xor a
+  ld (hl),a
   ldir
   ld h,b
   ld l,b         ; BC is 0
   ld (RT_COL),hl
   ld (FaultNo),hl
-  ld a,l
   ld (errCode),a
   inc a
   ld (Running),a

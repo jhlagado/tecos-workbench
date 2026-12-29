@@ -1,7 +1,7 @@
 {
   "schema": "tecos-file-recipe-v1",
   "id": "starter",
-  "revision": "175",
+  "revision": "176",
   "name": "Tecos starter",
   "instruction": "Start on A:WORK with B:STORE. Both are empty. CD lists volumes. CD BASIC then BASIC TIMES opens BASIC. F5 runs, F9 saves and builds, F10 or Ctrl-Q quits. BASIC CAVERND opens Caverns with the room descriptions on disk. CD ASM then LIVE HELLO opens the LIVE example. CD CMDR-SRC, CD TED-SRC or CD TAS-SRC then BUILD assembles the project. BUILD on BASIC-SRC makes BASIC.COM, BASC.COM and BASC.RTL. BUILD on UTIL-SRC makes the shell, HEX, VOL, XFER, ZIP, UNZIP, HELP and the services. BUILD on TECOS-SRC makes the ROM image, TECOS.ROM. BUILD on LIVE-SRC makes LIVE, its banks, LIVEX and HELLO. C:SYSTEM holds the shell, tools and display services. Use CD WORK to return to WORK.",
   "profile": "tecos",
@@ -98,7 +98,7 @@
           "url": "files/BASIC.COM",
           "drive": "SYSTEM",
           "bytes": 26278,
-          "sha256": "0b3b162397ba4c8089fea52613b5d9a4512645ecc2971c59e3f4b11369322265"
+          "sha256": "3002f8b9ce9bffedb4298371eeb0389ad344ce8ba97f7612408099d6c2930e64"
         }
       ]
     },
@@ -966,7 +966,7 @@
           "url": "files/CMDR-SRC/BUILD.CMD",
           "drive": "CMDR-SRC",
           "bytes": 292,
-          "sha256": "9d9e34a3b27cba299b48e59c83434564cef4d3b31a081700bc74afa00c6a824a"
+          "sha256": "a9b95534fa21baaa4552651e9ab5243a23346688999d631519fc0862c2a45530"
         }
       ]
     },
@@ -1596,7 +1596,7 @@
           "url": "files/TED-SRC/BUILD.CMD",
           "drive": "TED-SRC",
           "bytes": 259,
-          "sha256": "6d70b21dfa5eb79af1bbe80f16b0dc8e18953ca5f1c305b963ecea5aa0ca5317"
+          "sha256": "fd1f02ed1d4ad4f8941287fc04859bb3bc3c934a6f22a5e7f1345d6f251ec65d"
         }
       ]
     },
@@ -2198,7 +2198,7 @@
           "url": "files/TAS-SRC/BUILD.CMD",
           "drive": "TAS-SRC",
           "bytes": 259,
-          "sha256": "74a4a95d6b42c9bd02fbc9c9e67f51ed79ba228b4ce7bf64f62a7af2540767c6"
+          "sha256": "471c3f19f42a8c44af7a256ea7c75be677315a3035edb2892d5ff510e3cf85fc"
         }
       ]
     },
@@ -4591,8 +4591,8 @@
           "name": "MOVE.ASM",
           "url": "files/BASIC-SRC/MOVE.ASM",
           "drive": "BASIC-SRC",
-          "bytes": 10457,
-          "sha256": "4382ce636b10542215ba3e9b3e04b52ed550c7e09adbe06e2b2435e75ed6cce5"
+          "bytes": 10609,
+          "sha256": "824e37f5f42465a86b932bade457d0c60068d966ec177596cba2d0600bd979cb"
         }
       ]
     },
