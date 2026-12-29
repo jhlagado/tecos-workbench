@@ -19,8 +19,7 @@ fMarks:
   cp c
   ret z
   ld a,c         ; its mark
-  ld hl,RGPAR
-  call rgIdx
+  call rgParm
   ld (hl),0      ; none yet
   push de        ; the stack
   ld a,c         ; its operands
@@ -46,8 +45,7 @@ fMarks:
 .fmsb:
   dec de         ; pop a subscript
   ld a,(de)      ; its record
-  ld hl,RGPAR    ; marked 1
-  call rgIdx
+  call rgParm    ; marked 1
   ld (hl),1
   djnz .fmsb     ; each one
   jr .fmpu
@@ -67,8 +65,7 @@ fMarks:
   pop bc
   push af        ; the mark
   ld a,(de)      ; its record
-  ld hl,RGPAR
-  call rgIdx
+  call rgParm
   pop af
   ld (hl),a      ; marked
   djnz .fmfa     ; each one
@@ -159,8 +156,7 @@ fSubX:
   call rgValA    ; DE = it
   ld a,$21       ; LD HL,n
   rst $28
-  ld a,(RGPOS)   ; Tk
-  call fTAddr    ; DE = Tk
+  call rgTemp    ; DE = Tk
   ld a,$22       ; LD (Tk),HL
   rst $28
   jr .fsxp       ; a temporary now

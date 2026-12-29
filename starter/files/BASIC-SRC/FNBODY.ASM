@@ -128,8 +128,7 @@ fbTag:
   ld a,0
   jp m,fbKind
   ld a,b
-  ld hl,RGSTART
-  call rgIdx
+  call rgStAd
   ld a,(hl)
 
 fbKind:

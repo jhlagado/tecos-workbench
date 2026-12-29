@@ -442,7 +442,6 @@ rgStA:
 
 rgStAd:
   ld hl,RGSTART  ; the starts
-  jr rgIdx       ; plus A
 
 ; HL += A. A changes.
 
@@ -527,4 +526,23 @@ rgStarts:
   jr .slp        ; and on
 
 %include "RGSUB.ASM"
+
+; Tail calls keep the caller's return
+; address and the target's flags.
+
+rgTemp:
+  ld a,(RGPOS)   ; current slot
+  jp fTAddr      ; DE = its payload
+
+rgWord:
+  ld a,(RGI)     ; current step
+  jp rgValA      ; its value
+
+rgParm:
+  ld hl,RGPAR    ; the parents
+  jp rgIdx       ; HL += A
+
+rgDesc:
+  ld a,(RGI)     ; current step
+  jp rgFct       ; HL = descriptor
 

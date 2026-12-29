@@ -220,8 +220,7 @@ TbAddRl:  DB    3,$29,$CB,$11
 ; Main registers change.
 
 rgPost:
-  ld a,(RGI)     ; this step
-  call rgFct     ; its descriptor
+  call rgDesc    ; its descriptor
   inc hl         ; the high byte
   ld a,(hl)      ; its marks
   and $30        ; widened or checked?

@@ -9,8 +9,7 @@
 fsStr:
   call fTags     ; the places below p
   ld a,(RGPOS)   ; the argument
-  ld hl,RGSTART
-  call rgIdx
+  call rgStAd
   ld a,(hl)
   bit 7,a        ; a temporary?
   jr nz,.srf
@@ -49,8 +48,7 @@ fsStr:
 ; DE,Tp, CALL ST_MAKE.
 
 fsMake:
-  ld a,(RGPOS)   ; LD DE,Tp
-  call fTAddr
+  call rgTemp    ; LD DE,Tp
   ld a,$11
   rst $28
   ld de,SR_MAKE  ; CALL ST_MAKE
@@ -83,8 +81,7 @@ fsPeek:
   DB 2,$54,$5D
   ld de,I6_ADR   ; CALL F32ADR
   call i16Call
-  ld a,(RGPOS)   ; LD HL,(Tp)
-  call fTAddr
+  call rgTemp    ; LD HL,(Tp)
   ld a,$2A
   rst $28
   ld a,$7E       ; LD A,(HL)
@@ -145,8 +142,7 @@ fsFre:
 
 fsGoDe:
   push de        ; the entry
-  ld a,(RGPOS)   ; LD DE,Tp
-  call fTAddr
+  call rgTemp    ; LD DE,Tp
   ld a,$11
   rst $28
   pop de         ; CALL the entry
@@ -173,12 +169,10 @@ fsErr:
 
 fsVar:
   ld a,(RGPOS)   ; its entry
-  ld hl,RGSTART
-  call rgIdx
+  call rgStAd
   ld a,(hl)
   push af        ; the entry
-  ld a,(RGPOS)   ; Tp + 2
-  call fTAddr
+  call rgTemp    ; Tp + 2
   inc de
   inc de
   pop af
@@ -198,8 +192,7 @@ fsVar:
   pop de         ; LD HL,Tp+2
   ld a,$21
   rst $28
-  ld a,(RGPOS)   ; LD DE,Tp
-  call fTAddr
+  call rgTemp    ; LD DE,Tp
   ld a,$11
   rst $28
   ld de,I6_TOF   ; CALL I16F32
@@ -211,8 +204,7 @@ fsVar:
 ; the result there.
 
 fsFnc:
-  ld a,(RGI)     ; this record
-  call rgValA    ; DE = the cell
+  call rgWord    ; DE = the cell
   push de
   ld hl,RGPOS    ; the argument's
   dec (hl)       ; place, p
@@ -221,8 +213,7 @@ fsFnc:
   pop de         ; LD HL,cell
   ld a,$21
   rst $28
-  ld a,(RGPOS)   ; LD DE,Tp
-  call fTAddr
+  call rgTemp    ; LD DE,Tp
   ld a,$11
   rst $28
   ld a,1         ; the FN module
@@ -237,8 +228,7 @@ fsFnc:
 
 fsNArg:
   ld a,(RGPOS)   ; its entry
-  ld hl,RGSTART
-  call rgIdx
+  call rgStAd
   ld a,(hl)
   jp fLeft       ; into Tp
 
@@ -247,8 +237,7 @@ fsNArg:
 
 fsArg0:
   ld a,(RGPOS)   ; its entry
-  ld hl,RGSTART
-  call rgIdx
+  call rgStAd
   ld a,(hl)
   push hl        ; its place
   call fLeft     ; into Tp
@@ -289,8 +278,7 @@ fByteX:
   jr nz,.bxv     ; no: checked
   ld a,$21       ; LD HL,n
   rst $28
-  ld a,(RGPOS)   ; LD (Tk),HL
-  call fTAddr
+  call rgTemp    ; LD (Tk),HL
   ld a,$22
   rst $28
   jp fsNum       ; a number at k
@@ -303,8 +291,7 @@ fByteX:
   DB 2,$54,$5D
   ld de,I6_TOI   ; CALL F32I16
   call i16Call
-  ld a,(RGPOS)   ; LD A,(Tk+1)
-  call fTAddr
+  call rgTemp    ; LD A,(Tk+1)
   inc de
   ld a,$3A
   rst $28

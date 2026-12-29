@@ -105,8 +105,7 @@ waKey:
   ld a,2
   call waSel
   ld a,(RGPOS)   ; the argument's entry
-  ld hl,RGSTART
-  call rgIdx
+  call rgStAd
   ld a,(hl)
   ld de,WaKeyN
   and $C0        ; a number's

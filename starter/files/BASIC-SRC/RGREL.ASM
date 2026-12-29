@@ -194,8 +194,7 @@ rgEmEl:
   rst $08
 
 .eecl:
-  ld a,(RGI)     ; this step
-  call rgValA    ; DE = its cell
+  call rgWord    ; DE = its cell
   ld a,$21       ; LD HL,cell
   rst $28     ; emitted
   ld hl,(NOUTARR)   ; the array module
@@ -223,8 +222,7 @@ rgEmE2:
   call rgDeR     ; HL first, DE second
   rst $18        ; BC = the second,
   DB 3,$42,$4B,$EB  ; DE = the first
-  ld a,(RGI)     ; this step
-  call rgValA    ; DE = its cell
+  call rgWord    ; DE = its cell
   ld a,$21       ; LD HL,cell
   rst $28     ; emitted
   ld hl,(NOUTARR)   ; the array module
@@ -447,8 +445,7 @@ rgEmMod:
 ; descriptor's high byte. HL changes.
 
 rgMrk:
-  ld a,(RGI)     ; this step
-  call rgFct     ; its descriptor
+  call rgDesc    ; its descriptor
   inc hl         ; the high byte
   ld a,(hl)      ; its marks
   ret
@@ -520,8 +517,7 @@ rgPostL:
   ret nz         ; then nothing
 
 .plw2:
-  ld a,(RGI)     ; this step
-  call rgFct     ; its descriptor
+  call rgDesc    ; its descriptor
   ld a,(hl)      ; its low byte
   and $7F        ; a truth?
   cp $41

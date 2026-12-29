@@ -34,8 +34,7 @@ fTags:
   cp b
   jr z,.tgtop
   ld a,b         ; this place's entry
-  ld hl,RGSTART
-  call rgIdx
+  call rgStAd
   ld a,(hl)
   and $C0        ; a string temporary?
   cp $C0
@@ -100,8 +99,7 @@ fStr:
 
 fsKey:
   call fTags     ; the live places
-  ld a,(RGPOS)   ; Tk
-  call fTAddr
+  call rgTemp    ; Tk
   ld a,$11       ; LD DE,Tk
   rst $28
   ld de,SR_KEY   ; CALL ST_KEY
@@ -148,8 +146,7 @@ fsRel:
   ld a,$11       ; LD DE,right
   rst $28
   call fsPop2    ; RGPOS = k
-  ld a,(RGI)     ; this record
-  call rgValA    ; E = its mask
+  call rgWord    ; E = its mask
   ld a,$3E       ; LD A,mask
   rst $08
   ld a,e
@@ -242,8 +239,7 @@ fsCall:
 ; temporary, as fSubX left it.
 
 fsFn:
-  ld a,(RGI)     ; this record
-  call rgValA    ; E token, D count
+  call rgWord    ; E token, D count
   ld a,(RGPOS)   ; p
   sub d
   ld (RGPOS),a
@@ -357,8 +353,7 @@ fsVal:
   call fsArg0    ; Tp, a string
   ld a,1         ; the parser module
   ld (MODVAL),a
-  ld a,(RGPOS)   ; Tp
-  call fTAddr
+  call rgTemp    ; Tp
   inc de         ; its address field
   ld a,$2A       ; LD HL,(Tp+1)
   rst $28
@@ -393,8 +388,7 @@ fsChr:
 fsStg:
   ld a,(RGPOS)   ; the character's
   inc a          ; entry
-  ld hl,RGSTART
-  call rgIdx
+  call rgStAd
   ld a,(hl)
   ld c,0         ; a byte: A = 0
   and $C0        ; a number's

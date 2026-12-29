@@ -183,8 +183,7 @@ f32Emit:
   call fLeft     ; into Tk, A = k
   push af        ; k
   call fLdHl     ; LD HL,Tk
-  ld a,(RGI)     ; this record
-  call rgValA    ; E = the token
+  call rgWord    ; E = the token
   call fFun      ; the call
   pop af         ; k
   or $80         ; a temporary
@@ -207,12 +206,10 @@ f32Emit:
   sub b          ; less n: p
   ld (RGPOS),a   ; the element's place
   push bc        ; n and size
-  ld a,(RGI)     ; this record
-  call rgValA    ; DE = the cell
+  call rgWord    ; DE = the cell
   ld a,$21       ; LD HL,cell
   rst $28
-  ld a,(RGPOS)   ; Tp
-  call fTAddr    ; DE = Tp
+  call rgTemp    ; DE = Tp
   ld a,$11       ; LD DE,Tp
   rst $28
   pop bc         ; n and size
@@ -247,8 +244,7 @@ f32Emit:
 ; (Tp+2),HL, as VARPTR takes it.
 
 .fevp:
-  ld a,(RGPOS)   ; Tp + 2
-  call fTAddr
+  call rgTemp    ; Tp + 2
   inc de
   inc de
   ld a,$22       ; LD (Tp+2),HL
@@ -265,8 +261,7 @@ f32Emit:
 
 .fead:
   call fArCall   ; CALL AR_ADR
-  ld a,(RGPOS)   ; Tp
-  call fTAddr    ; DE = Tp
+  call rgTemp    ; DE = Tp
   ld a,$11       ; LD DE,Tp
   rst $28
   pop bc         ; the size
@@ -370,8 +365,7 @@ f32Emit:
 
 .fenx:
   ld a,(RGI)     ; this record
-  ld hl,RGPAR    ; its mark
-  call rgIdx
+  call rgParm    ; its mark
   ld a,(hl)      ; a subscript's end?
   or a
   call nz,fSubX  ; floored now

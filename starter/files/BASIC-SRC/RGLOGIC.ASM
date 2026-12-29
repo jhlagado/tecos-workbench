@@ -50,8 +50,7 @@ rgParent:
 
 .prset:
   ld a,e         ; the operand
-  ld hl,RGPAR    ; its parent's
-  call rgIdx     ; place
+  call rgParm    ; place
   ld (hl),c      ; this step
   ret
 
@@ -61,8 +60,7 @@ rgParent:
 ; BC and DE survive; A and HL change.
 
 rgTakA:
-  ld hl,RGPAR    ; the parents
-  call rgIdx     ; step A's
+  call rgParm    ; step A's
   ld a,(hl)      ; its parent
   push af        ; kept
   call rgFct     ; its descriptor

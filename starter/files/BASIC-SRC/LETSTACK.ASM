@@ -4,8 +4,7 @@
 fPush:
   push af        ; the entry
   ld a,(RGPOS)   ; the depth
-  ld hl,RGSTART  ; its place
-  call rgIdx
+  call rgStAd    ; its place
   ld a,(RGPOS)   ; the depth
   inc a          ; one more
   ld (RGPOS),a
@@ -20,8 +19,7 @@ fPop:
   ld a,(RGPOS)   ; the depth
   dec a          ; one less
   ld (RGPOS),a
-  ld hl,RGSTART  ; the top
-  call rgIdx
+  call rgStAd    ; the top
   ld a,(hl)      ; the entry
   ret
 
@@ -463,8 +461,7 @@ fOper:
   jr nz,.foa
   ld a,16        ; the comparison
   call xpSelect
-  ld a,(RGI)     ; this record
-  call rgValA    ; E = its mask
+  call rgWord    ; E = its mask
   ld hl,(NOUTCMP)   ; F32CMP
   jr .fohl
 

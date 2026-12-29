@@ -141,8 +141,7 @@ rgAnal:
 .annx:
   call rgPack    ; DE = the descriptor
   ret c          ; past 24 bits
-  ld a,(RGI)     ; this step
-  call rgFct     ; its descriptor
+  call rgDesc    ; its descriptor
   ld (hl),e      ; the low byte
   inc hl         ; the next
   ld (hl),d      ; the high byte

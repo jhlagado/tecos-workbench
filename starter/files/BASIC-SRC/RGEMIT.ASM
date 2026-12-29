@@ -26,8 +26,7 @@ rgAdmit:
   ld a,(hl)      ; this step
   call rgRelW    ; compares words?
   ret c          ; no: refused
-  ld a,(RGI)     ; this step
-  call rgFct     ; its descriptor
+  call rgDesc    ; its descriptor
   inc hl         ; the high byte
   bit 1,(hl)     ; I16MUL's product?
   jr z,.adw      ; no
@@ -52,8 +51,7 @@ rgAdmit:
   ld b,$10       ; a 24-bit check
 
 .admk:
-  ld a,(RGI)     ; this step
-  call rgFct     ; its descriptor
+  call rgDesc    ; its descriptor
   inc hl         ; the high byte
   ld a,(hl)      ; its marks
   or b           ; and the check
@@ -157,8 +155,7 @@ rgNarr:
 
 .nrop:
   ld a,c         ; the step
-  ld hl,RGPAR    ; its parent
-  call rgIdx
+  call rgParm    ; its parent
   ld a,(hl)      ; the parent
   rst $10      ; its operation
   cp RG_NOT      ; NOT?
@@ -259,8 +256,7 @@ rgEmit:
   rst $10      ; its operation
   cp RG_LOAD     ; a load?
   jr z,.emld     ; yes
-  ld a,(RGI)     ; this step
-  call rgValA    ; DE = its value
+  call rgWord    ; DE = its value
   ld a,$21       ; LD HL,n
   rst $28     ; LD HL,n
   jr .emnx       ; done
@@ -280,8 +276,7 @@ rgEmit:
 
 .emop:
   ld b,a         ; the operation
-  ld a,(RGI)     ; this step
-  call rgFct     ; its descriptor
+  call rgDesc    ; its descriptor
   inc hl         ; the high byte
   bit 6,(hl)     ; wide?
   ld a,b         ; the operation
