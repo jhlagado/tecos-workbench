@@ -6,15 +6,14 @@
 ; console, in the place of the inline
 ; source records that nothing emits.
 
-; RST 1 returns to a tag and word.
-; Save their address for errors and
+; RST 1 and 2 return to a word.
+; Save its address for errors and
 ; frames, then skip the record. Poll
 ; every sixteenth line. A and HL change.
 
 bkLine:
   pop hl
   ld (CONTEXT),hl
-  inc hl
   inc hl
   inc hl
   push hl

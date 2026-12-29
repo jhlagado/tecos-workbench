@@ -239,11 +239,11 @@ dWord:
   pop hl         ; caller state
   ret
 
-; Emit the source record for a line's
-; first statement uses RST 1, a tag
-; and a word, four bytes. No value is
-; live in a register where a line
-; starts. A later statement needs none:
+; Emit a restart and a word for the
+; first statement of each line. Bit 4
+; of the opcode marks a physical row.
+; No register is live on entry to a
+; line. Later statements need none:
 ; only the line names an error, and
 ; control comes back into a line only
 ; after a RETURN or a NEXT, which
@@ -255,31 +255,28 @@ dWord:
 genCtx:
   push af        ; token and flags
   push hl        ; source body cursor
-  ld de,(STMTID)
-  ld a,d
+  ld hl,(STMTID)
+  ld a,h
   or a           ; past 255?
   jp nz,capacity
-  or e           ; the line's first?
+  or l           ; the line's first?
+  inc hl         ; keep Z for the test
+  ld (STMTID),hl
   jr nz,genCtxN  ; no: nothing
-  ld a,$CF       ; RST 1
-  rst $08
-  ld hl,(POS)    ; inline location
-  ld (RowRef),hl
   ld de,(NUMBER)
   ld a,d
   cp $FA
-  ld a,0         ; explicit number
+  ld a,$CF       ; RST 1, number
   jr c,genTag
-  inc a          ; physical row
+  ld a,$D7       ; RST 2, row
   ld de,(PHYSLN)
 genTag:
   rst $08
+  ld hl,(POS)    ; location word
+  ld (RowRef),hl
   call wordOut
-  ld de,(STMTID)
 
 genCtxN:
-  inc de         ; next statement
-  ld (STMTID),de
   pop hl         ; source body cursor
   pop af         ; token and flags
   ret
@@ -341,7 +338,7 @@ emitHb:
   djnz emitHb
   ret
 
-; Emit DE, low byte first, for RST 2.
+; Emit DE, low byte first.
 ; Registers other than AF survive, and
 ; A ends as the high byte.
 

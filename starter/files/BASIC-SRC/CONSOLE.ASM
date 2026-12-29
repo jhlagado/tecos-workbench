@@ -25,7 +25,7 @@ Origin    EQU   $100+1*Shift
 ; The context holds the run-time state
 ; that every module shares:
 ;
-;   +0  pointer to the inline row tag
+;   +0  pointer to the location word
 ;   +2  statement number in the line
 ;   +4  DEF FN call chain, 0 if none
 ;   +6  newest control frame, 0 if none
@@ -398,11 +398,10 @@ BCALL:
   ret
 
 ; Without the transfer module, skip
-; the inline tag and location word.
+; the inline location word.
 
 SRCLINE:
   pop hl
-  inc hl
   inc hl
   inc hl
   jp (hl)
@@ -412,7 +411,6 @@ BkHeld:   DB    0
 BkKeys:   DS    8
 BkText:   DB    "Break in "
 BKTEXTN   EQU   $-BkText
-SRCSTMT:
   DS SRCLINE+31-$
 ; Send byte E, FFh, through function 2.
 
@@ -479,7 +477,7 @@ RSWBYTE:
 RSTVEC:   DB    $C3
           DW    SRCLINE
           DB    $C3
-          DW    SRCSTMT
+          DW    SRCLINE
           DB    $C3
           DW    INLPRINT
           DB    $C3

@@ -24,8 +24,8 @@ RT_FAIL   EQU   FAIL
 ; comes from the template builder.
 
 ; Raise the error whose message is the
-; B bytes at DE. HL points to a tag
-; and word in the application. With
+; B bytes at DE. HL points to a
+; location word in the application. With
 ; ON ERROR armed this is RGTRAP. Else
 ; end a part-printed line, print the
 ; message, the line and CR LF, and exit
@@ -345,9 +345,9 @@ RGCODES:  DB    'N',27,1,'S',17,2
 ; Z for a number, NZ for a row.
 
 rgLoc:
-  ld a,(hl)
+  dec hl         ; restart opcode
+  bit 4,(hl)     ; CF number, D7 row
   inc hl
-  or a
   ld a,(hl)
   inc hl
   ld h,(hl)

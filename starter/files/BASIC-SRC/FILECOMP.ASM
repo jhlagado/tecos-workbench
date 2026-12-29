@@ -171,7 +171,7 @@ fcEnd:
 
 ; A program with the transfer module
 ; looks for Ctrl-C as each line starts:
-; change the word of RST 1's JP in the
+; set both restart targets in the
 ; console's bytes at HL. Main registers
 ; change.
 
@@ -182,7 +182,12 @@ bkHook:
   ld de,RSTWORD
   add hl,de
   ld de,BkLine
-  ld (hl),e
+  ld (hl),e      ; RST 1
+  inc hl
+  ld (hl),d
+  inc hl
+  inc hl
+  ld (hl),e      ; RST 2
   inc hl
   ld (hl),d
   ret
