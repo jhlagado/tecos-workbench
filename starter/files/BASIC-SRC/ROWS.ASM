@@ -479,19 +479,24 @@ pBind:
   ld a,(Rebind)
   or a
   ret z
-  ld a,2
-  ld (PkTypes),a
-  dec a          ; pFull tests bit 0
+  ld a,1         ; pFull tests bit 0
   ld (Unswept),a
   ld hl,DefTab
   ld b,26
   call edZero
+  ld (hl),2      ; PkTypes follows DefTab
   ld (Some),a    ; Low and High move
+
+; Expanded rows already use symbolic
+; spelling, even during classic entry.
+; On failure pCancel restores KwMode.
+  ld (KwMode),a
   ld hl,(Win)
 pBindRow:
   ld (Low),hl
+  push hl
   call pSpare
-  ld hl,(Low)
+  pop hl
   call pkExpand
   ld (High),hl
   call pkScan
@@ -504,10 +509,10 @@ pBindRow:
   ld hl,(Low)
   call pNextRow
   jr nz,pBindRow
-  ld a,(PkTypes)
-  and 1
-  ld (PkTypes),a
+  ld hl,PkTypes
+  res 1,(hl)     ; retain declaration bit
   xor a
   ld (Rebind),a
+  call pClsOff   ; restore entry mode
   jp pkSweep
 
