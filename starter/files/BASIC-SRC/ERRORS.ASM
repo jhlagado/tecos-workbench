@@ -91,15 +91,21 @@ badSrc:
   ld de,BadMsg
   jr error       ; reject invalid text
 
-; A statement or form this compiler
-; does not take, reported as "Not
-; implemented". An unnumbered line, or
-; one numbered past 63999, comes here
-; too.
+; A nonzero C means the number
+; exceeded 63999. Otherwise keep FA00
+; as the absent number throughout BASC.
+
+scBare:
+  ld a,c
+  or a
+  jr nz,badLine
+  ld de,$FA00
+  ld (NUMBER),de
+  jp scInit
 
 badLine:
   ld de,LineMsg
-  jr error       ; not implemented
+  jr error       ; number out of range
 
 ; A line number not above the one before
 ; it. The source is compiled as written,
@@ -309,6 +315,7 @@ rswByte:
 ; the usual cleanup, so no program is
 ; published.
 
+cRow:     DB    "ROW "
 synErr:
   ld hl,CsynMsg  ; ?SYNTAX error IN
   ld b,CSYNLEN
@@ -375,7 +382,15 @@ cError:
   ld b,ERRINLEN
   call cErrTxt
   ld hl,(NUMBER)
-  call prDec     ; the BASIC line
+  ld a,h
+  cp $FA
+  jr c,cNumber
+  ld hl,cRow
+  ld b,4
+  call cErrTxt
+  ld hl,(PHYSLN)
+cNumber:
+  call prDec     ; line or row
 
 ; A source error leaves nothing worth
 ; recovering, so this run's temporary,

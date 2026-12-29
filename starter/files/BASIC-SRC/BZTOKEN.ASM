@@ -43,38 +43,21 @@ bzLine:
   ld (CallMd),a
 
   call tdSpace
-blNumber:
-  cp 32          ; no text
-  jp c,pkRaw
-
-  ld de,0        ; the number so far
-  ld c,0         ; no digit yet
-
-blDigit:
-  ld a,(hl)
-  cp 32          ; a space among them
-  jr z,blDSkip
-  cp 9           ; or a tab
-  jr z,blDSkip
+  cp 13
+  jp z,pkRaw     ; keep blank rows
   sub '0'
-  cp 10          ; a digit?
-  jr nc,blnEnd
-  ld c,a         ; the digit
-  ld a,d
-  cp $19         ; 6400 or more?
-  jp nc,pkRaw
-  ld a,c
-  ld c,1         ; a digit seen
-  call mulDigit
-blDSkip:
-  inc hl
-  jr blDigit
-
-blnEnd:
-  ld a,c
-  or a           ; no digit?
-  jp z,pkRaw
+  cp 10
+  jr c,blNum
+  ld a,(KwMode)
+  or a
+  jp nz,pkRaw    ; classic import warns
+  ld de,$FA00    ; no source number
+  jr blBody
+blNum:
+  call digits
+  jp c,pkRaw     ; beyond 63999
   call tkNumBnd
+blBody:
   push hl        ; the body
 blFirst:
   ld a,(hl)
@@ -542,6 +525,26 @@ tkNamed:
   ld (hl),e
   jp pkNext
 
+; HL starts at a digit. Spaces and tabs
+; may separate digits. Return the value
+; in DE, carry for more than 63999.
+digits:
+  ld de,0
+digNext:
+  call tdSpace
+  sub '0'
+  cp 10
+  ret nc
+  ld c,a
+  ld a,d
+  cp $19
+  ccf
+  ret c
+  ld a,c
+  call mulDigit
+  inc hl
+  jr digNext
+
 ; A number. A whole one up to 32767
 ; becomes 08h and a word. Any other, one
 ; with a point or an exponent or larger,
@@ -554,26 +557,8 @@ tkNamed:
 tkNum:
   ld (CvOut),de  ; the writer
   ld (NStart),hl
-  ld de,0        ; the value so far
-
-tkNLp:
-  ld a,(hl)
-  cp 32          ; spaces among the
-  jr z,tkNspc    ; digits are skipped
-  cp 9
-  jr z,tkNspc
-  sub '0'
-  cp 10          ; a digit?
-  jr nc,tkNDone
-  ld c,a
-  ld a,d
-  cp $19         ; another digit too big
-  jr nc,tkNText
-  ld a,c
-  call mulDigit
-tkNspc:
-  inc hl         ; the next byte
-  jr tkNLp
+  call digits
+  jr c,tkNText
 
 ; The digits end: a point, an exponent
 ; or a value past 32767 keeps the text.

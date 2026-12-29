@@ -51,8 +51,7 @@ bcBuild:
 
 ; The compiler writes on a clear screen.
 ; An error from here draws the page again.
-  ld de,Clear
-  call edMsg
+  call edWipe
   ld de,Making
   call edMsg
   ld de,DocName

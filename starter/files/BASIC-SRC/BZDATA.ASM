@@ -380,6 +380,7 @@ dfLoop:
 
 dfLine:
   ld hl,(DtNextL)
+  ld (DtCurN),hl ; DATA row header
   ld a,(hl)
   or a
   jr nz,dfShort
@@ -390,11 +391,9 @@ dfLine:
   inc hl
 dfShort:
   inc hl
-  ld c,(hl)
   inc hl
   ld b,(hl)
   inc hl
-  ld (DtCurN),bc
   push hl
   ld hl,(DtNextL)
   call rowAfter
@@ -406,8 +405,6 @@ dfShort:
   jr dfLoop
 
 dfHit:
-  ld de,(DtCurN)
-  ld (DtLNum),de
   inc hl         ; past DATA
   ld a,(hl)
   ld (DtLeft),a
@@ -428,8 +425,8 @@ dfOut:
 ; READ reports text that is no number.
 
 dtSyn:
-  ld hl,(DtLNum)
-  ld (RT_CTX),hl
+  ld hl,(DtCurN)
+  call setRow
   jp synErr
 
 DtZero    EQU   oneF

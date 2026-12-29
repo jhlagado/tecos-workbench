@@ -259,7 +259,7 @@ findRow:
   add hl,de
   jr c,findRow
   ld a,3         ; undefined label
-  jp fault
+  jr fault
 
 ; HL at lkheader. Return Z at EOF, else
 ; DE = number, HL at body, NZ.

@@ -115,7 +115,7 @@ pCopyAll:
 pNewClip:
   call pRange
   call cbStart
-  jp c,pClipErr
+  jr c,pClipErr
   ld hl,(Low)
 pCopyRow:
   call pExpand

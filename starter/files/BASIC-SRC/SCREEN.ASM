@@ -342,7 +342,7 @@ pWin:
   ld d,a
 pWinCol:
   cp b
-  jp c,pWinEnd
+  jr c,pWinEnd
   ld c,b
   srl c
   sub c

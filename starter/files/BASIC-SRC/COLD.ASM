@@ -110,7 +110,7 @@ bcRow:
   call pSeek
 bcAt:
   ld (Cursor),hl
-  call pArrive
+  call edReply
   pop de
   jp edError
 bcStale:

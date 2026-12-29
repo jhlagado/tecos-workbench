@@ -111,18 +111,7 @@ missing:
 resumeAt:
   ld l,(ix+3)
   ld h,(ix+4)
-  ld (CurLine),hl
-  ld a,(hl)
-  inc hl
-  or a
-  jr nz,frameNo
-  inc hl
-  inc hl
-frameNo:
-  ld e,(hl)
-  inc hl
-  ld d,(hl)
-  ld (RT_CTX),de
+  call setRow
   ld hl,BrCount
   dec (hl)
   call z,brCheck
@@ -399,5 +388,22 @@ FPWSAME:
   djnz FPWSAME   ; all four match
   ld de,(FORWRD)
   or a           ; carry clear
+  ret
+
+; Restore the row address and number
+; for a frame or a bad DATA item.
+setRow:
+  ld (CurLine),hl
+  ld a,(hl)
+  inc hl
+  or a
+  jr nz,frameNo
+  inc hl
+  inc hl
+frameNo:
+  ld e,(hl)
+  inc hl
+  ld d,(hl)
+  ld (RT_CTX),de
   ret
 

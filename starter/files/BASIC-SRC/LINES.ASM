@@ -1,14 +1,13 @@
-; The line table: where each numbered
-; line's code starts. An entry is four
-; bytes, DW the line number then DW its
-; code's address. The table grows down
-; from the TPA's top at 0006h, NBASE,
-; to NEND, so the first line's entry is
-; highest and the numbers ascend as the
-; entries descend. The symbol arena
+; A four-byte entry holds a number
+; and code address. Explicit numbers
+; ascend as entries grow downwards.
+; An IF may need the address of the
+; next unnumbered body. FA00 marks
+; this continuation for nextLine only.
+; The symbol arena
 ; grows up from COMEND, and SLimit
 ; follows NEND, so one check keeps the
-; two apart. Pass 1 appends each line
+; two apart. Pass 1 appends each entry
 ; with its address, already final since
 ; every statement's code has the same
 ; length in both passes. Pass 2 checks
@@ -77,7 +76,7 @@ lNote:
   ret            ; appended
 
 ; Pass 2 steps down one entry per
-; numbered line and requires the same
+; entry and requires the same
 ; number at the same address.
 
 lBound:
@@ -137,6 +136,9 @@ lFind:
   inc hl
   ld b,(hl)      ; its high byte
   dec hl
+  ld a,b         ; IF continuation has
+  cp $FA         ; no numeric target
+  jr nc,lFind
   push hl        ; the entry
   ld hl,(LTARGET)
   or a

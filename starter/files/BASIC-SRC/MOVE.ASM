@@ -268,11 +268,8 @@ pStart:
 ; this stack before the loader takes over.
   ld hl,RunVars
   ld sp,hl
-  ld de,RunVars+1
-  ld bc,SaveMin-RunVars-1
-  xor a
-  ld (hl),a
-  ldir
+  ld bc,256*(SaveMin-RunVars)
+  call edZero    ; A and BC now zero
   ld h,b
   ld l,b         ; BC is 0
   ld (RT_COL),hl
@@ -408,22 +405,6 @@ pLinkErr:
   ld de,NameLong
 pLinkAt:
   jp edError
-pFault:
-  ld hl,(Win)
-pLocate:
-  call lkheader
-  ret z
-  ld hl,(FaultNo)
-  or a
-  sbc hl,de
-  ld hl,(after)
-  jr nz,pLocate
-  ld hl,(current)
-  ld (Cursor),hl
-  xor a
-  ld (Pos),a
-  ret
-
 ; Draw a shifted cursor row at offset 0
 ; before the cursor leaves it.
 pUnshift:

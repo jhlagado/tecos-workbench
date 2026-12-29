@@ -2,7 +2,17 @@
 ; scratch line. HL starts at the label
 ; and returns at the edit script.
 pkPrint:
-  ld de,PkCanon
+  ld de,PkCanon-1
+  ld a,32        ; before the first word
+  ld (de),a
+  inc de
+  inc hl
+  ld a,(hl)
+  inc hl
+  cp $FA
+  jr z,pkMore    ; no number or space
+  dec hl
+  dec hl
   call pkDigits
   ld a,32
 

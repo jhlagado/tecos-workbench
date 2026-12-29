@@ -18,13 +18,14 @@ RT_FAIL   EQU   FAIL
 
 ; An error message is the text "?NAME
 ; ERROR IN ", given as its address and
-; length. The raise adds the line.
+; length. The raise adds the location.
 
 ; GOBASE, the module's first address,
 ; comes from the template builder.
 
 ; Raise the error whose message is the
-; B bytes at DE, at BASIC line HL. With
+; B bytes at DE. HL points to a tag
+; and word in the application. With
 ; ON ERROR armed this is RGTRAP. Else
 ; end a part-printed line, print the
 ; message, the line and CR LF, and exit
@@ -32,11 +33,11 @@ RT_FAIL   EQU   FAIL
 ; IX, IY and DECBUF. Never returns.
 
 RGERROR:
-  push hl        ; the BASIC line
+  push hl        ; inline location
   ld hl,(GOTRAP)
   ld a,h
   or l           ; ON ERROR armed?
-  jr nz,RGTRAP
+  jp nz,RGTRAP
 
 ; A program that ran DEF CALL may hold
 ; the display, which hides the console:
@@ -65,7 +66,15 @@ RGPREFIX:
 ; DECBUF, each by repeated subtraction
 ; of its power of ten.
 
-  pop hl         ; the BASIC line
+  pop hl         ; inline location
+  call rgLoc
+  jr z,rgNumber
+  push hl
+  ld hl,rgRow
+  ld b,4
+  call RT_PRINT
+  pop hl
+rgNumber:
   ld ix,DECBUF   ; the digits
   ld iy,DIVISORS
   ld b,5         ; five digits
@@ -138,10 +147,10 @@ RGFDONE:
   ret
 
 ; ON ERROR is armed, with the handler at
-; HL and the BASIC line on the stack.
+; HL and the location on the stack.
 ; Find ERR from the message's first
 ; letter and length, keep it and the
-; line as ERL, and disarm, so another
+; number or FA00 as ERL. Disarm so an
 ; error stops the program. Undo any
 ; DEF FN calls, empty the evaluation
 ; slots back to the base ON ERROR kept
@@ -178,7 +187,11 @@ RGCFOUND:
 RGCODE:
   ld (GOERR),a
   pop de         ; the handler
-  pop hl         ; the BASIC line
+  pop hl         ; inline location
+  call rgLoc
+  jr z,rgNamed
+  ld hl,$FA00    ; no explicit number
+rgNamed:
   ld (GOERL),hl
   push de        ; the handler
   call RGFNUN    ; abandon DEF FN calls
@@ -328,6 +341,19 @@ RGCODES:  DB    'N',27,1,'S',17,2
           DB    'S',26,15,'U',27,18
           DB    0
 
+; Decode HL without changing DE.
+; Z for a number, NZ for a row.
+
+rgLoc:
+  ld a,(hl)
+  inc hl
+  or a
+  ld a,(hl)
+  inc hl
+  ld h,(hl)
+  ld l,a
+  ret
+
 ; ON ERROR's state. The compiled ON
 ; ERROR stores the handler, or 0, in
 ; GOTRAP and the evaluation base in
@@ -338,6 +364,7 @@ GOTRAP:   DW    0
 GOEVL:    DW    0
 GOERL:    DW    0
 GOERR:    DB    0
+rgRow:    DB    "ROW "
 GOCRLF:   DB    13,10
 DIVISORS: DW    10000,1000,100,10,1
 DECBUF:   DS    5

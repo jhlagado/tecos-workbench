@@ -44,6 +44,27 @@ edFound:
 edAtRow:
   call edMsg
   ld hl,(FaultNo)
+  ld a,h
+  cp $FA
+  jr nz,edNumber
+  ld de,RowMsg
+  call edMsg
+; Count packed rows from one, including
+; blanks and comments before the fault.
+  ld hl,(Win)
+  ld bc,1
+edCount:
+  ld de,(Cursor)
+  or a
+  sbc hl,de
+  jr z,edRow
+  add hl,de
+  call rowAfter
+  inc bc
+  jr edCount
+edRow:
+  add hl,bc
+edNumber:
   ld de,DecBuf
   push de
   call wDec
@@ -53,7 +74,8 @@ edAtRow:
   call edMsg
   ld de,CrLf
   call edMsg
-  call pFault
+  xor a
+  ld (Pos),a
 edDone:
   ld de,Ready
   call edMsg
@@ -96,6 +118,7 @@ NoBase:   DB    "Cannot load "
           DB    "BASIC.COM$"
 Ready:    DB    13,10,"[Edit]$"
 BreakMsg: DB    13,10,"Break in $"
+RowMsg:   DB    "ROW $"
 ErrIn:    DB    " ERROR IN $"
 CrLf:     DB    13,10,"$"
 

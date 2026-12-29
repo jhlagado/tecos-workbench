@@ -163,7 +163,7 @@ apply:
   cp 2
   jr z,apWord
   or a
-  jp z,apNum
+  jr z,apNum
   ld a,b
   cp $E0
   jr nc,apSCmp
@@ -366,7 +366,7 @@ print16:
   inc hl
   push hl
   ex de,hl
-  jp readInt
+  jr readInt
 prText:
   inc hl
   ld b,(hl)      ; its length

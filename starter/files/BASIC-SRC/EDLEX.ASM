@@ -9,6 +9,9 @@ kWord:
   ld a,(KwMode)
   or a
   jr nz,kwLeadOk ; classic mode
+  ld a,(PkPrev)
+  or a
+  jr z,kwLeadOk  ; first word of row
   dec hl
   ld a,(hl)
   inc hl

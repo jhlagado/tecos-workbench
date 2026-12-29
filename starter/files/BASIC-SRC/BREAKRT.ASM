@@ -6,14 +6,18 @@
 ; console, in the place of the inline
 ; source records that nothing emits.
 
-; Each line starts LD HL,line and
-; RST 1, which comes here. Make the line
-; current and look for Ctrl-C at every
-; 16th line. NEXT and WAIT count too. A
-; and HL change.
+; RST 1 returns to a tag and word.
+; Save their address for errors and
+; frames, then skip the record. Poll
+; every sixteenth line. A and HL change.
 
 bkLine:
+  pop hl
   ld (CONTEXT),hl
+  inc hl
+  inc hl
+  inc hl
+  push hl
   ld hl,BkCount
   dec (hl)
   ret nz

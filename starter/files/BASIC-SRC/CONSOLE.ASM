@@ -25,7 +25,7 @@ Origin    EQU   $100+1*Shift
 ; The context holds the run-time state
 ; that every module shares:
 ;
-;   +0  current BASIC line
+;   +0  pointer to the inline row tag
 ;   +2  statement number in the line
 ;   +4  DEF FN call chain, 0 if none
 ;   +6  newest control frame, 0 if none
@@ -397,20 +397,15 @@ BCALL:
   pop ix
   ret
 
-; Record the source context. A line's
-; first statement is RST 1 and the line
-; word, so its statement is 0; a later
-; statement is RST 2, the line word and
-; the statement byte. Return past them.
-; DE and BC receive the line and the
-; statement. HL, AF and the flags, and
-; the other registers, survive. Only
-; context bytes 0 to 3 are written. EX
-; (SP),HL borrows the return word.
+; Without the transfer module, skip
+; the inline tag and location word.
 
 SRCLINE:
-  ld (CONTEXT),hl
-  ret
+  pop hl
+  inc hl
+  inc hl
+  inc hl
+  jp (hl)
 BkCount:  DB    16
 BkCon:    DB    $FF
 BkHeld:   DB    0

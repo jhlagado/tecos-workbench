@@ -107,7 +107,13 @@ runKept:
   pop af
   push af
   cp RanOff
-  call nz,ioAbort
+  jr z,runClose
+; The loader reuses CurLine. Keep the
+; faulting header in the core first.
+  ld hl,(CurLine)
+  ld (Cursor),hl
+  call ioAbort
+runClose:
   ld a,BadClose
   ld (errCode),a
   call ioFinish

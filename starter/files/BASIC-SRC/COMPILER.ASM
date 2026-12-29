@@ -135,6 +135,7 @@ passLoop:
   ld (LASTLINE),hl
   xor a
   ld (LINSEEN),a
+  ld (NeedNext),a
   ld (OUTIDX),a  ; an empty record
   ld hl,$0100    ; a COM's load address
   ld (POS),hl    ; where code goes next

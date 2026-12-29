@@ -15,18 +15,10 @@
 ; genCtx's record of the line and
 ; statement.
 
-; Compile the lines of the open source
-; up to its end, then return. Each line
-; needs a number, 0 to 63999, above the
-; one before, and a body. Its key and
-; address go to the line table, and its
-; body is tokenised in place. A label
-; that starts the body is noted and
-; skipped. No body is
-; SYNTAX, a number out of order is
-; orderErr, and no number, or one past
-; 63999, is slice. Main registers
-; change.
+; Compile in source order. Only explicit
+; numbers participate in order checks.
+; edLine leaves C zero and HL at the
+; body if it saw no digits.
 
 scan:
   call readLine
@@ -45,17 +37,28 @@ scan:
 nonempty:
   ld hl,LINEBUF
   call edLine    ; DE = the line number
-  jp c,badLine
+  jp c,scBare
   cp 2           ; only blanks?
-  jr z,scan
+  jp z,scan
   ld (NUMBER),de
   or a           ; no body?
   jp z,synErr
+scInit:
   ld bc,0        ; IDs restart per line
   ld (STMTID),bc
   xor a          ; no IF awaits an ELSE
   ld (ELSDEP),a
   push hl        ; keep first body byte
+  ld a,d
+  cp $FA
+  jr c,scNumber
+  ld a,(NeedNext)
+  or a           ; IF needs this address?
+  jr nz,scNote
+  pop hl
+  jr scBody
+
+scNumber:
   ld a,(LINSEEN)
   or a           ; a line before it?
   jr z,firstLin  ; line 0 may be first
@@ -90,10 +93,13 @@ firstLin:
 
 scCrun:
   push hl        ; lNote changes HL
+scNote:
+  xor a
+  ld (NeedNext),a
   call lNote     ; the line's address
   pop hl
-  call crunch    ; edLine checked for
-                 ; a body before crunch
+scBody:
+  call crunch
   call lbRow     ; past a label
 
 ; Dispatch a statement on its first
@@ -104,9 +110,9 @@ scCrun:
 statemen:
   rst $20
   or a           ; the line's end
-  jr z,scan
+  jp z,scan
   cp $8F         ; REM: skip the line
-  jr z,scan
+  jp z,scan
   call genCtx    ; record BASIC location
   cp 'A'         ; a letter starts an
   jr c,stKey     ; implied LET

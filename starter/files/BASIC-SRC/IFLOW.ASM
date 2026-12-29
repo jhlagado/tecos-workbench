@@ -178,6 +178,8 @@ elEntry:
 ; and the flags change.
 
 nextLine:
+  ld a,1         ; mark the next body
+  ld (NeedNext),a
   ld hl,(LCURSOR)
   ld de,(NEND)   ; the table's low end
   or a
@@ -284,8 +286,8 @@ onGsub:
   push de        ; the line's code
   ld de,(ONCONT)
   call ldHlw        ; LD HL,return point
-  ld de,(NUMBER)
-  call ldDew     ; LD DE,this line
+  ld de,(RowRef)
+  call ldDew     ; LD DE,location
 
 ; CALL CT_PSR, the push that takes the
 ; return point and line in HL and DE,

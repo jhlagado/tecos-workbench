@@ -294,8 +294,15 @@ lineEnd:
   jr z,lineLf
   ld (hl),a      ; CR: 13, EOF: 0
   or a           ; EOF ends no line
+  jr nz,lineCnt
+  ld a,b         ; EOF after a newline?
+  or a
   jr z,lineDone
-  jr lineCnt
+  ld hl,(PHYSLN)
+  ld a,h
+  or l
+  jp z,capacity  ; final unterminated row
+  jr lineDone
 
 ; An LF straight after a CR, with no
 ; bytes between, ends the same line.
@@ -312,6 +319,9 @@ lineLf:
 lineCnt:
   ld hl,(NLCOUNT)
   inc hl         ; one more line
+  ld a,h
+  or l
+  jp z,capacity  ; no row zero on wrap
   ld (NLCOUNT),hl
 
 lineDone:

@@ -7,7 +7,8 @@ Draft     EQU   EditWork
 PkState   EQU   Draft+256
 PkLine    EQU   PkState+36
 PkSrc     EQU   PkLine+256
-PkCanon   EQU   PkSrc+256
+; Keep the lookbehind off the source CR.
+PkCanon   EQU   PkSrc+257
 ; The page: top row and row lengths,
 ; above the expander's 704 bytes, for 510
 ; and a last item of up to 170. A row

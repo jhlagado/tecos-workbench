@@ -28,11 +28,17 @@ edDigits:
   ld h,0
   jp wDec
 
+; Clear the shell echo on F9 return.
+edReply:
+  call pArrive
+edWipe:
+  ld de,Clear
+  jp edMsg
+
 edQuit:
   call edAsk
 edLeave:
-  ld de,Clear
-  call edMsg
+  call edWipe
   jp 0
 
 ; Open and Quit save on Enter. N skips
@@ -61,7 +67,7 @@ edPrompt:
   ld hl,2
   ld (Stale),hl
   pop de
-  jp edMsg
+  jr edMsg
 
 ; Ignore pending input until Enter is
 ; released on row 1. Serial has no
@@ -112,8 +118,7 @@ edHelp:
   ld c,0
 hpShow:
   push bc
-  ld de,Clear
-  call edMsg
+  call edWipe
   ld hl,HelpText
   inc c
   jr hpFirst

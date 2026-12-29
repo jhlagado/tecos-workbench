@@ -50,8 +50,8 @@ tryData:
   ld hl,(POS)    ; the block's start
   ld (LASTDT),hl
   call wordOut        ; the previous block
-  ld de,(NUMBER)
-  call wordOut        ; the DATA line
+  ld de,(RowRef)
+  call wordOut        ; DATA location
   ld hl,(DTSRC)  ; the items again
   ld a,1         ; emit
   call dtItems

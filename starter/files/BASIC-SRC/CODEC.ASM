@@ -4,13 +4,10 @@
 ; at PkStart includes spelling edits.
 
 pkInit:
-  ld hl,(Win)
-  push hl
-  ld hl,LoadTop
-  ld b,StLen
+  ld hl,LoadTop+2 ; leave Win intact
+  ld b,StLen-2
   call edZero
-  pop hl
-  ld (Win),hl
+  ld hl,(Win)
   ld (MemTop),hl
   ld hl,(Clip)
   ld (LResv),hl
@@ -49,11 +46,9 @@ pkInput:
   add hl,de
   inc hl
   call pkBound
-  xor a
-  ld (PkPrev),a
-  ld (PkBack),a
-  ld (PkDest),a
-  ld (PkNest),a
+  ld hl,PkPrev
+  ld b,4         ; through PkBack
+  call edZero
   ld (CallNm),a
   ld hl,PkSrc
   call bzLine

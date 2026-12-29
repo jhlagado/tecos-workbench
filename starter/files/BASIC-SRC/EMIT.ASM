@@ -240,8 +240,8 @@ dWord:
   ret
 
 ; Emit the source record for a line's
-; first statement: LD HL,line and LD
-; (context),HL, six bytes. No value is
+; first statement uses RST 1, a tag
+; and a word, four bytes. No value is
 ; live in a register where a line
 ; starts. A later statement needs none:
 ; only the line names an error, and
@@ -261,12 +261,20 @@ genCtx:
   jp nz,capacity
   or e           ; the line's first?
   jr nz,genCtxN  ; no: nothing
-  ld a,$21       ; LD HL,line
-  rst $08
-  ld de,(NUMBER)
-  call wordOut
   ld a,$CF       ; RST 1
   rst $08
+  ld hl,(POS)    ; inline location
+  ld (RowRef),hl
+  ld de,(NUMBER)
+  ld a,d
+  cp $FA
+  ld a,0         ; explicit number
+  jr c,genTag
+  inc a          ; physical row
+  ld de,(PHYSLN)
+genTag:
+  rst $08
+  call wordOut
   ld de,(STMTID)
 
 genCtxN:
