@@ -10,7 +10,12 @@
 PassNo    EQU   0
 Part      EQU   0
 %include "BIND.INC"
-Length    EQU   EditRec*128+EditLen
+; The FCB snapshot occupies the next
+; 164 bytes after one sector.
+%IF (512-LinkLen) >> 15
+  tooBig
+%ENDIF
+Length    EQU   LinkFile+LinkLen
 Records   EQU   (Length+127)>>7
 %IF (Records*128) >> 15
   tooBig
@@ -40,8 +45,11 @@ pack:
   call load
   DB "BOOT    BIN"
   DW Image+EditRec*128+SwapLen,EditLen-SwapLen
-; CRC over the packed file with the
-; three stamp fields still zero. Keep
+  call load
+  DB "LINK    BIN"
+  DW Image+LinkFile,LinkLen
+; CRC over the packed file with all
+; four stamp fields still zero. Keep
 ; the original edition compatible by
 ; applying the change from its CRC.
 
@@ -63,6 +71,8 @@ stamp:
   ld de,Image+RunRec*128
   call mark
   ld de,Image+EditRec*128
+  call mark
+  ld de,Image+LinkFile
   call mark
   ld hl,Output
   ld bc,Records      ; records in BASIC.COM

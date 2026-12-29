@@ -60,7 +60,11 @@ kwChar:
   jr nc,kwChar
   ld c,a         ; last char << 1
   call pkClsQ
-  jr nz,kwHit    ; classic mode
+  jr z,kwWhole
+  ld a,b
+  cp $E3
+  jr c,kwHit     ; classic mode
+kwWhole:
   ld a,c
   srl a          ; last char & 7Fh
   cp 'A'         ; $, #, ( end a word
@@ -101,6 +105,7 @@ kwNone:
 ; matched, C otherwise. Preserves B,DE,HL.
 kwComp:
   ld a,b
+kwErr:
   cp $D3         ; ERROR = ERR + OR?
   jr nz,kwDefQ
   push hl

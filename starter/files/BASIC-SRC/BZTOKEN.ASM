@@ -186,6 +186,15 @@ tkAlpha:
   pop de
   jr c,tkNameA   ; none does
   pop bc         ; drop the letter
+  cp $E4         ; reserved loop words
+  jp nc,pkRaw
+  cp $E3         ; only at row start
+  jr nz,tkKw
+  ld a,(PkPrev)
+  or a
+  jp nz,pkRaw
+  ld a,$E3
+tkKw:
   call tkLower   ; lowercase keyword
   ld c,a
   call pkClsQ
@@ -242,6 +251,7 @@ tkCtrl:
 
 tkEol:
   call pkLast
+  call blkPack
   xor a
   ld (de),a
   inc de
@@ -293,6 +303,7 @@ tkAfter:
 ; its bytes must still be ASCII.
 
 tkRem:
+  ld (PkPrev),a
   ld (de),a
   inc de
 pkRem:
@@ -352,6 +363,40 @@ tkFnUp:
   jp c,pkRaw
   cp 'Z'+1
   jp nc,pkRaw
+  push af
+  push de
+  push hl
+; FN names stay whole even in /C.
+; Search past ELSE and CONT for the
+; longer reserved word. Restore the
+; import mode without changing carry.
+  ld c,a
+  ld a,(KwMode)
+  push af
+  xor a
+  ld (KwMode),a
+  ld a,c
+  call kWord
+  pop bc
+  ld a,b
+  ld (KwMode),a
+  jr c,tkFnOk
+; TAB(, KEY( and SPC( include the
+; opening delimiter. FN owns it here.
+  dec hl
+  ld a,(hl)
+  cp '('
+  jr z,tkFnOk
+; ERR and DEF can be the prefix of
+; a compound in the statement scan.
+  inc hl
+  ld a,(hl)
+  call isIdent
+  jp nc,pkRaw
+tkFnOk:
+  pop hl
+  pop de
+  pop af
   ld c,6         ; a function
 
 ; A name, its first letter in A, upper
@@ -392,7 +437,9 @@ tkNLoop:
   pop hl
   pop de
   pop bc
-  jr nc,tkNEnd
+  jr c,tkNKeep
+  cp $E3         ; no new classic split
+  jr c,tkNEnd
 tkNKeep:
   inc b
   ld a,b
@@ -779,4 +826,42 @@ tkPostBk:
   ret
 
 %include "BZTOK2.ASM"
+
+; Prefix a stand-alone block row with a
+; tag and four disposable link bytes.
+blkPack:
+  call pkClsQ
+  ret nz
+  ld hl,(PkBody)
+  inc hl
+  inc hl
+  call pCmpPair
+  ret nc
+  ld a,(hl)
+  cp $CC
+  jr z,blkRead
+  cp $80
+  jr nz,blkIf
+  ld a,(PkPrev)
+  cp $8B
+  ret nz
+  jr blkRead
+blkIf:
+  cp $E3         ; ELSEIF
+  jr z,blkRead
+  cp $8B
+  ret nz
+  ld a,(PkPrev)
+  cp $A7
+  ret nz
+  ld a,(PkPass)
+  dec a
+  ret nz
+blkRead:
+  call blkTry
+  jp nc,LkPack
+; Restore names before cancelling a
+; possible save of this dirty draft.
+  call pkUndo
+  jp ioAbortE
 

@@ -24,6 +24,8 @@ Exports:
   DB "MarkAt EQU ",0
   DW Stamp-$100
   DB "%IF Part",13,10
+  DB "LDTRY EQU ",0
+  DW LDTRY
   DB "LOADTOP EQU ",0
   DW LOADTOP
   DB "RT_COL EQU ",0
@@ -58,6 +60,8 @@ Exports:
   DW CLEAR
   DB "CONSOLE EQU ",0
   DW CONSOLE
+  DB "IOABORTE EQU ",0
+  DW IOABORTE
   DB "IOABORT EQU ",0
   DW IOABORT
   DB "GOEDIT EQU ",0

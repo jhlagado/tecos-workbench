@@ -544,9 +544,7 @@ tryInput:
   call inUse
   ld a,1         ; INPUT
   ld (RDMODE),a
-  ld de,(INSTMT)
-  inc de         ; a new key
-  ld (INSTMT),de
+  call blkKey    ; next statement key
   ld (INNUM),de  ; this INPUT's
   rst $20
   cp 34          ; a prompt?

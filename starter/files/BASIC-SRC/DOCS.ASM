@@ -142,5 +142,4 @@ RepFile:  DB    "Replace? Enter/Esc$"
 SaveMsg:  DB    "File:$"
 SavedMsg: DB    "Saved $"
 NewMsg:   DB    "New $"
-BasType:  DB    "BAS"
 

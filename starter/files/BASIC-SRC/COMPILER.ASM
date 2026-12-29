@@ -142,6 +142,7 @@ passLoop:
   call openSrc   ; from its first byte
   call startJp   ; JP to the runtime
   call scan      ; every line
+  call blkCheck
 
 ; Errors from here on name no line.
 

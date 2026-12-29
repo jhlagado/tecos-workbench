@@ -74,12 +74,14 @@ KWL_C:
 %IF KeyEdit
   DB $E1,"HANG",$C5
 %ENDIF
+  DB $E9,"ONTINU",$C5
   DB 0
 
 KWL_D:
   DB $83,"AT",$C1
   DB $86,"I",$CD
   DB $96,"E",$C6
+  DB $E4,$CF
   DB 0
 
 KWL_E:
@@ -88,6 +90,8 @@ KWL_E:
   DB $CC,"LS",$C5
   DB $D3,"R",$D2
   DB $D4,"R",$CC
+  DB $E3,"LSEI",$C6
+  DB $E8,"XI",$D4
   DB 0
 
 KWL_F:
@@ -129,6 +133,7 @@ KWL_L:
   DB $BC,"O",$C7
   DB $C3,"E",$CE
   DB $C8,"EFT",$A4
+  DB $E5,"OO",$D0
   DB 0
 
 KWL_M:
@@ -195,6 +200,7 @@ KWL_T:
 
 KWL_U:
   DB $B7,"S",$D2
+  DB $E7,"NTI",$CC
   DB 0
 
 KWL_V:
@@ -205,6 +211,7 @@ KWL_V:
 
 KWL_W:
   DB $92,"AI",$D4
+  DB $E6,"HIL",$C5
   DB 0
 
 KWL_X:

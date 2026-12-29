@@ -1,4 +1,4 @@
-; The four probes run in load order.
+; The five probes run in load order.
 ; Parts not yet measured need only a
 ; provisional value for sizing code.
 ; Pass zero binds all measured values.
@@ -9,6 +9,15 @@ RunOrg    EQU   $100
 %include "PCORE.INC"
 %ENDIF
 %IF PassNo == 0
+%include "PRUN.INC"
+%include "PEDIT.INC"
+%include "PBOOT.INC"
+%include "PLINK.INC"
+%ELSE
+; The final probe sees the exact editor
+; layout before it exports entry points.
+%IF PassNo == 5
+LinkLen   EQU   0
 %include "PRUN.INC"
 %include "PEDIT.INC"
 %include "PBOOT.INC"
@@ -28,6 +37,14 @@ RunLen    EQU   0
 SwapLen   EQU   0
 %ENDIF
 BootLen   EQU   0
+LinkLen   EQU   0
+LkBase   EQU   0
+LkFirst  EQU   0
+LkMode   EQU   0
+LkRun    EQU   0
+LkPack   EQU   0
+LkBuild  EQU   0
+%ENDIF
 %ENDIF
 
 EditOrg   EQU   RunOrg
@@ -67,4 +84,11 @@ EditMem   EQU   256+EditRec*128
 EditLen   EQU   SwapLen+BootLen
 RunMem    EQU   256+RunRec*128
 RestLen   EQU   RunLen-SwapLen
+
+; Link starts at the next sector after
+; the editor and its cold start.
+LinkRec   EQU   EditRec+(((EditLen+511)>>9)*4)
+LinkFile  EQU   LinkRec*128
+LinkCnt   EQU   (LinkLen+127)>>7
+StageLen  EQU   LinkFile+LinkLen+256-EditMem
 

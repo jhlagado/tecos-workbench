@@ -5,9 +5,8 @@
 ; KEY( has the bracket in its spelling,
 ; as TAB( has. Write the bracket again
 ; for the parser of a function's
-; arguments. After FN comes a name, so
-; its letters and digits are copied and
-; FNINT is a function, not FN and INT.
+; arguments. FN names now pass through
+; the same lookup as any other name.
 
 fbCrunch:
   cp $A5         ; FN
@@ -19,41 +18,31 @@ fbCrunch:
   ld a,'('
   jp lxPut
 
+; An intrinsic ending in ( reserves
+; the call, not the bare name. After
+; FN, KEY(X) names the user's KEY.
+
 fbName:
-  ld (de),a      ; write FN token
-  inc de
-
-fbSpc:
-  ld a,(hl)
-  cp ' '
-  jr z,fbKeep
-  cp 9           ; or a tab
-  jr nz,fbFirst
-
-fbKeep:
-  ld (de),a      ; keep leading space
-  inc de
-  inc hl
-  jr fbSpc
-
-fbFirst:
-  call upper
-  cp 'A'         ; name starts with
-  jr c,fbDone    ; a letter
-  cp 'Z'+1
-  jr nc,fbDone
-
-fbBody:
   ld (de),a
   inc de
-  inc hl
-  ld a,(hl)
+  rst $20
   call upper
-  call isIdent   ; letter, digit or _
-  jr c,fbBody
-
-fbDone:
-  jp lxMain
+  call nmNotDig
+  jp nc,synErr
+  push bc
+  push de
+  push hl
+  call kWord
+  jr c,fbPlain
+  dec hl
+  ld a,(hl)
+  cp '('
+  jp nz,synErr
+fbPlain:
+  pop hl
+  pop de
+  pop bc
+  jp lxOther
 
 ; Read FN's name at HL using nmScan.
 ; Carry is set unless ( follows the

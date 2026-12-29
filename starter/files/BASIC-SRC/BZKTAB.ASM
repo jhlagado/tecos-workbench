@@ -194,6 +194,7 @@ tkNoCall:
 tkColon:
   call tkNoCall
   ld a,':'
+  ld (PkPass),a
   jp tkCopy      ; written
 
 ; A name's kind, from C, 0 or FN's 6:

@@ -17,7 +17,7 @@
 ; context gets the line's number, for
 ; errors and ERL.
 
-runLine:
+lineHead:
   ld (CurLine),hl
   ld a,(hl)
   inc hl
@@ -32,15 +32,23 @@ shortRow:
   ld e,(hl)
   inc hl
   ld d,(hl)
+  inc hl
   ld a,d
-  inc a
-  jp z,nextLine  ; blank raw row
+  cp $FF
+  jr nz,blCount
+  pop de         ; discard lineHead return
+  jp nextLine
+blCount:
   ld (RT_CTX),de
   ld a,(BrCount)
   dec a
   ld (BrCount),a
-  call z,brCheck
-  inc hl         ; the first token
+  ret nz
+  jp brCheck
+
+
+runLine:
+  call lineHead
 
 ; Run the statement at HL.
 
@@ -132,14 +140,6 @@ runNext:
 lineEnd:
 nextLine:
   ld hl,(CurLine)
-  ld a,(hl)
-  or a
-  jr z,longNext
-  ld e,a
-  ld d,0
-  add hl,de
-  jp runLine
-longNext:
   call rowAfter
   jp runLine
 
@@ -164,11 +164,21 @@ stmtTest:
 
 ; GO, then TO: as GOTO.
 
+takeEq:
+  ld a,$B2
+  jp expect
 xGo:
   ld a,$A4       ; TO
   call expect
   jr xGoto
 lowStmt:
+  cp 19
+  jp z,blTest
+  cp 22
+  jr z,nextLine
+  jp nc,synErr
+  cp 20
+  jr nc,goSymbol
   cp 16
   jr z,goSymbol
   cp 17
@@ -184,17 +194,12 @@ subSym:
 xGoto:
   inc hl
 goSymbol:
-  inc hl
-  inc hl
-  ld a,(hl)
-  inc hl
-  ld h,(hl)
-  ld l,a
+  call refWord
   jp runLine
 
-; HL points to a packed reference.
 lineRef:
   inc hl
+refWord:
   inc hl
   inc hl
   ld a,(hl)
@@ -343,10 +348,7 @@ xlKind:
   inc hl
   ld c,(hl)      ; its slot
   inc hl
-  ld a,(hl)
-  cp $B2         ; =
-  jp nz,synErr
-  inc hl         ; past =
+  call takeEq
   push bc        ; kind and slot
   rst $08        ; DE = the value
   pop bc
@@ -414,10 +416,7 @@ xlArr:
 
 xlArrF:
   call arrHead
-  ld a,(hl)
-  cp $B2         ; =
-  jp nz,synErr
-  inc hl         ; past =
+  call takeEq
   pop af
   push de        ; the first
   push bc        ; the count
@@ -486,7 +485,35 @@ xDim:
 ; next line. A true one runs THEN's
 ; line or statement, or GOTO's line.
 
+; A false block arm enters the next
+; header with its own error location.
+blTest:
+  push hl
+  ld de,5
+  add hl,de
+  call ifValue
+  ld b,a
+  ld a,$A7       ; only final THEN
+  call expect
+  pop hl
+  ld a,b
+  or a
+  jp nz,nextLine
+  ld a,(hl)
+  inc hl
+  ld h,(hl)
+  ld l,a
+  call lineHead
+  ld a,(hl)
+  inc hl
+  cp 20
+  jr z,blTest
+  jp nextLine
+
 xIfF32:
+  call ifValue
+  jr xIfDec
+ifValue:
   rst $08
   ex de,hl       ; HL = payload
   dec hl
@@ -511,6 +538,7 @@ ifFloat:
 ifDrop:
   ex de,hl
   rst $20        ; dropSlot preserves A
+  ret
 
 xIfDec:
   or a           ; zero: false
@@ -544,16 +572,6 @@ xIfScan:
   jr z,xIfElse
 
 xIfSkip:
-  ld a,(hl)
-  cp $97
-  jr nc,xiOne
-  cp 8
-  jr nc,xiOther
-  inc hl
-xiOne:
-  inc hl
-  jr xIfScan
-xiOther:
   call tokSkip   ; past this token
   jr xIfScan
 
@@ -589,10 +607,7 @@ xfKind:
   rst $18        ; HL = its cell
   ld (ForCell),hl
   pop hl
-  ld a,(hl)
-  cp $B2         ; =
-  jp nz,synErr
-  inc hl
+  call takeEq
   rst $08        ; DE = the start
   call numTop    ; an f32
   push hl
@@ -636,21 +651,7 @@ xfStD:
 
   jp xfPush
 xNext:
-  ld a,(hl)
-  or a
-  jr nz,xnOther
-  ld (NxPtr),hl
-  ld hl,(head)
-  ld de,(fEnd)
-  sbc hl,de
-  jp z,xnFail
-  add hl,de
-  ld a,(hl)
-  or a
-  jp z,xnFail
-  ld ix,(head)
-  jp xnTop
-xnOther:
+  ; seek already accepts an unnamed NEXT.
   ld de,0        ; the newest loop
   ld a,(hl)
   cp BZVAR       ; a name?

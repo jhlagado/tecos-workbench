@@ -1,34 +1,13 @@
 ; Draft, transaction backup and search
 ; fields share the idle runtime stack.
 
-; The file named at the start. A name
-; with no file is a new program. The
-; load reports a pattern or an error.
-edFirst:
-  ld hl,FileFCB+1
-  ld bc,11
-  ld a,'?'
-  cpir
-  jr z,edLoad
-  call ioFind
-  jr nz,edLoad
-  ld a,h         ; BDOS error class
-  or a
-  jr nz,edLoad
-  ld a,3
-  ld (Noted),a
-  jp pNamed
-
 ; Rows stage at the foot of the gap and
 ; new names below the old ones. A failed
 ; Open restores the previous dictionary.
 ; Old rows remain in place until the end.
 edLoad:
 pLoad:
-  ld hl,LoadTop
-  ld de,PkState
-  call pState
-  ld a,1
+  call pSnap
   ld (Loading),a
   call ioRead
   ld hl,(MemTop)
@@ -155,46 +134,6 @@ pImpDone:
   ld (Dirty),a
   jr pClsOff
 
-; Recognise /C before reading any rows.
-; A compiler return has a longer tail.
-edBootC:
-  ld a,c
-  or a
-  ret z
-  ld a,(hl)
-  call upper
-  cp 'C'
-  ret nz
-  push hl
-  push bc
-impSpace:
-  dec c
-  jr z,impHit
-  inc hl
-  ld a,(hl)
-  cp 33
-  jr c,impSpace
-  pop bc
-  pop hl
-  ret
-impHit:
-  pop bc
-  pop hl
-  pop af         ; leave cold start
-  ld a,32
-  ld (DocName+8),a
-  ld a,1
-  ld (KwMode),a
-  ld a,($5D)
-  cp 32
-  jr nz,edImport
-  ld hl,Classic
-  inc (hl)
-  jp edShow
-edImport:
-  call edLoad
-  jp edShow
-
 ; An error keeps the top row and drops
 ; the preferred column.
 pCancel:
@@ -299,10 +238,7 @@ pStage:
   ld (RetPC),hl
   ld (RetSP),sp
   push hl
-  ld hl,LoadTop
-  ld de,PkState
-  call pState
-  ld a,1
+  call pSnap
   ld (Staging),a
 ; The staged rows overlay the row index.
 ; Low and High no longer bound the rows
@@ -517,5 +453,12 @@ pPutByte:
   jp nc,pLong
   add hl,de
   inc hl
+  ret
+
+pSnap:
+  ld hl,LoadTop
+  ld de,PkState
+  call pState
+  ld a,1
   ret
 

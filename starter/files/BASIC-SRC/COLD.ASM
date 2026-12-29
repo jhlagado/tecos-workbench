@@ -54,14 +54,14 @@ bootLoad:
   jr z,bootOpen
   ld a,'/'
   cpir
-  call z,edBootC
+  call z,LkMode
 bootOpen:
   ld a,($5D)
   cp 32
   jp z,edShow
   push hl
   push bc
-  call edFirst
+  call LkFirst
   pop bc
   pop hl
 

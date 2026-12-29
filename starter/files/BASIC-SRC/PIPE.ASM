@@ -467,9 +467,12 @@ pFalse:
   pop hl         ; after it
   push hl        ; kept
   push bc        ; back
+  call blkTest
+  jr z,pTarget
   call elMatch   ; an ELSE of its own?
   call z,elPush  ; DE = its code
   call nz,nextLine
+pTarget:
   ld (RGF),de    ; the false branch
   ret
 

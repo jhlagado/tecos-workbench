@@ -66,7 +66,7 @@ ifTail:
 ; waiting IF's false jump lands after
 ; that jump, and the address is recorded
 ; under its key. An ELSE with no IF
-; waiting records nothing. A line number
+; waiting is a syntax error. A number
 ; or label after ELSE is a GOTO. Main
 ; registers change.
 
@@ -77,7 +77,7 @@ tryElse:
   rst $28
   ld a,(ELSDEP)
   or a           ; an IF to pair with?
-  jr z,elSkip
+  jp z,synErr
   dec a          ; the nearest one
   ld (ELSDEP),a
   call elEntry   ; HL = its key's entry
@@ -91,7 +91,6 @@ tryElse:
 
   call fnSetEnd
 
-elSkip:
   pop hl
   jr ifTail
 
@@ -146,9 +145,7 @@ elPush:
   ld (ELSDEP),a
   dec a          ; the new entry
   call elEntry   ; HL = its entry
-  ld de,(INSTMT)
-  inc de         ; a new key
-  ld (INSTMT),de
+  call blkKey    ; next statement key
   ld (hl),e
   inc hl
   ld (hl),d
@@ -373,6 +370,8 @@ onDest:
   rst $20
   call nmNotDig  ; a letter?
   jr c,onLabel
+  or a           ; a keyword cannot
+  jp m,synErr    ; mean line zero
   ld de,0        ; no digits: line 0
   cp '0'         ; a digit?
   jr c,onDLook
@@ -425,4 +424,200 @@ onEnd:
 onDone:
   or $FF         ; NZ: list complete
   ret
+
+; A block boundary occupies a whole
+; crunched row. Only a leading IF can
+; open a block. ELSEIF has its own
+; token even in an unreachable arm.
+
+blkRow:
+  xor a
+  ld (BlkMode),a
+  rst $20
+  cp $8B
+  jr z,blkIf
+  cp $CC
+  jr z,blkElse
+  cp $80
+  jr z,blkEnd
+  cp $E3         ; ELSEIF
+  jp nz,blkPlain
+  inc hl
+  push hl
+  call blkSkip
+  pop hl
+  ld a,2
+  ld (BlkMode),a
+  call genCtx
+  jp pIf
+
+blkVar:
+  pop hl
+  jp blkPlain
+
+blkIf:
+  ld a,1
+  ld (BlkMode),a
+  jp blkPlain
+
+blkElse:
+  inc hl
+  rst $20
+  or a
+  jp nz,synErr
+  call blkSkip
+  jp scan
+
+blkEnd:
+  push hl
+  inc hl
+  rst $20
+  cp $8B
+  jr nz,blkVar
+  pop de
+  inc hl
+  rst $20
+  or a
+  jp nz,synErr
+  call blkTop
+  call blkBind
+  call blkTop
+  ld e,(ix+2)
+  ld d,(ix+3)
+  call sKey
+  call fnSetEnd
+  ld hl,BlkDepth
+  dec (hl)
+  jp scan
+
+; Frame words hold the pending false
+; target, common exit, source number
+; and physical row. A zero false key
+; marks ELSE. Statement keys resolve
+; forward jumps in the existing two
+; passes.
+
+blkTop:
+  ld a,(BlkDepth)
+  or a
+  jp z,synErr
+  dec a
+  add a,a
+  add a,a
+  add a,a
+  ld e,a
+  ld d,0
+  ld ix,BlkStack
+  add ix,de
+  ret
+
+; Return the next statement key in DE.
+; All other registers and flags survive.
+
+blkKey:
+  ld de,(INSTMT)
+  inc de
+  ld (INSTMT),de
+  ret
+
+; Success skips remaining arms. The
+; previous false test lands after JP.
+
+blkSkip:
+  call blkTop
+  ld a,(ix+0)
+  or (ix+1)
+  jp z,synErr
+  ld e,(ix+2)
+  ld d,(ix+3)
+  call sKey
+  call fnEnd
+  ld a,$C3
+  rst $28
+  call blkTop
+blkBind:
+  ld e,(ix+0)
+  ld d,(ix+1)
+  ld a,d
+  or e
+  ret z
+  xor a
+  ld (ix+0),a
+  ld (ix+1),a
+  call sKey
+  jp fnSetEnd
+
+; HL at THEN or GOTO. Return Z and
+; DE for a block, NZ and the original
+; cursor for an inline condition.
+
+blkTest:
+  push hl
+  ld a,(hl)
+  cp $A7
+  jr nz,bInline
+  inc hl
+  rst $20
+  or a
+  jr nz,bInline  ; REM or more code
+
+; An empty arm after a label, colon
+; or another IF still belongs to the
+; inline statement. Only the first
+; IF on an unlabelled row can open.
+
+  ld a,(STMTID)
+  dec a
+  jr nz,bInline
+  ld a,(BlkMode)
+  or a
+  jr nz,blkOpen
+bInline:
+  pop hl
+  ld a,(BlkMode)
+  cp 2
+  jp z,synErr
+  ret
+
+blkOpen:
+  pop hl
+  dec a          ; opening IF or ELSEIF?
+  jr nz,blkNext
+  ld hl,BlkDepth
+  ld a,(hl)
+  cp 8
+  jp nc,capacity
+  inc (hl)
+  call blkTop
+  call blkKey
+  ld (ix+2),e
+  ld (ix+3),d
+  ld de,(NUMBER)
+  ld (ix+4),e
+  ld (ix+5),d
+  ld de,(PHYSLN)
+  ld (ix+6),e
+  ld (ix+7),d
+blkNext:
+  call blkTop
+  call blkKey
+  ld (ix+0),e
+  ld (ix+1),d
+  call sKey
+  call fnEnd
+  xor a
+  ret
+
+blkCheck:
+  ld a,(BlkDepth)
+  or a
+  ret z
+  call blkTop
+  ld e,(ix+4)
+  ld d,(ix+5)
+  ld (NUMBER),de
+  ld e,(ix+6)
+  ld d,(ix+7)
+  ld (PHYSLN),de
+  jp synErr
 

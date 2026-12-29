@@ -75,7 +75,10 @@ Asking    EQU   EdVars+106
 WasCR     EQU   EdVars+107
 First     EQU   EdVars+108
 NewTail   EQU   EdVars+110
-CellsAt    EQU   EdVars+112
+; F5 has already committed the draft.
+; The scanner stack slot is free until
+; the next edit.
+CellsAt   EQU   PkSP
 Replace   EQU   EdVars+114
 FindLen   EQU   EdVars+115
 HitRow    EQU   EdVars+116

@@ -347,7 +347,10 @@ FbOn      EQU   FcActive+1
 BcSum     EQU   FbOn+1
 NmLen     EQU   BcSum+2
 NmBuf     EQU   NmLen+1
-STKBASE   EQU   NmBuf+16
+BlkMode   EQU   NmBuf+16
+BlkDepth  EQU   BlkMode+1
+BlkStack  EQU   BlkDepth+1
+STKBASE   EQU   BlkStack+64
 
 ; The compiler's stack: 256 bytes. The
 ; native qualification's deepest use is

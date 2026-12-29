@@ -100,6 +100,8 @@ scNote:
   pop hl
 scBody:
   call crunch
+  jp blkRow
+blkPlain:
   call lbRow     ; past a label
 
 ; Dispatch a statement on its first

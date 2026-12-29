@@ -53,9 +53,7 @@ tryDef:
 
   call fCell     ; DE = its cell
   ld (FNCELL),de
-  ld de,(INSTMT)
-  inc de
-  ld (INSTMT),de
+  call blkKey    ; next statement key
   call sKey
   ld a,(hl)
   cp '('         ; the parameter list

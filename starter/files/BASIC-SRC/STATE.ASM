@@ -68,7 +68,7 @@ INBUF:
 launch:
   ld hl,EditMem
   ld de,KeepTop
-  ld bc,EditLen
+  ld bc,StageLen ; through LINK
   ldir
   ld hl,RunMem
   ld de,KeepAt
@@ -77,6 +77,15 @@ launch:
   ld hl,KeepTop
   ld de,EditOrg
   ld bc,EditLen
+  ldir
+
+; The interpreter move covered the
+; original LINK. Copy its staged image
+; for the two startup entries. No disk
+; read is required for an ordinary Open.
+  ld hl,KeepTop+StageLen-LinkLen
+  ld de,LkBase
+  ld bc,LinkLen
   ldir
 
 ; A card error returns from the BDOS. By
@@ -100,6 +109,7 @@ launch:
 launched:
   ld (LdDrive),a
   jp EditWork
+
           DS    INBUF+82-$
 LdStack:
 

@@ -2,8 +2,8 @@
 ; at the first lkheader. Return A zero
 ; only on success. On error HL points
 ; to the offending editor row.
-; Scratch is two unaligned pages. The
-; harness supplies their base in DE.
+; PkCanon holds the two-page index
+; before the optional matcher runs.
 ; All main registers change.
 
 
@@ -12,6 +12,7 @@ lklink:
   ld (pending),hl
   xor a
   ld (pageNo),a
+  ld (blkSeen+1),a
 
 ; Collect unresolved operands once.
 ; Each disposable address contains the
@@ -21,7 +22,7 @@ lklink:
   ld hl,(Win)
 collect:
   call lkheader
-  jr z,walkEnd
+  jp z,walkEnd
   ld a,d
   inc a          ; raw row is high FF
   jr nz,lkStart
@@ -72,6 +73,12 @@ lkToken:
   inc hl
   jr token
 lkOrd:
+  sub 19
+  cp 4
+  jr nc,lkOther
+  ld (blkSeen),hl
+lkOther:
+  ld a,(hl)
   cp $91         ; ON
   jr nz,lkCheck
   inc hl
@@ -90,7 +97,7 @@ lkCheck:
 
 skipRow:
   ld hl,(after)
-  jr collect
+  jp collect
 
 ; 0D, 10 and 11 hex are references. Past
 ; the BASIC number is the address field.
@@ -230,7 +237,7 @@ lkFin:
   ld hl,(pending)
   ld a,h
   or l
-  ret z
+  jr z,blkRun
 
 ; The list is in reverse source order.
 ; Locate the first missing reference.
@@ -287,4 +294,42 @@ gotSize:
   ld d,(hl)
   inc hl
   ret
+
+blkSeen   EQU   PkLine
+blkRun:
+  ld a,(blkSeen+1)
+  or a
+  ret z
+  call blkLoad
+  jp LkRun
+; The scanner can request the module
+; during Open. Preserve the FCB and
+; record above the four loaded records.
+; Restore default DMA even on failure.
+; DE is the scanner output pointer.
+blkLoad:
+  call blkTry
+  jp c,edIoErr
+  ret
+blkTry:
+  push de
+  ld hl,$5C
+  ld de,PkCanon+512
+  ld bc,164
+  ldir
+  ld hl,lkPart
+  call ldTry
+  push af
+  ld de,$80
+  ld c,26
+  call 5
+  ld hl,PkCanon+512
+  ld de,$5C
+  ld bc,164
+  ldir
+  pop af
+  pop de
+  ret
+lkPart:   DB    LinkRec>>7,LinkRec&127,LinkCnt
+          DW    PkCanon
 

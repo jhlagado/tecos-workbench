@@ -21,6 +21,7 @@ pkStage:
   inc hl
   ld (PkBody),hl
   xor a
+  ld (PkPass),a  ; count THEN before a colon
   ld (PkIndexV),a
   ld (PkSP),sp
   ld hl,LoadTop
@@ -203,7 +204,13 @@ pkTest:
   cp $D5
   jr z,pkNeed
   cp $A7
-  jr z,pkTarget
+  jr nz,pkElse
+  push hl
+  ld hl,PkPass
+  inc (hl)
+  pop hl
+  jr pkTarget
+pkElse:
   cp $CC
   jr z,pkTarget
   cp $A4
@@ -296,6 +303,13 @@ pkNext:
 pkLast:
   ld b,0
 pkCheck:
+  ld a,b
+  cp $CC         ; label, colon, ELSE
+  jr nz,pkDestQ
+  ld a,(PkBack)
+  cp 18
+  jp z,pkRaw
+pkDestQ:
   ld a,(PkDest)
   cp 2
   ret nz

@@ -56,6 +56,17 @@ pkTag:
   jp z,pkQuote
   cp 9
   jp z,pkReg
+  cp 19
+  jr c,pkNormal
+  cp 20
+  jr nz,pkBlock
+  ld a,$CC
+  call pkWordAt
+pkBlock:
+  inc hl
+  inc hl
+  jr pkCache
+pkNormal:
   cp 18
   jr z,pkDefN
   cp 16
