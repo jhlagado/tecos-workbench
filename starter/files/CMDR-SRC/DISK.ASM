@@ -218,8 +218,7 @@ sizeAt:
   ld a,NREAD
   ret c
   ld de,Fcb+33
-  ld b,3
-  call same
+  call same3
   ld a,NGONE
   scf
   ret nz         ; another size
@@ -408,6 +407,8 @@ tally1:
 ; New, Nm for Kept and Old. NZ: found,
 ; or Check when the search failed.
 
+leftAt:
+  ld de,Left
 leftOf:
   push de
   push af

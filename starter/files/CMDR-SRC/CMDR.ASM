@@ -137,13 +137,9 @@ PLTOP     EQU   PBND+1
 start:
   ld hl,ABITAB
   ld de,Sig
-  ld b,3
-  call same      ; "TNA"
+  ld b,4
+  call same
   jr nz,.abi
-  ld a,(hl)
-  cp 6           ; major 6
-  jr nz,.abi
-  inc hl
   ld a,(hl)
   cp 12          ; minor 12: TN_ROW B=0
   jr nc,.room
@@ -332,6 +328,12 @@ panKey:
   call draw
   xor a
   ret
+
+; Dispatch key A through MoveTab.
+
+moveKey:
+  ld hl,MoveTab
+  jr keyIn
 
 ; Run key A's handler from KeyTab, or
 ; from table HL at keyIn, with IX the

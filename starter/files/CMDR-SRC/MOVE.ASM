@@ -263,8 +263,7 @@ adv:
 ; a line end as one. Z: none.
 
 before:
-  ld hl,(Gap)
-  call subBuf
+  call gapLen
   ret z          ; at the start
   add hl,de
   dec hl

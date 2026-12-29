@@ -369,8 +369,7 @@ edDone:
 ; offset in Cur. HL is the text end.
 
 edPack:
-  ld hl,(Gap)
-  call subBuf
+  call gapLen
   ld (Cur),hl    ; for again
   ld hl,(Lim)
   call goto      ; the gap after all

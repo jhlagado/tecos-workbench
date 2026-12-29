@@ -89,8 +89,7 @@ volKey:
   jr z,act       ; cancelled
   cp KVOL
   jr z,act       ; F7 again
-  ld hl,MoveTab
-  call keyIn
+  call moveKey
   jr .loop
 
 ; Volume (VList+PCUR) for the active

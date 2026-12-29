@@ -211,8 +211,7 @@ rename:
 
 .fail:
   ld a,$20       ; Old, Nm
-  ld de,Left
-  call leftOf
+  call leftAt
   ld a,$40       ; New, Tmp
   ld de,Left1
   call leftOf

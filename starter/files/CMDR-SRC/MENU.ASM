@@ -72,8 +72,7 @@ menuKey:
   jr z,.tab
   cp KINFO
   jr z,.info
-  ld hl,MoveTab
-  call keyIn
+  call moveKey
   jr .loop
 
 .tab:

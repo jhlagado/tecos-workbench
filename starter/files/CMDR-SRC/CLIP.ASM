@@ -38,6 +38,12 @@ selKeep:
   ld (SelOff),hl
   ret
 
+; HL = bytes before the gap.
+
+gapLen:
+  ld hl,(Gap)
+  jr subBuf
+
 ; HL = the cursor's line's start as an
 ; offset into the text.
 

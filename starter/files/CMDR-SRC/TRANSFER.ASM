@@ -30,8 +30,7 @@ cpFail:
   call oneVol
   call z,drop
   xor a          ; Left, Tmp
-  ld de,Left
-  call leftOf
+  call leftAt
   ld a,(Repl)
   dec a
   jr z,kept1     ; its old file whole

@@ -132,6 +132,12 @@ known:
   ld b,4
   jr same
 
+; Compare three bytes at HL and DE.
+
+same3:
+  ld b,3
+  jr same
+
 ; Z when the entry of IX's file HL has
 ; the 11 bytes at DE for its name, HL
 ; and DE then past both. sameNm: Nm and

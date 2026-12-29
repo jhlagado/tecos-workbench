@@ -253,8 +253,7 @@ altOf:
   ldir
   pop de
   pop hl
-  ld b,3
-  call same
+  call same3
   ret nz
   dec de
   ld a,'0'

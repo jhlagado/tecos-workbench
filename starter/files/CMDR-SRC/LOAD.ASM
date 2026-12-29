@@ -187,8 +187,7 @@ file:
   jr nz,.room    ; 64K or more
   push hl
   ld hl,Fcb+33
-  ld b,3
-  call same
+  call same3
   pop bc         ; BC: the records
   jr nz,.gone    ; another size
   ld (Recs),bc

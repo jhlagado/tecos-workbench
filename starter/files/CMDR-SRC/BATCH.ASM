@@ -342,8 +342,7 @@ unwrit:
 kept:
   push af
   ld a,$60       ; Kept, Nm
-  ld de,Left
-  call leftOf
+  call leftAt
   pop af
   scf
   ret

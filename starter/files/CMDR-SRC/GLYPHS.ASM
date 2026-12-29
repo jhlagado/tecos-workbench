@@ -157,7 +157,7 @@ MoveTab:  DB    KUP
   DB 0
   DW noKey
 
-Sig:      DB    "TNA"
+Sig:      DB    "TNA",6  ; ABI major 6
 Notes:    DB    "Readin",'g'+80h
   DB "No file",'s'+80h
   DB "Read erro",'r'+80h

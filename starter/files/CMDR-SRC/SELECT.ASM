@@ -19,8 +19,7 @@ shMove:
   ret z          ; no files
   ld a,b
   sub SHIFT
-  ld hl,MoveTab
-  call keyIn
+  call moveKey
 
 ; The marks from Base, then the files
 ; from the anchor to the cursor marked.
