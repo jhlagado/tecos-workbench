@@ -411,8 +411,8 @@ pSizeOk:
   ret
 
 ; The title: column 1 for the change
-; mark, the name, and the keys only if
-; the whole title fits the width.
+; mark, the name, then each part of the
+; key hints that still fits the width.
 pHead:
   call pTitle
   ld a,(Dirty)
@@ -425,12 +425,22 @@ pFlag:
   ld de,DocName
   call edMsg     ; DE at its '$'
   ld a,e
-  sub LOW(DocName-19)
-  ld hl,Width
-  cp (hl)        ; length-1 < Width
-  ret nc
+  sub LOW(DocName-1)
+  ld c,a         ; the columns used
   ld de,Header
-  jp edMsg
+pHint:
+  ld a,(de)
+  or a
+  ret z
+  add a,c
+  ld c,a
+  ld a,(Width)
+  cp c
+  ret c
+  inc de
+  call edMsg
+  inc de
+  jr pHint
 
 ; The first change marks the title.
 pStar:

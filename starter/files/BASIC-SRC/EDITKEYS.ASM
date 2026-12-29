@@ -101,19 +101,110 @@ edSkip:
   or a
   ret
 
+; Up and Down scroll the list of keys.
+; Any key but an unused sequence goes
+; back. C is the first row shown.
 edHelp:
+  ld c,0
+hpShow:
+  push bc
   ld de,Clear
   call edMsg
-  ld de,HelpText
+  ld hl,HelpText
+  inc c
+  jr hpFirst
+hpSkip:
+  bit 7,(hl)
+  inc hl
+  jr z,hpSkip
+hpFirst:
+  dec c
+  jr nz,hpSkip
+  ld a,(Height)
+  ld b,a
+hpRow:
+  ld a,(hl)
+  inc hl
+  push af
+  and $7F
+  dec a
+  ld de,CtrlTxt
+  push af
+  call z,edMsg
+  pop af
+  inc a
+  cp 2
+  call nc,pOut
+  pop af
+  rla
+  jr nc,hpRow
+  ld a,(hl)
+  or a
+  jr z,hpKey     ; the last row
+  ld de,CrLf
+  dec b
+  jr z,hpKey
   call edMsg
-  call pDismiss
-  jp pShow
+  jr hpRow
 
-HelpText: DB    "F5 Run F9 Build",13,10
-          DB    "^F Find ^R Replace"
-          DB    13,10,"^O Open ^S Save"
-          DB    13,10,"^Q/F10 Quit Esc Out"
-          DB    "$"
+; B is 0 if no row is left below.
+hpKey:
+  pop bc
+  ld b,a
+  push bc
+  call edKey
+  cp 27
+  jr nz,hpDone
+  call edMore
+  cp 255
+  jr z,hpDone
+hpTail:
+  call edMore
+  cp '@'
+  jr c,hpTail
+  pop bc
+  cp 'A'
+  jr z,hpUp
+  cp 'B'
+  jr nz,hpShow
+  ld a,b
+  or a
+  jr z,hpShow
+  inc c
+  jr hpShow
+hpUp:
+  ld a,c
+  or a
+  jr z,hpShow
+  dec c
+  jr hpShow
+hpDone:
+  jp pShow       ; resets the stack
+
+; A row ends at bit 7, up to 19 columns
+; wide, and 1 stands for Ctrl+.
+HelpText:
+  DB "Up/Down Scrol",'l'+$80
+  DB "Esc Bac",'k'+$80
+  DB "F5 Ru",'n'+$80
+  DB "F9 Buil",'d'+$80
+  DB 1,"S Sav",'e'+$80
+  DB 1,"Shift+S SaveA",'s'+$80
+  DB 1,"O Ope",'n'+$80
+  DB 1,"F Fin",'d'+$80
+  DB 1,"R Replac",'e'+$80
+  DB 1,"C Copy line",'s'+$80
+  DB 1,"X Cut line",'s'+$80
+  DB 1,"V Paste abov",'e'+$80
+  DB 1,"A Select al",'l'+$80
+  DB "Shift+arrows Selec",'t'+$80
+  DB "Type over selectio",'n'+$80
+  DB "Enter Split lin",'e'+$80
+  DB 1,"Up/Down Pag",'e'+$80
+  DB 1,"Left/Right En",'d'+$80
+  DB "F10/",1,"Q Qui",'t'+$80
+  DB 0
+CtrlTxt:  DB    "Ctrl+$"
 
 edError:
   call pCancel
@@ -122,7 +213,12 @@ edError:
   call pDismiss
   jp edShow
 
-Header:   DB    " F5 Run F9 Build ^Q$"
+; Each part of the title after the name,
+; with its length first.
+Header:   DB    3," F1$"
+          DB    5," Help$"
+          DB    7," F5 Run$"
+          DB    9," F9 Build$",0
 EscSeq:   DB    27,"[$"
 QuitMsg:  DB    "Save? Enter/N/Esc$"
 MsgLong:  DB    "Line too long$"
