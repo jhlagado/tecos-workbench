@@ -52,6 +52,7 @@ SHB_QT    EQU   2
 SHB_HOLD  EQU   3
 
 newLine:
+  call carry     ; before these change
   ld hl,SH_STATE
   set SHB_CHN,(hl)
   res SHB_QT,(hl)
@@ -488,21 +489,7 @@ Room:     DB    " bytes free$"
 
 quiet:
   ld de,(SH_NEXT)
-
-.piece:
-  ld l,e
-  ld h,d
-
-.scan:
-  ld a,(de)
-  or a
-  jr z,.last
-  inc de
-  cp '!'
-  jr nz,.scan
-  jr .piece
-
-.last:
+  call final
   call backMark
   ret nz
   ld hl,SH_STATE
@@ -648,11 +635,128 @@ loadEnd:
 
 LoadOff:  DB    27,"[H",27,"[K$"
 
+; DE: a line. HL at its last piece and
+; DE at its zero.
+
+final:
+  ld l,e
+  ld h,d
+
+.scan:
+  ld a,(de)
+  or a
+  ret z
+  inc de
+  cp '!'
+  jr nz,.scan
+  jr final
+
+; A program in a Commander line can give
+; function 47 a line of its own, as TED
+; and BASIC do to build. Put the pending
+; return, and no other piece, after it.
+; keep saved it in SH_SFCB. Nothing is
+; pending once Commander has started or
+; after ^C, and a typed line is not
+; quiet. A line with its own return, or
+; no room for this one, stays as it is.
+
+carry:
+  ld a,(SH_NEXT+1)
+  or a
+  ret z
+  ld a,(SH_STATE)
+  bit SHB_QT,a
+  ret z
+  ld a,(SH_SOPEN)
+  or a
+  ret nz         ; a script's FCB there
+  ld de,SH_LINE
+  call final
+  push de
+  call backMark
+  pop bc         ; the line's end
+  ret z
+  ld de,SH_SFCB  ; SH_SOPEN ends it
+  call final
+  push bc
+  push de
+  push hl
+  call backMark
+  pop hl
+  pop de
+  pop bc
+  ret nz
+  ld a,e
+  sub l
+  add a,c
+  ret c          ; past SH_LINE's page
+  inc a
+  ret z          ; no room for the zero
+  ld e,c
+  ld d,b
+  ld a,'!'
+  ld (de),a
+
+.copy:
+  inc de
+  ld a,(hl)
+  ld (de),a
+  inc hl
+  or a
+  jr nz,.copy
+  dec de
+  ex de,hl
+  res 1,(hl)     ; a carried return
+  ret
+
+; Save the return at the end of this
+; line for carry, or a zero for none, if
+; no script needs SH_SFCB. The search
+; for NAME.CMD writes there, so do it at
+; each piece. Bit 1 of A is clear for a
+; carried return.
+
+keep:
+  ld de,(SH_NEXT)
+  ld a,d
+  or a
+  jr nz,.find
+  ld de,(PIECE)
+
+.find:
+  call final
+  push hl
+  call backMark
+  pop hl
+  ld a,2
+  jr nz,.none
+  inc de
+  ld a,(de)
+  jr .save
+
+.none:
+  ld hl,SH_SOPEN ; a zero, if used
+
+.save:
+  ld b,a
+  ld a,(SH_SOPEN)
+  or a
+  ld a,b
+  ret nz
+  ld de,SH_SFCB
+  ld bc,36
+  ldir
+  ret
+
 ; A final D:CMDR L:file R: or
 ; D:CMDR L: R:file followed by a space
 ; and 1Eh (edited, so follow the drive)
-; or 1Fh. A line with a failed piece, or
-; with cells to read, waits for a key.
+; or 1Fh, or 1Ch and 1Dh when carried. A
+; line with cells to read waits for a
+; key. So does one with a failed piece,
+; unless carried: the program that gave
+; the line reports its failures.
 ; split left DE just past the piece.
 ; All of SH_LINE is on the same page.
 
@@ -661,7 +765,9 @@ cmdBack:
   bit SHB_CHN,(hl)
   ret z
   push de
-  call didFail   ; the piece before
+  call keep
+  and 2
+  call nz,didFail  ; the piece before
   pop de
   jr z,.last
   ld hl,SH_STATE
@@ -730,8 +836,8 @@ backMark:
   jr nc,.bad
   dec de
   ld a,(de)
-  and $FE
-  cp $1E
+  and $FC
+  cp $1C
   ret nz
   dec de
   ld a,(de)
