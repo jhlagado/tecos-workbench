@@ -386,9 +386,17 @@ error:
   ld a,(ERRNO)   ; Saved through the
                  ; printing above.
   call msgOut
+  ld a,(ERRNO)   ; Open failure names
+  cp 19          ; the missing file.
+  jr nz,.undef
+  call prSp
+  ld hl,(CURF)
+  inc hl         ; Past the drive byte
+  call prName    ; to NAME.TYP.
 
 ; An undefined symbol is named as well.
 
+.undef:
   ld hl,(UNDEFR)
   ld a,h         ; Zero unless one was
                  ; set.

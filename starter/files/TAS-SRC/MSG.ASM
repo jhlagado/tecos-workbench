@@ -203,9 +203,9 @@ Msgs:
   DB "l",$18,$0E+$80
 
 ; 19: erFile
-; "cannot read file"
+; "cannot open file"
 
-  DB "c",$19,$06,$14," fi",$1C+$80
+  DB "c",$19,$06,"open fi",$1C+$80
 
 ; 20: erIncl
 ; "invalid %INCLUDE"

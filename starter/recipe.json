@@ -1,7 +1,7 @@
 {
   "schema": "tecos-file-recipe-v1",
   "id": "starter",
-  "revision": "188",
+  "revision": "189",
   "name": "Tecos starter",
   "instruction": "Start on A:WORK with B:STORE. Both are empty. CD lists volumes. CD BASIC then BASIC TIMES opens BASIC. F5 runs, F9 saves and builds, F10 or Ctrl-Q quits. BASIC CAVERNS opens Caverns with the room descriptions on disk. CD ASM then LIVE HELLO opens the LIVE example. CD CMDR-SRC, CD TED-SRC or CD TAS-SRC then BUILD assembles the project. BUILD on BASIC-SRC makes BASIC.COM, BASC.COM and BASC.RTL. BUILD on UTIL-SRC makes the shell, HEX, VOL, XFER, ZIP, UNZIP, HELP and the services. BUILD on TECOS-SRC makes the ROM image, TECOS.ROM. BUILD on LIVE-SRC makes LIVE, its banks, LIVEX and HELLO. C:SYSTEM holds the shell, tools and display services. Use CD WORK to return to WORK.",
   "profile": "tecos",
@@ -419,8 +419,8 @@
           "name": "TAS.COM",
           "url": "files/TAS.COM",
           "drive": "SYSTEM",
-          "bytes": 11950,
-          "sha256": "754b9c52088f6ce330099f362367dc9c8ff6289331f4aa42dc2d9217b0a30717"
+          "bytes": 11970,
+          "sha256": "241265f9766268e83a871893ddabd401378d0d255fe7783a36661be0506cf8f0"
         }
       ]
     },
@@ -783,8 +783,8 @@
           "name": "BOUNCE.BAS",
           "url": "files/BOUNCE.BAS",
           "drive": "BASIC",
-          "bytes": 4968,
-          "sha256": "292080dad314919b31d74f6d33c761ff68ed19cf5fc06d3aca89e78ba68b9e93"
+          "bytes": 5051,
+          "sha256": "492fc9fcee17c2a8b2ff713531b4de04e9e57601db95c24590dc709be33b4080"
         }
       ]
     },
@@ -867,8 +867,8 @@
           "name": "LIFE.BAS",
           "url": "files/LIFE.BAS",
           "drive": "BASIC",
-          "bytes": 3184,
-          "sha256": "97ffeceed7c5117dee25806fd59794c4a74186fbae7511119c1647d080c1b61d"
+          "bytes": 5104,
+          "sha256": "153a537f659827b752e541cfbe887eccde678c798c7d0139ef598615b9f1a1fa"
         }
       ]
     },
@@ -952,7 +952,7 @@
           "url": "files/CMDR-SRC/BUILD.CMD",
           "drive": "CMDR-SRC",
           "bytes": 292,
-          "sha256": "aaf0bbf7d143ce9ece3277644127a2053be0673348f58e8c07dae18c9178ced7"
+          "sha256": "687e4df58285f909bde8e013e22f3eaa44088442c255bd268ed4fe97ef60fd8c"
         }
       ]
     },
@@ -1582,7 +1582,7 @@
           "url": "files/TED-SRC/BUILD.CMD",
           "drive": "TED-SRC",
           "bytes": 259,
-          "sha256": "129542b584539250346f59811b30f045049370f8e4422d76e80f160882ee3b6c"
+          "sha256": "a14b3c1f7e23b2b00dd9d959cab3bac7a6f373c89c9f402efd6bd17b8de4f449"
         }
       ]
     },
@@ -2184,7 +2184,7 @@
           "url": "files/TAS-SRC/BUILD.CMD",
           "drive": "TAS-SRC",
           "bytes": 259,
-          "sha256": "f75a6492281d9b9ef26d4a46e20faf819e9833ca7a2d97d2b91872b61102a024"
+          "sha256": "e02477ba204e4e6c1a665227ca0bc413b70d3d9ce677092fe69e1ee7baf45409"
         }
       ]
     },
@@ -2323,8 +2323,8 @@
           "name": "ERR.ASM",
           "url": "files/TAS-SRC/ERR.ASM",
           "drive": "TAS-SRC",
-          "bytes": 7835,
-          "sha256": "c26e212565428205ad013ca5d6e55f0b7c5a971b4af35966f51a4d12d497bd92"
+          "bytes": 8039,
+          "sha256": "5baa5564be9844270ffb734116ee78a0d80469c2c9a8f63e5d436eca55354d43"
         }
       ]
     },
@@ -2436,7 +2436,7 @@
           "url": "files/TAS-SRC/MSG.ASM",
           "drive": "TAS-SRC",
           "bytes": 5473,
-          "sha256": "193d8ff4e8e07247b33426f7bb6dc543e522d085e06d179a17710e87f4ef8316"
+          "sha256": "f44a07a6edff152d00eeb3b1f6dc20c430f6d682226239120c728091660e7731"
         }
       ]
     },

@@ -1,107 +1,192 @@
-10 REM Life on the VDP
-11 REM R new field, Q quit
-20 DEF CALL vi = ROM 3
-21 DEF CALL gl = ROM 17
-30 DEF CALL vr = "VDP", 3, 8
-31 DEF CALL vf = "VDP", 3, 9
-32 DEF CALL vw = "VDP", 3, 10
-40 w%=32: h%=24: s%=w%+2: z%=s%+s%
-41 p%=s%-1: q%=s%+1: o%=z%+1
-50 wt%=w%/2: ht%=h%/2: nn%=s%*(h%+2)
-60 DIM a%(nn%+nn%), u%(ht%), v%(ht%+ht%)
-70 CALL vi, b=1: FOR i%=0 TO 7: READ v%
-71 CALL vr, b=i%, a=v%: NEXT
-80 DATA 0, 192, 6, 128, 0, 54, 7, 1
-90 CALL vf, hl=0, de=16384, a=0
-91 CALL vf, hl=6912, de=1, a=208
-100 g$="12345678": FOR c%=32 TO 90
-101 CALL gl, b=c%, hl=g$
-102 CALL vw, hl=8*c%, de=g$, bc=8
-103 NEXT
-110 c$="": FOR c%=0 TO 15
-111 t%=(c% AND 1)*224+(c% AND 2)*7
-112 d%=(c% AND 4)*56+(c% AND 8)*7/4
-120 c$=c$+CHR$(t%)+CHR$(t%)
-121 c$=c$+CHR$(t%)+CHR$(0)
-122 c$=c$+CHR$(d%)+CHR$(d%)
-123 c$=c$+CHR$(d%)+CHR$(0): NEXT
-130 CALL vw, hl=0, de=c$, bc=128
-131 CALL vf, hl=128, de=8, a=255
-140 CALL vf, hl=8192, de=32, a=241
-141 CALL vf, hl=8192, de=2, a=177
-142 CALL vf, hl=8194, de=1, a=68
-150 x%=INT((32-wt%)/2)
-151 e%=INT((24-ht%)/2)
-160 FOR sb=6144 TO 7168 STEP 1024
-161 CALL vf, hl=sb, de=768, a=32
-170 FOR y%=e%-1 TO e%+ht%
-171 g=sb+32*y%+x%-1
-172 CALL vf, hl=g, de=wt%+2, a=16
-173 NEXT y%
-180 t$="CONWAY'S LIFE"
-181 g=sb+64+16-INT(LEN(t$)/2)
-182 CALL vw, hl=g, de=t$, bc=LEN(t$)
-190 t$="R NEW FIELD   Q QUIT"
-191 g=sb+672+16-INT(LEN(t$)/2)
-192 CALL vw, hl=g, de=t$, bc=LEN(t$)
-193 NEXT sb
-200 FOR y%=1 TO ht%
-201 g=6144+32*(e%+y%-1)+x%
-202 u%(y%)=g AND 255
-203 v%(y%)=INT(g/256)+64
-204 v%(y%+ht%)=v%(y%)+4: NEXT
-210 cn%=6144+32*(e%+ht%+1)+x%
-220 CALL vr, b=2, a=6: g%=0: f%=0
-221 FOR y%=1 TO ht%: OUT 191, u%(y%)
-222 OUT 191, v%(y%): k%=(y%+y%-1)*s%
-230 FOR j%=k%+2 TO k%+w% STEP 2
-231 r%=RND(1)*256: c%=r%\16
-232 c%=c% AND r%: a%(j%-1)=c% AND 1
-233 d%=c%\2: a%(j%)=d% AND 1
-240 d%=d%\2: a%(j%+p%)=d% AND 1
-241 a%(j%+s%)=c%\8: OUT 190, c%: NEXT j%
-242 NEXT y%
-250 nf%=nn%-f%: dd%=nf%-f%: w1%=dd%-1
-251 w3%=p%+dd%: w4%=s%+dd%: k%=f%-s%
-252 sh%=ht%: cg%=cn%+1024: fr%=7
-253 IF nf%<>0 THEN 260
-254 sh%=0: cg%=cn%: fr%=6
-260 FOR y%=1 TO ht%: OUT 191, u%(y%)
-261 OUT 191, v%(y%+sh%): k%=k%+z%
-270 d%=a%(k%+1)+a%(k%+q%)
-271 ma%=d%+a%(k%-p%): mb%=d%+a%(k%+o%)
-272 la%=0: lb%=0
-280 FOR j%=k%+2 TO k%+w% STEP 2
-281 d%=a%(j%)+a%(j%+s%)
-282 xa%=d%+a%(j%-s%): xb%=d%+a%(j%+z%)
-290 d%=a%(j%+1)+a%(j%+q%)
-291 ra%=d%+a%(j%-p%): rb%=d%+a%(j%+o%)
-300 t%=mb%+xb%+rb%: n%=0
-301 IF t%=3 THEN n%=1
-302 IF t%=4 THEN n%=a%(j%+s%)
-310 a%(j%+w4%)=n%: c%=n%
-311 t%=lb%+mb%+xb%: n%=0
-312 IF t%=3 THEN n%=1
-313 IF t%=4 THEN n%=a%(j%+p%)
-320 a%(j%+w3%)=n%: c%=c%+c%+n%
-321 t%=ma%+xa%+ra%: n%=0
-322 IF t%=3 THEN n%=1
-323 IF t%=4 THEN n%=a%(j%)
-330 a%(j%+dd%)=n%: c%=c%+c%+n%
-331 t%=la%+ma%+xa%: n%=0
-332 IF t%=3 THEN n%=1
-333 IF t%=4 THEN n%=a%(j%-1)
-340 a%(j%+w1%)=n%: c%=c%+c%+n%
-341 OUT 190, c%: la%=xa%: ma%=ra%
-342 lb%=xb%: mb%=rb%: NEXT j%: NEXT y%
-350 f%=nf%: g%=g%+1
-351 t$="GENERATION"+STR$(g%)
-352 CALL vw, hl=cg%, de=t$, bc=LEN(t$)
-353 CALL vr, b=2, a=fr%
-360 k$=INKEY$
-361 IF k$="Q" OR k$="q" THEN 390
-370 IF k$="R" OR k$="r" THEN 220
-380 GOTO 250
-390 CALL vi, b=0
-391 PRINT g%; "GENERATIONS": END
+' Conway's Game of Life on the VDP
+' R new field, Q quit
+def call Video=rom 3
+def call Glyph=rom 17
+def call VdpReg="VDP",3,8
+def call VdpFill="VDP",3,9
+def call VdpWrite="VDP",3,10
+GRID_W%=32:GRID_H%=24
+VDP_DATA%=190:VDP_CTRL%=191
+Stride%=GRID_W%+2:TwoRow%=Stride%*2
+PrevCol%=Stride%-1:NextCol%=Stride%+1
+DownDiag%=TwoRow%+1
+TileW%=GRID_W%/2:TileH%=GRID_H%/2
+BufLen%=Stride%*(GRID_H%+2)
+dim Grid%(BufLen%*2)
+dim RowLo%(TileH%),RowHi%(TileH%*2)
+call Video,b=1
+for Idx%=0 to 7
+  read Byte%
+  call VdpReg,b=Idx%,a=Byte%
+next
+data 0,192,6,128,0,54,7,1
+call VdpFill,hl=0,de=16384,a=0
+call VdpFill,hl=6912,de=1,a=208
+' Load uppercase ROM glyphs.
+Gly$="12345678"
+for Code%=32 to 90
+  call Glyph,b=Code%,hl=Gly$
+  call VdpWrite,hl=8*Code%,de=Gly$,bc=8
+next
+' Build 16 four-cell tile patterns.
+Pat$=""
+for Code%=0 to 15
+  Top%=(Code% and 1)*224+(Code% and 2)*7
+  Bot%=(Code% and 4)*56
+  Bot%=Bot%+(Code% and 8)*7/4
+  Pat$=Pat$+chr$(Top%)+chr$(Top%)
+  Pat$=Pat$+chr$(Top%)+chr$(0)
+  Pat$=Pat$+chr$(Bot%)+chr$(Bot%)
+  Pat$=Pat$+chr$(Bot%)+chr$(0)
+next
+call VdpWrite,hl=0,de=Pat$,bc=128
+call VdpFill,hl=128,de=8,a=255
+call VdpFill,hl=8192,de=32,a=241
+call VdpFill,hl=8192,de=2,a=177
+call VdpFill,hl=8194,de=1,a=68
+' Frame both name-table pages.
+OrgX%=int((32-TileW%)/2)
+OrgY%=int((24-TileH%)/2)
+for Page=6144 to 7168 step 1024
+  call VdpFill,hl=Page,de=768,a=32
+  for Row%=OrgY%-1 to OrgY%+TileH%
+    Addr=Page+32*Row%+OrgX%-1
+    Span%=TileW%+2
+    call VdpFill,hl=Addr,de=Span%,a=16
+  next Row%
+  Msg$="CONWAY'S LIFE"
+  Size%=len(Msg$)
+  Addr=Page+64+16-int(Size%/2)
+  call VdpWrite,hl=Addr,de=Msg$,bc=Size%
+  Help$="R NEW FIELD   Q QUIT"
+  Cnt%=len(Help$)
+  Addr=Page+672+16-int(Cnt%/2)
+  call VdpWrite,hl=Addr,de=Help$,bc=Cnt%
+next Page
+for Row%=1 to TileH%
+  Addr=6144+32*(OrgY%+Row%-1)+OrgX%
+  RowLo%(Row%)=Addr and 255
+  RowHi%(Row%)=int(Addr/256)+64
+  RowHi%(Row%+TileH%)=RowHi%(Row%)+4
+next
+GenBase%=6144+32*(OrgY%+TileH%+1)+OrgX%
+' Outer loop: seed a new field on R.
+do
+  call VdpReg,b=2,a=6
+  Gen%=0:CurOff%=0
+  for Row%=1 to TileH%
+    out VDP_CTRL%,RowLo%(Row%)
+    out VDP_CTRL%,RowHi%(Row%)
+    Base%=(Row%+Row%-1)*Stride%
+    EndC%=Base%+GRID_W%
+    for C%=Base%+2 to EndC% step 2
+      Bits%=rnd(1)*256:Code%=Bits%\16
+      Code%=Code% and Bits%
+      Grid%(C%-1)=Code% and 1
+      Half%=Code%\2
+      Grid%(C%)=Half% and 1
+      Half%=Half%\2
+      Grid%(C%+PrevCol%)=Half% and 1
+      Grid%(C%+Stride%)=Code%\8
+      out VDP_DATA%,Code%
+    next C%
+  next Row%
+  ' Inner loop: step one generation.
+  Quit%=0
+  do
+    NextOff%=BufLen%-CurOff%
+    Delta%=NextOff%-CurOff%
+    DstTL%=Delta%-1
+    DstBL%=PrevCol%+Delta%
+    DstBR%=Stride%+Delta%
+    Base%=CurOff%-Stride%
+    if NextOff%<>0 then
+      PageHi%=TileH%
+      GenAddr%=GenBase%+1024
+      FrameReg%=7
+    else
+      PageHi%=0
+      GenAddr%=GenBase%
+      FrameReg%=6
+    end if
+    for Row%=1 to TileH%
+      out VDP_CTRL%,RowLo%(Row%)
+      out VDP_CTRL%,RowHi%(Row%+PageHi%)
+      Base%=Base%+TwoRow%
+      Duo%=Grid%(Base%+1)
+      Duo%=Duo%+Grid%(Base%+NextCol%)
+      MidA%=Duo%+Grid%(Base%-PrevCol%)
+      MidB%=Duo%+Grid%(Base%+DownDiag%)
+      LeftA%=0:LeftB%=0
+      EndC%=Base%+GRID_W%
+      for C%=Base%+2 to EndC% step 2
+        Duo%=Grid%(C%)+Grid%(C%+Stride%)
+        CurA%=Duo%+Grid%(C%-Stride%)
+        CurB%=Duo%+Grid%(C%+TwoRow%)
+        Duo%=Grid%(C%+1)
+        Duo%=Duo%+Grid%(C%+NextCol%)
+        RightA%=Duo%+Grid%(C%-PrevCol%)
+        RightB%=Duo%+Grid%(C%+DownDiag%)
+        Sum%=MidB%+CurB%+RightB%
+        if Sum%=3 then
+          Live%=1
+        elseif Sum%=4 then
+          Live%=Grid%(C%+Stride%)
+        else
+          Live%=0
+        end if
+        Grid%(C%+DstBR%)=Live%
+        Code%=Live%
+        Sum%=LeftB%+MidB%+CurB%
+        if Sum%=3 then
+          Live%=1
+        elseif Sum%=4 then
+          Live%=Grid%(C%+PrevCol%)
+        else
+          Live%=0
+        end if
+        Grid%(C%+DstBL%)=Live%
+        Code%=Code%+Code%+Live%
+        Sum%=MidA%+CurA%+RightA%
+        if Sum%=3 then
+          Live%=1
+        elseif Sum%=4 then
+          Live%=Grid%(C%)
+        else
+          Live%=0
+        end if
+        Grid%(C%+Delta%)=Live%
+        Code%=Code%+Code%+Live%
+        Sum%=LeftA%+MidA%+CurA%
+        if Sum%=3 then
+          Live%=1
+        elseif Sum%=4 then
+          Live%=Grid%(C%-1)
+        else
+          Live%=0
+        end if
+        Grid%(C%+DstTL%)=Live%
+        Code%=Code%+Code%+Live%
+        out VDP_DATA%,Code%
+        LeftA%=CurA%:MidA%=RightA%
+        LeftB%=CurB%:MidB%=RightB%
+      next C%
+    next Row%
+    CurOff%=NextOff%:Gen%=Gen%+1
+    T$="GENERATION"+str$(Gen%)
+    Size%=len(T$):Addr=GenAddr%
+    call VdpWrite,hl=Addr,de=T$,bc=Size%
+    call VdpReg,b=2,a=FrameReg%
+    Ch$=inkey$
+    if Ch$="Q" or Ch$="q" then
+      Quit%=1:exit do
+    elseif Ch$="R" or Ch$="r" then
+      exit do
+    end if
+  loop
+  if Quit% then exit do
+loop
+call Video,b=0
+print Gen%;"GENERATIONS"
+end
 
