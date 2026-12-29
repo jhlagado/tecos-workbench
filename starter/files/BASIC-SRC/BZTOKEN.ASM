@@ -107,6 +107,8 @@ tkLoop:
   jp z,tkNum     ; point
   cp '&'         ; &H
   jp z,tkHex
+  cp 39          ; comment in spelling
+  jp z,tkEol     ; only
   cp '*'         ; below the operators
   jr c,tkCopy
   cp ','         ; a comma

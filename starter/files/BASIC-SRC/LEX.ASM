@@ -52,6 +52,8 @@ lxMain:
 ; keywords. A bracket or a comma is
 ; copied without a search.
 
+  cp 39          ; apostrophe ends code
+  jp z,lxEnd
   cp '*'         ; below the four?
   jr c,lxCopy
   cp ','         ; between them

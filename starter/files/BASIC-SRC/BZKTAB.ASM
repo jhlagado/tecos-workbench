@@ -59,6 +59,8 @@ tdsLoop:
 ; Only the statement's end may follow.
 
 tdEnd:
+  cp 39          ; comment ends the list
+  jr z,tdDone
   cp ':'         ; the statement's end?
   jr z,tdDone
   cp 32          ; a control: the end

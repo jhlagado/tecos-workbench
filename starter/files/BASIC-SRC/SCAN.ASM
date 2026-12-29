@@ -79,10 +79,8 @@ firstLin:
   push hl        ; lNote changes HL
   call lNote     ; the line's address
   pop hl
-  call crunch    ; tokenise the body
-  rst $20
-  or a           ; nothing but blanks?
-  jp z,synErr
+  call crunch    ; edLine checked for
+                 ; a body before crunch
 
 ; Dispatch a statement on its first
 ; byte. Bytes in a literal, REM or DATA
