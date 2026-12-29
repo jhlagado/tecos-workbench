@@ -1,7 +1,7 @@
 {
   "schema": "tecos-file-recipe-v1",
   "id": "starter",
-  "revision": "171",
+  "revision": "172",
   "name": "Tecos starter",
   "instruction": "Start on A:WORK with B:STORE. Both are empty. CD lists volumes. CD BASIC then BASIC TIMES opens BASIC. F5 runs, F9 saves and builds, F10 or Ctrl-Q quits. BASIC CAVERND opens Caverns with the room descriptions on disk. CD ASM then LIVE HELLO opens the LIVE example. CD CMDR-SRC, CD TED-SRC or CD TAS-SRC then BUILD assembles the project. BUILD on BASIC-SRC makes BASIC.COM, BASC.COM and BASC.RTL. BUILD on UTIL-SRC makes the shell, HEX, VOL, XFER, ZIP, UNZIP, HELP and the services. BUILD on TECOS-SRC makes the ROM image, TECOS.ROM. BUILD on LIVE-SRC makes LIVE, its banks, LIVEX and HELLO. C:SYSTEM holds the shell, tools and display services. Use CD WORK to return to WORK.",
   "profile": "tecos",
@@ -419,8 +419,8 @@
           "name": "TAS.COM",
           "url": "files/TAS.COM",
           "drive": "SYSTEM",
-          "bytes": 11960,
-          "sha256": "2586eaeadb9cf5ac6fb7ac8550b703af24209ff7ae7546318a215bee098c1b92"
+          "bytes": 11950,
+          "sha256": "754b9c52088f6ce330099f362367dc9c8ff6289331f4aa42dc2d9217b0a30717"
         }
       ]
     },
@@ -966,7 +966,7 @@
           "url": "files/CMDR-SRC/BUILD.CMD",
           "drive": "CMDR-SRC",
           "bytes": 292,
-          "sha256": "39648d481443877b88899c274dc73c1f43d7170bb6a7e34acc890db067f4414e"
+          "sha256": "091c5b12bb93afa171e0c0403e8e44157db59ad27ca18145dbd67201efa1d0af"
         }
       ]
     },
@@ -1596,7 +1596,7 @@
           "url": "files/TED-SRC/BUILD.CMD",
           "drive": "TED-SRC",
           "bytes": 259,
-          "sha256": "7161fbc726358ed56671eb870b096f2da6826a2d26d6496729ddb006ce7a16b2"
+          "sha256": "f4c96abab381b25c2e06669617627e20ff4a9030a4cc8a2e51e7ceb8106cb49b"
         }
       ]
     },
@@ -2198,7 +2198,7 @@
           "url": "files/TAS-SRC/BUILD.CMD",
           "drive": "TAS-SRC",
           "bytes": 259,
-          "sha256": "469f573be298d72592aa587d0b2223f4956c7c877d5ba0b81ab4ccc327199721"
+          "sha256": "a9300b8264caf676c98e86a2f1996ca2b266bee289c3946d3e5f7b22e209368d"
         }
       ]
     },
@@ -2253,8 +2253,8 @@
           "name": "DEBUG.ASM",
           "url": "files/TAS-SRC/DEBUG.ASM",
           "drive": "TAS-SRC",
-          "bytes": 7324,
-          "sha256": "7c81cf76490abd3742301a8f76263a9ea709b34797747559df72e408907c2eb8"
+          "bytes": 7300,
+          "sha256": "6ea55656bf1fb991a4b0ab2ff2dfe66d7deb274bfe5e3af72ef98160d78bf311"
         }
       ]
     },
@@ -2477,8 +2477,8 @@
           "name": "OUT.ASM",
           "url": "files/TAS-SRC/OUT.ASM",
           "drive": "TAS-SRC",
-          "bytes": 9679,
-          "sha256": "7fa189fa334fa8f3b9de4e9d91f011038dda823454df4747a8863fab61fe467d"
+          "bytes": 9656,
+          "sha256": "7c1a9ff12ea738c04b39f70cc1371b9e271d4fcac7d2bf9e337353d09f61933a"
         }
       ]
     },
@@ -2631,8 +2631,8 @@
           "name": "TBG.ASM",
           "url": "files/TAS-SRC/TBG.ASM",
           "drive": "TAS-SRC",
-          "bytes": 10284,
-          "sha256": "08168385faba9bf2b7b81c537fdfe2e4208efdf0e38bbc4c14916dc00c2c93a0"
+          "bytes": 10272,
+          "sha256": "4f00ae04cf764fccb3692c3fafc034bb51a27f385150bae0e8717a66a4e3abfa"
         }
       ]
     },
@@ -2659,8 +2659,8 @@
           "name": "TBGFLD.ASM",
           "url": "files/TAS-SRC/TBGFLD.ASM",
           "drive": "TAS-SRC",
-          "bytes": 13697,
-          "sha256": "81b981f313e088fc22620873ca6504bb2dc7d4ca73ae90df2b4ec17bd1811600"
+          "bytes": 13685,
+          "sha256": "426b52c3758a1eb963c57499f48c10b301d8710d2f4bbcfb3533737b31f3959e"
         }
       ]
     },
@@ -2673,8 +2673,8 @@
           "name": "WIN.ASM",
           "url": "files/TAS-SRC/WIN.ASM",
           "drive": "TAS-SRC",
-          "bytes": 14400,
-          "sha256": "604e6d7e804ba0a0d87f575a9e2315dc3519f40ed4497b0bf2d5a6f9708760da"
+          "bytes": 14409,
+          "sha256": "1cd45868cb2b1dc107b60648ca710d2d586e83a4b5282ea5bbc7af3b828245bd"
         }
       ]
     },

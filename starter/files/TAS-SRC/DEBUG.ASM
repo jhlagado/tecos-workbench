@@ -26,8 +26,7 @@ dbgOpen:
 .drv:
   ld de,DBGFCB   ; An old one left by a
                  ; reset goes.
-  ld c,FBDEL
-  call BDOS
+  call delFcb
   ld de,DBGFCB
   ld c,FBMAKE    ; A fresh work file.
   call bdosOk    ; FFh: the directory
@@ -206,8 +205,7 @@ dbgShip:
 ; An earlier NAME.TBG goes only now.
 
   ld de,DBGFCB+16
-  ld c,FBDEL
-  call BDOS
+  call delFcb
   ld de,DBGFCB
   ld c,FBREN     ; Old name first, new
                  ; name at offset 16.

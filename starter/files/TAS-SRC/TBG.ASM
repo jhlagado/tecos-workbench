@@ -122,8 +122,7 @@ TxtSpl:
 
 splNew:
   ld de,SPLFCB
-  ld c,FBDEL
-  call BDOS
+  call delFcb
   call splClr
   ld de,SPLFCB
   ld c,FBMAKE

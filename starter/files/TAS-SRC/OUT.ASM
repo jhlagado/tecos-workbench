@@ -26,11 +26,8 @@ output:
   ld hl,OUTFCB+9
   ld de,TXTCOM
   call typeQ     ; NZ: not a COM.
-  jr nz,.span
+  call z,comBase
 
-  call comBase
-
-.span:
   call lenOf     ; HL is the length, DE
                  ; IMAGE.
   ex de,hl       ; DE has the length, HL

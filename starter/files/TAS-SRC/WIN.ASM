@@ -663,6 +663,7 @@ errExit:
   or a           ; Zero: this file was
                  ; never begun.
   ret z
+delFcb:
   ld c,FBDEL
   jp BDOS
 

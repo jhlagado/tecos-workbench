@@ -713,8 +713,7 @@ dbgGlob:
   ld a,'L'
   call splCopy
   ld de,SPLFCB
-  ld c,FBDEL
-  call BDOS
+  call delFcb
   call dbgPad
   ld hl,TxtTDbg
   ld bc,5
