@@ -62,11 +62,8 @@ rgAnal:
 ; A load is any word.
 
 .anld:
-  ld hl,WordRng  ; -32768 to 32767
-  ld de,RGA      ; the range
-  ld bc,8        ; two bounds
-  ldir           ; -32768 to 32767
-  jr .anz        ; no power
+  xor a          ; no power
+  jp .anwd       ; -32768 to 32767
 
 ; A literal is its own range, a power
 ; of two when its size is one.
@@ -155,8 +152,7 @@ rgAnal:
 ; negative.
 
 .anmul:
-  call rgOpP     ; its operation
-  cp RG_CONST    ; by a constant?
+  call rgIsC     ; by a constant?
   jr z,.anmk     ; yes
 
 ; A product of two values, both words,
@@ -246,13 +242,8 @@ rgAnal:
 ; divisor always zero is not provable.
 
 .andiv:
-  call rgAnLR    ; RGA left, RGB right
-  ld hl,RGA      ; the dividend
-  call rgClW     ; as a word
-  ret c          ; never one
-  ld hl,RGB      ; the divisor
-  call rgClW     ; as a word
-  ret c          ; never one
+  call rgAnAB    ; RGA left, RGB right
+  ret c          ; never words
   ld hl,(RGB)    ; its size at most
   ld de,(RGB+4)
   call rgMaxA    ; HL = mb
@@ -271,8 +262,7 @@ rgAnal:
   jr z,.anmod
   cp RG_IFDV     ; / rounded down?
   jr z,.anqv     ; as by a value
-  call rgOpP     ; its operation
-  cp RG_CONST    ; a literal?
+  call rgIsC     ; a literal?
   jr nz,.anqv    ; no
   call rgValP    ; DE = it
   ld (RGNEW+4),de   ; kept
@@ -353,12 +343,7 @@ rgAnal:
 ; each is complemented.
 
 .annot:
-  ld a,(RGI)     ; this step
-  dec a          ; its operand
-  ld hl,RGA      ; into RGA
-  call rgExp     ; its range
-  ld hl,RGA      ; the range
-  call rgClW     ; as a word
+  call rgAnA     ; operand as a word
   ret c          ; never one
   ld hl,RGA      ; the low
   ld b,4         ; 4 bytes
@@ -385,25 +370,15 @@ rgAnal:
 ; word and is any word.
 
 .anel:
-  ld a,(RGI)     ; this step
-  dec a          ; its subscript
-  ld hl,RGA      ; into RGA
-  call rgExp     ; its range
-  ld hl,RGA      ; the range
-  call rgClW     ; as a word
+  call rgAnA     ; subscript as a word
   ret c          ; never one
   jp .anld       ; any word
 
 ; Two subscripts, each a word.
 
 .anel2:
-  call rgAnLR    ; RGA left, RGB right
-  ld hl,RGA      ; the first
-  call rgClW     ; as a word
-  ret c          ; never one
-  ld hl,RGB      ; the second
-  call rgClW     ; as a word
-  ret c          ; never one
+  call rgAnAB    ; RGA first, RGB second
+  ret c          ; never words
   jp .anld       ; any word
 
 ; A relation is -1 or 0.
@@ -424,13 +399,8 @@ rgAnal:
 ; set; anything else is any word.
 
 .anlog:
-  call rgAnLR    ; RGA left, RGB right
-  ld hl,RGA      ; the left
-  call rgClW     ; as a word
-  ret c          ; never one
-  ld hl,RGB      ; the right
-  call rgClW     ; as a word
-  ret c          ; never one
+  call rgAnAB    ; RGA left, RGB right
+  ret c          ; never words
   ld hl,RGA      ; four bounds
   ld b,4         ; to test
 
@@ -513,11 +483,7 @@ rgAnal:
   jp .anz        ; no power
 
 .lgw:
-  ld hl,WordRng  ; any word
-  ld de,RGA      ; the range
-  ld bc,8        ; two bounds
-  ldir           ; copied
-  jp .anz        ; no power
+  jp .anld       ; any word
 
 TruRng:   DB    $FF,$FF,$FF,$FF
   DB 0,0,0,0

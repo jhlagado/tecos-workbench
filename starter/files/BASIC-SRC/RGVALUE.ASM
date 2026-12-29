@@ -19,8 +19,7 @@
   jp .emnx       ; done
 
 .emm1:
-  ld a,(RGI)     ; this step
-  call rgChk     ; checked?
+  call rgChkI    ; checked?
   jr nz,.emmc    ; yes
   call rgMulBy   ; unchecked
   jp .emnx       ; done
@@ -65,8 +64,7 @@
 ; signed, else SRA H, RR L.
 
 .emdiv:
-  call rgOpP     ; its operation
-  cp RG_CONST    ; a literal?
+  call rgIsC     ; a literal?
   jr nz,.emdrt   ; no: I16IDV
   call rgValP    ; its value
   call rgLog2    ; a power of two?

@@ -124,8 +124,7 @@ rgEmWd:
   cp RG_MUL      ; *?
   jr z,.ewmul
   ld (RGOPER),a  ; + or -
-  call rgOpP     ; its operation
-  cp RG_CONST    ; a literal?
+  call rgIsC     ; a literal?
   jr z,.ewc
   cp RG_LOAD     ; a load?
   jr z,.ewl
@@ -134,19 +133,13 @@ rgEmWd:
   jr .ewop       ; the operation
 
 .ewl:
-  call rgCellP   ; DE = its cell
-  ld a,$ED       ; the prefix
-  rst $08        ; emitted
-  ld a,$5B       ; LD DE,(cell)
-  rst $28     ; emitted
+  call rgLdDe    ; LD DE,(cell)
   rst $18        ; its sign
   DB 3,$7A,$17,$9F  ; LD A,D: RLA
   jr .ewop       ; the operation
 
 .ewc:
-  call rgValP    ; DE = the literal
-  ld a,$11       ; LD DE,n
-  rst $28     ; emitted
+  call rgLdDeC   ; LD DE,n
   ld a,$3E       ; LD A,n
   rst $08        ; emitted
   ld a,d         ; its sign

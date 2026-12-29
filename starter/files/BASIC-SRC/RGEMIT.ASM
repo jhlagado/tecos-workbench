@@ -108,8 +108,7 @@ rgOne:
   jr rgFits      ; carry: may not fit
 
 .onas:
-  call rgOpP     ; its operation
-  cp RG_CONST    ; a constant?
+  call rgIsC     ; a constant?
   jr nz,.onbin   ; no: two values
   call rgValP    ; its value
   call rgNegW    ; its negation a word?
@@ -200,9 +199,12 @@ rgFits:
   or a           ; fits
   ret            ; done
 
-; NZ when step A checks itself. A and
-; HL change.
+; NZ when step A checks itself. Enter
+; at rgChkI for step RGI. A and HL
+; change.
 
+rgChkI:
+  ld a,(RGI)     ; this step
 rgChk:
   call rgFct     ; its descriptor
   inc hl         ; the high byte
@@ -294,8 +296,7 @@ rgEmit:
 ; I16DIV.
 
 .emfd:
-  call rgOpP     ; its operation
-  cp RG_CONST    ; a literal?
+  call rgIsC     ; a literal?
   jr nz,.emfdr   ; no
   call rgValP    ; its value
   call rgLog2    ; a power of two?
@@ -320,8 +321,7 @@ rgEmit:
 ; only -32768 negates to 8000h.
 
   call rgNegt    ; a negation
-  ld a,(RGI)     ; this step
-  call rgChk     ; checked?
+  call rgChkI    ; checked?
   jr z,.emnx     ; no
   rst $18        ; the check
   DB 4,$7C,$EE,$80,$B5
@@ -338,16 +338,11 @@ rgEmit:
 
 .emas:
   ld (RGOPER),a  ; kept
-  call rgOpP     ; its operation
-  cp RG_CONST    ; a constant?
+  call rgIsC     ; a constant?
   jr z,.emac
   cp RG_LOAD     ; a load?
   jr nz,.empop   ; no: computed
-  call rgCellP   ; DE = its cell
-  ld a,$ED       ; the prefix
-  rst $08        ; emitted
-  ld a,$5B       ; LD DE,(cell)
-  rst $28     ; LD DE,(cell)
+  call rgLdDe    ; LD DE,(cell)
   jr .emaso      ; the operation
 
 .empop:
@@ -363,8 +358,7 @@ rgEmit:
   ld a,(RGOPER)  ; the operation
   cp RG_SUB      ; -?
   jr z,.emsb     ; yes
-  ld a,(RGI)     ; this step
-  call rgChk     ; checked?
+  call rgChkI    ; checked?
   jr nz,.emadc   ; yes
   ld a,$19       ; ADD HL,DE
   rst $08        ; emitted
@@ -378,8 +372,7 @@ rgEmit:
 .emsb:
   rst $18        ; emitted
   DB 3,$B7,$ED,$52  ; OR A: SBC HL,DE
-  ld a,(RGI)     ; this step
-  call rgChk     ; checked?
+  call rgChkI    ; checked?
   jp z,.emnx     ; no
 
 .empe:
@@ -397,8 +390,7 @@ rgEmit:
   ld a,(RGOPER)  ; the operation
   cp RG_SUB      ; -?
   call z,rgNegW  ; - C is + -C
-  ld a,(RGI)     ; this step
-  call rgChk     ; checked?
+  call rgChkI    ; checked?
   jr z,.emau     ; no
   ld a,$11       ; LD DE,c
   rst $28     ; LD DE,c
@@ -463,8 +455,7 @@ rgEmit:
 ; and k ADD HL,HL. Else rgMulBy.
 
 .emmul:
-  call rgOpP     ; its operation
-  cp RG_CONST    ; by a constant?
+  call rgIsC     ; by a constant?
   jr z,.emmk     ; yes
 
 %include "RGVALUE.ASM"

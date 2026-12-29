@@ -166,17 +166,11 @@ rgEmEl:
   call rgOpP     ; its operation
   cp RG_LOAD     ; a load?
   jr z,.eeld     ; yes
-  call rgValP    ; DE = the literal
-  ld a,$11       ; LD DE,n
-  rst $28     ; emitted
+  call rgLdDeC   ; LD DE,n
   jr .eecl       ; then the call
 
 .eeld:
-  call rgCellP   ; DE = its cell
-  ld a,$ED       ; the prefix
-  rst $08
-  ld a,$5B       ; LD DE,(cell)
-  rst $28     ; emitted
+  call rgLdDe    ; LD DE,(cell)
   jr .eecl       ; then the call
 
 .eecp:
@@ -190,9 +184,7 @@ rgEmEl:
   ld hl,(NOUTARR)   ; the array module
   ld de,AR_ONE   ; its entry
   call callRel   ; CALL AR_ONE
-  rst $18        ; the element's value
-  DB 4,$7E,$23,$66,$6F
-  ret
+  jr rgElVal     ; the element's value
 
 ; Emit element step RGI of two
 ; subscripts: the first in HL, the
@@ -220,14 +212,14 @@ rgEmE2:
   call callRel   ; CALL AR_TWO
   ld a,(RGADR)   ; a target's address?
   or a
-  jr z,.e2val    ; no: its value
+  jr z,rgElVal   ; no: its value
   ld a,(RGCOUNT)    ; the root?
   dec a
   ld hl,RGI
   cp (hl)
   ret z          ; the address
 
-.e2val:
+rgElVal:
   rst $18        ; the element's value
   DB 4,$7E,$23,$66,$6F
   ret
@@ -241,9 +233,9 @@ rgEmE2:
 rgDeR:
   call rgOpP     ; its operation
   cp RG_LOAD     ; a load?
-  jr z,.dldl
+  jr z,rgLdDe
   cp RG_CONST    ; a literal?
-  jr z,.dldc
+  jr z,rgLdDeC
   ld a,$D1       ; POP DE
   rst $08
   ld a,c         ; EX DE,HL too?
@@ -253,14 +245,14 @@ rgDeR:
   rst $08
   ret
 
-.dldl:
+rgLdDe:
   call rgCellP   ; DE = its cell
   ld a,$ED       ; the prefix
   rst $08
   ld a,$5B       ; LD DE,(cell)
   jp emitW
 
-.dldc:
+rgLdDeC:
   call rgValP    ; DE = it
   ld a,$11       ; LD DE,n
   jp emitW
@@ -278,8 +270,7 @@ rgEmRt:
   call intHooks  ; the conversions
   ld c,1         ; EX after POP
   call rgDeR     ; DE = the divisor
-  call rgOpP     ; its operation
-  cp RG_CONST    ; a literal?
+  call rgIsC     ; a literal?
   jr z,.rtc      ; no zero test
   ld a,1         ; brings the hook
   ld (MODIDIV),a
@@ -305,8 +296,7 @@ rgEmRt:
 ; registers change.
 
 rgEmMod:
-  call rgOpP     ; its operation
-  cp RG_CONST    ; a literal?
+  call rgIsC     ; a literal?
   jr nz,.mprt    ; no
   call rgValP    ; DE = it
   call rgLog2    ; a power of two?

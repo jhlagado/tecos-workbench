@@ -196,6 +196,27 @@ rgAnLR:
   ld hl,RGB      ; into RGB
   jr rgExp       ; its range
 
+; Expand the prior step into RGA and
+; clamp it to a word. rgClA clamps RGA;
+; rgAnAB expands and clamps both sides.
+
+rgAnA:
+  ld a,(RGI)     ; this step
+  dec a          ; its operand
+  ld hl,RGA      ; into RGA
+  call rgExp     ; its range
+
+rgClA:
+  ld hl,RGA      ; the range
+  jp rgClW       ; as a word
+
+rgAnAB:
+  call rgAnLR    ; RGA left, RGB right
+  call rgClA     ; left as a word
+  ret c          ; never one
+  ld hl,RGB      ; the right
+  jp rgClW       ; as a word
+
 WordRng:  DB    0,$80,$FF,$FF
   DB $FF,$7F,0,0
 

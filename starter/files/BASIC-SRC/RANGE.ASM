@@ -457,6 +457,15 @@ rgIdx:
   inc h          ; carry into H
   ret
 
+; Z when the record before RGI is a
+; literal, leaving its operation in A.
+; BC and DE survive.
+
+rgIsC:
+  call rgOpP     ; its operation
+  cp RG_CONST    ; a literal?
+  ret
+
 ; A = the operation of record A, 0 past
 ; the last, and HL at the record. BC
 ; and DE survive. Enter at rgOpP for
