@@ -9,11 +9,11 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { ROOT } from "./lib/root.mjs";
-import { DIST, build } from "./lib/assets.mjs";
+import { DIST, web } from "./lib/assets.mjs";
 const escape = (t) => t.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 
 test("the font notices ship beside the page and inline in it", { timeout: 300_000 }, () => {
-  build();
+  web();
   const source = readFileSync(resolve(ROOT, "tec-os/dist/FONT-NOTICES.txt"));
   assert.ok(source.equals(readFileSync(resolve(DIST, "FONT-NOTICES.txt"))), "the same bytes as Tecos's");
   const text = source.toString("utf8");
