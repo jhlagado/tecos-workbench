@@ -86,11 +86,9 @@ runStmt:
 ; Statements outside the jump table.
 
 runHigh:
-  cp $D8         ; CALL
-  jp z,xCall
   call pickTok
-  DB    13
-  DB    $CF,$D2,$CB ; OUT CLS GO
+  DB    14
+  DB    $D8,$CF,$D2,$CB ; CALL OUT CLS GO
   DB    $A1,$9F,$A0 ; GET OPEN CLOSE
   DB    $DF,$E2,$D5 ; SWAP YIELD RESUME
   DB    $D7         ; RANDOM
@@ -100,7 +98,7 @@ runHigh:
   DW    xRandZ,xrAnd
   DW    xGoto,xYield,xSwap
   DW    xClose,xOpen,xGet
-  DW    xGo,xcls,xOut
+  DW    xGo,xcls,xOut,xCall
 
 noStmt:
   cp $A3         ; TAB( and on?
@@ -206,6 +204,7 @@ lineRef:
   inc hl
 refWord:
   inc hl
+getPair1:
   inc hl
 getPair:
   ld a,(hl)
@@ -619,8 +618,7 @@ xfKind:
   ld a,(ForKind)
   cp BZVAR       ; an f32?
   jr nz,xfStI
-  ld bc,4
-  ldir           ; stored
+  call copy4     ; stored
   jr xfStD
 
 xfStI:
@@ -636,8 +634,7 @@ xfStD:
   push hl
   ex de,hl
   ld de,limitF
-  ld bc,4
-  ldir
+  call copy4
   pop hl
   rst $20
   ld de,0        ; STEP 1

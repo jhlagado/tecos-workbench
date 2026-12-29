@@ -253,8 +253,8 @@ pStart:
   cp HIGH(RunFoot)
   ld a,(Dirty)
   call z,pRunSave
-  pop de
-  ld (Clip),de
+  pop hl
+  ld (Clip),hl
 
 ; Saving was the last way back through
 ; the editor stack. Start below RunVars
@@ -388,18 +388,17 @@ pLinkErr:
   xor a
   ld (Pos),a
   pop af
-  ld de,Unfin
-  dec a
-  jr z,pLinkAt
-  ld de,Dupl
-  dec a
-  jr z,pLinkAt
-  ld de,NoLabel
-  dec a
-  jr z,pLinkAt
-  ld de,NameLong
-pLinkAt:
+  add a,a
+  ld e,a
+  ld d,0
+  ld hl,pLinkTab-2
+  add hl,de
+  ld e,(hl)
+  inc hl
+  ld d,(hl)
   jp edError
+pLinkTab: DW    Unfin,Dupl,NoLabel
+          DW    NameLong
 ; Draw a shifted cursor row at offset 0
 ; before the cursor leaves it.
 pUnshift:
@@ -578,14 +577,14 @@ pAll:
 ; The first column to draw through
 ; function 6, 0 again once used.
 NoLabel:  DB    "Missing label$"
-Normal:   DB    27,"[0m$"
-Reverse:  DB    27,"[7m$"
-Below:    DB    27,"[J$"
-Region:   DB    27,"[r$"
-Star:     DB    27,"[H*$"
+Normal:   DB    "0m$"
+Reverse:  DB    "7m$"
+Below:    DB    "J$"
+Region:   DB    "r$"
+Star:     DB    "H*$"
 ; Messages go to the title row.
-PkHead:   DB    27,"[0m",27,"[H"
-Erase:    DB    27,"[K$"
+PkHead:   DB    "0m",27,"[H",27,"["
+Erase:    DB    "K$"
 
 pMarkedQ:
   ld hl,(Anchor)

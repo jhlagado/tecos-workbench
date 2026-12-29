@@ -32,8 +32,7 @@ tokSkip:
   cp 13
   jr z,tsRef
   cp 16
-  jr nc,tsRef
-  call tsLen
+  call c,tsLen
 tsRef:
   inc hl
   jr tsThree

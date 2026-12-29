@@ -553,14 +553,10 @@ pkEmit:
 
 pkPutQ:
   push hl
-  push de
   push ix
-  pop de
-  ld hl,(MemTop)
-  or a
-  sbc hl,de
+  pop hl
+  call pkCeil
   jp z,pkFull
-  pop de
   pop hl
 
 pkPut:

@@ -58,18 +58,21 @@ edSavKey:
   call edMore
   cp '~'
   jp z,edHelp
-  cp '5'
-  jr nz,edIgnore
+  ld hl,edSavSeq
+  jr edSavChk
+edSavLp:
+  push hl
   call edMore
-  cp ';'
+  pop hl
+edSavChk:
+  cp (hl)
   jr nz,edIgnore
-  call edMore
-  cp '6'
-  jr nz,edIgnore
-  call edMore
-  cp 'u'
-  jr nz,edIgnore
+  inc hl
+  ld a,(hl)
+  or a
+  jr nz,edSavLp
   jp edSavAs
+edSavSeq: DB    "5;6u",0
 
 ; F5 and F9 commit a changed row.
 ; F10 uses the normal quit question.

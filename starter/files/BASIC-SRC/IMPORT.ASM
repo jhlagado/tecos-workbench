@@ -46,12 +46,7 @@ impScan:
   ld de,(PkName)
   ld b,2
 impCmp:
-  ld a,(de)
-  call upper
-  ld c,a
-  ld a,(hl)
-  call upper
-  cp c
+  call cmpFold
   jr nz,impEnd
   inc hl
   inc de

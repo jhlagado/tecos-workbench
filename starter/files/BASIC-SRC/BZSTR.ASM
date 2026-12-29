@@ -35,11 +35,7 @@ ST_STG:
   inc c
   dec c
   jp z,STIQ
-  inc hl
-  ld a,(hl)
-  inc hl
-  ld h,(hl)
-  ld l,a
+  call getPair1
   ld c,(hl)
 STGMAKE:
   push bc
@@ -126,11 +122,7 @@ STSTAKE:
   call STALLOC
   ex de,hl
   ld hl,(SRLEFT)
-  inc hl
-  ld a,(hl)
-  inc hl
-  ld h,(hl)
-  ld l,a
+  call getPair1
   ld a,(SROFF)
   ld c,a
   ld b,0
@@ -165,11 +157,7 @@ ST_MAKE:
 STCOPY:
   ld c,(hl)
   ld b,0
-  inc hl
-  ld a,(hl)
-  inc hl
-  ld h,(hl)
-  ld l,a
+  call getPair1
   ld a,c
   or a
   ret z
@@ -179,18 +167,10 @@ ST_CMP:
   ld (SRLEFT),hl
   ld (SRMASK),a
   ld b,(hl)
-  inc hl
-  ld a,(hl)
-  inc hl
-  ld h,(hl)
-  ld l,a
+  call getPair1
   ex de,hl
   ld c,(hl)
-  inc hl
-  ld a,(hl)
-  inc hl
-  ld h,(hl)
-  ld l,a
+  call getPair1
   ex de,hl
 STCLOOP:
   ld a,b

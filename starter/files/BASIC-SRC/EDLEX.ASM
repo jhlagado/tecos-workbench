@@ -109,15 +109,9 @@ kwErr:
   cp $D3         ; ERROR = ERR + OR?
   jr nz,kwDefQ
   push hl
-  ld a,(hl)
-  call upper
-  cp 'O'
+  call isOr
   jr nz,kwErrNo
   inc hl
-  ld a,(hl)
-  call upper
-  cp 'R'
-  jr nz,kwErrNo
   inc hl
   ld a,(hl)
   call isIdent
@@ -126,6 +120,17 @@ kwErr:
 kwErrNo:
   pop hl
   scf
+  ret
+isOr:
+  ld a,(hl)
+  call upper
+  cp 'O'
+  ret nz
+  inc hl
+  ld a,(hl)
+  dec hl
+  call upper
+  cp 'R'
   ret
 kwDefQ:
   cp $96         ; DEFINT/DEFSNG/DEFSTR?

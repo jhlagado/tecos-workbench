@@ -84,11 +84,7 @@ thVal:
 
 thDigit:
   ld a,(hl)
-  cp 'a'         ; fold lower case
-  jr c,thUp
-  sub 32
-
-thUp:
+  call upper     ; fold lower case
   sub '0'
   jr c,thDone    ; below the digits
   cp 10          ; 0 to 9
@@ -206,13 +202,7 @@ keyCmp:
   cp (hl)
   jr z,keyEq
   inc c          ; changed bytes, <=16
-  call upper
-  push bc
-  ld c,a
-  ld a,(hl)
-  call upper
-  cp c
-  pop bc
+  call cmpFold
   jr nz,keyMiss
 keyEq:
   inc hl
@@ -243,6 +233,16 @@ keyEnd:
   ld de,(MemTop)
   call pCmpPair
   pop de
+  ret
+cmpFold:
+  push bc
+  ld a,(de)
+  call upper
+  ld c,a
+  ld a,(hl)
+  call upper
+  cp c
+  pop bc
   ret
 
 ; A = meta. Allocate a zero-based slot
@@ -284,10 +284,8 @@ bzTNew:
   dec hl         ; and meta
   ld (MemTop),hl
   ld de,(LResv)
-  or a           ; clear borrow
-  sbc hl,de      ; still above?
+  call pCmpPair  ; still above?
   jp c,pkFull
-  add hl,de      ; restore entry start
   ex de,hl       ; DE = entryStart
   ld hl,(PkName)
   ldir           ; BC from pkLen

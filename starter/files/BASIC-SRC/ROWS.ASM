@@ -70,21 +70,26 @@ pSplice:
   pop hl
   call pMove
   pop bc
-  ld hl,Win
+  ld hl,pFolTab
+  ld a,6
+pFolLoop:
+  push af
+  ld e,(hl)
+  inc hl
+  ld d,(hl)
+  inc hl
+  push hl
+  ex de,hl
   call pFollow
-  ld hl,Cursor
-  call pFollow
-  ld hl,PkTop
-  call pFollow
-  ld hl,LowBack
-  call pFollow
-  ld hl,First
-  call pFollow
-  ld hl,Low
-  call pFollow   ; DE is Low
+  pop hl
+  pop af
+  dec a
+  jr nz,pFolLoop ; DE is Low
   pop bc
   ld hl,(Stage)
   jp pMove
+pFolTab:  DW    Win,Cursor,PkTop
+          DW    LowBack,First,Low
 
 ; The row address held at HL follows its
 ; row down by BC. One in the interval

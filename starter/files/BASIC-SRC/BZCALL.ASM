@@ -368,21 +368,14 @@ claLoop:
   ld a,c         ; its kind
   or a           ; a string?
   jr nz,claArr
-  inc hl         ; its bytes' pointer
-  ld a,(hl)      ; the pointer's low
-  inc hl
-  ld h,(hl)
-  ld l,a
+  call getPair1  ; its bytes' pointer
   jr claPut
 
 ; An array: block + 2 + 2n, n its
 ; subscript count.
 
 claArr:
-  ld a,(hl)      ; the block's low
-  inc hl
-  ld h,(hl)
-  ld l,a         ; HL = its block
+  call getPair   ; HL = its block
   or h           ; made?
   jp z,QHOOK     ; ILLEGAL QUANTITY
   ld e,(hl)      ; n

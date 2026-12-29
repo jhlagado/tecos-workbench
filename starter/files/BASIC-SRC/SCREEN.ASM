@@ -14,7 +14,7 @@
 ; VDP or an earlier ROM uses function 6.
 pShow:
   ld de,Region
-  call edMsg
+  call edEscMsg
   ld a,($C007)   ; ABIMIN
   ld bc,31       ; no cells
   ld d,b
@@ -176,7 +176,7 @@ pPast:
   ld e,0
   call pAtRow
   ld de,Below
-  call edMsg
+  call edEscMsg
   ld a,(Height)
   inc a
   ld (Stale),a
@@ -251,11 +251,11 @@ pDraw:
   pop bc
   pop hl
   ld de,Erase
-  call edMsg
+  call edEscMsg
   ld a,c
   or a
   ld de,Reverse
-  call nz,edMsg
+  call nz,edEscMsg
 pChar:
   call pByte
   jr z,pUnmark
@@ -266,7 +266,7 @@ pUnmark:
   or a
   ret z
   ld de,Normal
-  jp edMsg
+  jp edEscMsg
 
 ; The cells go to PkLine, where the text
 ; may already lie: each byte is read
@@ -401,7 +401,7 @@ pRowIs:
 ; console, one column short of the last.
 pTitle:
   ld de,PkHead
-  call edMsg
+  call edEscMsg
   ld c,0
   call $BF40
   ld a,h
@@ -469,7 +469,7 @@ pHint:
 ; The first change marks the title.
 pStar:
   ld de,Star
-  jp edMsg
+  jp edEscMsg
 
 ; Write the message at DE on the title
 ; row, cut to the width. B is left as
@@ -520,9 +520,7 @@ pDismiss:
   cp 27
   ret nz
 pDrain:
-  call edMore
-  cp '@'
-  jr c,pDrain
+  call edDrain
   cp '['
   jr z,pDrain
   cp 'O'
@@ -543,7 +541,9 @@ pSlot:
 edArrow:
   ld b,a         ; NavKey
   cp 'C'
-  jp c,pTravel
+  jr c,pTravel
+  cp 'E'
+  jp nc,pEscape
   call pWantEnd
   ld a,(KeyArg)
   cp 5
@@ -551,21 +551,15 @@ edArrow:
   jr c,pNormal
   cp 'D'
   jr z,pHome
-  cp 'C'
-  jr z,pLast
-  jp pEscape
-pNormal:
-  cp 'C'
-  jr z,pRight
-  cp 'D'
-  jr z,pLeft
-  jp pEscape
-pHome:
-  xor a
-  jr pAt
 pLast:
   ld a,(Len)
   jr pAt
+pHome:
+  xor a
+  jr pAt
+pNormal:
+  cp 'C'
+  jr z,pRight
 pLeft:
   ld a,(Pos)
   or a

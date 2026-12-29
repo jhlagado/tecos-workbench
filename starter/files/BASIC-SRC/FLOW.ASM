@@ -127,7 +127,7 @@ blkOpen:
 ; previous patch, header and test.
 scanRow:
   ld (firstTok),hl
-  ld c,0
+  ld bc,0
 scanTok:
   ld a,(hl)
   or a
@@ -136,6 +136,19 @@ scanTok:
   jp z,loopTag
   cp $E3
   jp nc,lkBad
+  cp $8B
+  jr nz,scanElse
+  inc b
+  jr scanOne
+scanElse:
+  cp $CC
+  jr nz,scanInDo
+  ld a,b
+  or a
+  jp z,lkBad
+  dec b
+  jr scanOne
+scanInDo:
   ld a,(iy+0)
   or a
   jr z,scanOne

@@ -98,8 +98,8 @@ pkRawC:
 ; Length counts from the last header
 ; byte, as in rowAfter and lkheader.
 pkSize:
-  ld (PkTail),de
   ex de,hl
+  ld (PkTail),hl
   ld de,(PkBody)
   dec de
   or a
@@ -162,10 +162,8 @@ pkWide:
 
 pkRoomy:
   ld hl,(PkAt)
-  or a
-  sbc hl,de
+  call pCmpPair
   jr z,pkObsEnd
-  add hl,de
   ld (PkAt),de
   ld b,(hl)
   ld hl,PkPrev

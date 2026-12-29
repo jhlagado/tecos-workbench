@@ -295,7 +295,7 @@ pAgain:
   ld sp,(RetSP)
   ld hl,(RetPC)
   push hl
-  jp pStage
+  jr pStage
 ; The room that the interpreter takes may
 ; be enough. Give it up and stage again
 ; from the same caller.
@@ -440,10 +440,8 @@ pSpanLen:
 pPutByte:
   ld (hl),a
   ld de,PkLine+255
-  or a
-  sbc hl,de
+  call pCmpPair
   jp nc,pLong
-  add hl,de
   inc hl
   ret
 

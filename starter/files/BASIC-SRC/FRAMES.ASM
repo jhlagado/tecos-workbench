@@ -160,11 +160,8 @@ room:
   ld a,(ix+0)
   cp 2
   jr nz,fFloat
-  push ix
-  pop hl
-  ld de,7
-  add hl,de
-  ex de,hl
+  ld e,7
+  call ixAtDE
   ld hl,limitF
   push de
   call F32I16
@@ -175,26 +172,19 @@ room:
   call F32I16
   jr forBody
 fFloat:
-  push ix
-  pop hl
-  ld de,11
-  add hl,de
-  ex de,hl
+  ld e,11
+  call ixAtDE
   ld hl,limitF
-  ld bc,4
-  ldir
+  call copy4
   pop hl
-  ld bc,4
-  ldir
+  call copy4
   ld hl,(ForCell)
   call FPWHOLE
   jp c,forBody
   ld (ix+19),e
   ld (ix+20),d
-  push ix
-  pop hl
-  ld de,11
-  add hl,de
+  ld e,11
+  call ixAt
   call FPWHOLE
   jp c,forBody
   ld (ix+7),e
@@ -207,14 +197,21 @@ fFloat:
   call copyLast
   jp forBody
 copyLast:
-  push ix
-  pop de
-  ld hl,21
-  add hl,de
-  ex de,hl
+  ld e,21
+  call ixAtDE
   ld l,(ix+5)
   ld h,(ix+6)
   jp copy4
+ixAtDE:
+  call ixAt
+  ex de,hl
+  ret
+ixAt:
+  push ix
+  pop hl
+  ld d,0
+  add hl,de
+  ret
 
 xnCall:
   ld (NxPtr),hl
@@ -286,11 +283,8 @@ stillInt:
 toFloat:
   ld (ix+0),1
 slowAdd:
-  push ix
-  pop hl
-  ld de,15
-  add hl,de
-  ex de,hl
+  ld e,15
+  call ixAtDE
   ld l,(ix+5)
   ld h,(ix+6)
   xor a
@@ -298,13 +292,9 @@ slowAdd:
   ld l,(ix+5)
   ld h,(ix+6)
   ld de,FORCTMP
-  ld bc,4
-  ldir
-  push ix
-  pop hl
-  ld de,11
-  add hl,de
-  ex de,hl
+  call copy4
+  ld e,11
+  call ixAtDE
   ld hl,FORCTMP
   ld a,(ix+17)
   and 128

@@ -40,8 +40,7 @@ pInSel:
   ccf
   ret nc
   ld de,(High)
-  call pCmpPair
-  ret
+  jp pCmpPair
 
 ; Cut deletes only after publication.
 pYank:
@@ -205,7 +204,7 @@ pPasteLn:
   jr pPasteR
 pPasteE:
   or a
-  jp nz,pClipErr
+  jr nz,pClipErr
   ld (hl),13
   ld de,PkLine
   sbc hl,de
@@ -378,7 +377,7 @@ pChoose:
   call pWin
   call pPos
   call edAnswer
-  jp nz,pOnward
+  jr nz,pOnward
   ld hl,(Cursor)
   call pkExpand
   ld hl,(HitAt)
@@ -422,8 +421,8 @@ pRest:
   ld a,(HitAt)
   add a,(hl)
   ld (Pos),a
-  ld de,(Cursor)
-  ld (HitRow),de
+  ld hl,(Cursor)
+  ld (HitRow),hl
   call pFinal
   jr nz,pSwapped
 

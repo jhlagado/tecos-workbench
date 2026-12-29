@@ -59,13 +59,14 @@ docFile:
 
 docFcb:
   ld hl,DocName
+  push hl
   ld a,'$'
   ld bc,15
   cpir
   ld a,14
   sub c
   ld b,a
-  ld hl,DocName
+  pop hl
   jp ioName
 
 docPrm:

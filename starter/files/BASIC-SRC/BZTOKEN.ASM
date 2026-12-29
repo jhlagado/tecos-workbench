@@ -189,9 +189,10 @@ tkAlpha:
   cp $E3
   jr c,tkKw
   ld (PkLimit),a
+  push af
   call pkClsQ
   jp nz,pkRaw
-  ld a,(PkLimit)
+  pop af
 tkKw:
   call tkLower   ; lowercase keyword
   ld c,a
@@ -282,6 +283,7 @@ tkSClose:
 
 tkSend:
   ld a,BZSTR
+tkPutRef:
   ld (de),a
   inc de
   ld a,c
@@ -343,10 +345,7 @@ tkDEnd:
   bit 0,b
   jp nz,pkRaw
   ld a,$83
-  ld (de),a
-  inc de
-  ld a,c
-  jr tkRef
+  jr tkPutRef
 
 ; FN, then its name as kind 6.
 
@@ -465,11 +464,7 @@ tkNEnd:
   jr z,tkNsuf
   push hl        ; the default kind
   ld a,e
-  sub 'A'
-  ld l,a         ; its letter
-  ld h,0
-  ld bc,DefTab
-  add hl,bc      ; its letter's entry
+  call defAt     ; its letter's entry
   ld c,(hl)
   pop hl
   dec hl         ; no suffix to pass
@@ -503,12 +498,12 @@ tkNSlot:
 
 tkNMark:
   inc a          ; the marker, 1 to 7
-  ld de,(CvOut)
-  ld (de),a
-  inc de
-  ld a,b         ; the slot
-  ld (de),a
-  inc de
+  ld hl,(CvOut)
+  ld (hl),a
+  inc hl
+  ld (hl),b      ; the slot
+  inc hl
+  ex de,hl
   pop hl         ; the source
   jp tkLoop
 
@@ -802,15 +797,7 @@ tkEndKw:
   ld a,c
   cp $D3         ; ERR of ERROR?
   jr nz,tkPostSp
-  ld a,(hl)
-  call upper
-  cp 'O'
-  jr nz,tkPostSp
-  inc hl
-  ld a,(hl)
-  dec hl
-  call upper
-  cp 'R'
+  call isOr
   ret z
 tkPostSp:
   call tkInsSp

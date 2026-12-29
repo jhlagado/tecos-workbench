@@ -274,11 +274,7 @@ iOpnd:
   cp BZVAR+4     ; an integer array?
   scf
   ret nz
-  ex de,hl
-  ld hl,-ExFloor
-  add hl,sp
-  ex de,hl
-  jp nc,outMem
+  call nested
   call iAddr     ; DE = an element
   ret c
   ex de,hl

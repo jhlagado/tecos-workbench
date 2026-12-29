@@ -298,8 +298,6 @@ primary:
   jp z,prPlus
   cp $A8         ; NOT
   jp z,prNot
-  cp $D0         ; a negative &H
-  jp z,prNegC
   cp $B4
   jr c,prNoMf
   cp $B7
@@ -313,26 +311,19 @@ primary:
   jp c,prsFn
 
 prNoMf:
-  cp $CE         ; INP
-  jp z,prInp
-  cp $A5         ; FN
-  jp z,prFn
   call pickTok
-  DB    11
+  DB    15
+  DB    $D0,$CE,$A5,$B7 ; -H INP FN USR
   DB    $E0,$CD,$D9 ; KEY( INKEY$ REG
   DB    $D1,$DE,$DB ; STRING$ HEX$
                     ; VARPTR
   DB    $B8,$B9,$D3 ; FRE POS ERR
   DB    $D4,0       ; ERL
-  DW    noFunc,prErl
+  DW    synErr,prErl
   DW    prErr,prPos,prFre
   DW    prvPtr,prHex,prStg
   DW    prReg,prKey,prHeld
-
-noFunc:
-  cp $B7         ; USR
-  jp z,notImpl
-  jp synErr      ; anything else
+  DW    notImpl,prFn,prInp,prNegC
 
 ; A whole number: its word in a new
 ; slot, tagged a word, or an f32 when
@@ -389,8 +380,7 @@ prText:
   ld b,0
   add hl,bc      ; cache
   ex de,hl
-  ld bc,4
-  ldir
+  call copy4
   ex de,hl
   ret
 

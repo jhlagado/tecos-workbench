@@ -882,17 +882,7 @@ CMPTEST:
   ld de,$BF80
 CMPSTORE:
   pop bc
-  ld a,l
-  ld (bc),a
-  inc bc
-  ld a,h
-  ld (bc),a
-  inc bc
-  ld a,e
-  ld (bc),a
-  inc bc
-  ld a,d
-  ld (bc),a
+  call FLSTORE
   exx
   pop hl
   pop de
@@ -914,15 +904,7 @@ FIKIND:
   push af
   push de
   push hl
-  ld c,(hl)
-  inc hl
-  ld b,(hl)
-  inc hl
-  ld e,(hl)
-  inc hl
-  ld d,(hl)
-  ld h,b
-  ld l,c
+  call F32LOAD
   bit 7,d
   jr z,FIPOS
   ld a,d
@@ -1002,13 +984,7 @@ FISHIFT:
   jr nz,FISHIFT
 FISIGN:
   bit 7,b
-  jr z,FIWRITE
-  xor a
-  sub l
-  ld l,a
-  sbc a,a
-  sub h
-  ld h,a
+  call nz,IMNEG
   jr FIWRITE
 FIZERO:
   ld hl,0
@@ -1032,13 +1008,7 @@ ipWord:          ; target on stack
   ld a,h
   and $80
   ld b,a
-  jr z,IPMAG
-  xor a
-  sub l
-  ld l,a
-  sbc a,a
-  sub h
-  ld h,a
+  call nz,IMNEG
 IPMAG:
   ld de,0
   ld a,h
@@ -1084,23 +1054,11 @@ WDIMUL:
   xor d
   ld c,a
   bit 7,h
-  jr z,imFirst
-  xor a
-  sub l
-  ld l,a
-  sbc a,a
-  sub h
-  ld h,a
+  call nz,IMNEG
 imFirst:
   ex de,hl
   bit 7,h
-  jr z,imSecond
-  xor a
-  sub l
-  ld l,a
-  sbc a,a
-  sub h
-  ld h,a
+  call nz,IMNEG
 imSecond:
   ld a,h
   or a
@@ -1253,22 +1211,8 @@ IDZERO:
   ret
 IDWORK    EQU   FWORK
 FLCALC:
-  ld c,(hl)
-  inc hl
-  ld b,(hl)
-  inc hl
-  ld e,(hl)
-  inc hl
-  ld d,(hl)
-  ld h,b
-  ld l,c
-  ld a,e
-  rla            ; low exponent bit
-  ld a,d
-  adc a,a        ; shift out the sign
-  jr z,FLZERO
-  cp $FF
-  jp z,TRAP_IQ
+  call F32LOAD
+  ret z
   cp 150
   ret nc
   cp 127
@@ -1311,12 +1255,8 @@ FLLEFT:
   ret
 FLSMALL:
   bit 7,d
-  jr z,FLZERO
+  jp z,F32ZERO
   ld de,$BF80
-  ld hl,0
-  ret
-FLZERO:
-  ld de,0
   ld hl,0
   ret
 FLSTORE:

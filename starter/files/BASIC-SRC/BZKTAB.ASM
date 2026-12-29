@@ -36,13 +36,7 @@ tdList:
 tdSet:
   push hl        ; the source
   ld a,b
-  sub 'A'        ; its letter
-  ld l,a
-  ld h,0
-  push de        ; the writer
-  ld de,DefTab
-  add hl,de      ; the first's entry
-  pop de
+  call defAt     ; the first's entry
 
 tdsLoop:
   ld (hl),c      ; its kind
@@ -82,6 +76,15 @@ tdOther:
   pop hl         ; at the type again
   ld a,$96       ; DEF
   or a           ; NZ
+  ret
+defAt:
+  sub 'A'
+  ld l,a
+  ld h,0
+  push de
+  ld de,DefTab
+  add hl,de
+  pop de
   ret
 
 ; In classic mode rewrite legacy SNR/STG

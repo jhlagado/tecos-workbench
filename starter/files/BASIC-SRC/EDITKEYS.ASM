@@ -13,9 +13,12 @@ edPos:
   inc de
   ld a,'$'
   ld (de),a
+  ld de,DecBuf
+edEscMsg:
+  push de
   ld de,EscSeq
   call edMsg
-  ld de,DecBuf
+  pop de
 edMsg:
   ld a,(de)
   cp '$'
@@ -63,7 +66,7 @@ edPrompt:
   ld e,0
   call pAtRow
   ld de,Erase
-  call edMsg
+  call edEscMsg
   ld hl,2
   ld (Stale),hl
   pop de
@@ -100,10 +103,13 @@ edSeq:
   cp '['
   jr nz,edRead
 edTail:
+  call edDrain
+  jr edRead
+edDrain:
   call edMore
   cp '@'
-  jr c,edTail
-  jr edRead
+  jr c,edDrain
+  ret
 edSkip:
   call upper
   cp 'N'
@@ -138,12 +144,13 @@ hpRow:
   and $7F
   dec a
   ld de,CtrlTxt
-  push af
-  call z,edMsg
-  pop af
+  jr nz,hpCh
+  call edMsg
+  jr hpNext
+hpCh:
   inc a
-  cp 2
-  call nc,pOut
+  call pOut
+hpNext:
   pop af
   rla
   jr nc,hpRow
@@ -168,9 +175,7 @@ hpKey:
   cp 255
   jr z,hpDone
 hpTail:
-  call edMore
-  cp '@'
-  jr c,hpTail
+  call edDrain
   pop bc
   cp 'A'
   jr z,hpUp
