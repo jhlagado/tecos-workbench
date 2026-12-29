@@ -608,7 +608,7 @@ RmJ       EQU   RmI+1
 
 SelOn     EQU   RmJ+1
 SelShf    EQU   SelOn+1
-PdStage     EQU   SelShf+1
+PdStage   EQU   SelShf+1
 SelDp     EQU   PdStage+1
 SelXp     EQU   SelDp+1
 SelX1     EQU   SelXp+1

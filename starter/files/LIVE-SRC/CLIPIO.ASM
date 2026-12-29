@@ -8,6 +8,7 @@ CbSys     EQU   $BE51
 CbName:   DB    "CLIP    TXT"
 CbNew:    DB    "CLIP_NEWTMP"
 CbOld:    DB    "CLIP_OLDTMP"
+
 ; The caller also provides three
 ; bytes CbHad, CbPos and CbCr. They
 ; survive a change of editor overlay.

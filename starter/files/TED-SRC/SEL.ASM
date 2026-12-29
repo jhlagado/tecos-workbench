@@ -168,8 +168,9 @@ selEsc:
   jp comCom
 
 ; ^C: the selection to CLIP.TXT, then
-; dropped. ^X: to CLIP.TXT, then deleted.
-; With none, or failing, the bell.
+; dropped. ^X: to CLIP.TXT, then
+; deleted. With none, or failing, the
+; bell.
 
 selCpy:
 

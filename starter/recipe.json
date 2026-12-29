@@ -1,7 +1,7 @@
 {
   "schema": "tecos-file-recipe-v1",
   "id": "starter",
-  "revision": "162",
+  "revision": "163",
   "name": "Tecos starter",
   "instruction": "Start on A:WORK with B:STORE. Both are empty. CD lists volumes. CD BASIC then BASIC TIMES opens BASIC. F5 runs, F9 saves and builds, F10 or Ctrl-Q quits. BASIC CAVERND opens Caverns with the room descriptions on disk. CD ASM then LIVE HELLO opens the LIVE example. CD CMDR-SRC, CD TED-SRC or CD TAS-SRC then BUILD assembles the project. BUILD on BASIC-SRC makes BASIC.COM, BASC.COM and BASC.RTL. BUILD on UTIL-SRC makes the shell, HEX, VOL, XFER, ZIP, UNZIP, HELP and the services. BUILD on TECOS-SRC makes the ROM image, TECOS.ROM. BUILD on LIVE-SRC makes LIVE, its banks, LIVEX and HELLO. C:SYSTEM holds the shell, tools and display services. Use CD WORK to return to WORK.",
   "profile": "tecos",
@@ -966,7 +966,7 @@
           "url": "files/CMDR-SRC/BUILD.CMD",
           "drive": "CMDR-SRC",
           "bytes": 292,
-          "sha256": "9445a8a997018df3878571b98bbef48e2a397874360e18aacfaaaf13009827e9"
+          "sha256": "e21d0b1aa01baaa38570194ec633d0e6449b28419af472b9e827158c82fe276b"
         }
       ]
     },
@@ -1596,7 +1596,7 @@
           "url": "files/TED-SRC/BUILD.CMD",
           "drive": "TED-SRC",
           "bytes": 259,
-          "sha256": "e3fdcf04ad915064c72ef4c95f3b9a6bfca8b389e2ae66aafcd2cd164b27ef29"
+          "sha256": "cab56e3f34e8a2358c9bba2db9337b27db0bbd2f4722a643c6a8790d51c0c1fb"
         }
       ]
     },
@@ -1623,8 +1623,8 @@
           "name": "CLIPIO.ASM",
           "url": "files/TED-SRC/CLIPIO.ASM",
           "drive": "TED-SRC",
-          "bytes": 3693,
-          "sha256": "f2166c5d0af13b5322d30f928b0864050a165751843d42036d1548a14ab984ef"
+          "bytes": 3695,
+          "sha256": "14676ecd10c18bda7548b0ea67e6299b80cbada7d6e80603765d4955be64ad0e"
         }
       ]
     },
@@ -1889,8 +1889,8 @@
           "name": "RAM.ASM",
           "url": "files/TED-SRC/RAM.ASM",
           "drive": "TED-SRC",
-          "bytes": 12575,
-          "sha256": "b9f9923614935725d131e18e055997bef9d9f43f6bb3edf8cd863cfd887882d5"
+          "bytes": 12573,
+          "sha256": "be7d51c1cd995c9f3bc1f120502faedb2b52cae36b8650b9b0a21586d3f8242b"
         }
       ]
     },
@@ -2015,8 +2015,8 @@
           "name": "SEL.ASM",
           "url": "files/TED-SRC/SEL.ASM",
           "drive": "TED-SRC",
-          "bytes": 8338,
-          "sha256": "762e6f625eb8a987e1350c591b3a17e1151083bf499374e2cb961bb02331ac10"
+          "bytes": 8341,
+          "sha256": "6f107ae4e954ba2c09f55b7c515e9350f723e0b896560ce5ef478068ebba9267"
         }
       ]
     },
@@ -2198,7 +2198,7 @@
           "url": "files/TAS-SRC/BUILD.CMD",
           "drive": "TAS-SRC",
           "bytes": 259,
-          "sha256": "cd87612f9535852e4bbd256876a3a86983c5314d767363e0e797bc42707bfae5"
+          "sha256": "5ca299422c509201d4faf6bb43b0e0e7d28f472a943ac00846017857d99c4fa0"
         }
       ]
     },
@@ -3261,8 +3261,8 @@
           "name": "CLIPIO.ASM",
           "url": "files/BASIC-SRC/CLIPIO.ASM",
           "drive": "BASIC-SRC",
-          "bytes": 3693,
-          "sha256": "f2166c5d0af13b5322d30f928b0864050a165751843d42036d1548a14ab984ef"
+          "bytes": 3695,
+          "sha256": "14676ecd10c18bda7548b0ea67e6299b80cbada7d6e80603765d4955be64ad0e"
         }
       ]
     },
@@ -6509,8 +6509,8 @@
           "name": "CLIPIO.ASM",
           "url": "files/LIVE-SRC/CLIPIO.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 3693,
-          "sha256": "f2166c5d0af13b5322d30f928b0864050a165751843d42036d1548a14ab984ef"
+          "bytes": 3695,
+          "sha256": "14676ecd10c18bda7548b0ea67e6299b80cbada7d6e80603765d4955be64ad0e"
         }
       ]
     },
