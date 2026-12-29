@@ -1,9 +1,9 @@
 {
   "schema": "tecos-file-recipe-v1",
   "id": "starter",
-  "revision": "178",
+  "revision": "179",
   "name": "Tecos starter",
-  "instruction": "Start on A:WORK with B:STORE. Both are empty. CD lists volumes. CD BASIC then BASIC TIMES opens BASIC. F5 runs, F9 saves and builds, F10 or Ctrl-Q quits. BASIC CAVERND opens Caverns with the room descriptions on disk. CD ASM then LIVE HELLO opens the LIVE example. CD CMDR-SRC, CD TED-SRC or CD TAS-SRC then BUILD assembles the project. BUILD on BASIC-SRC makes BASIC.COM, BASC.COM and BASC.RTL. BUILD on UTIL-SRC makes the shell, HEX, VOL, XFER, ZIP, UNZIP, HELP and the services. BUILD on TECOS-SRC makes the ROM image, TECOS.ROM. BUILD on LIVE-SRC makes LIVE, its banks, LIVEX and HELLO. C:SYSTEM holds the shell, tools and display services. Use CD WORK to return to WORK.",
+  "instruction": "Start on A:WORK with B:STORE. Both are empty. CD lists volumes. CD BASIC then BASIC TIMES opens BASIC. F5 runs, F9 saves and builds, F10 or Ctrl-Q quits. BASIC CAVERNS opens Caverns with the room descriptions on disk. CD ASM then LIVE HELLO opens the LIVE example. CD CMDR-SRC, CD TED-SRC or CD TAS-SRC then BUILD assembles the project. BUILD on BASIC-SRC makes BASIC.COM, BASC.COM and BASC.RTL. BUILD on UTIL-SRC makes the shell, HEX, VOL, XFER, ZIP, UNZIP, HELP and the services. BUILD on TECOS-SRC makes the ROM image, TECOS.ROM. BUILD on LIVE-SRC makes LIVE, its banks, LIVEX and HELLO. C:SYSTEM holds the shell, tools and display services. Use CD WORK to return to WORK.",
   "profile": "tecos",
   "drives": 3,
   "volumes": [
@@ -789,23 +789,9 @@
       ]
     },
     {
-      "id": "basic-cavernd-bas",
-      "name": "CAVERND.BAS",
-      "description": "Caverns with room descriptions on disk",
-      "files": [
-        {
-          "name": "CAVERND.BAS",
-          "url": "files/CAVERND.BAS",
-          "drive": "BASIC",
-          "bytes": 20098,
-          "sha256": "d95bfb54fd6af65628048c2c54437466bb9ffd91251053be27f26a33807e94bf"
-        }
-      ]
-    },
-    {
       "id": "basic-cavernd1-txt",
       "name": "CAVERND1.TXT",
-      "description": "Room descriptions for CAVERND",
+      "description": "Room descriptions for CAVERNS",
       "files": [
         {
           "name": "CAVERND1.TXT",
@@ -819,7 +805,7 @@
     {
       "id": "basic-cavernd2-txt",
       "name": "CAVERND2.TXT",
-      "description": "Room descriptions for CAVERND",
+      "description": "Room descriptions for CAVERNS",
       "files": [
         {
           "name": "CAVERND2.TXT",
@@ -833,7 +819,7 @@
     {
       "id": "basic-cavernd3-txt",
       "name": "CAVERND3.TXT",
-      "description": "Room descriptions for CAVERND",
+      "description": "Room descriptions for CAVERNS",
       "files": [
         {
           "name": "CAVERND3.TXT",
@@ -847,14 +833,14 @@
     {
       "id": "basic-caverns-bas",
       "name": "CAVERNS.BAS",
-      "description": "BASIC CAVERNS opens the adventure. F5 plays it. BASC CAVERNS builds a standalone program",
+      "description": "BASIC CAVERNS opens the adventure. F5 plays it. BASC CAVERNS builds the game. Keep CAVERND1.TXT to CAVERND3.TXT alongside it",
       "files": [
         {
           "name": "CAVERNS.BAS",
           "url": "files/CAVERNS.BAS",
           "drive": "BASIC",
-          "bytes": 30647,
-          "sha256": "9b69246f8776596744db3175bcdae2f962737e9b0b64343593595877d890f926"
+          "bytes": 25669,
+          "sha256": "93e9af2876917a75cdb7027b8abd7ce5cbcbc596178d8d95c1647123ef2ebefd"
         }
       ]
     },
@@ -867,8 +853,8 @@
           "name": "CAVERNS.TXT",
           "url": "files/CAVERNS.TXT",
           "drive": "BASIC",
-          "bytes": 4764,
-          "sha256": "31698ac0cbef7375114a41b9eefc8d5b2abd39608b1de209fcccf535bcc8076b"
+          "bytes": 4994,
+          "sha256": "62154bed6159d134cac11c86bde40cebabc04629bf702183fd8732ee414101a4"
         }
       ]
     },
@@ -966,7 +952,7 @@
           "url": "files/CMDR-SRC/BUILD.CMD",
           "drive": "CMDR-SRC",
           "bytes": 292,
-          "sha256": "dd011cbf07cfcf508955438a376ca7b6bc36394d7e3b8800d94264f96c268d95"
+          "sha256": "16ce3f3e3314e4ba84f12aa0e49e15f611de8a98eb155c397c18f84cb5d8bccf"
         }
       ]
     },
@@ -1596,7 +1582,7 @@
           "url": "files/TED-SRC/BUILD.CMD",
           "drive": "TED-SRC",
           "bytes": 259,
-          "sha256": "15453d79ee93a728b7545b0bd37469270c9768f84a3ecaef9215871237d5c0de"
+          "sha256": "559c0feb99b08db49e308353f46ab3cf08e2b96d4e38899e11a8912e72cc6e10"
         }
       ]
     },
@@ -2198,7 +2184,7 @@
           "url": "files/TAS-SRC/BUILD.CMD",
           "drive": "TAS-SRC",
           "bytes": 259,
-          "sha256": "8af1566c6275acf9947de6f5a0f35747be76a312c4f637ab1ce7f3924945c37e"
+          "sha256": "bc83ecb4b544e9f074d00c1c853288ae44c26a8a4931862ed2b4e32152e3d2d5"
         }
       ]
     },

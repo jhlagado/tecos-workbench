@@ -106,12 +106,16 @@ and RESTORE cost no turns.
 STARTING THE GAME
 -----------------
 
-On the Tecos BASIC volume, type:
+At the Tecos shell, type:
 
+  CD BASIC
   CON VDP 80
-  BASC CAVERNS
-  CAVERNS
+  BASIC CAVERNS
 
-BASC compiles CAVERNS.BAS into CAVERNS.COM. Once compiled, type CAVERNS
-to play again.
+Press F5 to play. To build CAVERNS.COM, press F9, then press a key
+and leave the editor with F10. Type CAVERNS to play the compiled game.
+You can also build it from the shell with BASC CAVERNS.
+
+Keep CAVERND1.TXT, CAVERND2.TXT and CAVERND3.TXT with the game.
+Both versions read the room descriptions from these files.
 
