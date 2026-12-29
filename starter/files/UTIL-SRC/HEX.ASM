@@ -508,7 +508,13 @@ failed:
 error:
   push de
   call clear
+  ld de,Prefix
+  ld c,9
+  call BDOS
   pop de
+  ld c,9
+  call BDOS
+  ld de,KeyMsg
   ld c,9
   call BDOS
 
@@ -529,32 +535,36 @@ clear:
 Hint:     DB    "Arrows   Esc Back"
 More:     DB    "  L/R Page  H Home  E End"
 Large:    DB    "  Large file"
-Length:   DB    0
 Title:    DB    "HEX RO"
 ClearMsg: DB    27,"[H",27,"[2J$"
-Display:  DB    "HEX needs a display"
-          DB    13,10,"Press a key$"
-Syntax:   DB    "HEX B:FILE.BIN"
-          DB    13,10,"Press a key$"
-OpenMsg:
-          DB    "HEX cannot open"
-          DB    13,10,"Press a key$"
-EmptyMsg: DB    "HEX empty file"
-          DB    13,10,"Press a key$"
-ReadMsg:  DB    "HEX read error"
-          DB    13,10,"Press a key$"
+Prefix:   DB    "HEX $"
+KeyMsg:   DB    13,10,"Press a key$"
+Display:  DB    "needs a display$"
+Syntax:   DB    "B:FILE.BIN$"
+OpenMsg:  DB    "cannot open$"
+EmptyMsg: DB    "empty file$"
+ReadMsg:  DB    "read error$"
+
+; Start at the first byte of record 0.
+
 Top:      DW    0
 First:    DB    0
-Name:     DW    0
-Count:    DW    0
-Full:     DB    0
-Width:    DB    0
-Rows:     DB    0
-Stride:   DB    0
-Index:    DB    0
-Row:      DB    0
+
+; FCB, DMA and widest display row.
+; Each field after Line is written
+; before use, even on a cold start.
+
 File:
 Random    EQU   File+33
 Buffer    EQU   File+36
 Line      EQU   Buffer+128
+Name      EQU   Line+80
+Count     EQU   Name+2
+Full      EQU   Count+2
+Width     EQU   Full+1
+Rows      EQU   Width+1
+Stride    EQU   Rows+1
+Index     EQU   Stride+1
+Row       EQU   Index+1
+Length    EQU   Row+1
 

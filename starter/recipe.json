@@ -1,7 +1,7 @@
 {
   "schema": "tecos-file-recipe-v1",
   "id": "starter",
-  "revision": "168",
+  "revision": "169",
   "name": "Tecos starter",
   "instruction": "Start on A:WORK with B:STORE. Both are empty. CD lists volumes. CD BASIC then BASIC TIMES opens BASIC. F5 runs, F9 saves and builds, F10 or Ctrl-Q quits. BASIC CAVERND opens Caverns with the room descriptions on disk. CD ASM then LIVE HELLO opens the LIVE example. CD CMDR-SRC, CD TED-SRC or CD TAS-SRC then BUILD assembles the project. BUILD on BASIC-SRC makes BASIC.COM, BASC.COM and BASC.RTL. BUILD on UTIL-SRC makes the shell, HEX, VOL, XFER, ZIP, UNZIP, HELP and the services. BUILD on TECOS-SRC makes the ROM image, TECOS.ROM. BUILD on LIVE-SRC makes LIVE, its banks, LIVEX and HELLO. C:SYSTEM holds the shell, tools and display services. Use CD WORK to return to WORK.",
   "profile": "tecos",
@@ -209,8 +209,8 @@
           "name": "HEX.COM",
           "url": "files/HEX.COM",
           "drive": "SYSTEM",
-          "bytes": 1069,
-          "sha256": "a39e9b8343435421e39ed236b3fa5d642ffd2996ac04a290653fb63ee75d6da9"
+          "bytes": 1008,
+          "sha256": "115f56dbe9db484a48c57ec857da00505cc233b11bbab048acda2d4de6ca6fcb"
         }
       ]
     },
@@ -966,7 +966,7 @@
           "url": "files/CMDR-SRC/BUILD.CMD",
           "drive": "CMDR-SRC",
           "bytes": 292,
-          "sha256": "b6c4fb1c455b402078b7bf8b1cb91497c865613cbcacd7145ba940896482693f"
+          "sha256": "d328d834793024a713874d96e8fce3d8ed00ff20fd992cc571ad909bf165e33d"
         }
       ]
     },
@@ -1596,7 +1596,7 @@
           "url": "files/TED-SRC/BUILD.CMD",
           "drive": "TED-SRC",
           "bytes": 259,
-          "sha256": "d2ad5d39b1f47aa96b19fd12d7da37e97087b12dc066fe67e1b6e00538cd78a3"
+          "sha256": "7e80bf84946bd663eb97cdc30c7237f8317e480d877f079841374aa3c969ca0f"
         }
       ]
     },
@@ -2198,7 +2198,7 @@
           "url": "files/TAS-SRC/BUILD.CMD",
           "drive": "TAS-SRC",
           "bytes": 259,
-          "sha256": "27a94625b85c63fa16838a3a87cf313ece14291783390528e8dd93b4df17ee0e"
+          "sha256": "de74199a15133d646e324ac1257a03e33ff4208d7cd5e6d0073d46aba7025504"
         }
       ]
     },
@@ -5823,8 +5823,8 @@
           "name": "HEX.ASM",
           "url": "files/UTIL-SRC/HEX.ASM",
           "drive": "UTIL-SRC",
-          "bytes": 6855,
-          "sha256": "29cbd3ee969a72e514a005d8ac0e22de27d1e7cefb20de340779d0520b3cd7e0"
+          "bytes": 6988,
+          "sha256": "584d0aac11a789d39f27eef26cd39936b65c0f347649dc35fb1443b7713f6d9f"
         }
       ]
     },
