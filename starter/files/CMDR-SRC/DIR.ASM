@@ -74,15 +74,24 @@ vols:
   ld bc,PSIZE
   ldir           ; the same volume
 
+; Each panel has its own table and
+; marks. The marks start clear: one
+; panel shows both counts before it has
+; read the other's files, and the last
+; program can have left anything there.
+
 .tables:
-  ld hl,Tab0     ; each its own table
+  ld hl,Tab0
   ld (Pan0+PTAB),hl
   ld hl,Mrk0
   ld (Pan0+PMRK),hl
-  ld hl,Tab1
+  ld b,64
+  call zero      ; HL: Tab1
   ld (Pan1+PTAB),hl
   ld hl,Mrk1
   ld (Pan1+PMRK),hl
+  ld b,64
+  call zero
   jp cols        ; where each shows
 
 ; Drive A less 1, or the current one

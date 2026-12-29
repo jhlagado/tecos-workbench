@@ -93,18 +93,18 @@ stChos:
                  ; place.
   ld (StRest),a
 
-; Shows a failed build's text with no
-; place, once: on the file that opens,
-; work file or not, the shown flag set
-; so the next start doesn't repeat it.
+; Shows a good build's text, or a failed
+; one's with no place, once: on the file
+; that opens, work file or not, the
+; shown flag set so the next start
+; doesn't repeat it.
 ; Takes the session. Changes A, HL, the
 ; shown flag and StSta.
 
 stNote:
   ld a,(SesFlg)
-  and SFNOPL     ; A failed build with
-                 ; no place, not yet
-                 ; shown?
+  and SFNOPL     ; A build with no error
+                 ; place, not yet shown?
   cp SFBLD
   ret nz         ; Anything else has no
                  ; message.

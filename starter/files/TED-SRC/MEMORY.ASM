@@ -94,10 +94,10 @@ SFBUSY    EQU   32
 SFRUN     EQU   64
 SFWAIT    EQU   128
 
-; Mask for a failed build with text
-; but no source position to open.
+; Mask for a build with text but no
+; source position to open.
 
-SFNOPL    EQU   SFERR+SFOK+SFSHO+SFBLD
+SFNOPL    EQU   SFERR+SFSHO+SFBLD
 
 ; Length of the status hints in
 ; data.asm.

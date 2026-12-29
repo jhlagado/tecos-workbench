@@ -259,5 +259,19 @@ stRe5:
   ld (hl),a      ; The flags for a good
                  ; build. SesRot already
                  ; names its source.
+
+; The text for stNote: Built and the
+; program's name.
+
+  ld hl,SesBlt
+  ld (ScratchA),hl
+  ld hl,StBltx
+  ld de,SesTxt
+  call bldTxt    ; DE at its end.
+  ld a,e
+  sub LOW(SesTxt)
+  ld (SesTln),a
   ret
+
+StBltx:   DB    "Built ",1,0
 

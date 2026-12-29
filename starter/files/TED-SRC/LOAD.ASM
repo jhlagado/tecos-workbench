@@ -246,7 +246,8 @@ loaClo:
 
 loaNotFo:
 
-  ld a,FLADIR|FLAGNEW
+  ld a,FLAGNEW   ; Not changed until an
+                 ; edit.
   or a
   jp loaRes
 

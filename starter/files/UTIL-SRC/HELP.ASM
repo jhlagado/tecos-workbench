@@ -184,14 +184,17 @@ escape:
   ret z          ; direct lookup
   jr menu
 
-; CSI A/B or CSI 1;5 A/B. A standalone
-; Esc waits up to 256 direct polls.
+; CSI A/B, CSI 1;5 A/B or F10, CSI 21~,
+; which leaves HELP. A standalone Esc
+; waits up to 256 direct polls.
 
 arrow:
   cp '['
   jr nz,key
   call suffix
   ld b,1
+  cp '2'
+  jr z,.f10
   cp '1'
   jr nz,.move
   call suffix
@@ -203,6 +206,17 @@ arrow:
   call suffix
   ld hl,Rows
   ld b,(hl)
+
+  jr .move
+
+.f10:
+  call suffix
+  cp '1'
+  jr nz,key
+  call suffix
+  cp '~'
+  jr nz,key
+  ret            ; leave HELP
 
 .move:
   ld hl,(Top)
@@ -217,7 +231,7 @@ arrow:
   jr c,.limit
   pop de
   djnz .down
-  jr draw
+  jp draw
 
 .up:
   push hl
@@ -225,7 +239,7 @@ arrow:
   jr c,.limit
   pop de
   djnz .up
-  jr draw
+  jp draw
 
 .limit:
   pop hl         ; last valid row

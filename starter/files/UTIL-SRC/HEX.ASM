@@ -257,7 +257,7 @@ key:
   cp 'H'
   jr z,home
   or a
-  jr z,pageDown
+  jp z,pageDown
   cp 27
   jr nz,key
   call suffix
@@ -273,15 +273,47 @@ key:
   cp 'A'
   jr z,up
   cp 'B'
-  jr z,down
+  jp z,down
   cp 'D'
   jr z,pageUp
   cp 'C'
-  jr z,pageDown
+  jp z,pageDown
   cp '5'
   jr z,.prev
   cp '6'
+  jr z,.next
+  cp '2'
+  jr z,.f10
+  cp '1'
   jr nz,key
+
+; CSI 1;5 A/B: Ctrl-Up and Ctrl-Down.
+
+  call suffix
+  cp ';'
+  jr nz,key
+  call suffix
+  cp '5'
+  jr nz,key
+  call suffix
+  cp 'A'
+  jr z,pageUp
+  cp 'B'
+  jr z,pageDown
+  jr key
+
+; F10 is CSI 21~, all of it.
+
+.f10:
+  call suffix
+  cp '1'
+  jr nz,key
+  call suffix
+  cp '~'
+  jr nz,key
+  jp leave
+
+.next:
   call suffix
   jr pageDown
 
