@@ -20,7 +20,9 @@
 ; needs a number, 0 to 63999, above the
 ; one before, and a body. Its key and
 ; address go to the line table, and its
-; body is tokenised in place. No body is
+; body is tokenised in place. A label
+; that starts the body is noted and
+; skipped. No body is
 ; SYNTAX, a number out of order is
 ; orderErr, and no number, or one past
 ; 63999, is slice. Main registers
@@ -92,6 +94,7 @@ scCrun:
   pop hl
   call crunch    ; edLine checked for
                  ; a body before crunch
+  call lbRow     ; past a label
 
 ; Dispatch a statement on its first
 ; byte. Bytes in a literal, REM or DATA

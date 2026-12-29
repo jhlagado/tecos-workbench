@@ -43,9 +43,10 @@ ifAfter:
 ifThen:
   inc hl         ; past THEN
 
-; After THEN or ELSE: a line number is
-; a GOTO, and anything else is the
-; statements of that branch.
+; After THEN or ELSE: a line number or
+; label is a GOTO, and anything else is
+; the statements of that branch. A name
+; that starts an assignment is no label.
 
 ifTail:
   rst $20
@@ -53,6 +54,10 @@ ifTail:
   jp c,statemen
   cp '9'+1
   jp c,tryGoto   ; THEN 100 is GOTO 100
+  call nmNotDig  ; a letter?
+  jp nc,statemen
+  call lbSet     ; a variable to set?
+  jp nz,tryGoto  ; no: a label
   jp statemen    ; statements follow
 
 ; Compile ELSE with HL after its token.
@@ -62,8 +67,8 @@ ifTail:
 ; that jump, and the address is recorded
 ; under its key. An ELSE with no IF
 ; waiting records nothing. A line number
-; after ELSE is a GOTO. Main registers
-; change.
+; or label after ELSE is a GOTO. Main
+; registers change.
 
 tryElse:
   push hl
@@ -309,9 +314,22 @@ onGLoop:
   rst $18
   DB 2,$3D,$CA
   call wordOut        ; the line's code
+  rst $20
+  cp $8F         ; REM after the list?
+  jr z,onGRem
   call onNext    ; another line?
   jr z,onGLoop
   jp nextStmt
+
+; As in BASIC, a selected line is
+; reached, and going on to the REM is
+; SYNTAX when the program runs.
+
+onGRem:
+  ld hl,CsynMsg
+  ld b,CSYNLEN
+  call ngenhed   ; code that raises it
+  jp scan
 
 ; Count the lines listed at HL into B,
 ; one more than the commas before the
@@ -339,18 +357,20 @@ onCSkip:
   inc hl
   jr onCLoop
 
-; Read the line number at HL, after
-; spaces, and return DE, the address of
-; its code, with HL after the digits.
+; Read the line number or label at HL,
+; after spaces, and return DE, the
+; address of its code, with HL after it.
 ; Missing digits mean line 0, as for
 ; GOTO. A number of 64000 or more is
 ; SYNTAX, and in pass 2 a line that is
 ; not there is UNDEF'D STATEMENT. In
-; pass 1 a later line gives zero. Main
-; registers change.
+; pass 1 a later line gives zero. Labels
+; do the same. Main registers change.
 
 onDest:
   rst $20
+  call nmNotDig  ; a letter?
+  jr c,onLabel
   ld de,0        ; no digits: line 0
   cp '0'         ; a digit?
   jr c,onDLook
@@ -372,6 +392,16 @@ onDFound:
   ex de,hl       ; DE = code address
   pop hl
   ret
+
+onLabel:
+  call lbCell    ; DE = its code
+  ld a,d
+  or e           ; met yet?
+  jp nz,bkLoop
+  ld a,(PASS)
+  dec a          ; pass 2 has met all
+  ret z
+  jp underR
 
 ; After a line number, skip spaces and
 ; return Z with HL past a comma when

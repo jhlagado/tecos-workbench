@@ -47,7 +47,7 @@ pkTag:
   cp 9
   jp z,pkReg
   cp 18
-  jr z,pkText
+  jr z,pkDefN
   cp 16
   jr z,pkGo
   cp 17
@@ -86,7 +86,26 @@ pkBranch:
   inc de
 
 pkLine2:
-  call pkDigits
+  ld c,(hl)
+  inc hl
+  ld a,(hl)
+  inc hl
+  cp $FA
+  jr nz,pkNumer
+  inc hl
+  inc hl
+  jr pkSymAt
+pkDefN:
+  inc hl         ; length
+  ld c,(hl)
+  inc hl
+pkSymAt:
+  push hl
+  ld a,1
+  jp pkLookup
+pkNumer:
+  ld b,a
+  call pkNumber
 
 pkCache:
   inc hl
@@ -105,7 +124,7 @@ pkByte:
   cp 10          ; one digit
   jr nc,pkBytes
   add a,'0'
-  jr pkChar
+  jp pkChar
 
 pkBytes:
   ld c,a
@@ -305,6 +324,7 @@ pkVar:
   ld c,(hl)
   inc hl
   push hl        ; token stream
+pkLookup:
   push de        ; PkCanon output
   ld b,a         ; marker 1..7
   ld hl,(Win)

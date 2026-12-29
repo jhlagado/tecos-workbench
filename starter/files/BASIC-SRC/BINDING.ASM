@@ -122,6 +122,23 @@ cCell:
   ld a,4         ; function namespace
   jr vSpace
 
+; Find or enter the row of the label at
+; HL, a letter, in namespace 6. Its
+; spelling shares the name pool but not
+; the variables' rows. Return DE its
+; code's address, zero until lbRow has
+; met it, HL after the name and the row
+; in CVROW. AF and BC change.
+
+lbCell:
+  call lbKey     ; DE = its pool address
+  xor a          ; no kind
+  ld (CVPACK+2),a
+  push hl        ; the source cursor
+  ld (CVPACK),de
+  ld a,6         ; label namespace
+  jr vSpace
+
 ; Emit every cell, zeroed, at POS: first
 ; all but the string variables, then the
 ; string variables' descriptors, so
@@ -165,7 +182,8 @@ vcLoop:
   ret z          ; then done
   jp nc,changed  ; past the end
 
-; A statement row has no cell. A
+; A statement or label row has no cell,
+; and a label's word is already set. A
 ; string variable is the one row whose
 ; kind OR namespace is 2.
 
@@ -176,8 +194,8 @@ vcLoop:
   inc hl
   ld c,a         ; C = the kind
   ld a,(hl)      ; the namespace
-  cp 5           ; a statement row?
-  jr z,vcNext
+  cp 5           ; statement or label?
+  jr nc,vcNext
   or c
   cp 2           ; a string variable?
   ld a,1         ; 1: the string sweep

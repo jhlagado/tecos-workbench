@@ -339,6 +339,14 @@ cplxErr:
   ld b,CFCLEN
   jr cError
 
+; A second label of the same name, at
+; the row that repeats it.
+
+lbDup:
+  ld hl,LbDupMsg ; ?DUPLICATE LABEL
+  ld b,LBDUPLEN
+  jr cError
+
 ; An identifier longer than 16
 ; characters.
 

@@ -1,13 +1,10 @@
-; The work areas of a running program, from
-; the end of the interpreter part. They
-; start with the record of its file and
-; the variables of RUNVARS.ASM. What is
-; written before use follows, and then the
-; stack.
+; The file record follows the variables.
+; The loader uses the default record and
+; FCB until it enters the interpreter.
 
 StkSize   EQU   768
 StkRoom   EQU   192
-Record    EQU   RunWork
+Record    EQU   RunWork+VarsLen
 FileFCB   EQU   RunIdle+233
 Work      EQU   FileFCB+36
 BzStack   EQU   Work+52

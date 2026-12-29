@@ -109,6 +109,17 @@ nmInt:
   inc hl         ; past the %
   call spaces
   ld a,1         ; an integer
+  jr nmIntern
+
+; Read the label at HL, a letter, and
+; intern it. It takes no suffix. Return
+; DE its pool address and HL after it.
+; AF changes.
+
+lbKey:
+  push bc        ; nmIntern pops it
+  call nmScan    ; C = len, NmBuf filled
+  xor a
 
 ; Look up NmBuf[0..C-1] in the name pool
 ; [COMEND, SBase), or append it in pass

@@ -32,9 +32,12 @@ BootLen   EQU   0
 
 EditOrg   EQU   RunOrg
 RunWork   EQU   RunOrg+RunLen
-RunVars   EQU   RunWork+128
+; The last whole record may overwrite
+; the cold fields below RunVars.
+RunVars   EQU   RunWork+57
+SaveMin   EQU   RunVars+35
 VarsLen   EQU   127
-RunIdle   EQU   RunVars+VarsLen
+RunIdle   EQU   RunWork+VarsLen+128
 EditWork  EQU   EditOrg+SwapLen
 RunFoot   EQU   RunIdle+233+36+52+768
 KeepAt    EQU   RunFoot

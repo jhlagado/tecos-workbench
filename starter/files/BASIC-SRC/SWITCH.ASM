@@ -27,16 +27,12 @@ LdDrive:  DB    0
 ; has been out, even the same one. The
 ; program may have left attributes set.
 LdMsg:    DB    27,"[0m",13,10
-          DB    "Cannot load "
-          DB    "BASIC.COM",13,10
-          DB    "Program kept. Key "
-          DB    "retries, Esc "
-          DB    "leaves",13,10
-          DB    "A removed card "
-          DB    "needs a reset"
-          DB    13,10
-          DB    "Esc or reset loses"
-          DB    " the program$"
+          DB    "Cannot reload "
+          DB    "BASIC.COM.",13,10
+          DB    "Press key to retry.",13,10
+          DB    "Reset if card out.",13,10
+          DB    "Esc or reset loses",13,10
+          DB    "the entire program.$"
 
 ; Run with the interpreter that waits in
 ; memory.
@@ -50,6 +46,14 @@ goRest:
 ; the part. Machine code may expect the
 ; default one.
 goPart:
+; The last record and backup are dead.
+; Clear both cold ranges before entry.
+  ld hl,RunWork
+  ld b,RunVars-RunWork
+  call edZero
+  ld hl,SaveMin
+  ld b,RunWork+VarsLen-SaveMin
+  call edZero
   ld de,$80
   ld c,26
   call 5

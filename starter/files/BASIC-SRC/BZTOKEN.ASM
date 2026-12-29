@@ -436,6 +436,8 @@ tkNEnd:
   or a           ; FN's name?
   jr nz,tkNSlot
   ld a,(hl)
+  call tkLabel
+  ld a,(hl)
   ld c,2         ; a string
   cp '$'
   jr z,tkNsuf
@@ -490,6 +492,55 @@ tkNMark:
   inc de
   pop hl         ; the source
   jp tkLoop
+
+; Only a leading name can define a label.
+; A then or else may start an assignment.
+tkLabel:
+  ld a,(KwMode)
+  or a
+  ret nz
+  push hl
+  call tdSpace
+  ld b,a
+  pop hl
+  ld a,(PkDest)
+  or a
+  jr nz,tkBranch
+  ld a,(PkPrev)
+  or a
+  ret nz
+  ld a,b
+  cp ':'
+  ret nz
+  jr tkNamed
+tkBranch:
+  ld a,b
+  cp '='
+  ret z
+  cp '('
+  ret z
+  cp '$'
+  ret z
+  cp '%'
+  ret z
+tkNamed:
+  pop bc         ; finish this name here
+  push hl
+  ld a,$80       ; separate name kind
+  ld (FKind),a
+  call bzTFind
+  ld e,a
+  ld d,$FA
+  ld a,(PkDest)
+  or a
+  ld hl,(CvOut)
+  jp nz,pkNamed
+  ld (hl),18     ; skip one byte at Run
+  inc hl
+  ld (hl),1
+  inc hl
+  ld (hl),e
+  jp pkNext
 
 ; A number. A whole one up to 32767
 ; becomes 08h and a word. Any other, one

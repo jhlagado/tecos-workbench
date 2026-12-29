@@ -161,6 +161,78 @@ lMissing:
   scf            ; absent
   ret
 
+; Labels. A name then a colon at the
+; start of a row's body is a label for
+; the row. It has a row of its own in
+; the symbols, so a variable may share
+; its name.
+
+; Note the label that starts the body at
+; HL, if there is one, and return HL
+; after its colon. Otherwise HL is only
+; past spaces. The label's code starts
+; at POS, as the row's does. Pass 1
+; records it, and a second label of the
+; name is lbDup. Pass 2 checks it. Main
+; registers change.
+
+lbRow:
+  rst $20
+  call nmNotDig  ; a letter?
+  ret nc
+  push hl
+  call nmScan
+  rst $20
+  pop hl
+  cp ':'         ; a label?
+  ret nz
+  call lbCell    ; DE = its code
+  rst $20
+  inc hl         ; past the colon
+  push hl
+  ld hl,(POS)
+  ld a,(PASS)
+  dec a          ; pass 1 records it
+  jr nz,lbCheck
+  ld a,d
+  or e           ; recorded already?
+  jp nz,lbDup
+  ex de,hl       ; DE = this address
+  ld hl,(CVROW)
+  inc hl
+  inc hl
+  inc hl
+  inc hl         ; the row's address
+  ld (hl),e
+  inc hl
+  ld (hl),d
+  pop hl
+  ret
+
+lbCheck:
+  call chkSame   ; HL = DE or changed
+  pop hl
+  ret
+
+; Return Z when the name at HL, a
+; letter, starts an assignment: =, a
+; bracket or a type suffix follows it.
+; HL survives. AF, BC and DE change.
+
+lbSet:
+  push hl
+  call nmScan
+  rst $20
+  pop hl
+  cp $B2         ; the = token
+  ret z
+  cp '('         ; an array element
+  ret z
+  cp '$'
+  ret z
+  cp '%'
+  ret
+
 ; Point LCURSOR above the first entry,
 ; for the start of a pass. Only HL
 ; changes. The flags survive.

@@ -24,7 +24,7 @@ collect:
   jr z,walkEnd
   ld a,d
   inc a          ; raw row is high FF
-  jr nz,token
+  jr nz,lkStart
   ld a,e
   cp $FE         ; name > 16 chars
   ld a,4
@@ -42,17 +42,50 @@ rawLoop:
   jr z,rawLoop
   cp 9
   jr z,rawLoop
+lkBad:
   ld a,1         ; unfinished line
-  jr fault
+  jp fault
 
+lkEnd:
+  inc hl
+lkStart:
+  ld b,0         ; no computed ON list
 token:
+  ld c,0
+lkToken:
   ld a,(hl)
   or a
   jr z,skipRow
-  cp 13
-  jr z,lkRef
-  and $FE        ; 10 and 11 hex
-  cp 16
+  cp ':'
+  jr z,lkEnd
+  cp $CC         ; ELSE
+  jr z,lkEnd
+  ld a,c
+  cp $FA         ; follows a named target
+  ld a,(hl)
+  jr nz,lkOrd
+  cp $8F         ; REM
+  jr z,skipRow
+  cp ','
+  jr nz,lkBad
+  ld a,b
+  or a
+  jr z,lkBad
+  inc hl
+  jr token
+lkOrd:
+  cp $91         ; ON
+  jr nz,lkCheck
+  inc hl
+  ld a,(hl)
+  cp $D3         ; ERROR
+  jr z,token
+  cp $E1         ; CHANGE
+  jr z,token
+  inc b
+  jr token
+lkCheck:
+  call isRef
   jr z,lkRef
   call tokSkip   ; REM stops at the end
   jr token
@@ -67,6 +100,7 @@ skipRow:
 lkRef:
   inc hl
   inc hl
+  ld c,(hl)
   inc hl
   ld de,(pending)
   ld (pending),hl
@@ -74,7 +108,7 @@ lkRef:
   inc hl
   ld (hl),d
   inc hl
-  jr token
+  jr lkToken
 
 ; Index definitions one high byte at
 ; a time. Skip gaps between pages.
@@ -82,20 +116,26 @@ lkRef:
 
 walkEnd:
 begin:
-  ld a,$FF
+  ld a,$FA       ; labels follow numbers
   ld (nextPage),a
-  ld hl,PkCanon
-  ld (hl),0
-  ld d,h
-  ld e,l
-  inc de
-  ld bc,511
-  ldir
+  call clrMap
   ld hl,(Win)
 indexRow:
   call lkheader
   jr z,resolve
   ld a,(pageNo)
+  cp $FA
+  jr nz,indexNum
+  inc d
+  jr z,other     ; raw row
+  ld a,(hl)
+  cp 18
+  jr nz,other
+  inc hl
+  inc hl
+  ld e,(hl)
+  jr insert
+indexNum:
   cp d
   jr z,insert
   jr nc,other
@@ -182,9 +222,10 @@ follow:
   jr follow
 
 lkMore:
-  ld a,(nextPage)
-  cp $FF
+  ld a,(pageNo)
+  cp $FA
   jr z,lkFin
+  ld a,(nextPage)
   ld (pageNo),a
   jp begin
 lkFin:
@@ -218,7 +259,7 @@ findRow:
   add hl,de
   jr c,findRow
   ld a,3         ; undefined label
-  jr fault
+  jp fault
 
 ; HL at lkheader. Return Z at EOF, else
 ; DE = number, HL at body, NZ.

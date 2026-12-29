@@ -1,8 +1,9 @@
 ; GOTO, GO TO, GOSUB and RETURN. Each
 ; target line's address comes from the
-; line table: pass 1 leaves a line not
+; line table, or a label's from its row
+; in the symbols: pass 1 leaves one not
 ; yet read as zero, and in pass 2 a
-; missing line is UNDEF'D STATEMENT at
+; missing one is UNDEF'D STATEMENT at
 ; compile time. A GOTO emits a JP to
 ; the target, three bytes. A GOSUB
 ; first emits a CALL to the control
@@ -15,11 +16,11 @@
 ; HL, and jumps to it.
 
 ; Compile GOTO, with HL after its token,
-; or at a line number that stands for
-; one, as after THEN. The rest of the
-; line is not reached, so compiling
-; resumes at the ELSE of an IF still
-; open, or at the next line. Main
+; or at a line number or label that
+; stands for one, as after THEN. The
+; rest of the line is not reached, so
+; compiling resumes at the ELSE of an IF
+; still open, or at the next line. Main
 ; registers change.
 
 tryGoto:
@@ -65,18 +66,11 @@ xfer:
 ; Main registers change.
 
 tryGo:
-  xor a          ; no frame
-  ld (GSFLAG),a  ; 0 GOTO, 1 GOSUB
-  push hl        ; as xfer keeps it
   rst $20
   cp $A4         ; the TO token
-  jr nz,badGo
+  jp nz,synErr   ; GO without TO
   inc hl         ; past TO
-  call onDest    ; DE = the target
-  jr genxfer
-
-badGo:
-  jp synErr      ; GO without TO
+  jr tryGoto
 
 ; Emit the transfer, a JP straight to
 ; the target line's code. Pass 2 has
@@ -112,9 +106,22 @@ xferJump:
 
 ; A GOTO ends its branch. Compiling
 ; resumes at the ELSE of an IF still
-; open, or at the next line.
+; open, or at the next line. Text after
+; a line number is ignored, but only the
+; statement's end or a REM may follow a
+; label.
 
 goSkip:
+  rst $20
+  call nmNotDig  ; a label?
+  jr nc,goElse
+  call onDest    ; past it again
+  call spendSt   ; statement end?
+  jr z,goElse
+  cp $8F         ; or REM, as in BASIC
+  jp nz,synErr
+
+goElse:
   ld a,(ELSDEP)
   or a           ; an IF awaits ELSE?
   jp z,scan

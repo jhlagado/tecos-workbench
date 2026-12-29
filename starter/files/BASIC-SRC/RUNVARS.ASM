@@ -1,65 +1,71 @@
-; The variables of a running program, after
-; the record of its file. The editor zeroes
-; those up to RunIdle before the load and
-; sets the ones that start otherwise.
+; The first 57 bytes may be overwritten
+; by the final interpreter record. Keep
+; the 35 live bytes together above them.
+; A backup may use the last 35 bytes.
 
-RT_CTX    EQU   RunVars+0
-BrCount   EQU   RunVars+24
-KeyCount  EQU   RunVars+25
-KeyBuf    EQU   RunVars+26
-SavChar   EQU   RunVars+34
-errTrap   EQU   RunVars+35
+NxPtr     EQU   RunWork+0
+ForKind   EQU   RunWork+2
+LastTag   EQU   RunWork+3
 ; The channel of the serial port and the
 ; one in use.
-Serial    EQU   RunVars+37
-NewChan   EQU   RunVars+38
-Route     EQU   RunVars+39
-OldCol    EQU   RunVars+40
-CtA       EQU   RunVars+41
-CtBc      EQU   RunVars+42
-CtDe      EQU   RunVars+44
-CtHl      EQU   RunVars+46
-Craf      EQU   RunVars+48
-Crbc      EQU   RunVars+50
-Crde      EQU   RunVars+52
-Crhl      EQU   RunVars+54
-Varend    EQU   RunVars+56
-LetSrc    EQU   RunVars+58
-StrLen    EQU   RunVars+60
-CellLen   EQU   RunVars+62
-CurLine   EQU   RunVars+64
-BodyAt    EQU   RunVars+66
-ForCell   EQU   RunVars+68
-NxPtr     EQU   RunVars+70
-ForKind   EQU   RunVars+72
-LastTag   EQU   RunVars+73
-VarBase   EQU   RunVars+74
-StrBase   EQU   RunVars+76
-FnTpl     EQU   RunVars+78
-limitF    EQU   RunVars+80
-RdKind    EQU   RunVars+84
-DtPtr     EQU   RunVars+85
-DtScan    EQU   RunVars+87
-DtNextL   EQU   RunVars+89
-DtCurN    EQU   RunVars+91
-DtLNum    EQU   RunVars+93
+Serial    EQU   RunWork+4
+NewChan   EQU   RunWork+5
+Route     EQU   RunWork+6
+OldCol    EQU   RunWork+7
+FnTpl     EQU   RunWork+8
+limitF    EQU   RunWork+10
+RdKind    EQU   RunWork+14
+DtPtr     EQU   RunWork+15
+DtScan    EQU   RunWork+17
+DtNextL   EQU   RunWork+19
+DtCurN    EQU   RunWork+21
+DtLNum    EQU   RunWork+23
 ; ON CHANGE: the first record.
-Watches   EQU   RunVars+95
-RdVal     EQU   RunVars+97
-RdWord    EQU   RunVars+101
-TgTop     EQU   RunVars+103
-ClCell    EQU   RunVars+105
-ClSrc     EQU   RunVars+107
-ClaTab    EQU   RunVars+109
+Watches   EQU   RunWork+25
+RdVal     EQU   RunWork+27
+RdWord    EQU   RunWork+31
+TgTop     EQU   RunWork+33
+ClCell    EQU   RunWork+35
+ClSrc     EQU   RunWork+37
+ClaTab    EQU   RunWork+39
 ; NEXT and CALL never overlap.
 FORWRD    EQU   ClaTab
 FORCTMP   EQU   ClaTab+2
-CLnAdr    EQU   RunVars+121
-ClrOff    EQU   RunVars+122
+CLnAdr    EQU   RunWork+51
+ClrOff    EQU   RunWork+52
 ; A list of ON CHANGE and the target in
 ; hand, which it compares together.
-WGroup    EQU   RunVars+123
-Rdadr     EQU   RunVars+125
+WGroup    EQU   RunWork+53
+Rdadr     EQU   RunWork+55
+
+; Set in pRun before loading.
+
+RT_CTX    EQU   RunWork+57
+BrCount   EQU   RunWork+81
+Varend    EQU   RunWork+82
+StrLen    EQU   RunWork+84
+CellLen   EQU   RunWork+86
+VarBase   EQU   RunWork+88
+StrBase   EQU   RunWork+90
+
+; Cleared when the backup is released.
+
+KeyCount  EQU   RunWork+92
+KeyBuf    EQU   RunWork+93
+SavChar   EQU   RunWork+101
+errTrap   EQU   RunWork+102
+CtA       EQU   RunWork+104
+CtBc      EQU   RunWork+105
+CtDe      EQU   RunWork+107
+CtHl      EQU   RunWork+109
+Craf      EQU   RunWork+111
+Crbc      EQU   RunWork+113
+Crde      EQU   RunWork+115
+Crhl      EQU   RunWork+117
+LetSrc    EQU   RunWork+119
+CurLine   EQU   RunWork+121
+BodyAt    EQU   RunWork+123
+ForCell   EQU   RunWork+125
 
 ; These are written before use.
 VStk      EQU   RunIdle+0

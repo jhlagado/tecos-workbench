@@ -8,8 +8,10 @@
 ;   +2 the kind: 0 f32, 1 integer,
 ;      2 string
 ;   +3 the namespace: 0 scalar, 1 array,
-;      4 function, 5 INPUT statement
-;   +4 DW the cell's address
+;      4 function, 5 INPUT statement,
+;      6 label
+;   +4 DW the cell's address, or the
+;      code's for a label
 ;   +6 DW an auxiliary word
 ; Records are in ascending order of
 ; their keys, compared byte by byte from

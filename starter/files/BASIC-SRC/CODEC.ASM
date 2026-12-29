@@ -172,10 +172,8 @@ pkRoomy:
   ld (PkAt),de
   ld b,(hl)
   ld hl,PkPrev
-  ld a,(hl)
-  ld c,a
-  cp $89         ; the first to check
-  call nc,pkCheck
+  ld c,(hl)
+  call pkCheck
   ld (hl),b
   inc hl         ; PkDest
   ld (hl),0
@@ -204,12 +202,11 @@ pkTest:
   cp ','
   jr z,pkComma
   cp $89
-  jr c,pkObsEnd
-  jr z,pkTarget
+  jr z,pkNeed
   cp $8D
-  jr z,pkTarget
+  jr z,pkNeed
   cp $D5
-  jr z,pkTarget
+  jr z,pkNeed
   cp $A7
   jr z,pkTarget
   cp $CC
@@ -218,16 +215,14 @@ pkTest:
   jr nz,pkObsEnd
   ld a,c
   cp $CB
-  jr z,pkTarget
-  jr pkObsEnd
+  jr nz,pkObsEnd
+pkNeed:
+  inc (hl)       ; 2 requires a target
+  jr pkTarget
 
 pkComma:
   ld a,c
-  cp 13
-  jr z,pkTarget
-  cp 16
-  jr z,pkTarget
-  cp 17
+  call isRef
   jr nz,pkObsEnd
 
 pkTarget:
@@ -248,6 +243,7 @@ pkInt:
   ld a,d
   cp $FA
   jp nc,pkRaw
+pkNamed:
   ld a,(PkPrev)
   cp $8D
   jr z,pkSub
@@ -305,32 +301,28 @@ pkNext:
 pkLast:
   ld b,0
 pkCheck:
-  ld a,(PkPrev)
-  cp $89
-  jr z,pkMust
-  cp $8D
-  jr z,pkMust
-  cp $D5
-  jr z,pkMust
-  cp $A4
-  ret nz
-  ld a,(PkBack)
-  cp $CB
+  ld a,(PkDest)
+  cp 2
   ret nz
 pkMust:
   ld a,b
-  cp 16
+  call isRef
   ret z
-  cp 17
-  ret z
-  cp 13
-  ret z
+  ld a,b
   cp 11
   jp nz,pkRaw
   ld a,(PkBack)
   cp $B0
   ret z
   jp pkRaw
+
+; Z for a plain or fused branch operand.
+isRef:
+  cp 13
+  ret z
+  and $FE
+  cp 16
+  ret
 
 ; Decode meta A to the name length in
 ; BC with carry clear.
@@ -347,12 +339,15 @@ pkLen:
 ; The map has numeric and string pages.
 ; Mark live slots and compact the names
 ; in allocation order before remapping.
-pkSweep:
+clrMap:
   ld hl,PkCanon
   ld de,PkCanon+1
   ld bc,511
   ld (hl),0
   ldir
+  ret
+pkSweep:
+  call clrMap
   ld (PkPass),bc    ; and Unswept
   call pkWalk
   ld a,(NSlots)
@@ -441,8 +436,27 @@ pkToken:
   or a
   jr z,pkAfter
   cp 8
-  jr nc,pkStep
+  jr c,pkLive
+  cp 18
+  jr z,pkDefS
+  call isRef
+  jr nz,pkStep
+pkRefS:
+  inc hl
+  inc hl
+  ld a,(hl)
+  dec hl
+  dec hl
+  cp $FA
+  jr nz,pkStep
+  ; FA uses the numeric map, like 18.
+pkLive:
   push hl
+  jr pkUse
+pkDefS:
+  push hl
+  inc hl
+pkUse:
   inc hl
   ld c,(hl)
   push hl

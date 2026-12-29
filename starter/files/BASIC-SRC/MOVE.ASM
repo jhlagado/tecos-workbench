@@ -269,7 +269,7 @@ pStart:
   ld hl,RunVars
   ld sp,hl
   ld de,RunVars+1
-  ld bc,VarsLen-1
+  ld bc,SaveMin-RunVars-1
   xor a
   ld (hl),a
   ldir
@@ -340,7 +340,7 @@ pFramed:
   ld de,SwapLen
   or a
   sbc hl,de
-  ld de,RunIdle
+  ld de,SaveMin
   sbc hl,de
   add hl,de
   jr nc,pSaveAt

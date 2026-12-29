@@ -37,7 +37,7 @@ impScan:
   cp 8
   jr c,impNext
   xor c
-  and 7
+  and $87        ; exclude labels
   jr nz,impNext
   ld a,e
   cp d

@@ -370,10 +370,17 @@ tryOnErr:
   DB $B0
   call expect    ; GOTO
   DB $89
+  push hl        ; at the line
   call erLine    ; DE = the line
   ld a,d
   or e           ; line 0?
-  call nz,onDLook
+  pop bc
+  jr z,erOff     ; DE is the handler, 0
+  ld h,b
+  ld l,c         ; the line again
+  call onDest    ; DE = its code
+
+erOff:
   call ldHlw        ; LD HL,handler
   ld a,$22       ; LD (GOTRAP),HL
   ld de,GOTRAP
@@ -398,13 +405,17 @@ tryResum:
 
 ; Return DE, the line number at HL after
 ; spaces, and HL after it, and select
-; the transfer module. No digits, or a
-; number of 64000 or more, is SYNTAX.
-; Main registers change.
+; the transfer module. A label returns
+; DE nonzero with HL at it. Anything
+; else, or a number of 64000 or more, is
+; SYNTAX. Main registers change.
 
 erLine:
   call setGo     ; transfer selected
   rst $20
+  ld d,a         ; nonzero
+  call nmNotDig  ; a letter?
+  ret c
   cp '0'         ; a digit?
   jp c,synErr
   cp '9'+1
