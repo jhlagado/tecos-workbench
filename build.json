@@ -1,7 +1,7 @@
 {
   "format": "tecos-workbench-build-v1",
   "workbench": {
-    "commit": "473c227e3bca547a55d7663f777cdc3f86f5d5b9",
+    "commit": "3f261408e156f9eaa8189efe422661027a3f55aa",
     "clean": true
   },
   "tecos": {
@@ -11,11 +11,11 @@
   "files": {
     "FONT-NOTICES.txt": "577c3e97edcf1d7e183f4b668ec93a3125c90a414a6203fb3194ba6a6c612b41",
     "apple-touch-icon.png": "f51a160628599eb74ce8ab2a9e52f0a6f55cf038dc676e4f17aaac73860a4558",
-    "assets/index-CUFUGXs8.js": "89af81229ac38e67dd9c7008df2509b6e95d8cb3d302c2e212ce2d13ce3e1f84",
-    "assets/index-DJ1ZzAOd.css": "ffe6921aa22380ef0c21c1946c8bd76b7dc94078480169c6c88790db49533918",
+    "assets/index-BCUsa7rq.js": "20b1e24d041f923bd1c5bdaca3e98a3d6675e7844d714bda4bed9f4657168c7e",
+    "assets/index-Ctj8vZ2l.css": "96ec3ac185ccbe70d126ffcf7c792ae72ca4c4471259219189706ba60a643517",
     "favicon.ico": "e2d694095b941357b0fef993109f7d4b33aea42ef04f5cf8c2c6b78a02581e49",
     "favicon.svg": "5d25785e0003d79b41f327fe2d5189b8e476664902fa927b736edfa828aa51aa",
-    "index.html": "adaf7e47ec2c6a01cffc7a1f6405855184c3d0ce678b73f6fd1cf42219829777",
+    "index.html": "89a495da22d32f356b0c21cdf35d2970db8caed767684ecfbc868f1d5fc1b04f",
     "roms/tecos.hex": "6578fca73163950e548ae4a0e6685c37b4089bcb56cf133043a2e0a3f502f106",
     "roms/tecos.rom": "b5edbc11b35ac204b114ad7ed8747526efb0e50a82a91395aa13ed90a3bf23be",
     "roms/tecos.symbols.json": "cefa1cf0b13561917e0c4af655049b8ab0ce88a6c6ecbbd9c550dce381d7c60c",
