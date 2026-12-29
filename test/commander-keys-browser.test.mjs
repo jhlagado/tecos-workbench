@@ -113,7 +113,8 @@ test("Commander handles Ctrl and Shift with F3 to F6, F8, help, commands and exi
   assert.equal(await help.evaluate((button) => document.activeElement === button), true);
   await lcd.click();
   for (const row of [
-    "F3 View", "F4 Edit", "(TED/BASIC)", "F5 Copy", "F6 Move", "F7 Volumes", "F8 Delete", "F9 Info", "F10 Quit",
+    "F3 View", "F4 Edit", "(TED/BASIC)", "F5 Copy", "F6 Move", "F7 Volumes", "F8 Delete",
+    "F9 Menu", "In it: Enter Run", "Ctrl+Enter Edit", "Tab Volume or SYSTEM", "F9 Info", "F10 Quit",
     "Ctrl: selected name", "Ctrl+F3 View by name", "Ctrl+F4 Edit by name", "Ctrl+F5 Copy as", "Ctrl+F6 Move as",
     "Shift: blank name", "Shift+F3 View file", "Shift+F4 Edit or new", "Shift+F5 Copy as", "Shift+F6 Move as",
   ]) {
