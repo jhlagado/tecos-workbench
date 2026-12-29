@@ -111,7 +111,7 @@ pkDefN:
   inc hl
 pkSymAt:
   push hl
-  ld a,1
+  ld a,$81
   jp pkLookup
 pkNumer:
   ld b,a
@@ -336,56 +336,36 @@ pkVar:
   push hl        ; token stream
 pkLookup:
   push de        ; PkCanon output
-  ld b,a         ; marker 1..7
+  ld d,a         ; 81h for a label
+  ld e,c         ; slot
   ld hl,(Win)
 
 pkKey:
-  dec hl         ; meta
+  dec hl
   ld a,(hl)
-  push af
-  rrca
-  rrca
-  rrca
-  and 15
-  inc a          ; len (1..16)
-  ld e,a
-  ld d,0
-  dec hl         ; slot
+  call pkLen
   ld a,(hl)
-  cp c
-  jr nz,pkNot
-  pop af
-  push af
-  and 7
+  dec hl
+  push hl
+  sbc hl,bc
+  ex (sp),hl     ; save first letter
+  and $87        ; keep label bit
   inc a
-  cp b
-  jr z,pkFound
   cp 8
-  jr nz,pkNot
-  ld a,b
-  cp 7
-  jr z,pkFound
-
-pkNot:
-  pop af
-  or a
-  sbc hl,de      ; entryStart
-  jr pkKey
-
-pkFound:
-  pop af
-  or a
-  sbc hl,de      ; ch0 (entryStart)
-  ld c,e
-  ld a,b
-  ld b,0
-  pop de         ; PkCanon output
+  jr nz,pkKind
+  dec a          ; CALL shares FN tag
+pkKind:
+  cp d
+  ld a,(hl)
+  pop hl
+  jr nz,pkKey
+  cp e
+  jr nz,pkKey
+  ld a,d
+  and 7          ; labels lack suffix
+  pop de
   ldir
-  pop hl         ; token stream
-  ld b,a
-
-pkSuffix:
-  ld a,b
+  pop hl
   cp 4
   jr c,pkScalar
   sub 3          ; an array, or FN's 4

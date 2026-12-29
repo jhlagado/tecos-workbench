@@ -180,11 +180,10 @@ bzTFind:
   or (hl)
   ld c,a         ; C = target meta
   ld hl,(Win)
-  ld a,(NSlots)
-  or a
-  jr z,bzTNew
-  ld b,a
 
+keyTest:
+  call keyEnd
+  jr z,bzTNew
 keyScan:
   dec hl         ; meta
   ld a,(hl)
@@ -196,7 +195,7 @@ keyScan:
   pop bc
   ld a,e
   cp c           ; kind and length
-  jr nz,keyNext
+  jr nz,keyTest
   push bc
   ld a,(NameLen)
   ld b,a
@@ -225,7 +224,9 @@ keyEq:
   call nz,spLog
   pop hl         ; entryStart
   ld de,(PkName)
-  call keyMove   ; apply first spelling
+  ld a,(NameLen)
+  ld c,a
+  ldir           ; B is zero after DJNZ
   pop bc
   ld a,(hl)      ; LDIR ended at slot
   jr keyCheck
@@ -233,41 +234,70 @@ keyEq:
 keyMiss:
   pop hl         ; entryStart
   pop bc
-keyNext:
-  djnz keyScan
+  jr keyTest
+
+; The dictionary may hold 510 entries.
+; Z when HL reaches its bottom. Keep
+; DE for the classic alias scan.
+keyEnd:
+  push de
+  ld de,(MemTop)
+  or a
+  sbc hl,de
+  add hl,de
+  pop de
+  ret
+
+; A = meta. Allocate a zero-based slot
+; in the label or variable budget. Only
+; scalar strings have their own cells.
+; Sweep rebuilds a subset, so only new
+; names can reach the overflow exit.
+newSlot:
+  ld hl,nLabel
+  or a
+  jp m,cLab
+  and 7
+  ld hl,nNum
+  cp 2
+  jr nz,cOther
+  inc hl
+cOther:
+  push hl
+  ld hl,(nNum)
+  ld a,l
+  add a,h
+  pop hl
+  jr cCheck
+cLab:
+  ld a,(hl)
+cCheck:
+  inc a
+  jp z,pkFull
+  ld a,(hl)
+  inc (hl)
+  ret
 
 bzTNew:
-  ld a,(NSlots)
-  cp 255         ; full?
-  jp z,pkFull
-  inc a
-  ld (NSlots),a  ; one more used
-  ld a,(NameLen)
-  add a,2
-  ld e,a
-  ld d,0
-  sbc hl,de      ; ADD above clears C
+  ld a,c
+  push bc
+  call pkLen
+  sbc hl,bc      ; first character
+  dec hl         ; allow for slot
+  dec hl         ; and meta
   ld (MemTop),hl
-  push hl
   ld de,(LResv)
   or a           ; clear borrow
   sbc hl,de      ; still above?
-  pop hl
   jp c,pkFull
-  push bc        ; save C = meta
+  add hl,de      ; restore entry start
   ex de,hl       ; DE = entryStart
   ld hl,(PkName)
-  call keyMove   ; DE at slot
+  ldir           ; BC from pkLen
   pop bc         ; C = meta
-  ld a,(FKind)
-  ld hl,nNum
-  cp 2
-  jr nz,ownSlot
-  inc hl         ; nStr
-ownSlot:
-  ld a,(hl)
-  ld (de),a      ; store slot
-  inc (hl)
+  ld a,c
+  call newSlot
+  ld (de),a
   inc de
   ld b,a         ; keep slot
   ld a,c
@@ -279,13 +309,6 @@ keyCheck:
   or a
   call nz,impPair
   ld a,d
-  ret
-
-keyMove:
-  ld a,(NameLen)
-  ld c,a
-  ld b,0
-  ldir
   ret
 
 ; Fold [PkName, HL) to lowercase in

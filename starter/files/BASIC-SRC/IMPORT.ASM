@@ -20,8 +20,6 @@ impPair:
   ld a,c
   cp 8
   ret c
-  ld a,(NSlots)
-  ld b,a
   ld hl,(Win)
 impScan:
   dec hl         ; meta
@@ -67,7 +65,8 @@ impEnd:
   set 1,(hl)
   ret
 impNext:
-  djnz impScan
+  call keyEnd
+  jr nz,impScan
   ret
 
 ; Bits 0..2 record spelling, alias and

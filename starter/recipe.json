@@ -1,7 +1,7 @@
 {
   "schema": "tecos-file-recipe-v1",
   "id": "starter",
-  "revision": "180",
+  "revision": "181",
   "name": "Tecos starter",
   "instruction": "Start on A:WORK with B:STORE. Both are empty. CD lists volumes. CD BASIC then BASIC TIMES opens BASIC. F5 runs, F9 saves and builds, F10 or Ctrl-Q quits. BASIC CAVERNS opens Caverns with the room descriptions on disk. CD ASM then LIVE HELLO opens the LIVE example. CD CMDR-SRC, CD TED-SRC or CD TAS-SRC then BUILD assembles the project. BUILD on BASIC-SRC makes BASIC.COM, BASC.COM and BASC.RTL. BUILD on UTIL-SRC makes the shell, HEX, VOL, XFER, ZIP, UNZIP, HELP and the services. BUILD on TECOS-SRC makes the ROM image, TECOS.ROM. BUILD on LIVE-SRC makes LIVE, its banks, LIVEX and HELLO. C:SYSTEM holds the shell, tools and display services. Use CD WORK to return to WORK.",
   "profile": "tecos",
@@ -97,8 +97,8 @@
           "name": "BASIC.COM",
           "url": "files/BASIC.COM",
           "drive": "SYSTEM",
-          "bytes": 26432,
-          "sha256": "d5f7e6ea45c3a5463498919bfbe5aea9897e75f52a3ba78caaf33acc485a7e17"
+          "bytes": 26423,
+          "sha256": "a48a5bd7db9361793819870be8291729100a37826b91a44ac3855fa888019329"
         }
       ]
     },
@@ -952,7 +952,7 @@
           "url": "files/CMDR-SRC/BUILD.CMD",
           "drive": "CMDR-SRC",
           "bytes": 292,
-          "sha256": "d8aa78bd5508ead9265a3e0869046b737cdedcf3041c0fdb2d242bacaed8c7da"
+          "sha256": "3382229a0fa10cbcfe614e33bb7f0a699732fd8367bf8028c57dc8ab19dbd764"
         }
       ]
     },
@@ -1582,7 +1582,7 @@
           "url": "files/TED-SRC/BUILD.CMD",
           "drive": "TED-SRC",
           "bytes": 259,
-          "sha256": "835b91125bc3c10575df7825730471d65bd152204fe9d648a28f22061f88c5e6"
+          "sha256": "9819b660a4c6a375faeb1f8272aadbdfc81112e7fa83f9fbe4dd5d6c0ea78ede"
         }
       ]
     },
@@ -2184,7 +2184,7 @@
           "url": "files/TAS-SRC/BUILD.CMD",
           "drive": "TAS-SRC",
           "bytes": 259,
-          "sha256": "2ba972fb2918e2119b642987a5fc93c981b60bf27bf48514f215dba0b665f301"
+          "sha256": "5886726d851a1a86dd3da2014ae1cfd930cac34620fd8a748b19e8abbe0ef2e0"
         }
       ]
     },
@@ -3121,8 +3121,8 @@
           "name": "BZTOK2.ASM",
           "url": "files/BASIC-SRC/BZTOK2.ASM",
           "drive": "BASIC-SRC",
-          "bytes": 5647,
-          "sha256": "22258d84e9c99f89bfd1b330689eb52976d59833a2b91adfd69358c5fb7aa044"
+          "bytes": 6088,
+          "sha256": "053f9cdddd9cd19587de6bed059c3b8b0d8a39c648175f042af9ec9ca3c6fb28"
         }
       ]
     },
@@ -3275,8 +3275,8 @@
           "name": "CODEC.ASM",
           "url": "files/BASIC-SRC/CODEC.ASM",
           "drive": "BASIC-SRC",
-          "bytes": 7323,
-          "sha256": "2e432c0269d37978ff49e9cb96398acba1695ac33e29fb08355303c4d4896b72"
+          "bytes": 7434,
+          "sha256": "a7f8afcfcb686d2de426cb80916f0ecea2310ba31e462862d3bbc3a8af723b63"
         }
       ]
     },
@@ -4115,8 +4115,8 @@
           "name": "IMPORT.ASM",
           "url": "files/BASIC-SRC/IMPORT.ASM",
           "drive": "BASIC-SRC",
-          "bytes": 2088,
-          "sha256": "477ee691396be26ebf1748ec66b08dec98e658bcca9c04b9de790c79d9fd9534"
+          "bytes": 2077,
+          "sha256": "c7a017319013ddbc6d3f44b42a6c28877484c1c24a06aee351fefcedae8fa8ab"
         }
       ]
     },
@@ -4354,7 +4354,7 @@
           "url": "files/BASIC-SRC/LAYOUT.INC",
           "drive": "BASIC-SRC",
           "bytes": 955,
-          "sha256": "6f0b1d02360f436c09d6e2087f2c4a35a8afc012a5a30bfd841d9a28eb414d74"
+          "sha256": "ba6a1e309a6f7392fb2cb8b551c9b9ac0c3518ef21d736c80f4050333c20f444"
         }
       ]
     },
@@ -5347,8 +5347,8 @@
           "name": "SPELL.ASM",
           "url": "files/BASIC-SRC/SPELL.ASM",
           "drive": "BASIC-SRC",
-          "bytes": 10059,
-          "sha256": "3b5d72dabd438c77fcec7d4e5af7f96ec0d7171f879129f41db4e57c32b9a2b9"
+          "bytes": 9881,
+          "sha256": "21bbf5c6d50dac589e35a7ee6755268145d7ea74198c6222d07b64d66aeec7c5"
         }
       ]
     },

@@ -331,7 +331,7 @@ pkLen:
   ld b,0
   ret
 
-; The map has numeric and string pages.
+; Labels have their own map page.
 ; Mark live slots and compact the names
 ; in allocation order before remapping.
 clrMap:
@@ -345,8 +345,7 @@ pkSweep:
   call clrMap
   ld (PkPass),bc    ; and Unswept
   call pkWalk
-  ld a,(NSlots)
-  ld b,a
+  ld bc,(MemTop)
   ld a,(PkTypes)
   push af
   push bc
@@ -354,14 +353,12 @@ pkSweep:
   pop bc
   pop af
   ld (PkTypes),a
-  ld a,b
-  or a
-  ret z
-  ld hl,(Win)    ; src
+  ld hl,(Win)
   ld d,h
-  ld e,l         ; dst
+  ld e,l
+  jr swTest
 pkEntryK:
-  push bc        ; remaining entries
+  push bc        ; old dictionary bottom
   dec hl         ; meta
   ld a,(hl)
   dec hl         ; old slot
@@ -369,7 +366,7 @@ pkEntryK:
   push de        ; save dst
   push hl        ; save src-2
   push af        ; save meta
-  and 7
+  and $87
   inc a
   call pkMap
   ld a,(hl)
@@ -377,20 +374,11 @@ pkEntryK:
   jr z,pkDead
   pop af         ; meta
   push af
-  and 7          ; kind
-  ld de,nNum
-  cp 2
-  jr nz,pkSwSlot
-  inc de
-pkSwSlot:
-  ld a,(de)      ; new slot
+  push hl
+  call newSlot
+  pop hl
   ld (hl),a
-  inc a
-  ld (de),a
-  dec a
   ld c,a         ; C = new slot
-  ld hl,NSlots
-  inc (hl)
   pop af         ; A = meta
   pop hl         ; HL = src-2
   pop de         ; DE = dst
@@ -415,7 +403,11 @@ pkDead:
   sbc hl,bc      ; next src
 pkSwNext:
   pop bc
-  djnz pkEntryK
+swTest:
+  or a
+  sbc hl,bc
+  add hl,bc
+  jr nz,pkEntryK
   ld (MemTop),de
   ld a,1
   ld (PkPass),a
@@ -444,7 +436,7 @@ pkRefS:
   dec hl
   cp $FA
   jr nz,pkStep
-  ; FA uses the numeric map, like 18.
+  ; FA and 18 use the label page.
 pkLive:
   push hl
   jr pkUse
@@ -473,10 +465,22 @@ pkStep:
 pkAfter:
   ld hl,(after)
   jr pkRow
+; Numeric slots grow from zero, scalar
+; strings down from 255. Together they
+; use at most 255 bytes. Label tokens
+; (18, FA) and label meta+1 (81h) use
+; the second page.
 pkMap:
   ld hl,PkCanon
   cp 3
-  jr nz,pkIndex
+  jr nz,mapKind
+  ld a,c
+  cpl
+  ld c,a
+  jr pkIndex
+mapKind:
+  cp 18
+  jr c,pkIndex
   inc h
 pkIndex:
   ld b,0

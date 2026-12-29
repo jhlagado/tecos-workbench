@@ -25,7 +25,7 @@ nNum      EQU   LoadTop+2
 nStr      EQU   LoadTop+3
 DefTab    EQU   LoadTop+4
 PkTypes   EQU   LoadTop+30
-NSlots    EQU   LoadTop+31
+nLabel    EQU   LoadTop+31
 MemTop    EQU   LoadTop+32
 LResv     EQU   LoadTop+34
 
