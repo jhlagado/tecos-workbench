@@ -74,7 +74,7 @@ lkToken:
   jr token
 lkOrd:
   sub 19
-  cp 4
+  cp 5
   jr nc,lkOther
   ld (blkSeen),hl
 lkOther:
@@ -97,7 +97,7 @@ lkCheck:
 
 skipRow:
   ld hl,(after)
-  jp collect
+  jr collect
 
 ; 0D, 10 and 11 hex are references. Past
 ; the BASIC number is the address field.
@@ -297,32 +297,40 @@ gotSize:
 
 blkSeen   EQU   PkLine
 blkRun:
+  ld hl,(MemTop)
   ld a,(blkSeen+1)
   or a
   ret z
-  call blkLoad
-  jp LkRun
+  ld hl,flPart
+  call blkReadF
+  jp PkLine+4
+flPart:   DB    FlowRec>>7,FlowRec&127,FlowLen/128
+          DW    PkLine
 ; The scanner can request the module
 ; during Open. Preserve the FCB and
 ; record above the four loaded records.
 ; Restore default DMA even on failure.
 ; DE is the scanner output pointer.
 blkLoad:
-  call blkTry
+  ld hl,lkPart
+blkReadF:
+  call loadPart
   jp c,edIoErr
   ret
 blkTry:
+  ld hl,lkPart
+loadPart:
   push de
+  push hl
   ld hl,$5C
   ld de,PkCanon+512
   ld bc,164
   ldir
-  ld hl,lkPart
+  pop hl
   call ldTry
   push af
   ld de,$80
-  ld c,26
-  call 5
+  call ioDma
   ld hl,PkCanon+512
   ld de,$5C
   ld bc,164

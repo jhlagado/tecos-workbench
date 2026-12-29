@@ -186,14 +186,12 @@ tkAlpha:
   pop de
   jr c,tkNameA   ; none does
   pop bc         ; drop the letter
-  cp $E4         ; reserved loop words
-  jp nc,pkRaw
-  cp $E3         ; only at row start
-  jr nz,tkKw
-  ld a,(PkPrev)
-  or a
+  cp $E3
+  jr c,tkKw
+  ld (PkLimit),a
+  call pkClsQ
   jp nz,pkRaw
-  ld a,$E3
+  ld a,(PkLimit)
 tkKw:
   call tkLower   ; lowercase keyword
   ld c,a
@@ -830,6 +828,9 @@ tkPostBk:
 ; Prefix a stand-alone block row with a
 ; tag and four disposable link bytes.
 blkPack:
+  ld a,(PkLimit)
+  or a
+  jr nz,blkRead
   call pkClsQ
   ret nz
   ld hl,(PkBody)
@@ -847,8 +848,6 @@ blkPack:
   ret nz
   jr blkRead
 blkIf:
-  cp $E3         ; ELSEIF
-  jr z,blkRead
   cp $8B
   ret nz
   ld a,(PkPrev)

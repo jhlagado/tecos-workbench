@@ -47,6 +47,8 @@ Exports:
   DB "SwapLen EQU ",0
   DW Exports-EditOrg
   DB "%IF Part == 3",13,10
+  DB "PNOMEM EQU ",0
+  DW PNOMEM
   DB "LKHEADER EQU ",0
   DW LKHEADER
   DB "PKRAW EQU ",0

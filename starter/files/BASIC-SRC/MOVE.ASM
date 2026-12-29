@@ -223,7 +223,6 @@ pRun:
   ld (PkIndexV),a
 
 ; String space ends just below names.
-  ld hl,(MemTop)
   or a
   push hl
   ld de,KeepTop

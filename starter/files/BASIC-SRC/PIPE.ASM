@@ -378,6 +378,15 @@ pIf:
   call pTyOk     ; a number?
   jp nz,typErr   ; no
   rst $20        ; the next byte
+  ld b,a
+  ld a,(BlkMode)
+  cp 3
+  ld a,b
+  jr c,.oldIf
+  or a
+  jp nz,synErr
+  jr .ifk
+.oldIf:
   cp $A7         ; THEN?
   jr z,.ifk
   cp $89         ; or GOTO?
@@ -455,6 +464,9 @@ pIf:
 .ifdone:
   pop hl         ; after it
   pop af         ; drop the start
+  ld a,(BlkMode)
+  cp 3
+  jp nc,doDone
   jp ifAfter     ; THEN or GOTO
 
 ; RGF = the IF's false branch, as
@@ -467,6 +479,9 @@ pFalse:
   pop hl         ; after it
   push hl        ; kept
   push bc        ; back
+  ld a,(BlkMode)
+  cp 3
+  jp nc,doFalse
   call blkTest
   jr z,pTarget
   call elMatch   ; an ELSE of its own?

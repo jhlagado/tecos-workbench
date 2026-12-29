@@ -350,7 +350,8 @@ NmBuf     EQU   NmLen+1
 BlkMode   EQU   NmBuf+16
 BlkDepth  EQU   BlkMode+1
 BlkStack  EQU   BlkDepth+1
-STKBASE   EQU   BlkStack+64
+DoHook    EQU   BlkStack+96
+STKBASE   EQU   DoHook+2
 
 ; The compiler's stack: 256 bytes. The
 ; native qualification's deepest use is

@@ -78,10 +78,7 @@ docPrm:
   ret z
   jp ioError
 docRep:
-  ld hl,FileFCB
-  ld de,INBUF
-  call docText
-  ld de,INBUF
+  call docInput
   call pNote
   ld de,RepFile
   call edPrompt
@@ -93,6 +90,13 @@ docRep:
 ; from BASIC's reusable file slot.
 ; HL points to the successful FCB.
 
+docInput:
+  ld hl,FileFCB
+  ld de,INBUF
+  push de
+  call docText
+  pop de
+  ret
 docSet:
   ld de,DocName
   call docText

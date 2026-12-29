@@ -119,6 +119,7 @@ start:
   call finalNam  ; NAME.COM
   call noFinal   ; a read-only COM?
   call libOpen   ; BASC.RTL
+firstRun:
   call stInit    ; line and symbol table
   ld a,1         ; pass 1 first
   ld (PASS),a
@@ -200,6 +201,7 @@ nextPass:
 %include "LINES.ASM"
 %include "TRANSFER.ASM"
 %include "IFLOW.ASM"
+%include "DOCOMP.ASM"
 %include "LEVEL2.ASM"
 %include "FORLOOP.ASM"
 %include "ARRAYS.ASM"

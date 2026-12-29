@@ -120,6 +120,10 @@ statemen:
   jr c,stKey     ; implied LET
   cp 'Z'+1
   jp c,tryLet
+  cp $E8         ; EXIT
+  jp z,doStmt
+  cp $E9         ; CONTINUE
+  jp z,doStmt
 
 stKey:
   inc hl         ; past the token

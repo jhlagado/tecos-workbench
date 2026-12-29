@@ -230,11 +230,7 @@ edError:
   call pOut
   dec b
   push bc        ; B the room left
-  ld hl,FileFCB
-  ld de,INBUF
-  push de
-  call docText
-  pop de
+  call docInput
   pop bc
   call pNoteCh
 edErrKey:

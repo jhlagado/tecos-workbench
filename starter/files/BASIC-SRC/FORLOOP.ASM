@@ -33,6 +33,7 @@
 ; registers change.
 
 tryFor:
+  call doFor
   call nameKs    ; A = the kind
   ld (TARGTYPE),a
   ld a,(hl)
@@ -290,6 +291,7 @@ nxLoop:
   ld a,b         ; the kind
   call vCell     ; DE = its cell
   push hl
+  ld b,1         ; named NEXT
   call nxEmit    ; NEXT this variable
   pop hl
   rst $20
@@ -301,6 +303,7 @@ nxLoop:
 
 nxBare:
   push hl        ; popNxt takes it back
+  ld b,0         ; bare NEXT
   ld de,0        ; the innermost loop
   call nxEmit
   jp popNxt      ; next statement
@@ -310,6 +313,7 @@ nxBare:
 ; innermost loop. Main registers change.
 
 nxEmit:
+  call doNext
   call ldHlw        ; LD HL,cell or zero
   ld de,FR_NXT   ; CALL FORNEXT
 

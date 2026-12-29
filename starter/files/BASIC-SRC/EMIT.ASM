@@ -367,6 +367,7 @@ endImage:
   ld a,$C3       ; JP RT_EXIT
   ld de,RT_EXIT
   call emitRt
+  call doHelper
   call callsUp   ; CALL's support
   call runtime   ; selected modules
   call vCells    ; append scalar cells

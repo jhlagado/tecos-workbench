@@ -23,6 +23,7 @@ pkStage:
   xor a
   ld (PkPass),a  ; count THEN before a colon
   ld (PkIndexV),a
+  ld (PkLimit),a
   ld (PkSP),sp
   ld hl,LoadTop
   ld de,PkSave
@@ -504,12 +505,15 @@ pkIndex:
 ; HL is the exclusive end. Do not
 ; let an unfinished row touch a key.
 pkBound:
+  call pkCeil
+  ret c
+  ret z
+  jp pkFull
+pkCeil:
   push de
   ld de,(MemTop)
   or a
   sbc hl,de
   pop de
-  ret c
-  ret z
-  jp pkFull
+  ret
 

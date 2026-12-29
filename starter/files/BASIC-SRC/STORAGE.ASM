@@ -275,16 +275,8 @@ pAppend:
 pGrow:
   add hl,de
   jr c,pFull
-  ld bc,(MemTop)
-  sbc hl,bc
-  ret c
-  jr pFull
 pRoom:
-  push de
-  ld de,(MemTop)
-  or a
-  sbc hl,de
-  pop de
+  call pkCeil
   ret c
 
 ; Out of room while staging, with names

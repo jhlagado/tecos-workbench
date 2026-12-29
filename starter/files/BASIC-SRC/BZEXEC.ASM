@@ -40,9 +40,10 @@ shortRow:
   jp nextLine
 blCount:
   ld (RT_CTX),de
-  ld a,(BrCount)
-  dec a
-  ld (BrCount),a
+  push hl
+  ld hl,BrCount
+  dec (hl)
+  pop hl
   ret nz
   jp brCheck
 
@@ -172,22 +173,26 @@ xGo:
   call expect
   jr xGoto
 lowStmt:
-  cp 19
+  sub 19
   jp z,blTest
-  cp 22
+  jr c,plainLow
+  sub 3
   jr z,nextLine
-  jp nc,synErr
-  cp 20
-  jr nc,goSymbol
-  cp 16
+  jr c,goSymbol
+  dec a          ; exactly 23
+  jp nz,synErr
+  ex de,hl
+  ld hl,(Clip)
+  jp (hl)
+plainLow:
+  add a,3
   jr z,goSymbol
-  cp 17
+  dec a
   jr z,subSym
-  cp 18          ; type directive
+  dec a
   jp nz,synErr
   call tsLen
   rst $28
-
 subSym:
   dec hl
   jp xGosub
@@ -202,6 +207,7 @@ lineRef:
 refWord:
   inc hl
   inc hl
+getPair:
   ld a,(hl)
   inc hl
   ld h,(hl)
@@ -499,10 +505,7 @@ blTest:
   ld a,b
   or a
   jp nz,nextLine
-  ld a,(hl)
-  inc hl
-  ld h,(hl)
-  ld l,a
+  call getPair
   call lineHead
   ld a,(hl)
   inc hl
@@ -626,10 +629,8 @@ xfStI:
 xfStD:
   pop hl
   rst $20
-  ld a,(hl)
-  cp $A4         ; TO
-  jp nz,synErr
-  inc hl
+  ld a,$A4       ; TO
+  call expect
   rst $08        ; DE = the limit
   call numTop    ; an f32
   push hl

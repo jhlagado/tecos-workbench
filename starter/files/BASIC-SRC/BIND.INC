@@ -41,7 +41,6 @@ LinkLen   EQU   0
 LkBase   EQU   0
 LkFirst  EQU   0
 LkMode   EQU   0
-LkRun    EQU   0
 LkPack   EQU   0
 LkBuild  EQU   0
 %ENDIF
@@ -90,5 +89,8 @@ RestLen   EQU   RunLen-SwapLen
 LinkRec   EQU   EditRec+(((EditLen+511)>>9)*4)
 LinkFile  EQU   LinkRec*128
 LinkCnt   EQU   (LinkLen+127)>>7
+FlowRec   EQU   LinkRec+4
+FlowFile  EQU   FlowRec*128
+FlowLen   EQU   768
 StageLen  EQU   LinkFile+LinkLen+256-EditMem
 

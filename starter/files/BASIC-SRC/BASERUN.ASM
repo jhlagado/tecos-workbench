@@ -48,6 +48,22 @@ RunEnd:
 Exports:
   DB "RunLen EQU ",0
   DW RunEnd-RunOrg
+  DB "%IF Part == 3",13,10
+  DB "RUNLINE EQU ",0
+  DW RUNLINE
+  DB "NEXTLINE EQU ",0
+  DW NEXTLINE
+  DB "IFVALUE EQU ",0
+  DW IFVALUE
+  DB "SYNERR EQU ",0
+  DW SYNERR
+  DB "MORE EQU ",0
+  DW MORE
+  DB "PAST EQU ",0
+  DW PAST
+  DB "RT_CTX EQU ",0
+  DW RT_CTX+RunEnd-RunWork
+  DB "%ENDIF",13,10
   DB "%IF Part == 2",13,10
   DB "BRCOUNT EQU ",0
   DW BRCOUNT+RunEnd-RunWork

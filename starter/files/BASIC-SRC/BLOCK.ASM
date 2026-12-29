@@ -4,134 +4,29 @@ Part      EQU   3
 %include "VARS.INC"
   ORG PkCanon
   DS 4
-runEntry:
-  jp lklink
 pakEntry:
   jp blkPack
 bldEntry:
   jp bcChain
-; Keep opening rows and pending arms
-; in pairs on the editor stack. Reset
-; SP on every error during collection.
-BlockMax  EQU   8
-blkSP     EQU   PkLine
-blkCount  EQU   PkLine+2
-lklink:
-  ld (blkSP),sp
-  xor a
-  ld (blkCount),a
-  ld hl,(Win)
-blkRow:
-  call lkheader
-  jr z,blkEof
-  inc d
-  jr z,skipRow
-  ld a,(hl)
-  sub 19
-  cp 4
-  jr c,blkLink
-lkStart:
-skipRow:
-  ld hl,(after)
-  jr blkRow
-blkEof:
-  ld a,(blkCount)
-  or a
-  ret z
-  pop de
-  pop hl
-  jr blkFail
-lkBad:
-  ld hl,(current)
-blkFail:
-  ld sp,(blkSP)
-  ld a,1
-  ret
-blkBad:
-  jp lkBad
-blkLink:
-  ld b,a
-  ld a,(blkCount)
-  dec b
-  jp m,blkOpen
-  or a
-  jr z,blkBad
-  pop de
-  push hl
-  ex de,hl
-  ld de,(current)
-  ld a,(hl)
-  cp 21
-  jr nz,blkPatch
-  ld a,b
-  cp 2
-  jr nz,blkBad
-  jr blkEnd
-blkPatch:
-  inc hl
-  ld (hl),e
-  inc hl
-  ld (hl),d
-  dec hl
-  dec hl
-  ld a,b
-  cp 2
-  jr z,blkEnd
-  ex de,hl
-  pop hl
-  push hl
-  inc hl
-  inc hl
-  inc hl
-  ld (hl),e
-  inc hl
-  ld (hl),d
-  pop hl
-  push hl
-  jp lkStart
-blkEnd:
-  ld de,(after)
-blkFix:
-  ld a,(hl)
-  cp 19
-  jr z,blkPop
-  inc hl
-  inc hl
-  inc hl
-  ld c,(hl)
-  ld (hl),e
-  inc hl
-  ld b,(hl)
-  ld (hl),d
-  ld h,b
-  ld l,c
-  jr blkFix
-blkPop:
-  pop de
-  pop de
-  ld hl,blkCount
-  dec (hl)
-  jp skipRow
-blkOpen:
-  cp BlockMax
-  jr z,blkBad
-  inc a
-  ld (blkCount),a
-  ld de,(current)
-  push de
-  push hl
-  jp lkStart
 blkPack:
+  ld a,(PkLimit)
+  cp $E4
+  jp nc,doPack
   ld hl,(PkBody)
   inc hl
   inc hl
   call pCmpPair
   ret nc
+  ld a,(PkLimit)
+  cp $E3
   ld a,(hl)
+  jr nz,bOther
+  cp $E3
+  jp nz,pkRaw
+  jr bArm
+bOther:
   cp $8B
   jr z,bIf
-  cp $E3
-  jr z,bArm
   cp $CC
   jr z,bElse
   cp $80
@@ -216,6 +111,53 @@ bInsert:
   pop af
   ld (hl),a
   ret
+; Scan actual tokens only. A transfer
+; owns the DO which follows it.
+doPack:
+  ld hl,(PkBody)
+  inc hl
+  inc hl
+dpMore:
+  call pCmpPair
+  ret nc
+  ld a,(hl)
+  cp $8F
+  ret z
+  cp $E3
+  jp z,pkRaw
+  cp $E4
+  jr c,dpNext
+  cp $E6
+  jr c,dpHead
+  cp $E8
+  jp c,pkRaw
+  push hl
+  inc hl
+  call pCmpPair
+  jp nc,pkRaw
+  ld a,(hl)
+  cp $E4
+  jp nz,pkRaw
+  pop hl
+  ld a,23
+  call bInsert
+  ld bc,7
+  add hl,bc
+  jr dpMore
+dpHead:
+  push hl
+  ld bc,(PkBody)
+  inc bc
+  inc bc
+  or a
+  sbc hl,bc
+  jp nz,pkRaw
+  pop hl
+  ld a,23
+  jp bInsert
+dpNext:
+  call tokSkip
+  jr dpMore
 bcChain:
 ; The compiler writes on a clear screen.
 ; An error from here draws the page again.
@@ -358,8 +300,6 @@ Exports:
   DW edFirst
   DB "LkMode EQU ",0
   DW edBootC
-  DB "LkRun EQU ",0
-  DW runEntry
   DB "LkPack EQU ",0
   DW pakEntry
   DB "LkBuild EQU ",0

@@ -434,6 +434,10 @@ blkRow:
   xor a
   ld (BlkMode),a
   rst $20
+  cp $E4         ; DO
+  jp z,doRow
+  cp $E5         ; LOOP
+  jp z,doRow
   cp $8B
   jr z,blkIf
   cp $CC
@@ -479,12 +483,11 @@ blkEnd:
   rst $20
   or a
   jp nz,synErr
-  call blkTop
+  call ifTop
   call blkBind
+blkExit:
   call blkTop
-  ld e,(ix+2)
-  ld d,(ix+3)
-  call sKey
+  call exitKey
   call fnSetEnd
   ld hl,BlkDepth
   dec (hl)
@@ -502,7 +505,10 @@ blkTop:
   or a
   jp z,synErr
   dec a
+blkAt:
+  ld e,a
   add a,a
+  add a,e
   add a,a
   add a,a
   ld e,a
@@ -523,15 +529,19 @@ blkKey:
 ; Success skips remaining arms. The
 ; previous false test lands after JP.
 
-blkSkip:
+ifTop:
   call blkTop
+  ld a,(ix+8)
+  or a
+  jp nz,synErr
+  ret
+
+blkSkip:
+  call ifTop
   ld a,(ix+0)
   or (ix+1)
   jp z,synErr
-  ld e,(ix+2)
-  ld d,(ix+3)
-  call sKey
-  call fnEnd
+  call doExit
   ld a,$C3
   rst $28
   call blkTop
@@ -583,6 +593,9 @@ blkOpen:
   pop hl
   dec a          ; opening IF or ELSEIF?
   jr nz,blkNext
+  call blkPush
+  jr blkNext
+blkPush:
   ld hl,BlkDepth
   ld a,(hl)
   cp 8
@@ -598,6 +611,10 @@ blkOpen:
   ld de,(PHYSLN)
   ld (ix+6),e
   ld (ix+7),d
+  xor a
+  ld (ix+8),a
+  ld (ix+11),a
+  ret
 blkNext:
   call blkTop
   call blkKey

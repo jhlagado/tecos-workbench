@@ -104,19 +104,20 @@ The editor and interpreter
 BASECORE holds shared code and state.
 BASERUN and BASEEDIT load at the same
 address. BOOT starts in the editor's
-work area. LINK handles multiline IF
-and starts the compiler for F9. The
-editor reads LINK from BASIC.COM when
-needed. PACKBASE joins all five parts
-with zeroes in the gaps.
+work area. LINK packs block rows and
+starts the compiler for F9. FLOW links
+multiline IF and DO loops before a run.
+The editor reads LINK and FLOW from
+BASIC.COM when needed. PACKBASE joins
+all six parts with zeroes in the gaps.
 
 MAP turns each probe's export table
 into the include file for the next
 part. BIND.INC calculates the layout
 from those measurements. PACKBASE
 checks each size and stamps BASECORE,
-BASERUN, BASEEDIT and LINK with the
-same checksum.
+BASERUN, BASEEDIT, LINK and FLOW with
+the same checksum.
 
 Both scanners include KEYWORDS.INC.
 The editor uses byte offsets and the

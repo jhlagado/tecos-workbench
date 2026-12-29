@@ -15,7 +15,7 @@ Part      EQU   0
 %IF (512-LinkLen) >> 15
   tooBig
 %ENDIF
-Length    EQU   LinkFile+LinkLen
+Length    EQU   FlowFile+FlowLen
 Records   EQU   (Length+127)>>7
 %IF (Records*128) >> 15
   tooBig
@@ -48,8 +48,11 @@ pack:
   call load
   DB "LINK    BIN"
   DW Image+LinkFile,LinkLen
+  call load
+  DB "FLOW    BIN"
+  DW Image+FlowFile,FlowLen
 ; CRC over the packed file with all
-; four stamp fields still zero. Keep
+; five stamp fields still zero. Keep
 ; the original edition compatible by
 ; applying the change from its CRC.
 
@@ -73,6 +76,8 @@ stamp:
   ld de,Image+EditRec*128
   call mark
   ld de,Image+LinkFile
+  call mark
+  ld de,Image+FlowFile
   call mark
   ld hl,Output
   ld bc,Records      ; records in BASIC.COM
