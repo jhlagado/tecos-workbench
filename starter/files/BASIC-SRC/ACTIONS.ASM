@@ -264,8 +264,10 @@ pAsk:
   call getLine
 pSearch:
   ld hl,(Cursor)
+  ld (First),hl
   ld a,(Pos)
   ld (FromCol),a
+  ld (Origin),a
   xor a
   ld (Wrapped),a
 pTryRow:
@@ -313,17 +315,9 @@ pMiss:
   pop hl
   jr pTry
 pLater:
+  call pFinal
+  jr z,pNone
   ld hl,(HitRow)
-  ld a,(Wrapped)
-  or a
-  jr z,pFurther
-  ld de,(Cursor)
-  or a
-  sbc hl,de
-  add hl,de
-  ld de,NoMatch
-  jp z,edError
-pFurther:
   call pNextRow
   jr nz,pCont
   ld a,1
@@ -340,15 +334,43 @@ pExpand:
   call pLook
   jp pkExpand
 
+; The search is over, with a message
+; only if it found nothing.
+pNone:
+  ld a,(Replace)
+  cp 2
+  jp z,pBack
+  ld de,NoMatch
+  jp edError
+
+; Z on the last row to search, the first
+; one again. Only the text before Origin
+; is left to look at there.
+pFinal:
+  ld a,(Wrapped)
+  dec a
+  ret nz
+  ld hl,(HitRow)
+  ld de,(First)
+  or a
+  sbc hl,de
+  ret
+
+; Move to the match. Replace asks once
+; the page is drawn, from pWait.
 pHit:
   ld de,PkLine
   or a
   sbc hl,de
   ld a,l
   ld (HitAt),a
-  ld a,(Replace)
-  or a
-  jr nz,pSubst
+  call pFinal
+  jr nz,pGoHit
+  ld a,(HitAt)
+  ld hl,Origin
+  cp (hl)
+  jr nc,pNone
+pGoHit:
   call pUnshift
   ld a,(HitAt)
   ld hl,FindLen
@@ -356,8 +378,28 @@ pHit:
   ld (Pos),a
   ld hl,(HitRow)
   ld (Cursor),hl
+  ld a,(Replace)
+  ld (Asking),a
   jp pBack
-pSubst:
+
+; Enter changes the match, N skips it
+; and both go on. Esc stops.
+pChoose:
+  xor a
+  ld (Asking),a
+  ld a,2
+  ld (Replace),a
+  ld de,ChgMsg
+  call pNote
+  call pWin
+  call pPos
+  call edAnswer
+  jp nz,pOnward
+  ld hl,(Cursor)
+  call pkExpand
+  ld hl,(HitAt)
+  ld h,0
+  ld de,PkLine
   ld a,(FindLen)
   add a,l
   ld l,a         ; H is 0
@@ -389,28 +431,42 @@ pSubst:
 pRest:
   ld hl,PkSrc
   call pCopyCh
-  ld hl,(HitRow)
-  call pOneAt
+  call pOne
   call pAppend
-  call pUnshift
-
-; A row above the page becomes its top.
-  ld hl,(Low)
-  ld de,(PkTop)
-  or a
-  sbc hl,de
-  push af
   call pSwap
-  ld a,(HitAt)
   ld hl,INBUF+1
+  ld a,(HitAt)
   add a,(hl)
   ld (Pos),a
-  pop af
-  jp c,pShow
-  call pHeadOn
-  jp pRedraw
-Needle    EQU   KeyCopy
+  ld de,(Cursor)
+  ld (HitRow),de
+  call pFinal
+  jr nz,pSwapped
+
+; Origin moves with the text after it.
+; It may lie inside the match.
+  ld a,(Origin)
+  ld hl,FindLen
+  sub (hl)
+  jr nc,pMovedBy
+  xor a
+pMovedBy:
+  ld hl,INBUF+1
+  add a,(hl)
+  ld (Origin),a
+pSwapped:
+  call pRowOut
+pOnward:
+  ld a,(Pos)
+  ld (FromCol),a
+  ld hl,(Cursor)
+  jp pTryRow
+
+; Nothing else uses the idle draft while
+; a search is under way.
+Needle    EQU   Draft
 FindMsg:  DB    "Find: $"
 WithMsg:  DB    "With: $"
 NoMatch:  DB    "No match$"
+ChgMsg:   DB    "Change? Enter/N/Esc$"
 

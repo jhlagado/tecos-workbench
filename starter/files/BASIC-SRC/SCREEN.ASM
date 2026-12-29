@@ -57,6 +57,9 @@ pWait:
   ld hl,Stale
   cp (hl)
   jr nc,pStep
+  ld a,(Asking)
+  or a
+  jp nz,pChoose
   call edKey
 
 ; A key the editor does not use changes
@@ -133,6 +136,9 @@ pOther:
   ld hl,Stale
   cp (hl)
   jp c,pPlace    ; the last
+  ld a,(Asking)  ; asks when done
+  or a
+  jp nz,pWait
   call rawPoll
   or a
   jp z,pWait

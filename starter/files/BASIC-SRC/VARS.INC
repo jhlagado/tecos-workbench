@@ -69,7 +69,9 @@ Staging   EQU   EdVars+100
 RetSP     EQU   EdVars+101
 RetPC     EQU   EdVars+103
 Loading   EQU   EdVars+105
+Asking    EQU   EdVars+106
 WasCR     EQU   EdVars+107
+First     EQU   EdVars+108
 NewTail   EQU   EdVars+110
 CellsAt    EQU   EdVars+112
 Replace   EQU   EdVars+114
@@ -83,6 +85,7 @@ Height    EQU   EdVars+122
 Row       EQU   EdVars+123
 Column    EQU   EdVars+124
 PageX     EQU   EdVars+125
+Origin    EQU   EdVars+128
 ; Digits and the end of a sequence.
 DecBuf    EQU   EdVars+129
 EdStack   EQU   DecBuf+9

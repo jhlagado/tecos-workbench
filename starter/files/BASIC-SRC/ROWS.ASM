@@ -84,6 +84,8 @@ pSplice:
   call pFollow
   ld hl,LowBack
   call pFollow
+  ld hl,First
+  call pFollow
   ld hl,Low
   call pFollow   ; DE is Low
   pop bc
