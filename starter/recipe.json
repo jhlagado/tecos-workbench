@@ -1,7 +1,7 @@
 {
   "schema": "tecos-file-recipe-v1",
   "id": "starter",
-  "revision": "189",
+  "revision": "190",
   "name": "Tecos starter",
   "instruction": "Start on A:WORK with B:STORE. Both are empty. CD lists volumes. CD BASIC then BASIC TIMES opens BASIC. F5 runs, F9 saves and builds, F10 or Ctrl-Q quits. BASIC CAVERNS opens Caverns with the room descriptions on disk. CD ASM then LIVE HELLO opens the LIVE example. CD CMDR-SRC, CD TED-SRC or CD TAS-SRC then BUILD assembles the project. BUILD on BASIC-SRC makes BASIC.COM, BASC.COM and BASC.RTL. BUILD on UTIL-SRC makes the shell, HEX, VOL, XFER, ZIP, UNZIP, HELP and the services. BUILD on TECOS-SRC makes the ROM image, TECOS.ROM. BUILD on LIVE-SRC makes LIVE, its banks, LIVEX and HELLO. C:SYSTEM holds the shell, tools and display services. Use CD WORK to return to WORK.",
   "profile": "tecos",
@@ -777,7 +777,7 @@
     {
       "id": "basic-bounce-bas",
       "name": "BOUNCE.BAS",
-      "description": "a BASIC game with sprites on the VDP: BASC BOUNCE, then BOUNCE; W/A/S/D or the arrow keys steer, Q quits",
+      "description": "Bounce: a BASIC game with sprites on the VDP: BASC BOUNCE, then BOUNCE; W/A/S/D or the arrow keys steer, Q quits",
       "files": [
         {
           "name": "BOUNCE.BAS",
@@ -859,6 +859,20 @@
       ]
     },
     {
+      "id": "basic-hello-bas",
+      "name": "HELLO.BAS",
+      "description": "Hello: minimal BASIC greeting example. Run with BASIC HELLO and F5, or build with BASC HELLO",
+      "files": [
+        {
+          "name": "HELLO.BAS",
+          "url": "files/HELLO.BAS",
+          "drive": "BASIC",
+          "bytes": 37,
+          "sha256": "30fed7774e6f0b31d5665cefdb66b7231374528ac65c85a492524c947331cc85"
+        }
+      ]
+    },
+    {
       "id": "basic-life-bas",
       "name": "LIFE.BAS",
       "description": "Conway's Game of Life on the VDP, 32 x 24 cells, four to a tile: BASC LIFE, then LIFE, or BASIC LIFE and F5 to interpret it; R starts a new field, Q quits",
@@ -869,6 +883,20 @@
           "drive": "BASIC",
           "bytes": 5104,
           "sha256": "153a537f659827b752e541cfbe887eccde678c798c7d0139ef598615b9f1a1fa"
+        }
+      ]
+    },
+    {
+      "id": "basic-seam-bas",
+      "name": "SEAM.BAS",
+      "description": "Seam: a BASIC mining game on the VDP. Dig for gems before air runs out. W/A/S/D or the arrow keys move, Space lights dynamite and Q quits. Run with BASC SEAM then SEAM, or BASIC SEAM and F5",
+      "files": [
+        {
+          "name": "SEAM.BAS",
+          "url": "files/SEAM.BAS",
+          "drive": "BASIC",
+          "bytes": 9992,
+          "sha256": "3adaf29a08888cb61248353ebc1bc845eceddb1756b886f1b1a643d7dcfe7a9d"
         }
       ]
     },
@@ -952,7 +980,7 @@
           "url": "files/CMDR-SRC/BUILD.CMD",
           "drive": "CMDR-SRC",
           "bytes": 292,
-          "sha256": "687e4df58285f909bde8e013e22f3eaa44088442c255bd268ed4fe97ef60fd8c"
+          "sha256": "fa4b201b689c40d8a899071ae7d4987e8a96e93661c072a78bb447c5b516fc4b"
         }
       ]
     },
@@ -1582,7 +1610,7 @@
           "url": "files/TED-SRC/BUILD.CMD",
           "drive": "TED-SRC",
           "bytes": 259,
-          "sha256": "a14b3c1f7e23b2b00dd9d959cab3bac7a6f373c89c9f402efd6bd17b8de4f449"
+          "sha256": "c523b7cb005a6a440b0b16b40554a0a6713253bb704ec010765ae779b578cfa3"
         }
       ]
     },
@@ -2184,7 +2212,7 @@
           "url": "files/TAS-SRC/BUILD.CMD",
           "drive": "TAS-SRC",
           "bytes": 259,
-          "sha256": "e02477ba204e4e6c1a665227ca0bc413b70d3d9ce677092fe69e1ee7baf45409"
+          "sha256": "a5e89dceb4561f12cf3671e2abcbdf9740b006c299cada9935862c6d1db4e8e4"
         }
       ]
     },
