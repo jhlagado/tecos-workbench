@@ -120,13 +120,11 @@ rgWdOp:
 
 rgEmWd:
   cp RG_NEG      ; negation?
-  jp z,rgNeg24   ; in 24 bits
+  jr z,rgNeg24   ; in 24 bits
   cp RG_MUL      ; *?
   jr z,.ewmul
   ld (RGOPER),a  ; + or -
-  ld a,(RGI)     ; this step
-  dec a          ; the right
-  rst $10      ; its operation
+  call rgOpP     ; its operation
   cp RG_CONST    ; a literal?
   jr z,.ewc
   cp RG_LOAD     ; a load?
@@ -136,9 +134,7 @@ rgEmWd:
   jr .ewop       ; the operation
 
 .ewl:
-  ld a,(RGI)     ; this step
-  dec a          ; the right
-  call rgCell    ; DE = its cell
+  call rgCellP   ; DE = its cell
   ld a,$ED       ; the prefix
   rst $08        ; emitted
   ld a,$5B       ; LD DE,(cell)
@@ -148,9 +144,7 @@ rgEmWd:
   jr .ewop       ; the operation
 
 .ewc:
-  ld a,(RGI)     ; this step
-  dec a          ; the right
-  call rgValA    ; DE = the literal
+  call rgValP    ; DE = the literal
   ld a,$11       ; LD DE,n
   rst $28     ; emitted
   ld a,$3E       ; LD A,n
@@ -179,9 +173,7 @@ rgEmWd:
 ; and negation for -2^k.
 
 .ewmul:
-  ld a,(RGI)     ; this step
-  dec a          ; the constant
-  call rgValA    ; DE = it
+  call rgValP    ; DE = it
   push de        ; its sign
   ld a,d         ; its sign
   or a           ; negative?

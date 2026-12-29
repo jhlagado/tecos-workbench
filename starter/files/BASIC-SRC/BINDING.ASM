@@ -263,5 +263,5 @@ vcNext:
   ld de,8        ; the next row
   add hl,de
   ld (CVITER),hl
-  jp vcLoop      ; the next row
+  jr vcLoop      ; the next row
 

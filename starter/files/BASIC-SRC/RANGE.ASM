@@ -431,7 +431,12 @@ rgFct:
 
 ; A = START of step A, with HL at it,
 ; through rgStAd. BC and DE survive.
+; Enter at rgStP for the step before
+; the current one.
 
+rgStP:
+  ld a,(RGI)     ; this step
+  dec a          ; the one before
 rgStA:
   call rgStAd    ; its place
   ld a,(hl)      ; where it starts
@@ -454,8 +459,12 @@ rgIdx:
 
 ; A = the operation of record A, 0 past
 ; the last, and HL at the record. BC
-; and DE survive.
+; and DE survive. Enter at rgOpP for
+; the record before the current step.
 
+rgOpP:
+  ld a,(RGI)     ; this step
+  dec a          ; the one before
 rgOp:
   push bc        ; kept
   ld b,a         ; the index
@@ -472,8 +481,12 @@ rgOp:
   ret
 
 ; DE = the word of record A. HL
-; changes.
+; changes. Enter at rgValP for the
+; record before the current step.
 
+rgValP:
+  ld a,(RGI)     ; this step
+  dec a          ; the one before
 rgValA:
   call rgRec     ; HL at it
   inc hl         ; its word

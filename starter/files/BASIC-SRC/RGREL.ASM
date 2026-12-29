@@ -32,9 +32,7 @@
 ; EX DE,HL and the left's in D. Then OR
 ; A, SBC HL,DE.
 
-  ld a,(RGI)     ; this step
-  dec a          ; the literal
-  call rgValA    ; DE = it
+  call rgValP    ; DE = it
   ld a,d         ; its sign bit
   xor $80        ; turned
   ld d,a
@@ -152,9 +150,7 @@ LgE:      DB    $A3,$B3,$AB
 ; EX DE,HL. Main registers change.
 
 rgEmEl:
-  ld a,(RGI)     ; this step
-  dec a          ; its subscript
-  rst $10      ; its operation
+  call rgOpP     ; its operation
   cp RG_NEG      ; a leaf?
   jr nc,.eecp    ; no: computed
   ld a,(RGLIVE)  ; a value before?
@@ -167,22 +163,16 @@ rgEmEl:
 .eel1:
   ld a,1         ; a value now
   ld (RGLIVE),a  ; in HL
-  ld a,(RGI)     ; this step
-  dec a          ; its subscript
-  rst $10      ; its operation
+  call rgOpP     ; its operation
   cp RG_LOAD     ; a load?
   jr z,.eeld     ; yes
-  ld a,(RGI)     ; this step
-  dec a          ; its subscript
-  call rgValA    ; DE = the literal
+  call rgValP    ; DE = the literal
   ld a,$11       ; LD DE,n
   rst $28     ; emitted
   jr .eecl       ; then the call
 
 .eeld:
-  ld a,(RGI)     ; this step
-  dec a          ; its subscript
-  call rgCell    ; DE = its cell
+  call rgCellP   ; DE = its cell
   ld a,$ED       ; the prefix
   rst $08
   ld a,$5B       ; LD DE,(cell)
@@ -249,9 +239,7 @@ rgEmE2:
 ; registers change.
 
 rgDeR:
-  ld a,(RGI)     ; this step
-  dec a          ; the right
-  rst $10      ; its operation
+  call rgOpP     ; its operation
   cp RG_LOAD     ; a load?
   jr z,.dldl
   cp RG_CONST    ; a literal?
@@ -266,18 +254,14 @@ rgDeR:
   ret
 
 .dldl:
-  ld a,(RGI)     ; this step
-  dec a          ; the right
-  call rgCell    ; DE = its cell
+  call rgCellP   ; DE = its cell
   ld a,$ED       ; the prefix
   rst $08
   ld a,$5B       ; LD DE,(cell)
   jp emitW
 
 .dldc:
-  ld a,(RGI)     ; this step
-  dec a          ; the right
-  call rgValA    ; DE = it
+  call rgValP    ; DE = it
   ld a,$11       ; LD DE,n
   jp emitW
 
@@ -294,9 +278,7 @@ rgEmRt:
   call intHooks  ; the conversions
   ld c,1         ; EX after POP
   call rgDeR     ; DE = the divisor
-  ld a,(RGI)     ; this step
-  dec a          ; the right
-  rst $10      ; its operation
+  call rgOpP     ; its operation
   cp RG_CONST    ; a literal?
   jr z,.rtc      ; no zero test
   ld a,1         ; brings the hook
@@ -323,20 +305,16 @@ rgEmRt:
 ; registers change.
 
 rgEmMod:
-  ld a,(RGI)     ; this step
-  dec a          ; the divisor
-  rst $10      ; its operation
+  call rgOpP     ; its operation
   cp RG_CONST    ; a literal?
   jr nz,.mprt    ; no
-  ld a,(RGI)     ; this step
-  dec a          ; the divisor
-  call rgValA    ; DE = it
+  call rgValP    ; DE = it
   call rgLog2    ; a power of two?
   jr nc,.mpw     ; yes
 
 .mprt:
   ld de,I6_MOD   ; I16MOD
-  jp rgEmRt
+  jr rgEmRt
 
 .mpw:
   dec de         ; the mask
@@ -507,9 +485,7 @@ rgPostL:
   ld a,b         ; the operation
   cp RG_AND      ; an AND
   jr nz,.plw2
-  ld a,(RGI)     ; this step
-  dec a          ; the right
-  call rgStA     ; its start
+  call rgStP     ; its start
   dec a          ; the left
   call rgFct     ; its descriptor
   inc hl         ; the high byte

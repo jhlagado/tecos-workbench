@@ -148,8 +148,7 @@ cladr:
   ld a,$CD       ; CALL
   rst $08
   ld de,I6_ADR
-  call i16Word   ; its address
-  ret
+  jp i16Word     ; its address
 
 ; REG's ("name") with HL at the token,
 ; the tail kept after it: C the

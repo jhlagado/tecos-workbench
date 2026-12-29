@@ -178,9 +178,7 @@ rgOpsW:
   dec a          ; the right
   call rgFits    ; a word?
   ret c          ; no
-  ld a,(RGI)     ; this step
-  dec a          ; the right
-  call rgStA     ; its start
+  call rgStP     ; its start
   dec a          ; the left's end
   jp rgFits      ; a word?
 
@@ -189,16 +187,14 @@ rgOpsW:
 ; change.
 
 rgAnLR:
-  ld a,(RGI)     ; this step
-  dec a          ; the right
-  call rgStA     ; the right one's start
+  call rgStP     ; the right one's start
   dec a          ; the left one's end
   ld hl,RGA      ; into RGA
   call rgExp     ; its range
   ld a,(RGI)     ; this step
   dec a          ; the right
   ld hl,RGB      ; into RGB
-  jp rgExp       ; its range
+  jr rgExp       ; its range
 
 WordRng:  DB    0,$80,$FF,$FF
   DB $FF,$7F,0,0
@@ -219,7 +215,7 @@ rgExp:
   ld a,c         ; the step
   call rgValA    ; DE = its value
   pop hl         ; the target
-  jp rgExt2      ; both bounds
+  jr rgExt2      ; both bounds
 
 .exd:
   ld a,c         ; the step

@@ -88,7 +88,7 @@ xpLoop:
   DB 7,0,41,58,59,44,$A3,$A6
   jp z,xpSynt
   call isUnFn    ; a numeric function?
-  jp c,xpFunc
+  jr c,xpFunc
 
 ; String functions, and PEEK, FRE, POS
 ; and INP, take their arguments through
@@ -258,7 +258,7 @@ xpNormal:
   cp $DD         ; MOD
   jr z,xpBinary
   cp $AA         ; below +
-  jp c,xpFinish
+  jr c,xpFinish
   cp $B1         ; above OR
   jr nc,xpFinish
 
@@ -333,7 +333,7 @@ xpClosed:
   cp $F2         ; FN's
   jp z,xpFnCls
   cp $F1         ; a string function's
-  jp z,xpFnCl
+  jr z,xpFnCl
   call isUnFn    ; a numeric function?
   jp nc,xpLoop   ; no: a group's
   call xpDrop    ; apply it before

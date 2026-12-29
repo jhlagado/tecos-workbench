@@ -350,9 +350,7 @@ rgEmLg:
   jr nz,.ela     ; yes
   bit 2,a        ; jump mode?
   jr z,.elw      ; no
-  ld a,(RGI)     ; this step
-  dec a          ; the right
-  call rgStA     ; its start
+  call rgStP     ; its start
   dec a          ; the left
   call rgFct     ; its descriptor
   inc hl         ; the high byte
@@ -367,9 +365,7 @@ rgEmLg:
   call .elrt     ; the right's operation
   cp RG_CONST    ; a literal?
   jr nz,.elw2    ; no
-  ld a,(RGI)     ; this step
-  dec a          ; the right
-  call rgValA    ; DE = it
+  call rgValP    ; DE = it
   ld hl,LgImm    ; the immediates
   call .elop     ; A = this one's
   ld b,a         ; kept
@@ -418,9 +414,7 @@ rgEmLg:
 .elac:
   ld a,$F5       ; PUSH AF
   rst $08
-  ld a,(RGI)     ; this step
-  dec a          ; the right
-  call rgValA    ; DE = it
+  call rgValP    ; DE = it
   ld a,d         ; zero?
   or e
   ld a,175       ; XOR A, AFh
@@ -436,9 +430,7 @@ rgEmLg:
 .elal:
   ld a,$F5       ; PUSH AF
   rst $08
-  ld a,(RGI)     ; this step
-  dec a          ; the right
-  call rgCell    ; DE = its cell
+  call rgCellP   ; DE = its cell
   ld a,$2A       ; LD HL,(cell)
   rst $28     ; emitted
   ld a,$7D       ; LD A,L
@@ -457,9 +449,7 @@ rgEmLg:
 ; A = the right operand's operation.
 
 .elrt:
-  ld a,(RGI)     ; this step
-  dec a          ; the right
-  jp rgOp        ; its operation
+  jp rgOpP       ; its operation
 
 ; A = byte RGOPER of the table at HL.
 

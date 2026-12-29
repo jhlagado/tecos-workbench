@@ -110,7 +110,7 @@ xpAtomOk:
   ld hl,(XPTAIL)
   ld a,(XPREST)  ; the tail
   ld b,a
-  jp xpCbOk      ; success
+  jr xpCbOk      ; success
 
 ; An array name: return status 5 with
 ; its cell in XPARCEL, marker F0h in
@@ -130,7 +130,7 @@ xpAOpen2:
   ld a,(XPREST)
   ld b,a         ; HL, B at it
   ld a,5         ; it opens
-  jp xpCbRet
+  jr xpCbRet
 
 ; FN name( opens as an array does, with
 ; the function's cell and marker F2h. A
@@ -152,7 +152,7 @@ xpAFnBad:
 
 xpCbsyn:
   ld a,1         ; SYNTAX
-  jp xpCbRet
+  jr xpCbRet
 
 ; Record the tail at HL in XPTAIL, and
 ; in XPREST its count of bytes left,
@@ -178,7 +178,7 @@ xpATail:
 
 xpAunsUp:
   ld a,2         ; not implemented
-  jp xpCbRet
+  jr xpCbRet
 
 ; The parser's operation callback, for
 ; operator A, with XpDepth already

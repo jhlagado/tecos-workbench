@@ -86,7 +86,7 @@ fStr:
   cp RG_SCAT     ; +?
   jr z,fsCat
   cp RG_SREL     ; a relation?
-  jp z,fsRel
+  jr z,fsRel
   cp RG_SFN      ; a function?
   jp z,fsFn
   cp RG_FN       ; FN?

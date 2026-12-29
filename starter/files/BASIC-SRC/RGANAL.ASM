@@ -155,9 +155,7 @@ rgAnal:
 ; negative.
 
 .anmul:
-  ld a,(RGI)     ; this step
-  dec a          ; the right
-  rst $10      ; its operation
+  call rgOpP     ; its operation
   cp RG_CONST    ; by a constant?
   jr z,.anmk     ; yes
 
@@ -190,9 +188,7 @@ rgAnal:
   jr .andiv      ; then as \ by a value
 
 .anmk:
-  ld a,(RGI)     ; this step
-  dec a          ; the right
-  call rgValA    ; DE = the constant
+  call rgValP    ; DE = the constant
   ld (RGNEW),de  ; kept: rgMul4 uses RGC
   ld a,(RGI)     ; this step
   sub 2          ; the left
@@ -275,14 +271,10 @@ rgAnal:
   jr z,.anmod
   cp RG_IFDV     ; / rounded down?
   jr z,.anqv     ; as by a value
-  ld a,(RGI)     ; this step
-  dec a          ; the divisor
-  rst $10      ; its operation
+  call rgOpP     ; its operation
   cp RG_CONST    ; a literal?
   jr nz,.anqv    ; no
-  ld a,(RGI)     ; this step
-  dec a          ; the divisor
-  call rgValA    ; DE = it
+  call rgValP    ; DE = it
   ld (RGNEW+4),de   ; kept
   ld hl,(RGA)    ; the low
   call rgDivT    ; its quotient

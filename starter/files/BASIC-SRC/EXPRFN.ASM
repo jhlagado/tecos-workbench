@@ -53,7 +53,7 @@ xpComma:
   jr z,xpComMb
   call xpDrop    ; emit the top one
   or a
-  jp nz,xpResult
+  jr nz,xpResult
   jr xpComma
 
 xpComMb:

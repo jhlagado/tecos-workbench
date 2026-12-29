@@ -229,7 +229,7 @@ fMat:
   call fTAddr    ; DE = Tk
   pop bc
   ld a,b         ; the record
-  jp fSLeaf      ; stored there
+  jr fSLeaf      ; stored there
 
 .fmv:
   push bc        ; C = k

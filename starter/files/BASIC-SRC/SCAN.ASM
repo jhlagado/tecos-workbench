@@ -39,7 +39,7 @@ nonempty:
   call edLine    ; DE = the line number
   jp c,scBare
   cp 2           ; only blanks?
-  jp z,scan
+  jr z,scan
   ld (NUMBER),de
   or a           ; no body?
   jp z,synErr
@@ -140,7 +140,7 @@ stkLoop:
 ; others are END, STOP or not taken.
 
   cp ':'         ; an empty statement
-  jp z,statemen
+  jr z,statemen
   cp $90         ; STOP ends as END
   jr z,stEnds
   cp $80         ; END
@@ -162,7 +162,7 @@ genStop:
   ld a,$C3       ; JP RT_EXIT
   ld de,RT_EXIT
   call emitRt
-  jp nextStmt
+  jr nextStmt
 
 ; Compile a PRINT list, with HL after
 ; PRINT or ?. A literal is printed as
@@ -178,7 +178,7 @@ genStop:
 print:
   rst $20
   cp ';'         ; separator may trail
-  jp z,semicol
+  jr z,semicol
   cp ','         ; to the next zone
   jp z,comma
   or a
@@ -251,7 +251,7 @@ semicol:
 
 semiaft:
   call spendSt   ; statement end?
-  jp nz,print    ; no: the next item
+  jr nz,print    ; no: the next item
   jr nextStmt    ; yes: no newline
 
 ; Statement ends: release the slots,

@@ -241,8 +241,7 @@ errChar:
   inc hl
   djnz errName   ; all eleven bytes
   ld de,EndMsg
-  call pr9       ; then the newline
-  ret
+  jp pr9         ; then the newline
 
 ; Exit with the return code in DE. Give
 ; back RST 1 to RST 5, settle TED.ERR,
@@ -472,7 +471,9 @@ prdOut:
 
 prChar:
   ld e,a         ; character to print
-  jp errCh       ; HL and BC survive
+
+; Fall into errCh, which keeps HL and
+; BC.
 
 ; Print the character in E and keep it
 ; for TED.ERR, up to the first line's

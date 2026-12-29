@@ -89,9 +89,7 @@ rgOne:
   cp RG_MUL      ; nothing else
   scf            ; can check
   ret nz         ; else none
-  ld a,(RGI)     ; this step
-  dec a          ; its constant
-  call rgValA    ; the constant
+  call rgValP    ; the constant
   ld a,d         ; its sign
   or a           ; carry clear
   call m,rgNegW  ; its size
@@ -107,35 +105,29 @@ rgOne:
 .onneg:
   ld a,(RGI)     ; this step
   dec a          ; the operand
-  jp rgFits      ; carry: may not fit
+  jr rgFits      ; carry: may not fit
 
 .onas:
-  ld a,(RGI)     ; this step
-  dec a          ; the right
-  rst $10      ; its operation
+  call rgOpP     ; its operation
   cp RG_CONST    ; a constant?
   jr nz,.onbin   ; no: two values
-  ld a,(RGI)     ; this step
-  dec a          ; the right
-  call rgValA    ; its value
+  call rgValP    ; its value
   call rgNegW    ; its negation a word?
   ret c          ; -32768
 
 .onl2:
   ld a,(RGI)     ; this step
   sub 2          ; the left operand
-  jp rgFits      ; carry: may not fit
+  jr rgFits      ; carry: may not fit
 
 .onbin:
   ld a,(RGI)     ; this step
   dec a          ; the right
   call rgFits    ; the right fits?
   ret c          ; no
-  ld a,(RGI)     ; this step
-  dec a          ; the right
-  call rgStA     ; its start
+  call rgStP     ; its start
   dec a          ; the left's end
-  jp rgFits      ; carry: may not fit
+  jr rgFits      ; carry: may not fit
 
 ; Z when step A is narrowed: the result
 ; but an IF's condition, or an operand
@@ -302,14 +294,10 @@ rgEmit:
 ; I16DIV.
 
 .emfd:
-  ld a,(RGI)     ; this step
-  dec a          ; the divisor
-  rst $10      ; its operation
+  call rgOpP     ; its operation
   cp RG_CONST    ; a literal?
   jr nz,.emfdr   ; no
-  ld a,(RGI)     ; this step
-  dec a          ; the divisor
-  call rgValA    ; its value
+  call rgValP    ; its value
   call rgLog2    ; a power of two?
   jp nc,.emdsh   ; yes: shifts
 
@@ -350,16 +338,12 @@ rgEmit:
 
 .emas:
   ld (RGOPER),a  ; kept
-  ld a,(RGI)     ; this step
-  dec a          ; the right
-  rst $10      ; its operation
+  call rgOpP     ; its operation
   cp RG_CONST    ; a constant?
   jr z,.emac
   cp RG_LOAD     ; a load?
   jr nz,.empop   ; no: computed
-  ld a,(RGI)     ; this step
-  dec a          ; the right
-  call rgCell    ; DE = its cell
+  call rgCellP   ; DE = its cell
   ld a,$ED       ; the prefix
   rst $08        ; emitted
   ld a,$5B       ; LD DE,(cell)
@@ -409,9 +393,7 @@ rgEmit:
 ; or SUB n and LD L,A. Else rgAddTo.
 
 .emac:
-  ld a,(RGI)     ; this step
-  dec a          ; the right
-  call rgValA    ; DE = the constant
+  call rgValP    ; DE = the constant
   ld a,(RGOPER)  ; the operation
   cp RG_SUB      ; -?
   call z,rgNegW  ; - C is + -C
@@ -481,9 +463,7 @@ rgEmit:
 ; and k ADD HL,HL. Else rgMulBy.
 
 .emmul:
-  ld a,(RGI)     ; this step
-  dec a          ; the right
-  rst $10      ; its operation
+  call rgOpP     ; its operation
   cp RG_CONST    ; by a constant?
   jr z,.emmk     ; yes
 

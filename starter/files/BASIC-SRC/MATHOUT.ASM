@@ -23,7 +23,7 @@
 mLayout:
   ld a,(MODMATH)
   or a           ; no arithmetic?
-  jp z,mlDone
+  jr z,mlDone
   call mHooks    ; the two hooks?
   jr z,mlLoad
   ld (NOUTDIV),hl

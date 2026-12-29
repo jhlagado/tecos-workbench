@@ -418,8 +418,7 @@ i16Word:
   ld hl,(NOUTI16)
   add hl,de      ; relocated
   ex de,hl
-  call wordOut        ; the word
-  ret
+  jr wordOut     ; the word
 
 ; DE = POS plus A, the address A bytes
 ; on in the program. AF and HL change.

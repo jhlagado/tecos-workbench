@@ -10,9 +10,7 @@
   jp .emnx       ; done
 
 .emmk:
-  ld a,(RGI)     ; this step
-  dec a          ; the right
-  call rgValA    ; DE = the constant
+  call rgValP    ; DE = the constant
   ld a,d         ; its high byte
   or e           ; zero?
   jr nz,.emm1    ; no
@@ -67,14 +65,10 @@
 ; signed, else SRA H, RR L.
 
 .emdiv:
-  ld a,(RGI)     ; this step
-  dec a          ; the divisor
-  rst $10      ; its operation
+  call rgOpP     ; its operation
   cp RG_CONST    ; a literal?
   jr nz,.emdrt   ; no: I16IDV
-  ld a,(RGI)     ; this step
-  dec a          ; the divisor
-  call rgValA    ; its value
+  call rgValP    ; its value
   call rgLog2    ; a power of two?
   jr nc,.emdsh   ; yes: shifts
 
@@ -84,9 +78,7 @@
   jp .emnx       ; done
 
 .emdsh:
-  ld a,(RGI)     ; this step
-  dec a          ; the divisor
-  call rgValA    ; its value
+  call rgValP    ; its value
   call rgLog2    ; B = k
   inc b          ; k zero?
   dec b          ; by 1?
@@ -199,7 +191,12 @@ rgHook:
 ; DE = the cell of the scalar recorded
 ; at A, bound now that the form is
 ; admitted. Main registers change.
+; Enter at rgCellP for the record before
+; the current step.
 
+rgCellP:
+  ld a,(RGI)     ; this step
+  dec a          ; the one before
 rgCell:
   call rgRec     ; its record
   inc hl         ; its word
@@ -352,7 +349,7 @@ rgMulBy:
 
 .mbs:
   ld hl,TbAddHL  ; ADD HL,HL
-  jp rgRepT      ; k times
+  jr rgRepT      ; k times
 
 .mbsa:
   rst $18        ; emitted
