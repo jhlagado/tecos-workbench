@@ -260,8 +260,7 @@ volRow:
   ld a,(CdOnDr)
   cp 3
   jr nc,volSize  ; on no drive
-  ld e,SPACE
-  call PUTC      ; one blank
+  call putSp     ; one blank
   ld a,(CdOnDr)
   call putDrv
 
@@ -283,8 +282,7 @@ SizeMsg:  DB    " 0 MiB$"
 
 putDrv:
   add a,'A'      ; drive letter
-  ld e,a
-  call PUTC
+  call putA
   ld e,':'       ; drive suffix
   jp PUTC
 

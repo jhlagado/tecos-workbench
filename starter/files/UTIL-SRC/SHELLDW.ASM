@@ -26,8 +26,7 @@ dirMode:
   call SETDMA
   xor a
   ld (DIRCOL),a
-  ld c,TN_INFO
-  call TEC_SVC
+  call svcInfo
   ld a,l
   or a
   jr nz,DIRW80
@@ -93,8 +92,7 @@ DIRHEAD:
 DIRSEP:
   inc a          ; and the space
   ld (hl),a
-  ld e,SPACE     ; inter-entry separator
-  call PUTC
+  call putSp     ; inter-entry separator
 
 ; Print the saved entry: eight name
 ; bytes through PUTTRIM, then, unless
@@ -111,8 +109,7 @@ DIRNAME:
   and $7F        ; ignore attribute bit
   cp SPACE
   jr z,DIRNEXT   ; SPACE: omit all type
-  ld e,'.'
-  call PUTC
+  call putDot
   ld b,3         ; positive type length
   call PUTTRIM   ; print masked type
 

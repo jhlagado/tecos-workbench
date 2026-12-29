@@ -172,8 +172,7 @@ conShow:
 conShow1:
   ld de,ConHdr
   call PUTS
-  ld c,TN_INFO
-  call TEC_SVC
+  call svcInfo
   ld a,4         ; GLCD's record
   bit 2,b        ; HWBGLCD
   jr nz,.print
@@ -199,8 +198,7 @@ conShow1:
   ld a,(hl)
   cp ':'
   jr z,.end      ; a three-letter name
-  ld e,a
-  call PUTC
+  call putA
   inc hl
   djnz .letter
 

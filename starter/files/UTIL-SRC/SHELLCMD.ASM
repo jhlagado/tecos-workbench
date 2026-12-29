@@ -20,8 +20,7 @@ SV1:
   ld l,17        ; the header's name
   ld b,8
   call PUTTRIM   ; its name
-  ld e,SPACE
-  call PUTC      ; then a space
+  call putSp     ; then a space
   push hl        ; the owner's page
   ld l,8         ; the next owner's page
   ld a,(hl)      ; 0: the stub next
@@ -256,8 +255,7 @@ PT0:
   and $7F
   cp c           ; left out?
   jr z,PTSK      ; a space: none
-  ld e,a
-  call PUTC      ; print it
+  call putA      ; print it
 
 PTSK:
   inc hl         ; on through the name

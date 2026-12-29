@@ -134,8 +134,7 @@ badChar:
   ld a,(hl)
   cp SPACE+1     ; end or whitespace?
   ret c
-  ld e,a
-  call PUTC      ; echo this byte
+  call putA      ; echo this byte
   inc b
   inc hl
   jr badChar     ; next character
@@ -187,8 +186,7 @@ setCode:
 ; The prompt follows on the top row.
 
 cls:
-  ld de,ClsMsg
-  call PUTS
+  call putCls
   jr sameRow
 
 ClsMsg:   DB    27,"[H",27,"[2J$"

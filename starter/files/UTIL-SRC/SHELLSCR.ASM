@@ -94,8 +94,7 @@ openRow:
   ld a,1
   call open
   jp c,BADW
-  ld de,0        ; the search set FF00h
-  call setCode
+  call code0     ; the search set FF00h
   jp sameRow
 
 ; Open the twelve bytes at HL, drive,

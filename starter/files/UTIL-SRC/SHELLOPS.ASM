@@ -272,8 +272,7 @@ showName:
   and $7F        ; mask attributes
   cp SPACE
   ret z          ; no extension
-  ld e,'.'
-  call PUTC      ; dot before type
+  call putDot    ; dot before type
   ld b,3
   jp PUTTRIM     ; omit padding
 
@@ -288,8 +287,7 @@ showName:
 
 ask:
   ld (AskMsg),de    ; keep choice text
-  ld c,TN_INFO
-  call TEC_SVC
+  call svcInfo
   ld a,l         ; width, 0 on serial
   or a
   ld a,0         ; 0: matrix console
@@ -427,7 +425,7 @@ choices:
 
 .esc:
   ld de,EscTxt
-  jp putRaw
+  jr putRaw
 
 ; NZ for matrix or a serial batch.
 

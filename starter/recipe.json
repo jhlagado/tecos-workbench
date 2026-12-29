@@ -1,7 +1,7 @@
 {
   "schema": "tecos-file-recipe-v1",
   "id": "starter",
-  "revision": "169",
+  "revision": "170",
   "name": "Tecos starter",
   "instruction": "Start on A:WORK with B:STORE. Both are empty. CD lists volumes. CD BASIC then BASIC TIMES opens BASIC. F5 runs, F9 saves and builds, F10 or Ctrl-Q quits. BASIC CAVERND opens Caverns with the room descriptions on disk. CD ASM then LIVE HELLO opens the LIVE example. CD CMDR-SRC, CD TED-SRC or CD TAS-SRC then BUILD assembles the project. BUILD on BASIC-SRC makes BASIC.COM, BASC.COM and BASC.RTL. BUILD on UTIL-SRC makes the shell, HEX, VOL, XFER, ZIP, UNZIP, HELP and the services. BUILD on TECOS-SRC makes the ROM image, TECOS.ROM. BUILD on LIVE-SRC makes LIVE, its banks, LIVEX and HELLO. C:SYSTEM holds the shell, tools and display services. Use CD WORK to return to WORK.",
   "profile": "tecos",
@@ -391,8 +391,8 @@
           "name": "SHELL.COM",
           "url": "files/SHELL.COM",
           "drive": "SYSTEM",
-          "bytes": 6619,
-          "sha256": "7b35b6eac819a9958aad3b38dc7baef65b96e6238be70251d2c50703cced173d"
+          "bytes": 6590,
+          "sha256": "2c5fe90d0e652aa7cfe32a31f9fce3b0e5167131696567d6dce833811d32704c"
         }
       ]
     },
@@ -966,7 +966,7 @@
           "url": "files/CMDR-SRC/BUILD.CMD",
           "drive": "CMDR-SRC",
           "bytes": 292,
-          "sha256": "d328d834793024a713874d96e8fce3d8ed00ff20fd992cc571ad909bf165e33d"
+          "sha256": "372d0e64a8aba12bda1b91a76cde2f276393487bfb588d5480ab010d49b64938"
         }
       ]
     },
@@ -1596,7 +1596,7 @@
           "url": "files/TED-SRC/BUILD.CMD",
           "drive": "TED-SRC",
           "bytes": 259,
-          "sha256": "7e80bf84946bd663eb97cdc30c7237f8317e480d877f079841374aa3c969ca0f"
+          "sha256": "1aef25508de6a9abdf809ea9d734a3b156525f0a8d6ccbaadf1ee0662ec45a2f"
         }
       ]
     },
@@ -2198,7 +2198,7 @@
           "url": "files/TAS-SRC/BUILD.CMD",
           "drive": "TAS-SRC",
           "bytes": 259,
-          "sha256": "de74199a15133d646e324ac1257a03e33ff4208d7cd5e6d0073d46aba7025504"
+          "sha256": "6e5b447d3f9ccccd812ad8c115f232b60f56d81baad8584d2163b00bf23a0af6"
         }
       ]
     },
@@ -6103,8 +6103,8 @@
           "name": "SHELL.ASM",
           "url": "files/UTIL-SRC/SHELL.ASM",
           "drive": "UTIL-SRC",
-          "bytes": 6202,
-          "sha256": "c607fabf41c41a75ccbb82579a734a02dd43b51c209f072aea4b99f6c6d19a25"
+          "bytes": 6178,
+          "sha256": "9a79bfbb70eddcc0574937e26dcc36dd16dd2b773bf1a6322d92bdee4170fb4f"
         }
       ]
     },
@@ -6131,8 +6131,8 @@
           "name": "SHELLCMD.ASM",
           "url": "files/UTIL-SRC/SHELLCMD.ASM",
           "drive": "UTIL-SRC",
-          "bytes": 5460,
-          "sha256": "f901445954ca85e4634344104e360e3b8ef26841cab7aa1ed86a484c8bf8b9e5"
+          "bytes": 5436,
+          "sha256": "a8dbee4fad575cfab2b495364a75150d353840feb2695f9aa90110a9582ede1d"
         }
       ]
     },
@@ -6145,8 +6145,8 @@
           "name": "SHELLCON.ASM",
           "url": "files/UTIL-SRC/SHELLCON.ASM",
           "drive": "UTIL-SRC",
-          "bytes": 5010,
-          "sha256": "23df703f4bdbbb5bc654adf39ec2a56c4383c4c2dc5afc164012b244900c114c"
+          "bytes": 4984,
+          "sha256": "daf3bf7d710c99c67cb60810a30976a4de25ca52265bcdb7a2e382c96a061a09"
         }
       ]
     },
@@ -6159,8 +6159,8 @@
           "name": "SHELLDIR.ASM",
           "url": "files/UTIL-SRC/SHELLDIR.ASM",
           "drive": "UTIL-SRC",
-          "bytes": 11661,
-          "sha256": "3c0c1fd04d72b69ccec2dc0f6878815784755869c606975bdec23883c8f9f42f"
+          "bytes": 11611,
+          "sha256": "6fe5c3a8ad7503bbab6066752e77da0aa25610cffcd0421617ab581a46d4997f"
         }
       ]
     },
@@ -6173,8 +6173,8 @@
           "name": "SHELLDW.ASM",
           "url": "files/UTIL-SRC/SHELLDW.ASM",
           "drive": "UTIL-SRC",
-          "bytes": 3174,
-          "sha256": "0f896326d76a2d7171258814a17b45f3a2bf6c6a050aba821c14017f0b505e94"
+          "bytes": 3135,
+          "sha256": "fa4994bd3604753a573ca82a1fa08f65d74b6337ac335a44c11905d5fc5a288e"
         }
       ]
     },
@@ -6187,8 +6187,8 @@
           "name": "SHELLIO.ASM",
           "url": "files/UTIL-SRC/SHELLIO.ASM",
           "drive": "UTIL-SRC",
-          "bytes": 1213,
-          "sha256": "c419658a86f1284af85cd76c136c1283390b08cd961a589ae03ee8e898ea595f"
+          "bytes": 1458,
+          "sha256": "ac5e82e5ac132d60ded6d8fd29b0749c6ff16e6950c24992fba09857f033c3e0"
         }
       ]
     },
@@ -6229,8 +6229,8 @@
           "name": "SHELLOPS.ASM",
           "url": "files/UTIL-SRC/SHELLOPS.ASM",
           "drive": "UTIL-SRC",
-          "bytes": 16223,
-          "sha256": "0321c85b222ba14c075a21438bfe818d5f8fdaf185fa542a14f5af21fdee3d4c"
+          "bytes": 16195,
+          "sha256": "7ab2d72d809da02d4b58bc8e3c0e019b2007b8bb0a231f4f90c6d2c66dd48922"
         }
       ]
     },
@@ -6243,8 +6243,8 @@
           "name": "SHELLRUN.ASM",
           "url": "files/UTIL-SRC/SHELLRUN.ASM",
           "drive": "UTIL-SRC",
-          "bytes": 14950,
-          "sha256": "5e81a6dd6dec38c0f524720b2b75687651cc5a1d80c7759392104bdb931c47f1"
+          "bytes": 14822,
+          "sha256": "223845799a0ead74e933b79aefbda88a14e3caf6e252b4dc9ce9d058188f84d9"
         }
       ]
     },
@@ -6257,8 +6257,8 @@
           "name": "SHELLSCR.ASM",
           "url": "files/UTIL-SRC/SHELLSCR.ASM",
           "drive": "UTIL-SRC",
-          "bytes": 5498,
-          "sha256": "ab79998e99c8e7fdd035ff95afe71350593f93515f53c9a1422677f83e42690f"
+          "bytes": 5482,
+          "sha256": "26c4585b2a4e8860efcd9337f54706bbf38dcb886643a8d8cec48774a2221aea"
         }
       ]
     },
@@ -6285,8 +6285,8 @@
           "name": "SHELLVOL.ASM",
           "url": "files/UTIL-SRC/SHELLVOL.ASM",
           "drive": "UTIL-SRC",
-          "bytes": 5914,
-          "sha256": "e5a8184df693274f4c2c7c91448e3a23c44e8d29fcbf1d26f552edcb162a9959"
+          "bytes": 5890,
+          "sha256": "5ed560ca2d668cb71b87daab6c348c7c62af16e50f3a721cd9c0c8efcd5ecbbf"
         }
       ]
     },

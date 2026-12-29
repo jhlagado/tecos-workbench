@@ -289,8 +289,7 @@ split:
 ; too except after ECHO and PAUSE.
 
 runPart:
-  ld de,0
-  call setCode   ; success so far
+  call code0     ; success so far
   xor a
   ld (SH_COUNT),a
   ld hl,(PIECE)
@@ -430,17 +429,14 @@ exit:
 welcome:
   ld de,UseStart
   call noArgs
-  ld de,ClsMsg
-  call PUTS
+  call putCls
   ld de,Title
   call PUTS
-  ld c,TN_INFO
-  call TEC_SVC   ; DE is ROM version
+  call svcInfo   ; DE is ROM version
   push de
   ld l,d
   call decimal
-  ld e,'.'
-  call PUTC
+  call putDot
   pop de
   ld l,e
   call decimal
@@ -448,8 +444,7 @@ welcome:
   call PUTS
   ld e,1         ; B and C assignments
   call PDRIVE
-  ld e,SPACE
-  call PUTC
+  call putSp
   ld e,2
   call PDRIVE
   call CRLF
@@ -496,18 +491,15 @@ quiet:
   set SHB_QT,(hl)
   xor a
   ld (SH_VIS),a
-  ld e,SPACE
-  call PUTC      ; keeps HL
+  call putSp     ; keeps HL
   ld a,(SH_VIS)
   or a
   jr nz,.clear
   set SHB_HOLD,(hl)
 
 .clear:
-  ld de,0
-  call setCode   ; no old failure
-  ld de,ClsMsg
-  call PUTS
+  call code0     ; no old failure
+  call putCls
 
 ; Commander's drive change comes first.
 ; Another alone needs no message.
@@ -608,8 +600,7 @@ loadEnd:
   ld a,(SH_NEXT+1)
   or a
   ret nz         ; still on the line
-  ld c,TN_INFO
-  call TEC_SVC
+  call svcInfo
   bit 3,b        ; LCD console
   ret z
   ld hl,LBUF
@@ -831,9 +822,9 @@ backMark:
   ld a,e
   sub l
   cp 15          ; shortest: file is ?
-  jr c,.bad
+  jr c,backBad
   cp 27          ; twelve characters
-  jr nc,.bad
+  jr nc,backBad
   dec de
   ld a,(de)
   and $FC
@@ -879,7 +870,7 @@ backMark:
   ret nz
   ld a,l
   cp e
-  jr nc,.bad
+  jr nc,backBad
   inc hl
   call backDrv
   ret nz
@@ -889,7 +880,7 @@ backMark:
   cp e
   ret
 
-.bad:
+backBad:
   or 1
   ret
 
@@ -897,15 +888,11 @@ backDrv:
   ld a,(hl)
   sub 'A'
   cp 16
-  jr nc,.bad
+  jr nc,backBad
   inc hl
   ld a,(hl)
   inc hl
   cp ':'
-  ret
-
-.bad:
-  or 1
   ret
 
 backFile:

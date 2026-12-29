@@ -59,8 +59,7 @@ PUTZ:
   ld a,(hl)
   or a
   ret z
-  ld e,a
-  call PUTC
+  call putA
   inc hl
   jr PUTZ
 
@@ -71,4 +70,29 @@ SETDMA:
   ld c,26        ; 26: set the DMA
   jp BDOS
 
+; Tail jumps reuse the caller's return.
+
+putSp:
+  ld e,SPACE
+  jp PUTC
+
+putA:
+  ld e,a
+  jp PUTC
+
+putDot:
+  ld e,'.'
+  jp PUTC
+
+code0:
+  ld de,0
+  jp setCode
+
+putCls:
+  ld de,ClsMsg
+  jp PUTS
+
+svcInfo:
+  ld c,TN_INFO
+  jp TEC_SVC
 

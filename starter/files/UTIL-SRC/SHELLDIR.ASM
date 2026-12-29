@@ -271,8 +271,7 @@ DRD1:
 ; Carry below 29 columns. Serial is 80.
 
 narrow:
-  ld c,TN_INFO
-  call TEC_SVC
+  call svcInfo
   ld a,l         ; display width
   or a
   ret z          ; serial
@@ -484,8 +483,7 @@ DRNAME:
   ld a,b
   or a           ; empty type: no dot
   jr z,DRPAD
-  ld e,'.'
-  call PUTC
+  call putDot
   dec c          ; dot uses one column
   call DRPART    ; consume printed width
 
@@ -493,8 +491,7 @@ DRPAD:
   ld a,c
   or a           ; no padding at width 0
   ret z
-  ld e,SPACE
-  call PUTC      ; BC preserves width
+  call putSp     ; BC preserves width
   dec c          ; one padding column
   jr DRPAD
 
@@ -535,8 +532,7 @@ DRPART:
 DRPT1:
   ld a,(hl)
   and $7F        ; keep the old masking
-  ld e,a
-  call PUTC      ; keeps BC and HL
+  call putA      ; keeps BC and HL
   dec c          ; interior spaces count
   inc hl
   djnz DRPT1     ; only trimmed prefix
