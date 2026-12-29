@@ -13,9 +13,8 @@ start:
   ld c,TN_INFO
   call TEC_SVC
   ld a,h
-  or a
-  jp z,noScreen
-  dec a
+  cp 2
+  jp c,noScreen
   ld (Rows),a
   ld a,l
   ld (Width),a
@@ -253,7 +252,7 @@ key:
   jr z,key
   and $DF
   cp 'E'
-  jr z,last
+  jp z,last
   cp 'H'
   jr z,home
   or a
@@ -278,6 +277,10 @@ key:
   jr z,pageUp
   cp 'C'
   jp z,pageDown
+  cp 'H'
+  jr z,home
+  cp 'F'
+  jr z,last
   cp '5'
   jr z,.prev
   cp '6'
@@ -319,6 +322,7 @@ key:
 
 .prev:
   call suffix
+  jr pageUp
 
 home:
   ld hl,0
@@ -339,6 +343,7 @@ position:
 
 pageUp:
   ld a,(Rows)
+  dec a
   ld b,a
 
 up:
@@ -365,6 +370,7 @@ up:
 
 pageDown:
   ld a,(Rows)
+  dec a
   ld b,a
 
 down:

@@ -23,6 +23,11 @@ main:
   ld a,b
   and HWBLCD+HWBGLCD+HWBVDC
   ld (Panel),a
+  jr z,keys      ; TTY uses BDOS 6
+  ld a,b
+  and HWBMTX
+keys:
+  ld (Matrix),a
   ld hl,(6)
 ceiling:
   ld de,Top
@@ -31,9 +36,6 @@ ceiling:
   ld hl,LowMem
   jp c,report
   ld sp,Top
-  ld a,b
-  and HWBMTX
-  ld (Matrix),a
   call panelCls
   ld e,$FF
   ld c,45

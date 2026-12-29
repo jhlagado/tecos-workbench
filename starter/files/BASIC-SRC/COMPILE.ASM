@@ -35,7 +35,19 @@ bcCheck:
   inc de
   djnz bcCheck
   pop af
-  call nz,saveDoc
+  jr nz,bcSave
+
+; A new named buffer is clean until
+; edited. Only a missing file needs
+; saving. H reports a disk error.
+  call ioFind
+  jr nz,bcBuild
+  ld a,h
+  or a
+  jp nz,ioError
+bcSave:
+  call saveDoc
+bcBuild:
 
 ; The compiler writes on a clear screen.
 ; An error from here draws the page again.
