@@ -1,6 +1,6 @@
 import { useEffect, type ReactNode } from "react";
 import { Link, useLocation, useRoute } from "wouter";
-import { HardDrive, Library, Monitor } from "lucide-react";
+import { ExternalLink, HardDrive, Library, Monitor } from "lucide-react";
 import { Toaster } from "sonner";
 
 import {
@@ -62,37 +62,49 @@ export function Shell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex h-dvh flex-col">
-      <Menubar className="rounded-none border-x-0 border-t-0">
-        <MenubarMenu>
-          <MenubarTrigger>Card</MenubarTrigger>
-          <MenubarContent>
-            <MenubarItem disabled={makingStarter} onSelect={() => startCard("starter", open, navigate)}>
-              {makingStarter ? "Making starter card…" : "New starter card"}
-            </MenubarItem>
-            <MenubarItem onSelect={() => startCard("blank", open, navigate)}>New blank card</MenubarItem>
-            <MenubarItem onSelect={chooseImport}>Import image…</MenubarItem>
-            <MenubarSeparator />
-            <MenubarItem disabled={!exporting} onSelect={() => exporting && attempt("Export", () => exportCard(exporting))}>
-              Export image
-            </MenubarItem>
-            <MenubarItem asChild>
-              <a href="roms/tecos.rom" download="tecos.bin">Download Tecos ROM</a>
-            </MenubarItem>
-          </MenubarContent>
-        </MenubarMenu>
-        <MenubarMenu>
-          <MenubarTrigger>View</MenubarTrigger>
-          <MenubarContent>
-            <MenubarItem onSelect={() => navigate(routes.cards)}>Cards</MenubarItem>
-            <MenubarItem onSelect={() => navigate(routes.emulator)}>Emulator</MenubarItem>
-            <MenubarSeparator />
-            <MenubarItem onSelect={() => window.open(viewerAddress, "_blank", "noopener")}>
-              Open the Viewer
-            </MenubarItem>
-            <MenubarItem onSelect={() => window.open("FONT-NOTICES.txt", "_blank", "noopener")}>Font notices</MenubarItem>
-          </MenubarContent>
-        </MenubarMenu>
-      </Menubar>
+      <header className="flex items-center justify-between border-b bg-background shadow-xs">
+        <Menubar className="border-0 shadow-none">
+          <MenubarMenu>
+            <MenubarTrigger>Card</MenubarTrigger>
+            <MenubarContent>
+              <MenubarItem disabled={makingStarter} onSelect={() => startCard("starter", open, navigate)}>
+                {makingStarter ? "Making starter card…" : "New starter card"}
+              </MenubarItem>
+              <MenubarItem onSelect={() => startCard("blank", open, navigate)}>New blank card</MenubarItem>
+              <MenubarItem onSelect={chooseImport}>Import image…</MenubarItem>
+              <MenubarSeparator />
+              <MenubarItem disabled={!exporting} onSelect={() => exporting && attempt("Export", () => exportCard(exporting))}>
+                Export image
+              </MenubarItem>
+              <MenubarItem asChild>
+                <a href="roms/tecos.rom" download="tecos.bin">Download Tecos ROM</a>
+              </MenubarItem>
+            </MenubarContent>
+          </MenubarMenu>
+          <MenubarMenu>
+            <MenubarTrigger>View</MenubarTrigger>
+            <MenubarContent>
+              <MenubarItem onSelect={() => navigate(routes.cards)}>Cards</MenubarItem>
+              <MenubarItem onSelect={() => navigate(routes.emulator)}>Emulator</MenubarItem>
+              <MenubarSeparator />
+              <MenubarItem onSelect={() => window.open(viewerAddress, "_blank", "noopener")}>
+                Open the Viewer
+              </MenubarItem>
+              <MenubarItem onSelect={() => window.open("FONT-NOTICES.txt", "_blank", "noopener")}>Font notices</MenubarItem>
+            </MenubarContent>
+          </MenubarMenu>
+        </Menubar>
+        <a
+          href="https://tec-os.org/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center gap-1 px-3 py-2 text-sm font-medium hover:underline"
+        >
+          Tecos books
+          <ExternalLink className="size-4" aria-hidden />
+          <span className="sr-only"> (opens in a new tab)</span>
+        </a>
+      </header>
 
       {makingStarter && (
         <div
