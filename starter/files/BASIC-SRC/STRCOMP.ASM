@@ -89,8 +89,14 @@ tryLet:
 ; change.
 
 genStore:
+  ld de,13       ; 13 with JR, 14 with JP
+  ld a,(LITLEN)
+  or a           ; 128 or more?
+  jp p,.gs13
+  inc de
+
+.gs13:
   ld hl,(POS)    ; this code's address
-  ld de,14       ; the code before the
   add hl,de      ; literal's bytes
   jp c,capacity
   ld (STRADDR),hl
@@ -99,14 +105,8 @@ genStore:
   ld a,(LITLEN)  ; the length
   rst $08
   ld a,$32       ; LD (target len),A
-  rst $08
-
-; The target cell.
-
   ld de,(TARGCELL)
-  call wordOut
-  ld a,$21       ; LD HL,literal
-  rst $08
+  rst $28
 
 ; Where the literal's bytes will be.
 
@@ -117,12 +117,10 @@ genStore:
   ld de,0        ; then no pointer
 
 vStrPtr:
-  call wordOut
+  call ldHlw     ; LD HL,literal
   ld a,$22       ; LD (target ptr),HL
-  rst $08
-
   ld de,(TARGCELL)
   inc de         ; after the length
-  call wordOut
-  jp litJp       ; JP past the bytes
+  rst $28
+  jp litJp       ; JR/JP past the bytes
 

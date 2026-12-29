@@ -16,7 +16,6 @@ ST_MAKE   EQU   CB_STR+SR_MAKE+4*Shift
 ST_BYTE   EQU   CB_STR+SR_BYT+4*Shift
 F32DEC    EQU   CB_DEC+DV_DEC+5*Shift
 
-INNUMS    EQU   1
 %include "INPUT.ASM"
 
 ModEnd:

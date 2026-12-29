@@ -307,14 +307,22 @@ genLit:
 ; memory. AF, B, DE and HL change.
 
 litJp:
+  ld a,(LITLEN)
+  ld e,a
+  or a           ; 128 or more?
+  jp m,litJpL
+  call emitJr    ; JR past the text
+  ld hl,(POS)    ; the text follows it
+  ld (STRADDR),hl
+  jr litBytes
+
+litJpL:
   ld a,$C3       ; JP past the text
   rst $08
   ld hl,(POS)    ; at the JP's word
   inc hl
   inc hl         ; the text follows it
   ld (STRADDR),hl
-  ld a,(LITLEN)
-  ld e,a
   ld d,0
   call mAdd      ; past the text
   ex de,hl       ; the JP's target
@@ -387,12 +395,7 @@ endImage:
   jp c,capacity
   ld hl,Magic
   ld b,4         ; BZ01
-
-magOut:
-  ld a,(hl)
-  rst $08
-  inc hl
-  djnz magOut    ; four signature bytes
+  call emitHb    ; four signature bytes
   ld de,(IMGEND)
   call wordOut        ; the image's end
   ld de,768
@@ -476,6 +479,15 @@ emitW:
   rst $08
   jp wordOut
 
+; Emit JR +A. AF and E change.
+
+emitJr:
+  ld e,a
+  ld a,$18       ; JR
+  rst $08
+  ld a,e
+  jp emit
+
 ; Emit a CALL to HL plus DE: the entry
 ; at offset DE in the group placed at
 ; HL, such as NOUTSTR. AF changes, DE
@@ -483,11 +495,10 @@ emitW:
 ; DE.
 
 callRel:
-  ld a,$CD       ; CALL
-  rst $08
   add hl,de      ; relocated entry
   ex de,hl
-  jp wordOut
+  ld a,$CD       ; CALL
+  jr emitW
 
 ; Emit opcode A, then the word DE moved
 ; as a console address, as rtWord does.

@@ -16,7 +16,6 @@
 %include "VAL.INC"
 %include "READDATA.INC"
 %include "INPUTNUM.INC"
-%include "INPUTSTR.INC"
 %include "DEFN.INC"
 %include "MATH.INC"
 %include "RANDOM.INC"

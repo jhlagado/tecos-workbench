@@ -186,18 +186,14 @@ ModTab:
   DB $FF
   DW NOUTDT,RL_DT
   DB 3,20,12,13
-  DW MODIN       ; numeric INPUT
-  DB 1
+  DW MODIN       ; INPUT and GET
+  DB $FF
   DW NOUTIN,RL_IN
 
 ; Itself, console, transfer, strings
 ; and the decimal parser.
 
   DB 5,21,12,13,17,18
-  DW MODIN       ; string INPUT and GET
-  DB 2
-  DW NOUTIN,RL_IS
-  DB 4,21,12,13,17
   DW MODFN       ; DEF FN calls
   DB $FF
   DW NOUTFN,RL_FN

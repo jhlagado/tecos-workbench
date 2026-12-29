@@ -35,6 +35,17 @@ tryData:
   ld (DTSRC),hl  ; the raw items
   xor a          ; measure only
   call dtItems   ; DE = item bytes
+  ld a,d
+  or a           ; over 255?
+  jr nz,.dtjp
+  ld a,e
+  cp 123         ; DE + 5 <= 127?
+  jr nc,.dtjp
+  add a,5        ; link, line, end tag
+  call emitJr    ; JR after the block
+  jr .dtblk
+
+.dtjp:
   ld hl,(POS)    ; at the JP
   add hl,de
 
@@ -46,6 +57,8 @@ tryData:
   ex de,hl       ; DE = jump target
   ld a,$C3       ; JP after the block
   rst $28
+
+.dtblk:
   ld de,(LASTDT)
   ld hl,(POS)    ; the block's start
   ld (LASTDT),hl
@@ -350,9 +363,8 @@ rdItem:
   ld a,(TARGTYPE)
   cp 2           ; string target?
   jr z,rdValue
-  ld a,1         ; numeric INPUT variant
-  ld (MODIN),a
-  ld (MODVAL),a  ; and its parser
+  ld a,1         ; numeric INPUT uses VAL
+  ld (MODVAL),a
 
 rdValue:
   push hl        ; the source cursor
@@ -607,10 +619,6 @@ inUse:
   call slotUse   ; slots and transfer
   ld a,1
   ld (MODSTR),a  ; strings are made
-  ld a,(MODIN)
-  or a           ; keep a numeric choice
-  ret nz
-  ld a,2         ; strings first
   ld (MODIN),a
   ret
 

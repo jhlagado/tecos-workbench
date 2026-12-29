@@ -196,6 +196,24 @@ ARTWOG:
 ; be made or the error raised. Main
 ; registers change.
 
+; Return the integer element's value in
+; HL, using AR_ONE or AR_TWO to locate
+; it. Main registers change.
+
+AR_ONEW:
+  call AR_ONE
+  jr AR_LDW
+
+AR_TWOW:
+  call AR_TWO
+
+AR_LDW:
+  ld a,(hl)
+  inc hl
+  ld h,(hl)
+  ld l,a
+  ret
+
 AR_ONE:
   ld b,h
   ld c,l         ; BC = the cell
@@ -668,6 +686,10 @@ Exports:
   DW AR_ONE-Origin
   DB "AR_TWO EQU ",0
   DW AR_TWO-Origin
+  DB "AR_ONEW EQU ",0
+  DW AR_ONEW-Origin
+  DB "AR_TWOW EQU ",0
+  DW AR_TWOW-Origin
   DB "AR_SBS EQU ",0
   DW AR_SUB-Origin
   DW $-Exports

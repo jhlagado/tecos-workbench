@@ -18,9 +18,9 @@
   ld a,(hl)      ; 1 to 6
   ld (RGOPER),a  ; kept
   cp 2           ; = or <>?
-  jr z,.elnk     ; no sign to turn
+  jr z,.eleql    ; no sign to turn
   cp 5
-  jr z,.elnk
+  jr z,.eleql
   call .elrt     ; the right
   cp RG_CONST    ; a literal?
   jr nz,.elnk    ; no
@@ -52,12 +52,26 @@
   DB 8,$EB,$7A,$EE,$80,$57,$B7,$ED,$52
   jr .elord      ; then the jump
 
+.eleql:
+  call .elrt     ; the right
+  cp RG_CONST    ; a literal?
+  jr nz,.elnk1
+  call rgValP    ; DE = it
+  ld a,d
+  or e           ; zero literal?
+  jr nz,.elnk1
+  rst $18        ; LD A,H: OR L
+  DB 2,$7C,$B5
+  jr .eleq1
+
 .elnk:
   ld a,(RGOPER)  ; the mask
   cp 1           ; > or <= swap
   jr z,.elsw
   cp 6
   jr z,.elsw
+
+.elnk1:
   ld c,1         ; EX DE,HL after POP
   call .elde2    ; DE = the right
   jr .elcmp
@@ -114,6 +128,8 @@
 .eleq:
   rst $18        ; OR A: SBC HL,DE
   DB 3,$B7,$ED,$52
+
+.eleq1:
   call rgMrk     ; its marks
   bit 2,a        ; jump mode?
   ld a,(RGOPER)  ; the mask
@@ -181,10 +197,8 @@ rgEmEl:
   call rgWord    ; DE = its cell
   ld a,$21       ; LD HL,cell
   rst $28     ; emitted
-  ld hl,(NOUTARR)   ; the array module
-  ld de,AR_ONE   ; its entry
-  call callRel   ; CALL AR_ONE
-  jr rgElVal     ; the element's value
+  ld de,AR_ONEW  ; its value entry
+  jr rgArCal     ; CALL AR_ONEW
 
 ; Emit element step RGI of two
 ; subscripts: the first in HL, the
@@ -207,22 +221,22 @@ rgEmE2:
   call rgWord    ; DE = its cell
   ld a,$21       ; LD HL,cell
   rst $28     ; emitted
-  ld hl,(NOUTARR)   ; the array module
-  ld de,AR_TWO   ; its entry
-  call callRel   ; CALL AR_TWO
   ld a,(RGADR)   ; a target's address?
   or a
-  jr z,rgElVal   ; no: its value
+  jr z,.e2val    ; no: its value
   ld a,(RGCOUNT)    ; the root?
   dec a
   ld hl,RGI
   cp (hl)
-  ret z          ; the address
+  ld de,AR_TWO   ; address entry
+  jr z,rgArCal
 
-rgElVal:
-  rst $18        ; the element's value
-  DB 4,$7E,$23,$66,$6F
-  ret
+.e2val:
+  ld de,AR_TWOW  ; value entry
+
+rgArCal:
+  ld hl,(NOUTARR)   ; the array module
+  jp callRel     ; CALL AR_TWO/W
 
 ; The right operand of step RGI into
 ; DE: LD DE,(cell) for a load, LD DE,n

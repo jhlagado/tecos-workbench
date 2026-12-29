@@ -141,18 +141,11 @@ goElse:
 ; Main registers change.
 
 tryRet:
-  ld a,1         ; the control module
-
-; And the transfer module for its error.
-
-  ld (MODCTRL),a
-  ld (MODGO),a
+  call setCtrl   ; control and transfer
   call spendSt   ; the statement's end?
   jp nz,synErr   ; text after RETURN
-  ld a,$CD       ; CALL its RETURN
+  ld a,$C3       ; JP its RETURN
   ld de,CT_RET
   call emitCt
-  ld a,$E9       ; JP (HL)
-  rst $08
   jp nextStmt
 

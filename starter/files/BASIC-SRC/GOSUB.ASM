@@ -233,7 +233,7 @@ CTFOUND:
 
   ld (CTNEXT),hl
   ex de,hl       ; HL = continuation
-  ret
+  jp (hl)
 
 CTNOGOS:
   ld hl,(RT_CTX)

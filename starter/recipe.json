@@ -1,7 +1,7 @@
 {
   "schema": "tecos-file-recipe-v1",
   "id": "starter",
-  "revision": "187",
+  "revision": "188",
   "name": "Tecos starter",
   "instruction": "Start on A:WORK with B:STORE. Both are empty. CD lists volumes. CD BASIC then BASIC TIMES opens BASIC. F5 runs, F9 saves and builds, F10 or Ctrl-Q quits. BASIC CAVERNS opens Caverns with the room descriptions on disk. CD ASM then LIVE HELLO opens the LIVE example. CD CMDR-SRC, CD TED-SRC or CD TAS-SRC then BUILD assembles the project. BUILD on BASIC-SRC makes BASIC.COM, BASC.COM and BASC.RTL. BUILD on UTIL-SRC makes the shell, HEX, VOL, XFER, ZIP, UNZIP, HELP and the services. BUILD on TECOS-SRC makes the ROM image, TECOS.ROM. BUILD on LIVE-SRC makes LIVE, its banks, LIVEX and HELLO. C:SYSTEM holds the shell, tools and display services. Use CD WORK to return to WORK.",
   "profile": "tecos",
@@ -70,7 +70,7 @@
           "url": "files/BASC.COM",
           "drive": "SYSTEM",
           "bytes": 25984,
-          "sha256": "a6b45a67574bd493c7726a5c277bf2fb43f0c0a7ca1f40627297b6e3f2eafd43"
+          "sha256": "9ef9fa9513988e833169c5ff44029d2daf1f637ec166d2625084ba59d0452373"
         }
       ]
     },
@@ -83,8 +83,8 @@
           "name": "BASC.RTL",
           "url": "files/BASC.RTL",
           "drive": "SYSTEM",
-          "bytes": 15744,
-          "sha256": "af03fa93c183ad42abc4f7ba22ad4911fd479d6a4fc85e987710b3b43562080b"
+          "bytes": 14848,
+          "sha256": "db1b5eca9730f2ee2a9fa33a34ee21be126d622e8b80ac0a99b3eaec94bb3d9a"
         }
       ]
     },
@@ -952,7 +952,7 @@
           "url": "files/CMDR-SRC/BUILD.CMD",
           "drive": "CMDR-SRC",
           "bytes": 292,
-          "sha256": "4b5e1bd11940d64a323b8633c9708edd1c7317e7d04a74cc4fa952f526b1b5dc"
+          "sha256": "aaf0bbf7d143ce9ece3277644127a2053be0673348f58e8c07dae18c9178ced7"
         }
       ]
     },
@@ -1582,7 +1582,7 @@
           "url": "files/TED-SRC/BUILD.CMD",
           "drive": "TED-SRC",
           "bytes": 259,
-          "sha256": "e66d2792594e6c6891b2546283ad8412ba2110e05cc0d172fd89496eb89d22d5"
+          "sha256": "129542b584539250346f59811b30f045049370f8e4422d76e80f160882ee3b6c"
         }
       ]
     },
@@ -2184,7 +2184,7 @@
           "url": "files/TAS-SRC/BUILD.CMD",
           "drive": "TAS-SRC",
           "bytes": 259,
-          "sha256": "b3d37c11385e5de8e6cce3fe08dff41dbcdb223141abe183f145ce3b8e07a540"
+          "sha256": "f75a6492281d9b9ef26d4a46e20faf819e9833ca7a2d97d2b91872b61102a024"
         }
       ]
     },
@@ -2897,8 +2897,8 @@
           "name": "BUILD.CMD",
           "url": "files/BASIC-SRC/BUILD.CMD",
           "drive": "BASIC-SRC",
-          "bytes": 2409,
-          "sha256": "605b197747649f0edbde4c823689a70cd3175d6b9020a9898103418736ff812c"
+          "bytes": 2322,
+          "sha256": "cd879bf48f93b5fcf79bcc529a306029fa98ea7239d24c7c1adc23859ff9ad61"
         }
       ]
     },
@@ -3191,8 +3191,8 @@
           "name": "CALLCOMP.ASM",
           "url": "files/BASIC-SRC/CALLCOMP.ASM",
           "drive": "BASIC-SRC",
-          "bytes": 10552,
-          "sha256": "c4db74ed4e260afd0b90cdaf869597f9eaee5493e705353792bcc2cd7687a979"
+          "bytes": 10420,
+          "sha256": "c7e00c21b12fcb801cd350400b6cc2ec4f1c05f573b8eee6c374bf9e4b0e593c"
         }
       ]
     },
@@ -3261,8 +3261,8 @@
           "name": "CLEAN.CMD",
           "url": "files/BASIC-SRC/CLEAN.CMD",
           "drive": "BASIC-SRC",
-          "bytes": 1722,
-          "sha256": "c55de447b6c6de7245a0de7192ca777b0188724f19f9402c08dfd7568ce9251b"
+          "bytes": 1668,
+          "sha256": "cba4a2fa7e655eb4d8890778e870e5322b6e88fabcc20e32f582e882eb7dd598"
         }
       ]
     },
@@ -3443,8 +3443,8 @@
           "name": "DATA.ASM",
           "url": "files/BASIC-SRC/DATA.ASM",
           "drive": "BASIC-SRC",
-          "bytes": 8359,
-          "sha256": "e188ac860fcedf5e469fc00bdf3336b998498725046320701b6f567266ff69dc"
+          "bytes": 8273,
+          "sha256": "02314ce8caf5194066a77c5c4315a6ce18013e5ce55ceca8c45e08d56bdb21e2"
         }
       ]
     },
@@ -3457,8 +3457,8 @@
           "name": "DATACOMP.ASM",
           "url": "files/BASIC-SRC/DATACOMP.ASM",
           "drive": "BASIC-SRC",
-          "bytes": 14063,
-          "sha256": "92e4102abb9092007c328f5e6833afe6dd26c2deb408887d5d7be1e23a551c85"
+          "bytes": 14156,
+          "sha256": "0c31eac72488b8587ec92c7adcb4eeb333de4e022d1d5a99069c676aeba9244f"
         }
       ]
     },
@@ -3555,8 +3555,8 @@
           "name": "DIM.ASM",
           "url": "files/BASIC-SRC/DIM.ASM",
           "drive": "BASIC-SRC",
-          "bytes": 15233,
-          "sha256": "eae394a292668df37ac9cd2be9e34e78366bedb44bf20f314db538fa2ef99861"
+          "bytes": 15565,
+          "sha256": "00e5fcf63f23440868e06c11c61bfa65cee16bda17bda7262ec3b0eebb2c0631"
         }
       ]
     },
@@ -3667,8 +3667,8 @@
           "name": "EMIT.ASM",
           "url": "files/BASIC-SRC/EMIT.ASM",
           "drive": "BASIC-SRC",
-          "bytes": 15045,
-          "sha256": "26967876588c2eecd32c5b70fd941c4ab31e100d71a1fae74c627520eb3fef3d"
+          "bytes": 15267,
+          "sha256": "009799fc5ab46b727566395b6aa4adf0490be411978fa0394550754d6ec02091"
         }
       ]
     },
@@ -4115,8 +4115,8 @@
           "name": "GOSUB.ASM",
           "url": "files/BASIC-SRC/GOSUB.ASM",
           "drive": "BASIC-SRC",
-          "bytes": 7911,
-          "sha256": "ff3d9ba4808bbc29d9f09e24cdf607b43f447e2f29c21e4e862fa4eac08c7255"
+          "bytes": 7915,
+          "sha256": "17707929648711a12dbb60577c550b4eb6e1de28749f4f5f3d9921bbeefbe928"
         }
       ]
     },
@@ -4171,8 +4171,8 @@
           "name": "INPUT.ASM",
           "url": "files/BASIC-SRC/INPUT.ASM",
           "drive": "BASIC-SRC",
-          "bytes": 10674,
-          "sha256": "d085463a6e2d5e49b7399b461edff060f2a93aff087e69c50ec7022f9f93f56e"
+          "bytes": 10472,
+          "sha256": "394404ab321ad9a28f8ef54de5429b8f13801c57d16f5893e9f4b9c730238725"
         }
       ]
     },
@@ -4185,22 +4185,8 @@
           "name": "INPUTNUM.ASM",
           "url": "files/BASIC-SRC/INPUTNUM.ASM",
           "drive": "BASIC-SRC",
-          "bytes": 1134,
-          "sha256": "53aa1e2a320209a6904b0e536b412b44f6cb5ae7705aa3c6798fb3297358b6bb"
-        }
-      ]
-    },
-    {
-      "id": "basic-src-inputstr-asm",
-      "name": "INPUTSTR.ASM",
-      "description": "BASIC source",
-      "files": [
-        {
-          "name": "INPUTSTR.ASM",
-          "url": "files/BASIC-SRC/INPUTSTR.ASM",
-          "drive": "BASIC-SRC",
-          "bytes": 923,
-          "sha256": "5e1973c7e3d03b94cbb60c6626fd9c04f6be72dd97f3da9a84232c68035ae293"
+          "bytes": 1115,
+          "sha256": "21930d95ac13cdc8eb4b91731f1aa2fe762f3c738616f79a5b5ea3480474b24f"
         }
       ]
     },
@@ -4731,8 +4717,8 @@
           "name": "NUMCOMP.ASM",
           "url": "files/BASIC-SRC/NUMCOMP.ASM",
           "drive": "BASIC-SRC",
-          "bytes": 7042,
-          "sha256": "726b67f00fd5a3d1b380ce72ba6cdb906f4ca54792c4932b0b271b797ac698bc"
+          "bytes": 6864,
+          "sha256": "2595b5eec96e2e7fbd30578afabb7f95d33e9b351a652354e7f457e4bcedb696"
         }
       ]
     },
@@ -4983,8 +4969,8 @@
           "name": "README.TXT",
           "url": "files/BASIC-SRC/README.TXT",
           "drive": "BASIC-SRC",
-          "bytes": 3979,
-          "sha256": "2757669af301c4e771e74f1ab9889822af053a7d437eaeb61cf4d4b2f5fd3fd1"
+          "bytes": 3969,
+          "sha256": "110283d8abd4465506d6468144d0f1dac794e076b71ed47de823e10405ef1698"
         }
       ]
     },
@@ -5137,8 +5123,8 @@
           "name": "RGREL.ASM",
           "url": "files/BASIC-SRC/RGREL.ASM",
           "drive": "BASIC-SRC",
-          "bytes": 12210,
-          "sha256": "5eed4b93c5bd89340bae55c8d62a0ca2bf8509d59b99347954aacd6de217a0ef"
+          "bytes": 12360,
+          "sha256": "015529b0c89ff271146988096b7461ba5e325352b6f732f227e6f474353c5b6c"
         }
       ]
     },
@@ -5235,8 +5221,8 @@
           "name": "RTCOPY.INC",
           "url": "files/BASIC-SRC/RTCOPY.INC",
           "drive": "BASIC-SRC",
-          "bytes": 1491,
-          "sha256": "4ff6147609cfebcd624967c6274798a2f3ea6c47824691a77fef4e0293005dca"
+          "bytes": 1412,
+          "sha256": "84c5345efef82940799a5a8deede0b0a2b969b997d68de83fc287329efe495c0"
         }
       ]
     },
@@ -5249,8 +5235,8 @@
           "name": "RTMAP.INC",
           "url": "files/BASIC-SRC/RTMAP.INC",
           "drive": "BASIC-SRC",
-          "bytes": 546,
-          "sha256": "55c02f8e2d4cb3eaee31ffa7a6976f26d70bb5d214473b981a58f0712f24b7b6"
+          "bytes": 521,
+          "sha256": "288e0172d01b9187668eb04d33ba98763ee5a28c7132b0e82df03efaea3ffe3c"
         }
       ]
     },
@@ -5277,8 +5263,8 @@
           "name": "RUNTIME.CMD",
           "url": "files/BASIC-SRC/RUNTIME.CMD",
           "drive": "BASIC-SRC",
-          "bytes": 1863,
-          "sha256": "6f22ddcfeee6b8e299bb92e9f3a49a5e3788391a776ed352a351b88d39ea6d62"
+          "bytes": 1776,
+          "sha256": "4ba222aef091beb5d524d06d1731294b8d8e3ce6e267a1c7f14671dceab27b5d"
         }
       ]
     },
@@ -5459,8 +5445,8 @@
           "name": "STRCOMP.ASM",
           "url": "files/BASIC-SRC/STRCOMP.ASM",
           "drive": "BASIC-SRC",
-          "bytes": 3087,
-          "sha256": "f9351fbb129fd221a78e6e5e8d7c8e3b9a83a26a25f7b217c2b317932c1a2e7a"
+          "bytes": 3092,
+          "sha256": "4d6e75398dd93e4086e9387419ddc11a0c187ba067915e4a8289c409f4ede634"
         }
       ]
     },
@@ -5613,8 +5599,8 @@
           "name": "TRANSFER.ASM",
           "url": "files/BASIC-SRC/TRANSFER.ASM",
           "drive": "BASIC-SRC",
-          "bytes": 4130,
-          "sha256": "9bc609ee09bc0487a5677eb39e083ae0832319d144e0fbdfaf6ab0380505af06"
+          "bytes": 4011,
+          "sha256": "5a702a5248af3ca896bb71bdc91c33b3a806f69a6e62557977389da21854e60d"
         }
       ]
     },
@@ -5795,8 +5781,8 @@
           "name": "WORK.ASM",
           "url": "files/BASIC-SRC/WORK.ASM",
           "drive": "BASIC-SRC",
-          "bytes": 9483,
-          "sha256": "eff11713f631fb4d0e2cb9e67186698edd04697b602d9220e35c922e7c8e0e11"
+          "bytes": 9456,
+          "sha256": "073cf488c730b85377cea548a9e20ff6932292a811bcd5581d49aa987021a641"
         }
       ]
     },

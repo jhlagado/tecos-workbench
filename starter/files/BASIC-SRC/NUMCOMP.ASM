@@ -159,18 +159,16 @@ nGenDisp:
 ; console.
 
   ld a,$CD
-  rst $08
   ld de,RT_PRINT
-  call rtWord
+  call emitRt
 
 ; Emit LD (HL),space, LD B,1.
 
   rst $18
   DB 4,$36,32,$06,1
   ld a,$CD       ; CALL RT_PRINT
-  rst $08
   ld de,RT_PRINT
-  jp rtWord
+  jp emitRt
 
 ; Emit the display of the literal in
 ; NlValue: the sixteen display bytes for
@@ -181,20 +179,13 @@ nGenDisp:
 
 nGenLit:
   ld hl,(POS)    ; this code's address
-  ld de,19       ; display and JP come
+  ld de,18       ; display and JR come
   add hl,de      ; before the copy
   jp c,capacity
-  ld (NVALADR),hl
   ex de,hl       ; DE = the copy
   call nGenDisp
-  ld a,$C3       ; JP past the copy
-  rst $08
-  ld hl,(NVALADR)
-  ld de,4        ; the f32's four bytes
-  add hl,de
-  jp c,capacity
-  ex de,hl
-  call wordOut        ; the JP's target
+  rst $18        ; JR +4 past the copy
+  DB 2,$18,4
 
 nlVOut:
   ld hl,NlValue

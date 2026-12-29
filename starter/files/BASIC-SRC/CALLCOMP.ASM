@@ -95,7 +95,7 @@ dcRom:
   call cNum      ; E = n, 0 to 255
   ld (CLNUM),a
   push hl        ; the source cursor
-  ld a,17
+  ld a,16
   call posFwd    ; the stub follows
   call ldHlw        ; LD HL,stub
   ld de,(CLCELL)
@@ -103,10 +103,8 @@ dcRom:
   ld a,$22       ; LD (cell+1),HL
   rst $28
   call dcjp      ; the cell's JP
-  ld a,8         ; past the JP and
-  call posFwd    ; the 5-byte stub
-  ld a,$C3       ; JP past the stub
-  rst $28
+  rst $18        ; JR +5 past the stub
+  DB 2,$18,5
   ld a,$0E       ; LD C,n
   rst $08
   ld a,(CLNUM)
@@ -146,7 +144,7 @@ dcName:
   jp nc,synErr
   ld (CLENT),a
   push hl        ; the source cursor
-  ld a,35
+  ld a,34
   call posFwd    ; the name follows
   call ldDew     ; LD DE,name
   ld a,$06       ; LD B,version
@@ -178,10 +176,8 @@ dcName:
   ld a,$22       ; LD (cell+1),HL
   rst $28
   call dcjp      ; the cell's JP
-  ld a,11        ; past the JP and
-  call posFwd    ; the 8-byte name
-  ld a,$C3       ; JP past the name
-  rst $28
+  rst $18        ; JR +8 past the name
+  DB 2,$18,8
 
 ; The name's bytes, then spaces to
 ; eight.

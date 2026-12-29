@@ -82,7 +82,7 @@ The runtime
 
 CONSOLE includes the error handler,
 break polling and file routines.
-INPUTNUM and INPUTSTR share INPUT.
+INPUTNUM includes INPUT.
 MAP writes CUR.INC to select a module.
 HERE and MOVED assemble the same code
 twice. Each group of addresses moves

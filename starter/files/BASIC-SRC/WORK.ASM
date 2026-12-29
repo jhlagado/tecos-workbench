@@ -58,8 +58,7 @@ NOUTI16   EQU   NOUTCMP+2
 NOUTLOG   EQU   NOUTI16+2
 NOUTLW    EQU   NOUTLOG+2
 XPHSEL    EQU   NOUTLW+2
-NVALADR   EQU   XPHSEL+1
-NWDELTA   EQU   NVALADR+2
+NWDELTA   EQU   XPHSEL+1
 
 ; NDELTAS holds up to seven class
 ; deltas for one module's fixups.

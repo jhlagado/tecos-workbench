@@ -79,11 +79,6 @@
   DB "IN",0
   DW 0,ZIN,0,ZINFix
   call pair
-  DB "INPUTSTR"
-  call module
-  DB "IS",0
-  DW 0,ZIS,0,ZISFix
-  call pair
   DB "DEFN    "
   call module
   DB "FN",0

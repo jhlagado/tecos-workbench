@@ -92,7 +92,7 @@ AT_MARK:
   ld b,1
 AT_LF:
   call RT_PRINT
-  ld hl,INBUF+1  ; the count
+  ld hl,INBUF    ; the count
   ld a,(hl)      ; bytes typed
   inc hl         ; the text
   ld (INPTR),hl
@@ -136,25 +136,11 @@ INITEM:
   ld (INTEXT),hl
   cp 34          ; quoted?
   jr z,INQUOTE
-  ld b,0         ; its length
 
 ; Unquoted: up to a comma or the end.
 
-INUNQ:
-  ld a,(INLEFT)  ; bytes unread
-  cp b           ; all taken?
-  jr z,INUEND
-  ld a,(hl)
-  cp ','         ; the item's end?
-  jr z,INUEND
-  inc hl         ; part of it
-  inc b
-  jr INUNQ
-
-INUEND:
-  ld a,b         ; its length
-  ld (INLEN),a
-  call INTAKE    ; consume B bytes
+  ld c,','
+  call INSCAN
   ld a,(INKIND)  ; kind wanted
   or a           ; a number wanted?
   jr nz,INSTR
@@ -162,11 +148,7 @@ INUEND:
 ; A number: the whole item must parse,
 ; trailing spaces aside.
 
-%IF INNUMS
-  ld hl,(INTEXT)
-  ld a,(INLEN)   ; its length
-  ld b,a
-  ld de,(INSLOT)
+  call INLOAD
   ld c,0         ; ASCII signs
   call F32DEC    ; into the slot
 
@@ -181,10 +163,6 @@ INNUMSP:
   dec b
   jr INNUMSP
 
-%ELSE
-  jp INSTR       ; string-only INPUT
-%ENDIF
-
 ; Quoted: up to the closing quote, or
 ; the end if there is none.
 
@@ -192,26 +170,12 @@ INQUOTE:
   call INADV     ; past the quote
   ld hl,(INPTR)  ; the text
   ld (INTEXT),hl
-  ld b,0         ; its length
-
-INQLP:
-  ld a,(INLEFT)  ; bytes unread
-  cp b           ; all taken?
-  jr z,INQEND
-  ld a,(hl)
-  cp 34          ; the closing quote?
-  jr z,INQEND
-  inc hl         ; part of it
-  inc b
-  jr INQLP
+  ld c,34
+  call INSCAN
 
 ; Only spaces, then a comma or the end,
 ; may follow the closing quote.
 
-INQEND:
-  ld a,b         ; its length
-  ld (INLEN),a
-  call INTAKE    ; consume the text
   call INSKIP    ; A = next byte
   cp 34          ; the closing quote?
   call z,INADV
@@ -230,11 +194,38 @@ INQOK:
 ; Make the string from the item's text.
 
 INSTR:
+  call INLOAD
+  jp ST_MAKE     ; into string space
+
+; Scan from HL to delimiter C or end of
+; line, record length and consume it.
+
+INSCAN:
+  ld b,0         ; its length
+INSCNL:
+  ld a,(INLEFT)  ; bytes unread
+  cp b           ; all taken?
+  jr z,INSCNE
+  ld a,(hl)
+  cp c           ; the item's end?
+  jr z,INSCNE
+  inc hl         ; part of it
+  inc b
+  jr INSCNL
+INSCNE:
+  ld a,b         ; its length
+  ld (INLEN),a
+  jp INTAKE      ; consume B bytes
+
+; Load the current item's text, length
+; and destination slot.
+
+INLOAD:
   ld hl,(INTEXT)
   ld a,(INLEN)   ; its length
   ld b,a
   ld de,(INSLOT)
-  jp ST_MAKE     ; into string space
+  ret
 
 ; Text after a number: as in the
 ; reference, the number is stored, and
@@ -403,7 +394,7 @@ INGSYN:
 ; survive.
 
 lnRead:
-  ld hl,INBUF+1  ; the count
+  ld hl,INBUF    ; the count
   ld (hl),0
 lnNext:
   call lnKey
@@ -485,12 +476,12 @@ lnEcho:
   pop hl
   ret
 
+INQQ:     DB    "?"
 INQ:      DB    "? "
-INQQ:     DB    "?? "
-INLF:     DB    10
 INREDOM:  DB    "?REDO FROM START"
           DB    13,10
 INREDON   EQU   $-INREDOM
+INLF      EQU   INREDOM+INREDON-1
 INXTRA:   DB    "?EXTRA IGNORED"
           DB    13,10
 INXTRAN   EQU   $-INXTRA
@@ -510,5 +501,5 @@ INKIND:   DB    0
 INTAKEN:  DB    0
 INKEY:    DB    0
 INRPEND:  DB    0
-INBUF:    DS    82
+INBUF:    DS    81
 
