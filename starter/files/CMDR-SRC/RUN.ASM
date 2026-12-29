@@ -94,37 +94,13 @@ runKey:
   pop hl
   call assoc
   jr c,.noCmd
-  ld de,RUNTXT
-
-.cmd:
-  ld a,e
-  cp LOW(RUNTXT)+RUNMAX+1
-  jr nc,.noCmd   ; too long
-  ld a,(hl)
-  inc hl
-  cp TAB
-  jr nz,.chr
-  ld a,SPACE     ; a tab: a space
-
-.chr:
-  cp SPACE
-  jr c,.built    ; the line's end
-  cp '$'
-  jr z,.name
-  ld (de),a
-  inc de
-  jr .cmd
-
-.name:
-  push hl
-  call runName
-  pop hl
-  jr .cmd
+  call expand
+  jr nc,.built
+  cp NBADN
+  jp z,runBad    ; not in a command
+  jr .noCmd
 
 .built:
-  ld a,e
-  cp LOW(RUNTXT)
-  jr z,.noCmd    ; no command at all
   pop af
   jr nz,runFld
   ld a,$1F       ; keep the drive
@@ -257,6 +233,61 @@ runTool:
   ld a,$1F
   jr runGo
 
+; The command at HL to RUNTXT, each $
+; the current file with its drive. NC:
+; A its length and DE its end. CY: A
+; the note for too long, no file for a
+; $ or a name with a separator in it,
+; or zero for no command. A name put in
+; is not read again for a $.
+
+expand:
+  ld de,RUNTXT
+
+.cmd:
+  ld a,e
+  cp LOW(RUNTXT)+RUNMAX+1
+  ld a,NBIG
+  ccf
+  ret c          ; too long
+  ld a,(hl)
+  inc hl
+  cp TAB
+  jr nz,.chr
+  ld a,SPACE     ; a tab: a space
+
+.chr:
+  cp SPACE
+  jr c,.built    ; the line's end
+  cp '$'
+  jr z,.name
+  ld (de),a
+  inc de
+  jr .cmd
+
+.name:
+  push hl
+  push de
+  rst panLd
+  ld a,1         ; No files
+  scf
+  jr z,.no
+  call entAddr
+  call safe
+
+.no:
+  pop de
+  call nc,runName  ; NC after it
+  pop hl
+  ret c
+  jr .cmd
+
+.built:
+  ld a,e
+  sub LOW(RUNTXT)
+  cp 1           ; CY: nothing there
+  ret
+
 ; At DE panel A's drive and a colon,
 ; then its file's name when it is the
 ; active one.
@@ -292,6 +323,20 @@ runCur:
 ; Abort the whole line before BDOS 47.
 
 runSafe:
+  call safe
+  jp nc,nameAt
+
+runBad:
+  ld sp,StkTop
+  call act
+  ld a,NBADN
+  ld (Shown),a
+  jp main
+
+; CY and A NBADN: the name at HL holds
+; a separator. Keeps HL.
+
+safe:
   push hl
   ld b,11
 
@@ -304,14 +349,14 @@ runSafe:
   jr z,.bad
   djnz .byte
   pop hl
-  jp nameAt
+  or a
+  ret
 
 .bad:
-  ld sp,StkTop
-  call act
+  pop hl
   ld a,NBADN
-  ld (Shown),a
-  jp main
+  scf
+  ret
 
 exeAt:
   ld a,(ExeDrv)
@@ -333,127 +378,5 @@ drvAt:
 putA:
   ld (de),a
   inc de
-  ret
-
-; Read CMDR.EXT from CMDR's own drive to
-; WsEnd, EXTCAP bytes at most, and
-; find the line for the type at (Nm):
-; TYP=command, or *=command for any
-; type. NC: HL at the command. CY: no
-; file, no line or no room to read.
-; Past EXTCAP only whole lines count.
-
-assoc:
-  call wsRoom    ; the room there
-  ld de,EXTCAP+1 ; with its end
-  rst subDE
-  ret c          ; no room
-  call user
-  ld hl,ExtName
-  ld a,(ExeDrv)
-  call open
-  ret c          ; none, or unread
-
-  ld hl,WsEnd
-  ld b,EXTCAP/128
-
-.rec:
-  push hl
-  push bc
-  ex de,hl
-  call dmaSet    ; the record here
-  call fcbRd
-  pop bc
-  pop hl
-  or a
-  jr nz,.end     ; the last, or bad
-  ld de,128
-  add hl,de
-  djnz .rec
-
-; A file that fills the room may be
-; cut in a line: end the text after
-; its last whole one.
-
-  ld bc,EXTCAP
-  dec hl
-  ld a,LF
-  cpdr           ; back to an LF
-  jr nz,.whole   ; not one line end
-  inc hl
-
-.whole:
-  inc hl
-  xor a          ; read without error
-
-.end:
-  ld (hl),$1A    ; the text's end
-  push af
-  call dmaDef
-  pop af
-  inc a
-  jr z,.no       ; FFh: a disk error
-  ld hl,WsEnd
-
-.line:
-  ld a,(hl)
-  cp $1A
-  jr z,.no
-  cp '*'
-  jr nz,.key
-  inc hl         ; any type
-  jr .eq
-
-.key:
-  ld de,(Nm)
-  ld b,3
-
-.ch:
-  ld a,(hl)
-  cp '='
-  jr z,.pad
-  call upper
-  ex de,hl
-  cp (hl)
-  ex de,hl
-  jr nz,.skip
-  inc hl
-  inc de
-  djnz .ch
-
-.eq:
-  ld a,(hl)
-  cp '='
-  jr nz,.skip
-
-.lead:
-  inc hl
-  ld a,(hl)
-  cp SPACE
-  jr z,.lead     ; blanks before it
-  cp TAB
-  jr z,.lead
-  or a
-  ret            ; NC: its command
-
-; The line's type is shorter: the
-; file's must end there too.
-
-.pad:
-  ld a,(de)
-  cp SPACE
-  jr z,.eq
-
-.skip:
-  ld a,(hl)
-  cp $1A
-  jr z,.no
-  inc hl
-  cp LF
-  jr nz,.skip
-  jr .line
-
-.no:
-  scf
   ret
 

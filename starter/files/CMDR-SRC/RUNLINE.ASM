@@ -50,6 +50,8 @@ SvcTx:    DB    "SVC"
 Mn3Tx:    DB    "MN3"
 CmdTx:    DB    "CMD"
 ExtName:  DB    "CMDR    EXT"
+MnuName:  DB    "CMDR    MNU"
+HlpName:  DB    "CMDRHELPHLP"
 BackTx    EQU   ExtName
 HexTx:    DB    "HEX "
 TedTx:    DB    "TED "

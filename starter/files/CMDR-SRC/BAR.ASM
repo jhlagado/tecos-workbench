@@ -25,7 +25,7 @@ bar:
   ld bc,10*256+'1'
   cp 41
   jr c,.key
-  ld hl,HelpCmdr   ; full names from Help
+  ld hl,BarTx    ; full names
   ld de,Scr+10
 
 .key:
@@ -38,9 +38,6 @@ bar:
   ld c,'0'
 
 .word:
-  ld a,(Size)
-  cp 41
-  jr nc,.wide
   call text      ; keeps BC
   ld a,(Size)
   cp 40
@@ -48,26 +45,9 @@ bar:
   dec de         ; one at 32 columns
   ld a,SPACE
   ld (de),a
-  jr .gap
-
-; The first ten F rows give the full
-; names. A key's space is the first one
-; after the last name, so rows between
-; them have none. Copy the word after.
-
-.wide:
-  ld a,(hl)
-  inc hl
-  cp SPACE
-  jr nz,.wide
-  call text
-  cp SPACE       ; F1 has its own gap
-  jr z,.next
 
 .gap:
   inc de
-
-.next:
   djnz .key
 
 .send:
@@ -79,7 +59,14 @@ Bar2:     DB    "H",'e'+80h,"R",'e'+80h
   DB "V",'w'+80h,"E",'d'+80h
   DB "C",'p'+80h,"M",'v'+80h
   DB "V",'o'+80h,"D",'e'+80h
-  DB "I",'n'+80h,"Q",'t'+80h
+  DB "M",'n'+80h,"Q",'t'+80h
+BarTx:    DB    "Hel",'p'+80h
+  DB "Renam",'e'+80h
+  DB "Vie",'w'+80h,"Edi",'t'+80h
+  DB "Cop",'y'+80h,"Mov",'e'+80h
+  DB "Volume",'s'+80h
+  DB "Delet",'e'+80h
+  DB "Men",'u'+80h,"Qui",'t'+80h
 ; Row 0 of a terminal: IX's volume over
 ; the names, from column 2, reversed
 ; when it is active. One panel has both,

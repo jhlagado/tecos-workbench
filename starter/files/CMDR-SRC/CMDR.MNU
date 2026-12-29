@@ -1,0 +1,6 @@
+Edit in TED=TED $
+Build Commander=BUILD
+Install the build=INSTALL
+Undo the install=REVERT
+Delete the build=CLEAN
+

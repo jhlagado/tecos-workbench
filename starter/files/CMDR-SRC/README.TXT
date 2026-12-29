@@ -12,10 +12,11 @@ small editor. Its
 sources start in
 CMDR.ASM.
 
-In HELP.ASM on line
-143 change F1 Help
-to F1 HELP. Keep the
-rest of the line.
+In CMDRHELP.ASM on
+line 39 change
+F1 Help to F1 HELP.
+Keep the rest of the
+line.
 
 BUILD
 
@@ -24,7 +25,8 @@ Type BUILD. Wait for
 the prompt and check
 for errors. A failed
 build can leave an
-older CMDR.COM here.
+older CMDR.COM or
+CMDRHELP.HLP here.
 
 Run A:CMDR. Press F1
 to see F1 HELP. Esc
@@ -36,10 +38,12 @@ INSTALL
 Type INSTALL. Check
 the name and press
 Enter to replace
-C:CMDR.COM or Esc
-to cancel. The old
-copy stays on C: as
-CMDR.OLD.
+C:CMDRHELP.HLP or
+Esc to cancel. The
+old copy stays on C:
+as CMDRHELP.OLD. A
+changed CMDR.COM is
+listed there too.
 
 Reset, then type
 CD A:CMDR-SRC

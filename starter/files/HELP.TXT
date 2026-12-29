@@ -92,6 +92,7 @@ Tab swaps panels.
 F1 shows the keys.
 F3 views a file.
 F4 edits a file.
+F9 opens a menu.
 #BASIC Run BASIC
 CD BASIC
 BASIC TIMES

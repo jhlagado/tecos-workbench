@@ -131,13 +131,14 @@ loop:
 ; Help uses the whole display.
 
   call curHide
-  ld hl,HelpView
+  ld b,HVIEW
   ld a,(EdMode)
   or a
   jr z,.view
-  ld hl,HelpEd
+  ld b,0         ; its rows first
 
 .view:
+  ld a,b
   call help
   call curShow
   jr loop        ; keep the text view

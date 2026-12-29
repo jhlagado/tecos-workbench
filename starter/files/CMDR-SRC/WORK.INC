@@ -200,6 +200,13 @@ VolL      EQU   Keys+8
 VolR      EQU   VolL+20
 Heads     EQU   VolR+20
 Links     EQU   Heads+256
+
+; A text of up to EXTCAP bytes and its
+; 1Ah, with the FCB it is read by. A
+; scan and a save use the same bytes.
+
+TxBuf     EQU   Heads
+TxFcb     EQU   Heads+1200
 StkBase   EQU   Links+CAP*2
 StkTop    EQU   StkBase+64
 Tab0      EQU   StkTop

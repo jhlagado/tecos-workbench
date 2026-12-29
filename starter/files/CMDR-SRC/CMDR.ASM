@@ -327,7 +327,7 @@ panKey:
   jr z,quitKey
   cp KHELP
   ret nz
-  ld hl,HelpCmdr
+  ld a,HPANEL
   call help
   call draw
   xor a
@@ -468,12 +468,14 @@ dosCall:
 %INCLUDE "open.asm"
 %INCLUDE "select.asm"
 %INCLUDE "volume.asm"
+%INCLUDE "menu.asm"
 %INCLUDE "info.asm"
 %INCLUDE "save.asm"
 %INCLUDE "recover.asm"
 %INCLUDE "batch.asm"
 %INCLUDE "rename.asm"
 %INCLUDE "run.asm"
+%INCLUDE "assoc.asm"
 %INCLUDE "runline.asm"
 %INCLUDE "clip.asm"
 %INCLUDE "help.asm"

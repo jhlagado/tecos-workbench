@@ -369,14 +369,14 @@ drawPick:
   call rowOut
   pop bc
   inc b
-  ld a,(Height)
+  ld a,(Page)    ; F9 keeps two rows
   cp b
   jr nz,.row
   ret
 
-; Row DE for volume A: the arrow,
-; its drive, its label and a tag, this
-; panel's side or read-only.
+; Row DE for F9's line A, or volume A:
+; the arrow, its drive, its label and a
+; tag, this panel's side or read-only.
 
 pickRow:
   ld hl,VList+PCNT
@@ -392,6 +392,10 @@ pickRow:
 .ptr:
   ld (de),a
   inc de
+  ld a,(Page)
+  ld hl,Height
+  cp (hl)
+  jp nz,menuRow
   push de
   ld a,c
   call volRow

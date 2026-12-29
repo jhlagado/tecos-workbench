@@ -139,7 +139,7 @@ KeyTab:   DB    SPACE
   DB KVOL
   DW volKey
   DB KINFO
-  DW infoKey
+  DW menuKey
   DB CR
   DW runKey
 MoveTab:  DB    KUP
