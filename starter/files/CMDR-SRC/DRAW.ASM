@@ -130,10 +130,7 @@ mark:
   pop de
   ld d,0
   ld c,SPACE
-  push ix
-  call bios
-  pop ix
-  ret
+  jp bios
 
 .lcd:
   ld de,3*256+19

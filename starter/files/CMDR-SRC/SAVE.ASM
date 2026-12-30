@@ -78,8 +78,7 @@ svDo:
   or a
   jr z,.old
   ld (Wrote),a
-  ld hl,Tmp
-  call del
+  call delTmp
   ld a,NWRIT
   ret c
   xor a
@@ -136,7 +135,6 @@ svDo:
   ld c,a         ; C: the part's bytes
   call textRecs  ; the whole records
   ld (Full),hl
-  ld (Recs),hl
   ld b,0         ; always add 1Ah
   inc hl
   ld (Recs),hl

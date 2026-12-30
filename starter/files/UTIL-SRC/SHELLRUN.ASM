@@ -132,10 +132,12 @@ askLine:
   jr nz,leave
   call PROMPT
   ld a,$FF
+readPick:
   ld (SH_HIST),a    ; with the history
   ld de,SH_BUF
   ld c,10
   call BDOS
+runPick:
   ld hl,SH_LEN
   ld e,(hl)
   ld d,0

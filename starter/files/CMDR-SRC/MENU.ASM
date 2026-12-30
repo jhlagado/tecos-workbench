@@ -86,8 +86,7 @@ menuKey:
   jp infoKey
 
 .take:
-  xor a
-  call modOn
+  call enterMod
   push af
   call menuCmd
   pop bc
@@ -95,8 +94,7 @@ menuKey:
   call act
   bit 1,b        ; Ctrl
   jp nz,runFld
-  ld a,$1F       ; keep the drive
-  jp runGo
+  jp runBack     ; keep the drive
 
 ; A: the drive of the set not on show.
 
@@ -134,12 +132,7 @@ menuLd:
   ld c,a
 
 .skip:
-  ld a,(hl)
-  cp $1A
-  jr z,.end
-  inc hl
-  cp LF
-  jr nz,.skip
+  call nextTx
   jr .line
 
 .end:
@@ -157,10 +150,7 @@ menuAt:
   jr .from
 
 .past:
-  ld a,(hl)
-  inc hl
-  cp LF
-  jr nz,.past
+  call nextTx
 
 .from:
   djnz .past

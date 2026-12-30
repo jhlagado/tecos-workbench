@@ -112,12 +112,7 @@ assoc:
   jr z,lead
 
 .skip:
-  ld a,(hl)
-  cp $1A
-  jr z,.no
-  inc hl
-  cp LF
-  jr nz,.skip
+  call nextTx
   jr .line
 
 ; The line's type is shorter: the
@@ -131,6 +126,18 @@ assoc:
 
 .no:
   scf
+  ret
+
+; HL past the next LF, or at the 1Ah.
+; Keeps BC and DE.
+
+nextTx:
+  ld a,(hl)
+  cp $1A
+  ret z
+  inc hl
+  cp LF
+  jr nz,nextTx
   ret
 
 ; HL at a =, moved on to the command

@@ -267,8 +267,7 @@ drop:
   call seek      ; CY failed, NZ found
   ret c
   ret nz         ; the rename began
-  ld hl,Tmp
-  jp del
+  jp delTmp
 
 ; After F5 on one volume both panels
 ; read again, and the cursor goes to

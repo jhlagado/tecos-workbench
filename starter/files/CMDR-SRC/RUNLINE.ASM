@@ -18,8 +18,13 @@ runScr:
   jr z,.send
   dec a
   ld c,a         ; text length
-  ld a,(Size)
-  sub 5          ; available cells
+  ld a,(RUNTAIL)
+  cp $FE         ; CY: text follows
+  sbc a,a
+  and $F8        ; show 8 cells of it
+  ld hl,(Size)
+  add a,l
+  sub 5          ; cells before it
   cp c
   jr c,.tail
   ld a,c
@@ -32,7 +37,9 @@ runScr:
   ld l,a
   ld h,0
   ld a,b
-  call fldTx
+  call fldTx     ; DE at the _
+  inc de
+  call runRest   ; Scr holds it all
 
 .send:
   ld bc,(Size)
@@ -53,7 +60,7 @@ ExtName:  DB    "CMDR    EXT"
 MnuName:  DB    "CMDR    MNU"
 HlpName:  DB    "CMDRHELPHLP"
 BackTx    EQU   ExtName
-HexTx:    DB    "HEX "
-TedTx:    DB    "TED "
-BasicTx:  DB    "BASIC "
+HexTx:    DB    "HEX",SPACE+80h
+TedTx:    DB    "TED",SPACE+80h
+BasicTx:  DB    "BASIC",SPACE+80h
 

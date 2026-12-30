@@ -27,7 +27,7 @@ keySeq:
   ret
 
 .seq:
-  ld hl,0
+  ld hl,1        ; so 15 ends as 115
   ld (KeyNum),hl    ; and KeyMod
   cp '['
   jr z,.param
@@ -92,7 +92,7 @@ keySeq:
   or a
   jr nz,.none
   ld a,l
-  sub 15
+  sub 115
   jr c,.none
   jr z,.fn5
   dec a          ; no key at 16
@@ -115,29 +115,23 @@ keySeq:
   cp 4
   jr nc,.none
   ld b,a
-  ld c,KUP
-  ld hl,(KeyNum)
-  ld a,h
-  or a
-  jr z,.arrow
-  ld a,l
-  ld c,KSUP
-  cp 2
-  jr z,.arrow
-  ld c,KPGUP
-  cp 5
-  jr z,.arrow
-  ld c,KPGUP+SHIFT
-  cp 6
-  jr z,.arrow
+  ld a,(KeyNum)
+  dec a          ; 0 with no modifier
+  ld c,a         ; bit 0 Shift, 2 Ctrl
+  and $FA
+  jr nz,.none
+  ld a,c
+  rlca
+  rlca
+  rlca           ; Shift to bit 3
+  or c
+  and SHIFT+4
+  or b
+  or KUP
+  ret
 
 .none:
   ld a,KNONE
-  ret
-
-.arrow:
-  ld a,b
-  add a,c
   ret
 
 ; For the key in A: its bit 0 in Mode,
@@ -146,12 +140,22 @@ keySeq:
 ; modifier row: bit 0 Shift, bit 1
 ; Ctrl. Z: neither. Keeps IX.
 
+enterMod:
+  xor a          ; default to view
+
 modOn:
   and 1
   ld (Mode),a
   ld hl,Keys
   ld c,TN_KEYS
   call svcIX
+
+; Enter can be released by now.
+; Older ROMs leave B at FEh.
+  bit 7,b
+  jr nz,mods
+  ld a,b
+  ld (Keys),a
 
 ; The modifiers so read.
 

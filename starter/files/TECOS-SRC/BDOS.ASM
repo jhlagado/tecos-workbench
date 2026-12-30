@@ -384,9 +384,34 @@ FNLINE:
   ex de,hl
   inc hl
   xor a
-  ld (hl),a      ; empty
   ld (HistPos),a ; the newest next
-  ld (LINPOS),a  ; the cursor
+  ld (LINPOS),a
+  call linSeed
+  jr z,.empty
+  dec a          ; 1 starts at front
+  jr z,.show
+  ld a,(hl)
+  ld (LINPOS),a  ; 2 starts at end
+
+.show:
+  xor a
+  call LINTL
+  jr LINLOOP
+
+.empty:
+  ld (hl),a
+  jr LINLOOP
+
+; SH_HIST is FF for ordinary prompts,
+; 0 for programs, 1 or 2 for DIR.
+; Only the shell sets the latter.
+
+linSeed:
+  ld a,(HFLAG)
+  inc a
+  ret z          ; FF -> zero
+  dec a
+  ret
 
 ; Each key's work returns to LINLOOP.
 
@@ -394,6 +419,19 @@ LINLOOP:
   ld hl,LINLOOP
   push hl
   call LINKEY
+  cp ESC
+  jr nz,.key
+  call linSeed
+  ret z
+  ld a,(LINPOS)
+  call LINTOE    ; finish wrapped text
+  call LINLEN
+  ld (hl),0      ; discard before save
+  ld hl,LINPOS
+  ld (hl),0
+  jr LINEND
+
+.key:
   ld hl,LINPOS
   cp CR
   jr z,LINEND
@@ -456,6 +494,8 @@ LINUP:
   ret nz         ; room still
 
 LINFUL:
+  call linSeed
+  ret nz         ; explicit Enter only
   ld hl,LINPOS
 
 ; The line ends: the cursor to its end,
@@ -633,6 +673,14 @@ LINKEY:
   call GETCHAR
   cp ESC
   ret nz
+  call linSeed
+  jr z,.tail
+  ld a,(KBTN)    ; matrix arrow tail
+  or a
+  ld a,ESC
+  ret z
+
+.tail:
   call GETCHAR
   cp '['
   jr z,LINFIN

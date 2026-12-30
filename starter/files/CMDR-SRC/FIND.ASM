@@ -79,12 +79,7 @@ search:
   cp (hl)
   jr nz,.draw    ; not under it
   ld hl,(Top)    ; uncover the match
-
-.lf:
-  ld a,(hl)
-  inc hl
-  cp LF
-  jr nz,.lf
+  call nextTx
   ld (Top),hl
   call fix
 
@@ -239,9 +234,7 @@ findPut:
   or a
   jr z,.dirty    ; empty replacement
   ld hl,RepStr+1
-  ld de,(Gap)
-  ldir
-  ld (Gap),de
+  call gapIn
 
 .dirty:
   jp changed     ; carry clear

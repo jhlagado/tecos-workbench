@@ -159,7 +159,8 @@ MoveTab:  DB    KUP
 
 Sig:      DB    "TNA",6  ; ABI major 6
 Notes:    DB    "Readin",'g'+80h
-  DB "No file",'s'+80h
+  DB "No"
+Files:    DB    " file",'s'+80h
   DB "Read erro",'r'+80h
 SameMsg:  DB    "Unchange",'d'+80h
   DB "Cancelle",'d'+80h

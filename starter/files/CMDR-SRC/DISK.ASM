@@ -446,9 +446,4 @@ OnTx:     DB    "on ",SPACE+80h
 AllTx:    DB    "N skip  A al",'l'+80h
 DelOneTx: DB    "1 fil",'e'+80h
 FirstTx:  DB    "First",SPACE+80h
-Verbs:    DB    "Cop",'y'+80h
-  DB "Mov",'e'+80h
-  DB "Delet",'e'+80h
-  DB "Renam",'e'+80h
-Files:    DB    " file",'s'+80h
 

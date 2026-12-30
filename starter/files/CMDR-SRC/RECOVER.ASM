@@ -24,8 +24,7 @@ svFail:
   ld a,(Own)
   or a
   jr z,.show
-  ld hl,Tmp
-  call del
+  call delTmp
   jr c,.show     ; still there
   xor a
   ld (Own),a
@@ -204,9 +203,13 @@ swap:
   scf
   ret
 
-; Delete name HL on Dd and flush. NC
+; Delete Tmp, or name HL, on Dd and
+; flush. NC
 ; when the BDOS reports no error and
 ; a search finds it gone.
+
+delTmp:
+  ld hl,Tmp
 
 del:
   push hl

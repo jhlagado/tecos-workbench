@@ -382,8 +382,12 @@ wild:
 ; Check a listed name at HL too.
 
 wildAt:
-  ld bc,11
   ld a,'?'
+
+; Or for a character A in it.
+
+wildCh:
+  ld bc,11
   cpir
   ld a,NBADN
   scf

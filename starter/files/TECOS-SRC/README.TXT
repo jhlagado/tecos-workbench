@@ -33,36 +33,26 @@ whole records of
 
 TRY IT
 
-Only the serial
-terminal prints
-[Press a key].
-In TEXT.ASM on line
-20 change the prompt
-to
-[PRESS A KEY]. Keep
-the rest unchanged.
+In CCPTERM.ASM find
+vPointer. Change
+'>' to '*' and
+save with Ctrl+S.
 
-Quit TED with F10
+Quit TED with Fn+0
 and type BUILD. It
 ends with
-Not the ROM in use
-because this ROM is
-now your own.
+Not the ROM in use.
 
-In Workbench choose
-Load ROM then boot
+In Workbench select
+Load ROM and boot
 TECOS.ROM from the
-card. It starts a
-copy. Type CON TTY
-then type this in
-the serial terminal:
-
-TYPE C:HELP.TXT
-
-Look for
-[PRESS A KEY].
-Return to the
-original card.
+card. In the copy,
+type CD. The volume
+list now marks the
+current row with *.
+Press Esc. Return
+to the original
+card.
 
 Change it back and
 BUILD again. It ends
@@ -185,7 +175,7 @@ CCP      the prompt
 CCPLOAD  COM loader
 CCPDIR   drive names
 CCPCMD   the line
-CCPTERM  the pager
+CCPTERM  the viewer
 BDOS     CP/M calls
 BDOSFILE files
 BDOSREC  records

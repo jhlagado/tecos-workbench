@@ -70,6 +70,7 @@ ENDROW    EQU   $80
   DB "Enter Ope",'n'+80h
   DB "Type to ru",'n'+80h
   DB "Ctrl+Enter Prefil",'l'+80h
+  DB "Shift+Enter Filenam",'e'+80h
   DB "Esc Clear mark",'s'+80h
   DB "Ctrl+Up/Dn Pag",'e'+80h
   DB "Ctrl+Left/Right End",'s'+80h

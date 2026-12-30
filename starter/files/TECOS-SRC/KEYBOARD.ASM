@@ -276,8 +276,16 @@ KBFNL:
   jr z,KBDELIV
   inc hl
   djnz KBFNL
+  xor a          ; Fn+Enter is Enter
+  jr KBSave
 
 KBPLAIN:
+; A single key has no pending tail.
+; Keep its modifier through release.
+  ld a,d
+  inc a          ; 0 plain, 1 Shift,
+KBSave:
+  ld (KBSTR+4),a ; 2 Ctrl
   call KBASCII
 
 KBDELIV:

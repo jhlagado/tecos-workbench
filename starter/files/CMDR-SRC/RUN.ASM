@@ -10,6 +10,8 @@
 ; Type on the active drive. With
 ; Ctrl-Enter a program gets the
 ; other panel's file as its parameter.
+; Shift-Enter offers only the file, with
+; the cursor before its drive.
 ; Direct Enter on a script stops
 ; there. SHELL skips a marked return
 ; when an earlier piece opened one. It
@@ -23,16 +25,22 @@
 ; DMA record, which function 47 takes.
 ; At most 3 prefix, 39 command, 27
 ; return and 1 terminator bytes.
+;
+; While the line is edited, RUNTXT has
+; the InpLen bytes before the cursor.
+; The rest ends at 00FEh with a space,
+; bit 7 set. RUNTAIL holds the low byte
+; of its start, so page zero is the gap
+; between them and nothing else moves.
 
 RUNTXT    EQU   DEFDMA+3
 RUNMAX    EQU   39
+RUNTAIL   EQU   $00FF
 EXTCAP    EQU   1024
 
 runKey:
-  xor a          ; Enter defaults to view
-  call modOn
-  and 2          ; Ctrl with Enter
-  push af        ; Ctrl until resolved
+  call enterMod
+  push af        ; NZ: Ctrl or Shift
   rst panLd
   jr nz,.file
   pop af
@@ -40,6 +48,10 @@ runKey:
   jr .blank
 
 .file:
+  pop af
+  push af
+  rrca
+  jr c,.name     ; Shift with Enter
   call entAddr
   push hl        ; its entry
   ld de,8
@@ -58,8 +70,7 @@ runKey:
   jr nz,.args
   dec c          ; CMD last in nameIn
   jp z,runEnd    ; also at ROM prompt
-  ld a,$1F       ; return if quiet
-  jp runGo
+  jp runBack     ; return if quiet
 
 .args:
 
@@ -71,17 +82,9 @@ runKey:
   inc de
   push de
   call other
-  ld a,(ix+PSCN)
-  dec a
-  jr nz,.none    ; not read
   rst panLd
-  jr z,.none     ; no files
   pop de
-  call runName
-  push de
-
-.none:
-  pop de
+  call nz,runName
   call act
   jr runFld
 
@@ -103,8 +106,7 @@ runKey:
 .built:
   pop af
   jr nz,runFld
-  ld a,$1F       ; keep the drive
-  jr runGo
+  jp runBack     ; keep the drive
 
 .noCmd:
   pop af
@@ -112,6 +114,15 @@ runKey:
 
 .blank:
   ld de,RUNTXT   ; no preset command
+  jr runFld
+
+; Shift: the file with its drive, and
+; the cursor before them.
+
+.name:
+  pop af
+  ld de,RUNTXT
+  call runName
   jr runFld
 
 runText:
@@ -123,7 +134,16 @@ runFld:
   ld a,e
   sub LOW(RUNTXT)
   ld (InpLen),a  ; the text so far
+  ld hl,$FEA0    ; none after it
+  ld (RUNTAIL-1),hl
   call draw      ; clear the last note
+  ld a,(Keys)
+  rrca
+  jr nc,.key     ; Shift: to the start
+
+.home:
+  call runLeft
+  jr nz,.home
 
 .key:
   ld a,(InpLen)
@@ -133,18 +153,39 @@ runFld:
   jr z,.key      ; Help closed
   cp ESC
   ret z          ; nothing run
-  ld hl,InpLen
   ld de,RUNTXT
   cp CR
   jr z,.typed
-  ld c,RUNMAX
+  cp KLEFT
+  call z,runLeft ; A: no key after it
+  ld hl,RUNTAIL
+  cp KRIGHT
+  jr nz,.put
+  ld l,(hl)
+  ld a,(hl)      ; type it again
+  ld l,LOW(RUNTAIL)
+  or a
+  jp m,.key      ; at the end
+  inc (hl)
+
+.put:
+  ld b,a
+  ld a,(hl)      ; less what follows
+  add a,RUNMAX+2
+  ld c,a
+  ld a,b
+  ld hl,InpLen
   call fldKey
   jr .key
 
+; Join the two parts at Enter.
+
 .typed:
-  ld a,(hl)
+  ld a,(InpLen)
   add a,e
-  ld e,a         ; DE: the text's end
+  ld e,a
+  call runRest
+  dec de         ; DE: the text's end
 
   xor a
   ld (de),a      ; inspect the line
@@ -158,14 +199,18 @@ runFld:
   or a
   ret z          ; no command to run
   ld a,$1E       ; follow the drive
+  jr runGo
 
 ; End the line at DE with CMDR and both
 ; drives, give the screen back and
 ; hand the line over. Function 47
 ; returns only for a line it refuses.
 
+runBack:
+  ld a,$1F       ; keep the drive
+
 runGo:
-  push af        ; marker or zero
+  push af        ; return marker
   ld a,'!'
   ld (de),a
   inc de
@@ -181,8 +226,6 @@ runGo:
   ld a,1
   call runPan    ; and the right
   pop af
-  or a
-  jr z,runEnd
   ex de,hl
   ld (hl),SPACE
   inc hl
@@ -204,6 +247,35 @@ runEnd:
   call BDOS
   jp done
 
+; The byte before the cursor to after
+; it. Z: none. A is no key for fldKey.
+; Keeps BC and DE.
+
+runLeft:
+  ld hl,InpLen
+  ld a,(hl)
+  or a
+  ret z
+  dec (hl)
+  add a,LOW(RUNTXT)-1
+  ld l,a
+  ld h,0
+  ld a,(hl)
+  ld l,LOW(RUNTAIL)
+  dec (hl)       ; NZ
+  ld l,(hl)
+  ld (hl),a
+  ld a,l         ; D7h to FDh
+  ret
+
+; The text after the cursor to DE, and
+; the space that ends it.
+
+runRest:
+  ld hl,RUNTAIL
+  ld l,(hl)
+  jp text
+
 ; F4 ignores associations. Compare
 ; the type without attribute bits.
 
@@ -213,25 +285,19 @@ runEdit:
   ld b,3
   call nameEq
   ld hl,BasicTx
-  ld c,6
   jr z,runTool
   ld hl,TedTx
-  jr runFour
+  jr runTool
 
 runHex:
   ld hl,HexTx
 
-runFour:
-  ld c,4
-
 runTool:
   ld de,RUNTXT
   call exeAt
-  ld b,0
-  ldir
+  call text      ; and a space
   call runName
-  ld a,$1F
-  jr runGo
+  jp runBack
 
 ; The command at HL to RUNTXT, each $
 ; the current file with its drive. NC:
@@ -250,6 +316,9 @@ expand:
   ld a,NBIG
   ccf
   ret c          ; too long
+  bit 7,(hl)
+  scf
+  ret nz         ; not text: refused
   ld a,(hl)
   inc hl
   cp TAB
@@ -337,25 +406,17 @@ runBad:
 ; a separator. Keeps HL.
 
 safe:
+  push bc
   push hl
-  ld b,11
-
-.byte:
-  ld a,(hl)
-  inc hl
-  cp '!'
-  jr z,.bad
-  cp '&'
-  jr z,.bad
-  djnz .byte
+  ld a,'!'
+  call wildCh
   pop hl
-  or a
-  ret
-
-.bad:
+  push hl
+  ld a,'&'
+  call nc,wildCh
+  ld a,NBADN     ; for either one
   pop hl
-  ld a,NBADN
-  scf
+  pop bc
   ret
 
 exeAt:

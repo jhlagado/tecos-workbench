@@ -187,7 +187,19 @@ DRN3:
   ld (DTOT+2),a
   pop hl
   call PUTNUM    ; eight wide
-  ld de,DIGB     ; its digits
+; The pointer needs one column.
+; Drop one leading blank in a view.
+  ld de,DIGB
+  ld hl,(dirEnd)
+  ld a,h
+  or l
+  jr z,.size
+  ld a,(de)
+  cp SPACE
+  jr nz,.size
+  inc de
+
+.size:
   call dirStr
   ld hl,(DNUM)
   inc hl
@@ -346,7 +358,7 @@ dirRow:
 ; Spare bytes before DHEAD. Zero
 ; selects BDOS. At most 512 entries
 ; of 22 bytes plus the summary fit
-; in the 16 KiB above the stack.
+; in the 12 KB above the stack.
 
 dirEnd    EQU   DBASE+32
 
@@ -356,7 +368,7 @@ dirStart:
   call vLocal
   jp z,CRLF
   ld hl,(6)
-  ld de,STKTOP+$4000
+  ld de,STKTOP+$3000
   or a
   sbc hl,de
   jp c,CRLF
@@ -365,15 +377,41 @@ dirStart:
   ret
 
 dirView:
+  ld a,(ABIMIN)
+  cp 16
+  jr c,dirText
+  ld hl,(DNUM)
+  ld a,h
+  or l
+  jr z,dirText
+  ld b,1
+  call dirShow
+  jp c,BDONE
+  push hl
+  ld hl,(DNUM)
+  scf
+  sbc hl,bc
+  pop hl
+  jp c,BDONE
+  jp dirOpen
+
+dirText:
+  ld b,0
+  call dirShow
+  jp BDONE
+
+dirShow:
   ld de,(dirEnd)
   ld a,d
   or e
-  jp z,BDONE
+  jr nz,.show
+  scf
+  ret
+
+.show:
   ld hl,STKTOP
-  ld b,0
   ld c,TN_VIEW
-  call TEC_SVC
-  jp BDONE
+  jp TEC_SVC
 
 dirNum:
   call PUTNUM

@@ -1,14 +1,7 @@
-; Public Tecos ABI 6.15: TNA, major and
-; minor at C003h..C007h. Test TNA at
-; ABITAB and major 6 at ABIMAJ before
-; calling TEC_SVC. A new major may
-; renumber services. A minor appends
-; services. An interface may also change
-; in place with the version fields
-; unchanged. The ROM includes these
-; declarations before emitting the
-; table. The build checks its bytes and
-; addresses.
+; Tecos ABI 6.16. Check TNA at ABITAB
+; and major 6 at ABIMAJ before calling
+; TEC_SVC. A new major may renumber
+; services. Check ABIMIN for additions.
 
 ; signature "TNA"
 
@@ -117,6 +110,9 @@ TN_VIDEO EQU 3
 ; KEYS: HL points to eight writable row
 ; bytes. Store complemented active-low
 ; matrix input and advance HL eight.
+; From 6.16, B gives the modifier of
+; the last matrix Enter (as TN_VIEW)
+; or FEh for any other matrix byte.
 ; Stack bound 4.
 
 TN_KEYS EQU 6
@@ -391,6 +387,8 @@ TN_BLOCK EQU 34
 ; Enter: NC, BC zero-based row, HL
 ; line address. Esc or unavailable:
 ; carry. Uses loader scratch. ABI 6.15.
+; Since 6.16 A on Enter gives 0 plain,
+; 1 Shift or 2 Ctrl.
 
 TN_VIEW EQU 35
 

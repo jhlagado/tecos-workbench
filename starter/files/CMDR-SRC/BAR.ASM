@@ -61,7 +61,7 @@ Bar2:     DB    "H",'e'+80h,"R",'e'+80h
   DB "V",'o'+80h,"D",'e'+80h
   DB "M",'n'+80h,"Q",'t'+80h
 BarTx:    DB    "Hel",'p'+80h
-  DB "Renam",'e'+80h
+Verbs:    DB    "Renam",'e'+80h
   DB "Vie",'w'+80h,"Edi",'t'+80h
   DB "Cop",'y'+80h,"Mov",'e'+80h
   DB "Volume",'s'+80h

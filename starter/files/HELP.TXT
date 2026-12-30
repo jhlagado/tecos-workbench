@@ -16,8 +16,21 @@ DIR *.ASM lists
 assembly files.
 DIR /W lists
 filenames only.
+On LCD, GLCD or VDP
+use Up and Down in
+DIR to pick a file.
+Enter opens it.
+Ctrl+Enter edits
+the whole command.
+Shift+Enter puts
+the cursor before
+the filename.
+Esc cancels.
 #CD Volumes
 CD lists volumes.
+Up and Down select.
+Enter mounts one.
+Esc cancels.
 CD B: shows B.
 CD ASM mounts ASM
 on this drive.

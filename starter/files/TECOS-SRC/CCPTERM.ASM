@@ -13,6 +13,8 @@ pgPut:
 ; Esc returns carry. Text has no
 ; marker. It uses the whole width.
 
+vPointer  EQU   '>'
+
 svView:
   ld a,(SVCBSY)  ; loader owns LOADBUF
   or a
@@ -82,7 +84,7 @@ vPaint:
   ld a,(Row)
   cp c
   jr nz,.skip
-  ld a,'>'
+  ld a,vPointer
   ld (de),a
 
 .skip:
@@ -273,7 +275,7 @@ vMoved:
   pop bc
   ld a,c
   ld (Row),a
-  ld a,'>'
+  ld a,vPointer
   call vMark
   jp vKeys
 
@@ -430,7 +432,11 @@ vCls:
   jp BDOS
 
 vAccept:
+; Modifier sampled with Enter.
+  ld a,(KBSTR+4)
+  push af
   call vCls
+  pop af
   ld bc,(Index)
   ld hl,(Current)
   or a

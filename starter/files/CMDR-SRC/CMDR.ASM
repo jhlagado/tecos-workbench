@@ -14,7 +14,8 @@
 ; F6 asks for the name first. F8
 ; deletes files. Enter
 ; opens a file. Type for a command or
-; Ctrl-Enter to prefill it. F10 quits.
+; Ctrl-Enter to prefill it. Shift-Enter
+; offers the filename. F10 quits.
 ; A directory that fails to
 ; read shows Read error and nothing of
 ; what was read. Picking that panel
@@ -264,9 +265,6 @@ start:
   push de
   call goPan     ; and read it
   pop de
-  ld a,(ix+PSCN)
-  dec a
-  jr nz,.two     ; not read: none
   call look      ; the file named
   jr c,.two
   call panAt     ; under the cursor

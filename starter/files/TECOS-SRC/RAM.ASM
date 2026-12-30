@@ -334,6 +334,7 @@ STFLAG: DS 1     ; a command's A: FFh
                  ; startup, 0 typed
 HFLAG: DS 1      ; FFh: the next BDOS 10
                  ; is a prompt's
+                 ; 1/2 edit a DIR line
 ShCnt: DS 1      ; shell loads since a
                  ; command
 ShSys: DS 1      ; SYSTEM's FCB drive

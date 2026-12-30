@@ -125,7 +125,7 @@ DIRNEXT:
 DIRDONE:
   ld a,(DIRCOL)
   or a
-  jp nz,dirView
+  jp nz,dirText
   ld de,NoMatch
   jp ERRMSG
 

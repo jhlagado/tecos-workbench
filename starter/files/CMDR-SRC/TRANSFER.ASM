@@ -224,10 +224,7 @@ renew:
   ret
 
 .scan:
-  call scan
-  ld a,(ix+PSCN)
-  dec a
-  ret nz         ; failed: no files
+  call scan      ; failed: no files
   ld hl,WsEnd+11
 
 .mark:

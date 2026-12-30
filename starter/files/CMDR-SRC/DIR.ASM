@@ -234,14 +234,12 @@ scan:
   ld a,1         ; read
   jr nz,.failed
   ld (ix+PSCN),a
-  jp sortDir
+  jr sortDir
 
 .failed:
   xor a
   ld (ix+PCNT),a
   ld (ix+PCNT+1),a  ; nothing kept
-  ld a,2         ; failed
-
-  ld (ix+PSCN),a
+  ld (ix+PSCN),2 ; failed
   ret
 

@@ -290,6 +290,16 @@ HWSKL:
   inc hl
   rlc b
   jr c,HWSKL
+
+; B was FEh after the eighth row.
+; Keep that sentinel except on Enter.
+  ld a,(RXCHAR)
+  cp 13
+  jr nz,.done
+  ld a,(KBSTR+4)
+  ld b,a
+
+.done:
   xor a
   ret
 

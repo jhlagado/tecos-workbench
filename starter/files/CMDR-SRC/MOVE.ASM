@@ -127,9 +127,7 @@ goto:
   ld b,h
   ld c,l         ; BC: bytes to move
   ld hl,(Tail)
-  ld de,(Gap)
-  ldir
-  ld (Gap),de
+  call gapIn
   ld (Tail),hl   ; HL as given
   ret
 
@@ -149,6 +147,15 @@ goto:
   ld (Tail),de
   pop hl
   ld (Gap),hl
+  ret
+
+; BC bytes from HL into the gap, before
+; the cursor.
+
+gapIn:
+  ld de,(Gap)
+  ldir
+  ld (Gap),de
   ret
 
 ; HL = the start of the line holding

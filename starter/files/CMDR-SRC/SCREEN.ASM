@@ -351,17 +351,19 @@ clear:
   call gone
   xor a
   ld (BarOn),a
-  push ix
   ld c,FF
   ld de,9        ; CONOUT
-  call bios
+
+; The BIOS entry DE past WBOOT, with C
+; and with E 1. Keeps IX.
+
+bios:
+  push ix
+  call .go
   pop ix
   ret
 
-; The BIOS entry DE past WBOOT, with C
-; and with E 1.
-
-bios:
+.go:
   ld hl,(1)      ; WBOOT
   add hl,de
   ld e,1

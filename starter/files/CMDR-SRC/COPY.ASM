@@ -173,7 +173,14 @@ yesNo:
 verb:
   call clrScr
   ld a,(Op)
-  ld hl,Verbs
+  add a,3        ; Copy, Move
+  cp 5
+  jr c,.word
+  sub 6
+  and 6          ; 6 Delete, 0 Rename
+
+.word:
+  ld hl,Verbs    ; in the key bar
   call textA
   inc de
   ret

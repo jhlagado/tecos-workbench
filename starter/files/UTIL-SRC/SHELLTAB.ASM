@@ -253,4 +253,273 @@ DAWNEXT:
   ld de,16       ; fixed node stride
   add hl,de
   jr DAW1
+
+; DIR has finished with the hash table.
+; Keep the chosen drive and the exact
+; twelve name cells, independent of pan.
+; Reuse the nodes for CMDR.EXT.
+
+pickName  EQU   DBASE
+pickType  EQU   DBASE+16
+pickMod   EQU   DBASE+18
+
+dirOpen:
+  ld (pickMod),a
+  ld de,pickName
+  ld a,(DDRV)
+  add a,'A'
+  ld (de),a
+  inc de
+  ld a,':'
+  ld (de),a
+  inc de
+  ld bc,12
+  ldir
+  ex de,hl
+  ld b,12
+
+.trim:
+  dec hl
+  ld a,(hl)
+  cp SPACE
+  jr nz,.end
+  djnz .trim
+  jp BDONE
+
+.end:
+  inc hl
+  ld (hl),0
+  ld (pickType),hl
+  ld hl,pickName+2
+
+; Refuse names which could change
+; the command or split its argument.
+
+.scan:
+  ld a,(hl)
+  or a
+  jr z,.ready
+  cp SPACE+1
+  jp c,badPick
+  cp '!'
+  jp z,badPick
+  cp '&'
+  jp z,badPick
+  cp '.'
+  inc hl
+  jr nz,.scan
+  ld (pickType),hl
+  jr .scan
+
+.ready:
+  ld a,(pickMod)
+  and 1
+  jr nz,.name
+  ld hl,runTypes
+  call pickFind
+  jr nc,.name
+  call pickRead
+  jr c,.view
+  call pickFind
+  jr nc,.expand
+
+.view:
+  ld hl,viewPick
+  jr .expand
+
+.name:
+  ld hl,namePick
+
+; Expand every dollar sign before
+; presenting or running any command.
+; Match Commander's 39-byte limit.
+
+.expand:
+  ld de,SH_LINE
+  ld b,40
+  ld c,0         ; no command yet
+
+.next:
+  ld a,(hl)
+  inc hl
+  cp TAB
+  jr nz,.test
+  ld a,SPACE
+
+.test:
+  cp SPACE
+  jr c,.done
+  cp $7F
+  jp nc,badPick
+  cp SPACE
+  jr nz,.copy
+  inc c
+  dec c
+  jr z,.next
+
+.copy:
+  cp '$'
+  jr nz,.one
+  push hl
+  ld hl,pickName
+
+.sub:
+  ld a,(hl)
+  inc hl
+  or a
+  jr z,.back
+  call pickPut
+  jr .sub
+
+.back:
+  pop hl
+  jr .next
+
+.one:
+  call pickPut
+  jr .next
+
+.done:
+  ld a,c
+  or a
+  jr z,.view
+  ld (SH_LEN),a
+  ld a,(pickMod)
+  or a
+  jp z,runPick
+  call PROMPT
+  ld a,(pickMod)
+  jp readPick
+
+pickPut:
+  ld (de),a
+  inc de
+  inc c
+  djnz pickOK
+
+badPick:
+  ld sp,STKTOP
+  ld de,PickErr
+  jp ERRMSG
+
+pickOK:
+  ret
+
+; Read SYSTEM's associations in
+; the current user area. Restore DMA
+; after the last sequential read.
+
+pickRead:
+  ld hl,ExtFile
+  ld de,CFCB
+  ld a,(SH_SYS)
+  ld (de),a
+  inc de
+  ld bc,11
+  ldir
+  xor a
+  ld b,24
+
+.zero:
+  ld (de),a
+  inc de
+  djnz .zero
+  call DOSSEQ
+  DB 15*2+1
+  inc a
+  scf
+  ret z
+  ld hl,DNODE
+  ld b,8
+
+.read:
+  push bc
+  push hl
+  ex de,hl
+  ld c,26
+  call BDOS
+  call DOSSEQ
+  DB 20*2+1
+  pop hl
+  pop bc
+  or a
+  jr nz,.last
+  ld de,128
+  add hl,de
+  djnz .read
+  ld bc,1024
+  dec hl
+  ld a,LF
+  cpdr
+  jr nz,.cut
+  inc hl
+
+.cut:
+  inc hl
+  xor a
+
+.last:
+  ld (hl),$1A
+  push af
+  call SETDMA
+  pop af
+  cp 2
+  ccf
+  ld hl,DNODE
+  ret
+
+; Match an entire suffix or *.
+; Carry means no matching line.
+
+pickFind:
+  ld de,(pickType)
+  ld a,(hl)
+  cp '*'
+  jr nz,.key
+  inc hl
+  jr .eq
+
+.key:
+  ld a,(de)
+  or a
+  jr z,.eq
+  ld a,(hl)
+  cp 'a'
+  jr c,.cmp
+  cp 'z'+1
+  jr nc,.cmp
+  and $5F
+
+.cmp:
+  ex de,hl
+  cp (hl)
+  ex de,hl
+  jr nz,.skip
+  inc hl
+  inc de
+  jr .key
+
+.eq:
+  ld a,(hl)
+  cp '='
+  inc hl
+  ret z
+  dec hl
+
+.skip:
+  ld a,(hl)
+  inc hl
+  cp $1A
+  scf
+  ret z
+  cp LF
+  jr nz,.skip
+  jr pickFind
+
+ExtFile:  DB    "CMDR    EXT"
+runTypes: DB    "COM=",LF,"CMD=",LF
+          DB    "MN3=",LF,"SVC=",$1A
+viewPick: DB    "TYPE "
+namePick: DB    "$",0
+PickErr:  DB    "Cannot use command$"
 
