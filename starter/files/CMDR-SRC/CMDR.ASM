@@ -142,7 +142,7 @@ start:
   call same
   jr nz,.abi
   ld a,(hl)
-  cp 12          ; minor 12: TN_ROW B=0
+  cp 17          ; minor 17: TN_EDIT
   jr nc,.room
 
 .abi:

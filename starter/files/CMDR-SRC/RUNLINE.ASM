@@ -2,46 +2,19 @@
 ; texts, included by cmdr.asm after
 ; run.asm.
 
-; A is zero at rest, otherwise the
-; length including the cursor. Leave
-; the last cell for the busy mark.
+; Leave DE after the prompt. Keep B
+; for the key passed to TN_EDIT.
 
-runScr:
-  push af
+runPrm:
   call clrScr
   call runDrv
   ld a,'>'
-  ld (de),a
-  inc de
-  pop af
-  or a
-  jr z,.send
-  dec a
-  ld c,a         ; text length
-  ld a,(RUNTAIL)
-  cp $FE         ; CY: text follows
-  sbc a,a
-  and $F8        ; show 8 cells of it
-  ld hl,(Size)
-  add a,l
-  sub 5          ; cells before it
-  cp c
-  jr c,.tail
-  ld a,c
+  jp putA
 
-.tail:
-  ld b,a         ; visible byte count
-  ld a,c
-  sub b
-  add a,LOW(RUNTXT)
-  ld l,a
-  ld h,0
-  ld a,b
-  call fldTx     ; DE at the _
-  inc de
-  call runRest   ; Scr holds it all
+runScr:
+  call runPrm ; idle prompt
 
-.send:
+runSend:
   ld bc,(Size)
   dec b
   ld a,c

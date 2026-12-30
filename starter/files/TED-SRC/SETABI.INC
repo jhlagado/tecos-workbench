@@ -1,4 +1,4 @@
-; Tecos ABI 6.16. Check TNA at ABITAB
+; Tecos ABI 6.17. Check TNA at ABITAB
 ; and major 6 at ABIMAJ before calling
 ; TEC_SVC. A new major may renumber
 ; services. Check ABIMIN for additions.
@@ -392,7 +392,14 @@ TN_BLOCK EQU 34
 
 TN_VIEW EQU 35
 
-TN_COUNT EQU 36
+; EDIT: HL capacity,length,cursor,text.
+; DE width in, field cells out. B key
+; or 0 redraw. 82h right, 83h left.
+; See docs/rom-services.md.
+
+TN_EDIT EQU 36
+
+TN_COUNT EQU 37
 
 TN_EBAD EQU 1
 

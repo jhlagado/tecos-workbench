@@ -446,4 +446,201 @@ vCancel:
   call vCls
   scf
   ret
+
+; One keystroke in a scrolling field.
+; HL: capacity, length, cursor, text.
+; DE: width on entry, cells on return.
+; B: key. No console or global state.
+
+svEdit:
+  ld a,(de)
+  or a
+  jp z,HWBAD
+  ld a,(hl)
+  inc hl
+  cp (hl)
+  jp c,HWBAD
+  ld c,(hl)
+  inc hl
+  ld a,c
+  cp (hl)
+  jp c,HWBAD
+  push de
+  ld a,b
+  cp $82
+  jr z,.right
+  cp $83
+  jr z,.left
+  cp 8
+  jr z,.rub
+  cp 127
+  jr z,.rub
+  jr nc,.show
+  cp ' '
+  jr c,.show
+
+; Make room, carrying each displaced
+; byte into the next cell.
+
+  dec hl
+  dec hl
+  ld a,(hl)
+  inc hl
+  cp c
+  inc hl
+  jr z,.show
+  dec hl
+  inc (hl)
+  inc hl
+  ld a,c
+  sub (hl)
+  ld d,b
+  ld b,a
+  ld a,(hl)
+  inc (hl)
+  push hl
+  call .at
+  ld a,b
+  or a
+  jr z,.last
+
+.put:
+  ld a,(hl)
+  ld (hl),d
+  ld d,a
+  inc hl
+  djnz .put
+
+.last:
+  ld (hl),d
+  pop hl
+  inc c
+  jr .show
+
+.right:
+  ld a,c
+  cp (hl)
+  jr z,.show
+  inc (hl)
+  jr .show
+
+.left:
+  ld a,(hl)
+  or a
+  jr z,.show
+  dec (hl)
+  jr .show
+
+; Move the suffix over the byte
+; immediately before the cursor.
+
+.rub:
+  ld a,(hl)
+  or a
+  jr z,.show
+  dec (hl)
+  dec hl
+  dec (hl)
+  inc hl
+  dec c
+  ld a,c
+  sub (hl)
+  jr z,.show
+  push hl
+  push bc
+  ld c,a
+  ld b,0
+  ld a,(hl)
+  call .at
+  ld d,h
+  ld e,l
+  inc hl
+  ldir
+  pop bc
+  pop hl
+
+; B cells left, C bytes after cursor.
+; Reserve nine cells on the right
+; while editing inside a long line.
+; Narrow fields reserve half instead.
+
+.show:
+  pop de
+  ld a,(de)
+  ld b,a
+  ld a,c
+  sub (hl)
+  ld c,a
+  ld a,b
+  jr z,.room
+  cp 17
+  jr nc,.wide
+  srl a
+  jr nc,.room
+  inc a
+  jr .room
+
+.wide:
+  sub 9
+
+.room:
+  dec a
+  cp (hl)
+  jr c,.clip
+  ld a,(hl)
+
+.clip:
+  push bc
+  ld b,a
+  ld a,(hl)
+  sub b
+  call .at
+  ld a,b
+  pop bc
+  or a
+  jr z,.mark
+
+.before:
+  push bc
+  ldi
+  pop bc
+  dec b
+  dec a
+  jr nz,.before
+
+.mark:
+  ld a,'_'
+  ld (de),a
+  inc de
+  dec b
+  jr z,.done
+
+.after:
+  ld a,c
+  or a
+  ld a,' '
+  jr z,.cell
+  ld a,(hl)
+  inc hl
+  dec c
+
+.cell:
+  ld (de),a
+  inc de
+  djnz .after
+
+.done:
+  xor a
+  ret
+
+; HL at the cursor count. Index A
+; from the first byte of text.
+
+.at:
+  inc hl
+  add a,l
+  ld l,a
+  ret nc
+  inc h
+  ret
 

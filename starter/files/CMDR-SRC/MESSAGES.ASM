@@ -1,5 +1,5 @@
 NameTx:   DB    "CMDR$"
-AbiMsg:   DB    ": need ABI 6.12"
+AbiMsg:   DB    ": need ABI 6.17"
   DB CR,LF,"$"
 MemMsg:   DB    ": low RAM"
   DB CR,LF,"$"

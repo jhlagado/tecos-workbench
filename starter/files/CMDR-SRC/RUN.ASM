@@ -26,16 +26,14 @@
 ; At most 3 prefix, 39 command, 27
 ; return and 1 terminator bytes.
 ;
-; While the line is edited, RUNTXT has
-; the InpLen bytes before the cursor.
-; The rest ends at 00FEh with a space,
-; bit 7 set. RUNTAIL holds the low byte
-; of its start, so page zero is the gap
-; between them and nothing else moves.
+; TN_EDIT uses the three prefix bytes
+; for capacity, length and cursor until
+; runEnd writes the drive and '!'.
 
+RUNLEN    EQU   DEFDMA+1
+RUNPOS    EQU   DEFDMA+2
 RUNTXT    EQU   DEFDMA+3
 RUNMAX    EQU   39
-RUNTAIL   EQU   $00FF
 EXTCAP    EQU   1024
 
 runKey:
@@ -133,60 +131,56 @@ runText:
 runFld:
   ld a,e
   sub LOW(RUNTXT)
-  ld (InpLen),a  ; the text so far
-  ld hl,$FEA0    ; none after it
-  ld (RUNTAIL-1),hl
-  call draw      ; clear the last note
+  ld (RUNLEN),a
+  ld a,RUNMAX
+  ld (DEFDMA),a
   ld a,(Keys)
   rrca
-  jr nc,.key     ; Shift: to the start
+  ld a,0         ; Shift: before drive
+  jr c,.pos
+  ld a,(RUNLEN)
 
-.home:
-  call runLeft
-  jr nz,.home
+.pos:
+  ld (RUNPOS),a
+  call draw      ; clear the last note
+
+.redraw:
+  xor a
 
 .key:
-  ld a,(InpLen)
-  inc a          ; include the cursor
-  call runScr
-  call panKey
-  jr z,.key      ; Help closed
-  cp ESC
-  ret z          ; nothing run
-  ld de,RUNTXT
-  cp CR
-  jr z,.typed
-  cp KLEFT
-  call z,runLeft ; A: no key after it
-  ld hl,RUNTAIL
-  cp KRIGHT
-  jr nz,.put
-  ld l,(hl)
-  ld a,(hl)      ; type it again
-  ld l,LOW(RUNTAIL)
-  or a
-  jp m,.key      ; at the end
-  inc (hl)
-
-.put:
-  ld b,a
-  ld a,(hl)      ; less what follows
-  add a,RUNMAX+2
-  ld c,a
+  ld b,a         ; zero or a key
+  call runPrm ; keeps B
+; Keep the last cell for the busy
+; mark when the cursor is at the end.
+  ld hl,(RUNLEN) ; H cursor, L length
   ld a,b
-  ld hl,InpLen
-  call fldKey
-  jr .key
+  cp KRIGHT
+  jr nz,.width
+  inc h          ; Right may reach end
 
-; Join the two parts at Enter.
+.width:
+  ld a,h
+  cp l
+  ccf
+  ld a,(Size)
+  sbc a,3        ; after the prompt
+  ld (de),a
+  ld hl,DEFDMA
+  ld c,TN_EDIT
+  call TEC_SVC
+  ret c          ; invalid field
+  call runSend
+  call panKey
+  jr z,.redraw   ; Help closed
+  cp ESC
+  ret z
+  cp CR
+  jr nz,.key
 
-.typed:
-  ld a,(InpLen)
+  ld de,RUNTXT
+  ld a,(RUNLEN)
   add a,e
   ld e,a
-  call runRest
-  dec de         ; DE: the text's end
-
   xor a
   ld (de),a      ; inspect the line
   ld hl,RUNTXT
@@ -246,35 +240,6 @@ runEnd:
   ld c,47
   call BDOS
   jp done
-
-; The byte before the cursor to after
-; it. Z: none. A is no key for fldKey.
-; Keeps BC and DE.
-
-runLeft:
-  ld hl,InpLen
-  ld a,(hl)
-  or a
-  ret z
-  dec (hl)
-  add a,LOW(RUNTXT)-1
-  ld l,a
-  ld h,0
-  ld a,(hl)
-  ld l,LOW(RUNTAIL)
-  dec (hl)       ; NZ
-  ld l,(hl)
-  ld (hl),a
-  ld a,l         ; D7h to FDh
-  ret
-
-; The text after the cursor to DE, and
-; the space that ends it.
-
-runRest:
-  ld hl,RUNTAIL
-  ld l,(hl)
-  jp text
 
 ; F4 ignores associations. Compare
 ; the type without attribute bits.

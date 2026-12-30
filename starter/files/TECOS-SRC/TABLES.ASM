@@ -154,6 +154,7 @@ SVTAB: DW HWSINFO,HWSNO
   DW newRow,svLcd
   DW rawBlock    ; 34
   DW svView      ; 35
+  DW svEdit      ; 36
 
 ; Initial stack room for services, in
 ; BDOS/BIOS/CCP order. The loader
