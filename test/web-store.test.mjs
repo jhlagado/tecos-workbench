@@ -31,6 +31,8 @@ const saving = (page) => page.getByTestId("saving").textContent();
 test("the Emulator page keeps changes it couldn't save, says so, and saves them once storage works", { timeout: 120_000 }, async (t) => {
   const { browser, url } = await browse(t);
   // Count write transactions, and abort them while window.failSaves is set.
+  // A microtask aborts each before any of its requests completes. A timer can
+  // fire late on a busy page, after the save has committed.
   const setup = (context) =>
     context.addInitScript(() => {
       window.failSaves = false;
@@ -40,7 +42,7 @@ test("the Emulator page keeps changes it couldn't save, says so, and saves them 
         const tx = transaction.call(this, store, mode);
         if (mode !== "readwrite") return tx;
         window.saveTries += 1;
-        if (window.failSaves) setTimeout(() => tx.abort(), 0);
+        if (window.failSaves) queueMicrotask(() => tx.abort());
         return tx;
       };
     });

@@ -69,7 +69,8 @@ test("Commander handles Ctrl and Shift with F3 to F6, F8, help, commands and exi
     await waitForLcd(mode === "F3" ? "Arrows Move" : "Ctrl+S Save");
     await tap("Escape");
     if (mode === "F3") await waitForLcd("DIR");
-    else await page.waitForFunction(() => !document.querySelector('[data-testid="lcd"]').textContent.includes("Esc Back"));
+    // Help has gone and the empty draft is back, its key hint still on the last row.
+    else await page.waitForFunction(() => /^\s*Esc Back {5}F1 Help\s*$/.test(document.querySelector('[data-testid="lcd"]').textContent));
     await tap("Escape");
     await waitForLcd(mode === "F3" ? "Unchanged" : "Cancelled");
     await waitForLcd("STARTUP.CMD");
