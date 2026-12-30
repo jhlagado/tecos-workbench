@@ -1,4 +1,4 @@
-#HELP Keys
+#HELP Using Help
 Up and Down scroll.
 Ctrl with Up or Down
 moves one page.
