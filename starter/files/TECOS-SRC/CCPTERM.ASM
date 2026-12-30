@@ -38,9 +38,10 @@ svView:
   scf
   ret nz
   ld a,h
-  or a
-  scf
-  ret z
+  cp 2
+  ret c
+  dec a          ; leave the last row
+  ld h,a
   ld (Height),a
   ld a,(Gutter)
   or a
@@ -58,6 +59,22 @@ svView:
   ld (Index),hl
   ld (Shift),hl
   call vCls
+  ld a,(Height)
+  ld d,a
+  ld e,0
+  ld a,(Gutter)
+  or a
+  ld hl,vReadKey
+  ld b,20
+  jr z,.hint
+  ld hl,vPickKey
+
+.hint:
+  call SVROW
+  jr vPaint
+
+vReadKey: DB    "Up/Dn scroll Esc end"
+vPickKey: DB    "Enter OK    Esc back"
 
 ; Paint each visible line once. HL
 ; advances to the next line or Limit.
@@ -643,4 +660,146 @@ svEdit:
   ret nc
   inc h
   ret
+
+; A shell prompt on a local display.
+; Keep the prompt at the left. The
+; loader is idle here, so reuse the
+; viewer's width, column and row data.
+
+shField:
+  ld a,(VCOL)
+  ld (Gutter),a
+  ld b,a
+  ld a,(VWID)
+  sub b
+  jp c,linWrap
+  jp z,linWrap
+  ld (Width),a
+  call linSeed
+  jr nz,.seed
+  ld (CMDLEN),a
+  jr .read
+
+.seed:
+  dec a
+  call nz,.end
+
+.paint:
+  xor a
+
+.key:
+  ld b,a
+  call fieldKey
+  call fieldOut
+
+.read:
+  call LINKEY
+  cp CR
+  jr z,.take
+  cp LF
+  jr z,.take
+  cp ESC
+  jr z,.drop
+  cp CTRLC
+  jr nz,.move
+  ld a,(CMDLEN)
+  or a
+  jp z,CHDROP
+  jr .read
+
+.move:
+  cp $C1         ; Up or Down
+  jr z,.recall
+  cp $C2
+  jr z,.recall
+  cp $C3         ; Right or Left
+  jr c,.ascii
+  cp $C5
+  jr nc,.read
+  sub $41
+  jr .key
+
+.ascii:
+  cp TAB
+  jr nz,.key
+  ld a,SPACE
+  jr .key
+
+.recall:
+  ld c,a
+  call linHist
+  call .end
+  jr .paint
+
+.end:
+  ld a,(CMDLEN)
+  ld (LINPOS),a
+  ret
+
+.drop:
+  xor a
+  ld (CMDLEN),a
+
+; Erase the underscore at the end of
+; the visible text. LINEND echoes CR
+; and saves the original full line.
+
+.take:
+  call .end
+  ld b,0
+  call fieldKey
+  ld a,(Width)
+  dec a
+  ld hl,CMDLEN
+  cp (hl)
+  jr c,.clip
+  ld a,(hl)
+
+.clip:
+  ld hl,Cells
+  ld e,a
+  ld d,0
+  add hl,de
+  ld (hl),SPACE
+  call fieldOut
+  ld hl,LINPOS
+  push hl        ; LINEND drops it
+  jp LINEND
+
+; Temporarily slide the two header
+; bytes left to fit the cursor byte.
+; Restore the script flag and BDOS
+; layout before any I/O or key wait.
+
+fieldKey:
+  ld a,(Width)
+  ld de,Cells
+  ld (de),a
+  ld hl,(SOPEN)  ; H capacity, L flag
+  push hl
+  ld a,h
+  ld (SOPEN),a
+  ld a,(CMDLEN)
+  ld (CMDBUF),a
+  ld a,(LINPOS)
+  ld (CMDLEN),a
+  ld hl,SOPEN
+  call svEdit
+  ld a,(CMDLEN)
+  ld (LINPOS),a
+  ld a,(CMDBUF)
+  ld (CMDLEN),a
+  pop hl
+  ld (SOPEN),hl
+  ret
+
+fieldOut:
+  ld a,(VROW)
+  ld d,a
+  ld a,(Gutter)
+  ld e,a
+  ld a,(Width)
+  ld b,a
+  ld hl,Cells
+  jp SVROW
 

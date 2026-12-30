@@ -363,21 +363,12 @@ PRLOOP:
 ; Function 10: edit a line in the buffer
 ; at DE/PARAM: byte 0 the capacity, byte
 ; 1 the count, then the text, with no
-; terminator. Left and Right move the
-; cursor, a printable key or TAB goes in
-; at it, and BS or DEL takes the byte
-; before it. The cursor moves by BS,
-; which the terminal takes back to the
-; row above, so a line may wrap. TAB is
-; kept and shown as one space, so each
-; byte is one cell. CR or LF ends the
-; line, echoed as CR; so does filling
-; it. ^C on an empty line drops the
-; rest and warm boots. While HFLAG is
-; set (a prompt), Up and Down bring back
-; older and newer lines, and the line
-; typed is kept. Other keys are ignored.
-; Returns zero. Any register may change.
+; terminator. The local shell uses
+; shField (Tab inserts a space, Esc
+; cancels, Enter submits). Wrapped
+; input keeps Tab and ends at capacity
+; or CR/LF. Empty ^C warm boots.
+; Returns zero. Clobbers registers.
 
 FNLINE:
   call CKEY      ; write every line
@@ -386,6 +377,24 @@ FNLINE:
   xor a
   ld (HistPos),a ; the newest next
   ld (LINPOS),a
+  ld a,(HFLAG)
+  or a
+  jr z,linWrap
+  ld a,(STPOS)
+  rrca           ; selected shell
+  jr nc,linWrap
+  ld a,(CONMOD)
+  rrca
+  jr nc,linWrap
+  call VTOWN
+  jr nz,linWrap
+  ld de,CMDLEN
+  or a
+  sbc hl,de
+  add hl,de
+  jp z,shField
+
+linWrap:
   call linSeed
   jr z,.empty
   dec a          ; 1 starts at front
@@ -673,8 +682,12 @@ LINKEY:
   call GETCHAR
   cp ESC
   ret nz
-  call linSeed
+  ld a,(HFLAG)
+  or a
   jr z,.tail
+  ld a,(CONMOD)
+  rrca
+  jr nc,.tail
   ld a,(KBTN)    ; matrix arrow tail
   or a
   ld a,ESC
@@ -717,6 +730,11 @@ LINVRT:
   ld a,BACKSP
   call LINREP
   pop bc
+  call linHist
+  xor a
+  jp LINTOE
+
+linHist:
   ld hl,HistPos
   ld a,(hl)
   rr c           ; C1h Up: carry
@@ -784,8 +802,7 @@ LINSET:
   ld (hl),c
 
 LINSHW:
-  xor a
-  jp LINTOE
+  ret
 
 ; Keep the line in the history, newest
 ; first, unless empty or too long. The

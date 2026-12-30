@@ -14,8 +14,6 @@ and sizes. DIR B:
 lists files on B.
 DIR *.ASM lists
 assembly files.
-DIR /W lists
-filenames only.
 On LCD, GLCD or VDP
 use Up and Down in
 DIR to pick a file.

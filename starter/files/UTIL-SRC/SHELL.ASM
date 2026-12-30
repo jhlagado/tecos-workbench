@@ -216,7 +216,7 @@ SHTAB:
   DB "SERVICE",'S'+$80
   DW CMDSVC
   DB "DI",'R'+$80
-  DW dirMode
+  DW CMDDIR
   DB "TYP",'E'+$80
   DW CMDTYPE
   DB "MOV",'E'+$80
@@ -253,7 +253,6 @@ STKTOP    EQU   CFCB+36+48
 %INCLUDE "shellops.asm"
 %INCLUDE "shelldir.asm"
 %INCLUDE "shelltab.asm"
-%INCLUDE "shelldw.asm"
 
 ImageEnd:
 
@@ -261,9 +260,7 @@ ImageEnd:
 
 Mode      EQU   ImageEnd
 SLoad     EQU   Mode+1
-DIRCOL    EQU   SLoad+1
-DIRNCOL   EQU   DIRCOL+1
-PIECE     EQU   DIRNCOL+1
+PIECE     EQU   SLoad+1
 FCBBASE   EQU   PIECE+2
 ConOld    EQU   FCBBASE+2
 CdDrv     EQU   ConOld+1

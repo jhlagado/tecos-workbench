@@ -672,6 +672,7 @@ GLCCMP:
   ld h,a
   ld a,(bc)      ; the glyph's row
   and $FC        ; six pixels
+  jr z,glcNext   ; no pixels to add
   ld l,a
   ld a,h
   ld h,0

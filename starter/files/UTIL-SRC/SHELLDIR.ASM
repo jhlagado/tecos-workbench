@@ -3,7 +3,7 @@
 ; Included by shell.asm, which enters
 ; CMDDIR with HL after its word.
 
-; DIR /W is in shelldw.asm. DIR
+; DIR
 ; [d:][name] lists each match not
 ; hidden, one a row: its name and its
 ; size, the maximum end record times
@@ -17,7 +17,13 @@
 ; named or the current one. The totals
 ; and the marks start clear.
 
+UseDir:   DB    "DIR [pattern]$"
+
 CMDDIR:
+  ld de,UseDir
+  call args
+  cp '/'
+  jp z,OVBAD
   call DIRPAT    ; the pattern
   ld a,(CFCB)    ; the drive named
   dec a          ; A: is 1, to 0
@@ -326,8 +332,7 @@ FREEM:    DB    " free on $"
 ; The operand at HL, past spaces, into
 ; CFCB as a pattern, every name if none,
 ; then the line's CR LF. A bad name or
-; text after it is refused. DIR and
-; DIR /W share it.
+; text after it is refused.
 
 DIRPAT:
   ld de,CFCB     ; the pattern

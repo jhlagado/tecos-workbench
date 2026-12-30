@@ -294,7 +294,7 @@ list:
 
 .loaded:
   ld hl,Top
-  ld b,1
+  ld b,0         ; no mount action
   ld c,TN_VIEW
   call TEC_SVC
   ld c,TN_FRESH
