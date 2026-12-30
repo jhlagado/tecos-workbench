@@ -49,6 +49,7 @@ const notices = () => validateNotice(new Uint8Array(readFileSync(resolve(dist, "
 function assets() {
   const files = new Map([
     ["starter/recipe.json", () => readFileSync(resolve(dist, "starter.recipe.json"))],
+    ["roms/tecos.bin", () => readFileSync(resolve(dist, "tecos.rom"))],
     ["roms/tecos.rom", () => readFileSync(resolve(dist, "tecos.rom"))],
     ["roms/tecos.hex", () => Buffer.from(intelHex(readFileSync(resolve(dist, "tecos.rom")), 0))],
     ["roms/tecos.symbols.json", symbols],

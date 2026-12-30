@@ -29,6 +29,7 @@ test("a build records both commits, whether each tree was clean, and every file'
   assert.deepEqual(record.files, outputHashes(DIST), "every file beside it, and no other");
   assert.ok(record.files["index.html"] && record.files["starter/recipe.json"] && record.files["roms/tecos.rom"]);
   const rom = createHash("sha256").update(readFileSync(resolve(ROOT, "tec-os/dist/tecos.rom"))).digest("hex");
+  assert.equal(record.files["roms/tecos.bin"], rom, "Programmer download");
   assert.equal(record.files["roms/tecos.rom"], rom, "Tecos's ROM");
   assert.equal(label(), buildLabel(record));
   assert.match(label(), /^Built from tecos-workbench [0-9a-f]{7}( with changes)? and tec-os [0-9a-f]{7}( with changes)?\.$/);

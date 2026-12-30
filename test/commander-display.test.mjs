@@ -140,7 +140,7 @@ test("Commander's command line returns quietly after a drive change and TED, and
   const { page, errors } = await open(browser, `http://127.0.0.1:${server.address().port}/`, image, "vdp", 40);
   await prompt(page);
   await type(page, "cmdr\n");
-  // Record every screen the page draws, so a passing [key] or echo is seen.
+  // Record every screen the page draws, so a passing [Press a key] or echo is seen.
   await page.evaluate(() => {
     globalThis.shownRows = new Set();
     const note = () => { for (const row of globalThis.tecos.screen()) globalThis.shownRows.add(row.trimEnd()); requestAnimationFrame(note); };
@@ -150,7 +150,7 @@ test("Commander's command line returns quietly after a drive change and TED, and
   const seen = text => page.waitForFunction(s => globalThis.tecos.screen().some(row => row.includes(s)), text);
   const panels = async (pattern) => { await page.waitForFunction(p => globalThis.tecos.screen().some(row => new RegExp(p).test(row)), pattern); };
   const run = async (line) => { await page.keyboard.type(line, { delay: 60 }); await seen(">" + line); await rows(); await page.keyboard.press("Enter"); };
-  const held = async (text) => { await seen("[key]"); const shown = (await screen(page)).join("\n"); assert.ok(shown.includes(text) && !shown.includes("Working"), shown); await page.keyboard.press("Space"); };
+  const held = async (text) => { await seen("[Press a key]"); const shown = (await screen(page)).join("\n"); assert.ok(shown.includes(text) && !shown.includes("Working"), shown); await page.keyboard.press("Space"); };
   try {
     await panels("^.>ONE\\.TXT");
     await page.keyboard.press("Tab");
@@ -158,7 +158,7 @@ test("Commander's command line returns quietly after a drive change and TED, and
     await run("C:");
     await seen("C:SYSTEM");
     await page.waitForFunction(() => /^C:>/.test(globalThis.tecos.screen()[22]));
-    assert.ok(!(await rows()).some(row => /\[key\]|SHELL|!/.test(row)), "C: from B: returns with no echo and no pause");
+    assert.ok(!(await rows()).some(row => /\[Press a key\]|SHELL|!/.test(row)), "C: from B: returns with no echo and no pause");
     await run("DIR *.COM"); // one screen, so the pager does not stop it
     await held("free on C:SYSTEM");
     await page.waitForFunction(() => /^C:>/.test(globalThis.tecos.screen()[22]));
@@ -166,7 +166,7 @@ test("Commander's command line returns quietly after a drive change and TED, and
     await seen("^Q Quit");
     await page.keyboard.press("Control+q");
     await page.waitForFunction(() => /^C:>/.test(globalThis.tecos.screen()[22]));
-    assert.ok(!(await rows()).some(row => row.includes("[key]")), "TED returns with no pause");
+    assert.ok(!(await rows()).some(row => row.includes("[Press a key]")), "TED returns with no pause");
     await run("NOPE");
     await held("not found");
     await page.waitForFunction(() => /^C:>/.test(globalThis.tecos.screen()[22]));

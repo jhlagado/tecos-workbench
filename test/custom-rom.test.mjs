@@ -17,9 +17,9 @@ test("a local ROM boots a copy, survives power cycle and can be replaced by the 
   const volume = findVolume(parseContainer(image), "TECOS-SRC");
   const { rom: supplied, symbols } = rom();
   const changed = Buffer.from(supplied);
-  const offset = changed.indexOf("[more]$");
+  const offset = changed.indexOf("[Press a key]$");
   assert.ok(offset > 0);
-  changed.write("[MORE]", offset);
+  changed.write("[PRESS A KEY]", offset);
   new CpmVolume(volumePayload(image, volume), volume.g).write("TECOS.ROM", changed);
   const server = await serve();
   t.after(() => server.close());
@@ -49,12 +49,12 @@ test("a local ROM boots a copy, survives power cycle and can be replaced by the 
   await click("Boot TECOS.ROM from card");
   await page.getByRole("button", { name: "ROM: TECOS.ROM" }).waitFor();
   assert.equal(await page.getByLabel("Change card").innerText(), "Planted card copy");
-  await show("[MORE]");
+  await show("[PRESS A KEY]");
   await click("Power cycle");
-  await show("[MORE]");
+  await show("[PRESS A KEY]");
   await click("ROM: TECOS.ROM");
   await click("Restart this card with the supplied ROM");
-  await show("[more]");
+  await show("[Press a key]");
   await click("Load ROM…");
   // Move the serial wait loop, including its relative branches and
   // absolute CALL, to the free ROM tail. CINRX is no longer at its
@@ -66,10 +66,10 @@ test("a local ROM boots a copy, survives power cycle and can be replaced by the 
   changed.set([0xc3, 0, 0xff], loop);
   await pick(changed);
   await page.getByRole("button", { name: "ROM: local.bin" }).waitFor();
-  await show("[MORE]");
+  await show("[PRESS A KEY]");
   assert.deepEqual(await storedImage(page, id), before);
   await page.reload();
   await page.getByRole("button", { name: "Load ROM…" }).waitFor();
-  await show("[more]");
+  await show("[Press a key]");
   assert.deepEqual(errors, []);
 });
