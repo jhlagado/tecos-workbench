@@ -276,7 +276,7 @@ volSize:
   ld de,SizeMsg
   jp PUTS
 
-SizeMsg:  DB    " 0 MiB$"
+SizeMsg:  DB    " 0 MB$"
 
 ; Drive A as its letter and a colon.
 
