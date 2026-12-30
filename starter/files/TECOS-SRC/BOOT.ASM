@@ -229,6 +229,14 @@ RSLYES:
   ld de,RSLBUF
   ld bc,MAXDRV*DRVESZ
   ldir
+
+; On restart, silence a previously
+; verified VDP without calling the
+; old driver's vector.
+
+  ld a,(CONDEV)
+  and CDTMS
+  jp nz,VIDIC1
   ret
 
 RSLNO:

@@ -3,12 +3,9 @@
 ; graphics entries are in vdp.asm.
 
 
-; Probe VRAM 3FFFh with 5Ah then A5h.
-; First mismatch returns NZ. Z means
-; both matched at that one address, not
-; full-device conformance. Cold caller
-; has executed DI. Overwrites the byte.
-; Changes AF/B.
+; Write and read 3FFFh twice under DI.
+; Z: both patterns matched. Changes AF,
+; B and the byte at VRAM 3FFFh.
 
 TMSINIT:
   ld a,$5A       ; Complementary

@@ -430,6 +430,15 @@ SVCMN:
 ; BC is the eight-byte name the file was
 ; read by, for an execution record.
 
+; Existing VDP drivers ask INFO for
+; the probe result in INIT. Match the
+; header even if the file was renamed.
+
+  ld l,DNAM
+  ld de,vdpName
+  ld b,8
+  call tsMatch
+  call z,vdpCheck
   ld bc,CMDFCB+1
   ld l,DINI
   call SVCCALL   ; INIT record result

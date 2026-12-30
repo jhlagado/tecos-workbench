@@ -73,7 +73,7 @@ DEFDMA EQU $0080
 ; effect, none for serial.
 
 CDMTX EQU $01    ; matrix enabled
-CDTMS EQU $02    ; VDP cold probe
+CDTMS EQU $02    ; VDP verified
 CDGLC EQU $04    ; GLCD the console
 CDLCD EQU $08    ; LCD the console
 CDCLM EQU $10    ; VCLAIM when claimed

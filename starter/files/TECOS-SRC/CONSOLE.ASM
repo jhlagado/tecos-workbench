@@ -25,7 +25,7 @@
 ; of that cleared workspace.
 ; Initialise last-key bytes to FFh and
 ; row mask FEh. Take matrix enable from
-; CDMTX and tail-enter VIDINIT. Geometry
+; CDMTX and tail-enter LCCINIT. Geometry
 ; and effective routing follow later
 ; selection. Changes AF/BC/DE/HL,
 ; including LCCINIT's effects.
@@ -43,7 +43,7 @@ CONINIT:
   in a,(STSPORT)
   and CDMTX
   ld (CONDEV),a
-  jp VIDINIT
+  jp LCCINIT
 
 ; Apply IOBYTE CON bits if they differ
 ; from CONMOD. Preserve BC/DE around

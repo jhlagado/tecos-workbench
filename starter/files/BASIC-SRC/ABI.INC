@@ -416,7 +416,7 @@ SVCFMT EQU 4
 EXRMV EQU 2
 
 ; INFO B flags. Matrix is switch enable,
-; not a presence probe. VDP is a cold
+; not a presence probe. VDP is a saved
 ; probe result. Other active bits
 ; reflect current state. At most one of
 ; HWBGLCD, HWBLCD and HWBVDC is set: the
@@ -431,7 +431,7 @@ EXRMV EQU 2
 ; loaded.
 
 HWBMTX EQU $01   ; matrix enabled
-HWBVDP EQU $02  ; cold VDP probe
+HWBVDP EQU $02  ; VDP verified
 HWBGLCD EQU $04  ; GLCD the console
 HWBLCD EQU $08   ; LCD the console
 HWBCLM EQU $10   ; VDP claim held

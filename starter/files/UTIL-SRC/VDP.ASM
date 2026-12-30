@@ -3,7 +3,7 @@
 ; 6-pixel cells. Graphics I is 32 x 24
 ; in 8-pixel cells. CON VDP selects the
 ; width. INIT needs a VDP that answered
-; the ROM's cold probe and the matrix
+; the ROM's probe and the matrix
 ; keyboard, and installs CRT's table at
 ; 40 columns. A startup line passes
 ; over it quietly while GLCD.SVC's
@@ -66,7 +66,7 @@ VDTPG: DB 0      ; page offset high byte
 VDREGP: DW 0     ; width's ROM registers
 LBUF: DW 0       ; the ROM's LINEBUF
 
-; INIT: ABI 6, a VDP from the cold probe
+; INIT: ABI 6, a VDP from the probe
 ; and the width, then CRT's hook through
 ; TN_DRVR, which wants the matrix and an
 ; empty slot and refuses in a startup

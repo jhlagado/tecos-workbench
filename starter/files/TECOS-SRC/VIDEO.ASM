@@ -7,21 +7,6 @@
 ; required. Scrolling is terminal line
 ; deletion.
 
-; Cold CONINIT tail, CONDEV=CDMTX or 0.
-; A VDP that answers the probe sets
-; CDTMS, for VIDEO claims and VDP.SVC.
-; Either way enter LCCINIT, which makes
-; the LCD the console with the matrix
-; keyboard. Changes AF, BC and HL.
-
-VIDINIT:
-  call TMSINIT   ; Z: both patterns
-                 ; match.
-  jp nz,LCCINIT
-  ld hl,CONDEV
-  set 1,(hl)     ; CDTMS.
-  jp LCCINIT
-
 ; Character and clear calls through the
 ; selected driver. No local pointer,
 ; coordinate or claim check.
@@ -185,4 +170,31 @@ VIDHOFF:
   ret nz
   ld (hl),a
   ret
+
+; Only a VDP service load or a VIDEO
+; claim needs the ports. Keep a good
+; result so later requests leave VRAM
+; alone. Preserve BC, HL and IFF.
+
+vdpCheck:
+  ld a,(CONDEV)
+  and CDTMS
+  ret nz
+  push bc
+  call IFFGET
+  push af
+  di
+  call TMSINIT
+  jr nz,.done
+  ld a,(CONDEV)
+  or CDTMS
+  ld (CONDEV),a
+.done:
+  pop af
+  pop bc
+  ret po
+  ei
+  ret
+
+vdpName: DB "VDP     "
 

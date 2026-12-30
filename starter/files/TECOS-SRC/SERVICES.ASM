@@ -214,6 +214,8 @@ HWSVID:
   ld a,b
   cp 2
   jr nc,HWBAD
+  or a
+  call nz,vdpCheck
   ld a,(CONDEV)
   and CDTMS
   ld a,TN_ENODV
