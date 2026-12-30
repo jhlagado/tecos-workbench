@@ -301,4 +301,5 @@ Buf       EQU   Pad+32
 Stack     EQU   Buf+512
 Top       EQU   Stack+96
 Span      EQU   Stack-Lba-1
+ViewEnd   EQU   Top+2540
 

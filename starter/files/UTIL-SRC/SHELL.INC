@@ -47,8 +47,7 @@ SHE_MON3  EQU   6
 
 ; Other resident bytes the shell uses:
 ; the loaded file's end, the lowest
-; service's page and the pager's row and
-; column.
+; service's page and two reserved bytes.
 
 SH_TOP    EQU   $BF56
 SH_SVC    EQU   $BF5E

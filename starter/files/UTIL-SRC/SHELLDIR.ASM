@@ -175,7 +175,6 @@ DRN2:
 
 DRN3:
   call dirRow    ; first row is ready
-  jp c,BDONE     ; stopped
   call DRNAME
   ld hl,FCBONE+33
   call RECB      ; EHL: its bytes
@@ -189,7 +188,7 @@ DRN3:
   pop hl
   call PUTNUM    ; eight wide
   ld de,DIGB     ; its digits
-  call PUTS
+  call dirStr
   ld hl,(DNUM)
   inc hl
   ld (DNUM),hl   ; one more shown
@@ -207,10 +206,9 @@ DRPEND:
 ; none shown, "0 files, 0 bytes".
 
   call dirRow    ; the summary row
-  jp c,BDONE     ; stopped
   ld hl,(DNUM)   ; files shown
   ld e,0
-  call PUTNT     ; the count
+  call dirNum     ; the count
   ld de,FILESM   ; plural
   ld hl,(DNUM)
   dec hl
@@ -220,20 +218,19 @@ DRPEND:
   ld de,FILEM    ; singular
 
 DRD1:
-  call PUTS      ; file or files
+  call dirStr      ; file or files
   ld hl,(DTOT)   ; the total
   ld a,(DTOT+2)
   ld e,a
-  call PUTNT     ; the bytes
+  call dirNum     ; the bytes
   call narrow    ; short unit on LCD
   ld de,BYTESM
   jr nc,.unit    ; room for bytes
   ld de,ShortB
 
 .unit:
-  call PUTS
-  call LSTNL     ; the free row
-  jp c,BDONE     ; stopped
+  call dirStr
+  call dirNL     ; the free row
   call SETDMA
   ld a,(DDRV)
   ld e,a         ; the drive
@@ -241,32 +238,61 @@ DRD1:
   call BDOS      ; at 0080h
   ld hl,DEFDMA   ; its 24 bits
   call RECB      ; in bytes
-  call PUTNT
+  call dirNum
   call narrow
   ld de,FREEM
   jr nc,.wide    ; fits on one row
   ld de,ShortF
-  call PUTS
+  call dirStr
   ld a,(CURDSK)  ; prompt names it
   and $0F
   ld hl,DDRV
   cp (hl)
-  jp z,BDONE
+  jp z,dirView
   ld hl,(DNUM)   ; keep short lists
   ld a,h
   or l
-  jp nz,BDONE    ; no spare row
-  call CRLF
+  jp nz,dirView  ; no spare row
+  call dirNL
   jr .drive      ; new row
 
 .wide:
-  call PUTS
+  call dirStr
 
 .drive:
-  ld a,(DDRV)    ; its volume
+  ld a,(DDRV)
   ld e,a
-  call PDRIVE    ; d:NAME
+  ld hl,(dirEnd)
+  ld a,h
+  or l
+  jr nz,.label
+  call PDRIVE    ; console d:NAME
   jp BDONE
+
+; TN_PRMPT writes to the console.
+; For a view, find the mounted label
+; and omit spaces as the prompt does.
+
+.label:
+  ld a,e
+  add a,'A'
+  call dirA
+  ld a,':'
+  call dirA
+  ld e,0
+
+.find:
+  call cdRead
+  jp c,dirView
+  ld a,(CdOnDr)
+  ld hl,DDRV
+  inc e
+  cp (hl)
+  jr nz,.find
+  ld hl,CdLabel
+  ld b,11
+  call dirTrim
+  jp dirView
 
 ; Carry below 29 columns. Serial is 80.
 
@@ -295,7 +321,7 @@ DIRPAT:
   ld de,CFCB     ; the pattern
   call PNAME
   call ENDCHK    ; nothing after it
-  call CRLF      ; after the line
+  call dirStart  ; choose output
   ld hl,CFCB+1   ; the name's first
   ld a,(hl)
   cp SPACE       ; none given?
@@ -315,21 +341,94 @@ dirRow:
   ld a,h
   or l
   ret z          ; no files yet
+  jp dirNL
 
-; A row break through the pager, CR
-; then LF. Carry: the listing stopped.
+; Spare bytes before DHEAD. Zero
+; selects BDOS. At most 512 entries
+; of 22 bytes plus the summary fit
+; in the 16 KiB above the stack.
 
-LSTNL:
-  ld e,CR
-  call OPAGE
-  ret c          ; stopped at [Press a key]
-  ld e,LF
+dirEnd    EQU   DBASE+32
 
-; E through the ROM's pager.
+dirStart:
+  ld hl,0
+  ld (dirEnd),hl
+  call vLocal
+  jp z,CRLF
+  ld hl,(6)
+  ld de,STKTOP+$4000
+  or a
+  sbc hl,de
+  jp c,CRLF
+  ld hl,STKTOP
+  ld (dirEnd),hl
+  ret
 
-OPAGE:
-  ld c,TN_PAGE
-  jp TEC_SVC
+dirView:
+  ld de,(dirEnd)
+  ld a,d
+  or e
+  jp z,BDONE
+  ld hl,STKTOP
+  ld b,0
+  ld c,TN_VIEW
+  call TEC_SVC
+  jp BDONE
+
+dirNum:
+  call PUTNUM
+  ex de,hl
+
+dirStr:
+  ld hl,(dirEnd)
+  ld a,h
+  or l
+  jp z,PUTS
+  ex de,hl
+
+.copy:
+  ld a,(hl)
+  cp '$'
+  jr z,.end
+  ldi
+  jr .copy
+
+.end:
+  ld (dirEnd),de
+  ret
+
+dirTrim:
+  ld a,(hl)
+  and $7F
+  cp SPACE
+  call nz,dirA
+  inc hl
+  djnz dirTrim
+  ret
+
+dirNL:
+  ld a,CR
+  call dirA
+  ld a,LF
+
+; Preserve BC and HL for name fields.
+
+dirA:
+  ld e,a
+  push hl
+  ld hl,(dirEnd)
+  ld a,h
+  or l
+  jr z,.print
+  ld (hl),e
+  inc hl
+  ld (dirEnd),hl
+  pop hl
+  ret
+
+.print:
+  pop hl
+  jp PUTC
 
 ; HL = match A's entry in the record at
 ; 0080h, A being its slot plus 1, and
@@ -483,7 +582,8 @@ DRNAME:
   ld a,b
   or a           ; empty type: no dot
   jr z,DRPAD
-  call putDot
+  ld a,'.'
+  call dirA
   dec c          ; dot uses one column
   call DRPART    ; consume printed width
 
@@ -491,7 +591,8 @@ DRPAD:
   ld a,c
   or a           ; no padding at width 0
   ret z
-  call putSp     ; BC preserves width
+  ld a,SPACE
+  call dirA     ; BC preserves width
   dec c          ; one padding column
   jr DRPAD
 
@@ -521,7 +622,7 @@ DRTR2:
 
 ; Print B masked bytes at HL; B=0 prints
 ; none. Advance HL and reduce C by the
-; printed width. PUTC keeps BC/HL.
+; printed width. dirA keeps BC/HL.
 ; Changes AF and DE too.
 
 DRPART:
@@ -532,7 +633,7 @@ DRPART:
 DRPT1:
   ld a,(hl)
   and $7F        ; keep the old masking
-  call putA      ; keeps BC and HL
+  call dirA      ; keeps BC and HL
   dec c          ; interior spaces count
   inc hl
   djnz DRPT1     ; only trimmed prefix

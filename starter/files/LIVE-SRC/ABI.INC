@@ -1,4 +1,4 @@
-; Public Tecos ABI 6.14: TNA, major and
+; Public Tecos ABI 6.15: TNA, major and
 ; minor at C003h..C007h. Test TNA at
 ; ABITAB and major 6 at ABIMAJ before
 ; calling TEC_SVC. A new major may
@@ -245,16 +245,9 @@ TN_GLYPH EQU 17
 
 TN_PARSE EQU 18
 
-; PAGE: E through the ROM's pager, as
-; TYPE and DIR use it: the row and
-; column kept, [Press a key] one row short of
-; a full screen; on the LCD console a
-; page is its four rows and the pause
-; is the panel's blinking block on its
-; last cell. Carry: the listing
-; stopped, ^C also dropping the rest of
-; the line. Each prompt starts a page.
-; Added at ABI minor 6.
+; PAGE: E through the console. From
+; 6.15 old binaries print without a
+; pause. NC on return.
 
 TN_PAGE EQU 19
 
@@ -391,7 +384,17 @@ TN_UC1 EQU 33
 
 TN_BLOCK EQU 34
 
-TN_COUNT EQU 35
+; VIEW: foreground, outside BDOS and
+; loader callbacks. B=0 text, 1 list.
+; HL begins the read-only buffer and
+; DE points beyond it. LF or CR LF.
+; Enter: NC, BC zero-based row, HL
+; line address. Esc or unavailable:
+; carry. Uses loader scratch. ABI 6.15.
+
+TN_VIEW EQU 35
+
+TN_COUNT EQU 36
 
 TN_EBAD EQU 1
 

@@ -110,7 +110,7 @@ SVTAB: DW HWSINFO,HWSNO
 
   DW PARSEFCB
 
-; 19 and 20: the pager and the prompt's
+; 19 and 20: output and the prompt's
 ; drive and volume, at ABI minor 6.
 
   DW pgPut,drvVol
@@ -153,6 +153,7 @@ SVTAB: DW HWSINFO,HWSNO
 
   DW newRow,svLcd
   DW rawBlock    ; 34
+  DW svView      ; 35
 
 ; Initial stack room for services, in
 ; BDOS/BIOS/CCP order. The loader

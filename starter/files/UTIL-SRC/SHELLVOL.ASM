@@ -1,7 +1,8 @@
 ; SHELL.COM's CD: the volume on a drive.
 ; Included by shell.asm.
 
-; CD lists volumes with their sizes. CD
+; CD selects locally, lists elsewhere.
+; Both show volumes with sizes. CD
 ; d: shows one. CD [d:]NAME puts a
 ; volume on a drive. A refused one keeps
 ; the old volume.
@@ -86,13 +87,15 @@ cd:
   call volFind   ; scan descriptors
   ld a,(CdIdx)
   or a
-  jr z,cdNone    ; no such volume
+  jp z,cdNone    ; no such volume
+
+cdCheck:
   ld a,(CdOn)    ; assigned drive
   ld hl,CdDrv
   cp (hl)
   jr z,cdShow    ; already there
   inc a          ; FFh: on no drive
-  jr nz,cdElse   ; mounted elsewhere
+  jp nz,cdElse   ; mounted elsewhere
   ld a,(hl)
   cp 2           ; drive C?
   jr nz,.mount   ; A: or B:
@@ -139,11 +142,46 @@ cdPrint:
   call PDRIVE    ; d:NAME
   jp BDONE
 
-; Start with row zero on the first LF.
+; A single command at a local prompt.
+; The last part of a chain has no next
+; part, so check its start as well.
 
 cdAll:
-  ld a,$FF
-  ld (SH_PAGE),a    ; LF advances to 0
+  call vLocal
+  jr z,cdPrints
+  jp cdPick
+
+vLocal:
+  ld a,(Mode)
+  ld hl,SH_SOPEN
+  or (hl)
+  ld hl,SH_NEXT+1
+  or (hl)
+  jr nz,.no
+  ld hl,SH_STATE
+  bit SHB_CHN,(hl)
+  jr nz,.no
+  call skipLead
+  ld a,(SH_RUN)  ; same page
+  cp l
+  jr nz,.no
+  ld a,(ABIMIN)
+  cp 15
+  jr c,.no
+  call svcInfo
+  ld a,b
+  and HWBVDC+HWBCLM
+  cp HWBVDC+HWBCLM
+  jr z,.no
+  ld a,h         ; display height
+  or a
+  ret
+
+.no:
+  xor a
+  ret
+
+cdPrints:
   call CRLF
   ld a,1         ; list all volumes
   call volWalk
@@ -200,11 +238,7 @@ volWalk:
   ld e,a         ; from the first
 
 .next:
-  push de        ; keep index
-  ld hl,CdDesc
-  ld c,TN_DESC
-  call TEC_SVC   ; fetch descriptor
-  pop de
+  call cdRead    ; keeps index
   ret c          ; past the last
   ld hl,CdLabel  ; compare labels
   push de
@@ -220,11 +254,7 @@ volWalk:
   djnz .same     ; compare all bytes
   pop de
   push de
-  ld a,e         ; matching index
-  inc a
-  ld (CdIdx),a   ; one-based index
-  ld a,(CdOnDr)
-  ld (CdOn),a    ; drive or FFh
+  call cdMatch
 
 .list:
   ld a,(CdList)
@@ -251,8 +281,7 @@ volOn:
 ; twenty columns at most.
 
 volRow:
-  call LSTNL     ; paged row break
-  jp c,BDONE     ; Esc ends the walk
+  call CRLF
   ld hl,CdLabel
   ld b,11
   ld c,0         ; keep the spaces
@@ -267,14 +296,18 @@ volRow:
 ; The size in CdDesc, in whole MiB.
 
 volSize:
+  call cdSize
+  ld de,SizeMsg
+  jp PUTS
+
+cdSize:
   ld a,(CdDesc+9)   ; blocks / 256
   rrca
   rrca
   rrca           ; 2048 per MiB
   add a,'0'
   ld (SizeMsg+1),a  ; one digit
-  ld de,SizeMsg
-  jp PUTS
+  ret
 
 SizeMsg:  DB    " 0 MB$"
 
@@ -285,4 +318,87 @@ putDrv:
   call putA
   ld e,':'       ; drive suffix
   jp PUTC
+
+; One row per descriptor.
+
+cdPick:
+  ld de,DBASE
+  xor a
+
+.load:
+  push de        ; next row
+  ld e,a
+  call cdRead
+  ld a,e
+  pop de
+  jr c,.loaded
+  push af
+  ld a,SPACE
+  ld hl,CdLabel
+  ld bc,11
+  ldir
+  ld (de),a      ; gap before drive
+  inc de
+  ld a,(CdOnDr)
+  inc a          ; FFh means unmounted
+  ld hl,$2020    ; two spaces
+  jr z,.drive
+  add a,'A'-1
+  ld l,a
+  ld h,':'
+
+.drive:
+  ld a,l
+  ld (de),a
+  inc de
+  ld a,h
+  ld (de),a
+  inc de
+  call cdSize
+  ld hl,SizeMsg
+  ld bc,5
+  ldir
+  ld a,10
+  ld (de),a
+  inc de
+  pop af
+  inc a
+  cp 127
+  jr c,.load
+
+.loaded:
+  ld hl,DBASE
+  ld b,1
+  ld c,TN_VIEW
+  call TEC_SVC
+  jp c,sameRow
+  ld e,c
+  call cdRead
+  jp c,BDONE
+  call cdMatch
+  ld hl,CdLabel
+  ld de,CdName
+  ld bc,11
+  ldir           ; for cdElse
+  jp cdCheck
+
+; Remember the index and assignment.
+
+cdMatch:
+  ld a,e         ; matching index
+  inc a
+  ld (CdIdx),a   ; one-based index
+  ld a,(CdOnDr)
+  ld (CdOn),a    ; drive or FFh
+  ret
+
+; Fetch descriptor E, preserving DE.
+
+cdRead:
+  push de
+  ld hl,CdDesc
+  ld c,TN_DESC
+  call TEC_SVC
+  pop de
+  ret
 

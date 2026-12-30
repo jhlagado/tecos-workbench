@@ -19,8 +19,7 @@ dirMode:
   inc hl         ; the pattern after /W
 
 ; DIR /W uses the search DMA record
-; directly. Ask TN_INFO for the width
-; and TN_PAGE to pause at row breaks.
+; directly. TN_INFO gives the width.
 
   call DIRPAT    ; the pattern
   call SETDMA
@@ -72,9 +71,7 @@ DIRLEN1:
 ; the row with a space before it if it
 ; fits, else on a new row: the first
 ; visible row needs no leading newline,
-; later rows use LSTNL. Carry enters
-; BDONE with the saved entry pointer
-; discarded on return to the ROM.
+; later rows use dirNL.
 
 DIRHEAD:
   ld hl,DIRCOL
@@ -85,17 +82,17 @@ DIRHEAD:
   add a,c
   cp d           ; with a space, fits?
   jr c,DIRSEP    ; on this row
-  call LSTNL     ; listing row break
-  jp c,BDONE     ; abort abandons word
+  call dirNL     ; listing row break
   jr DIRNAME
 
 DIRSEP:
   inc a          ; and the space
   ld (hl),a
-  call putSp     ; inter-entry separator
+  ld a,SPACE
+  call dirA     ; inter-entry separator
 
 ; Print the saved entry: eight name
-; bytes through PUTTRIM, then, unless
+; bytes through dirTrim, then, unless
 ; the type's first byte is SPACE, a dot
 ; and three type bytes. Attribute bits
 ; and all spaces are omitted.
@@ -104,14 +101,15 @@ DIRNAME:
   pop hl         ; recover entry base
   inc hl         ; skip user byte
   ld b,8         ; positive name length
-  call PUTTRIM   ; all spaces omitted
+  call dirTrim   ; all spaces omitted
   ld a,(hl)      ; first type byte
   and $7F        ; ignore attribute bit
   cp SPACE
   jr z,DIRNEXT   ; SPACE: omit all type
-  call putDot
+  ld a,'.'
+  call dirA
   ld b,3         ; positive type length
-  call PUTTRIM   ; print masked type
+  call dirTrim   ; print masked type
 
 ; Continue through BDOS 18 and enter
 ; DIRLOOP with A's result.
@@ -122,12 +120,12 @@ DIRNEXT:
   jr DIRLOOP
 
 ; Finish DIR: BDONE ends the last
-; row; none listed is NO FILE.
+; row; none listed is No matches.
 
 DIRDONE:
   ld a,(DIRCOL)
   or a
-  jp nz,BDONE
+  jp nz,dirView
   ld de,NoMatch
   jp ERRMSG
 

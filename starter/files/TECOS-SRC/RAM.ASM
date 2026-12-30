@@ -194,8 +194,26 @@ SlDisk: DS 1     ; service file open
 ; ceiling to distinguish exact fit from
 ; overflow.
 
+; TN_VIEW runs in the foreground only.
+; No loader is active during the call.
+; Keep Width, Gutter, Row consecutive.
+
 LOADBUF:
-  DS 128
+Base:     DS    2
+Limit:    DS    2
+Top:      DS    2
+Current:  DS    2
+Index:    DS    2
+Shift:    DS    2
+Height:   DS    1
+Window:   DS    1
+Painted:  DS    2
+Width:    DS    1
+Gutter:   DS    1
+Row:      DS    1
+Cells:    DS    80
+TabCol:   DS    1
+          DS    28
 
 ; A5h guard between CCP scratch and the
 ; downward-growing stack. Guard plus
@@ -467,11 +485,9 @@ SHVIS: DS 1
 
 CVSLOT: DS 2
 
-; The pager's place (ccpterm.asm) and
-; the history line shown.
+; Keep the old shell offsets reserved.
 
-PgLine: DS 1     ; the pager's rows
-PgCol: DS 1      ; and column, a word
+PgLine: DS 2
 HistPos: DS 1
 
 ; Housekeeping queue, frozen-round

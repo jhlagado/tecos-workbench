@@ -68,12 +68,9 @@ newLine:
 
 ; What runs next: the line's next piece,
 ; the script's next line or a typed one.
-; Each command's output starts a page.
 
 nextCmd:
   ld sp,STKTOP
-  ld hl,0
-  ld (SH_PAGE),hl
   ld hl,SH_EVENT
   bit SHE_DROP,(hl)
   ld (hl),0

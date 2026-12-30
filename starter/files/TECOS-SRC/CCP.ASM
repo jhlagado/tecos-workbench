@@ -164,14 +164,11 @@ stRow:
 
 ; Load the selected shell, which decides
 ; what runs next. With none, take the
-; rest of a line or prompt for one. Each
-; line's output starts a new page.
+; rest of a line or prompt for one.
 
 MAINLOOP:
   ld sp,CSTKTOP  ; discard leftover
                  ; stack
-  ld hl,0
-  ld (PgLine),hl
   call SAVEDRV   ; the drive, at 0004h
   xor a
   ld (HFLAG),a   ; no history yet

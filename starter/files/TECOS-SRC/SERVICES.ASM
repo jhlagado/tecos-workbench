@@ -29,6 +29,8 @@
 
 SVCDSP:
   ld a,c
+  cp TN_VIEW
+  jp z,svView    ; keep key polls live
   cp TN_GLYPH
   jp z,FNTGLY    ; no maintenance here
   cp TN_PARSE

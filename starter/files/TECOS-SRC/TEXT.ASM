@@ -14,11 +14,8 @@ ROTXT: DB " (read-only)",0
 DGERR: DB "No volume mounted, error ",0
 DGPROM: DB "R retry> ",0
 
-; CCP '$'-terminated text. UnMore
-; erases the pager's [Press a key].
+ViewCls:  DB    27,"[H",27,"[2J$"
 
-MoreMsg: DB "[Press a key]$"
-UnMore: DB CR,"             ",CR,'$'
 ; ---- cpm/ccp.asm
 
 CRLFMSG:

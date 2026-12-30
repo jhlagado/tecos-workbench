@@ -3,6 +3,7 @@
 ; the card. README.md has the commands.
 
 %INCLUDE "../../src/abi.inc"
+%INCLUDE "../../src/shell.inc"
           ORG   $0100
 BDOS      EQU   5
 CR        EQU   13
@@ -189,10 +190,122 @@ exit:
   call BDOS
   jp 0
 
-; A row for each volume. The ROM's pager
-; counts the rows and takes Esc.
+; Only a standalone command at the
+; local prompt may wait in VIEW.
 
 list:
+  ld a,(ABIMIN)
+  cp 15
+  jp c,printed
+  ld a,(SH_SOPEN)
+  ld hl,SH_NEXT+1
+  or (hl)
+  jp nz,printed
+  ld hl,SH_STATE
+  bit 1,(hl)     ; BDOS 47
+  jp nz,printed
+  ld hl,SH_LINE
+
+.skip:
+  ld a,(hl)
+  inc hl
+  cp ' '
+  jr z,.skip
+  cp 9
+  jr z,.skip
+  dec hl
+  ld de,(SH_RUN)
+  or a
+  sbc hl,de
+  jp nz,printed
+  ld c,TN_INFO
+  call TEC_SVC
+  ld a,b
+  and HWBVDC+HWBCLM
+  cp HWBVDC+HWBCLM
+  jp z,printed
+  ld a,h
+  or a
+  jp z,printed
+  ld hl,(6)
+  ld de,ViewEnd
+  or a
+  sbc hl,de
+  jp c,printed
+  ld de,Top
+  xor a
+
+.load:
+  push de        ; next row
+  ld e,a
+  ld hl,Desc
+  ld c,TN_DESC
+  push de
+  call TEC_SVC
+  pop de
+  ld a,e
+  pop de
+  jr c,.error
+  push af
+  ld a,' '
+  ld hl,Label
+  ld bc,11
+  ldir
+  ld (de),a      ; gap before drive
+  inc de
+  ld a,(Desc+14)
+  inc a          ; FFh means unmounted
+  ld hl,$2020    ; two spaces
+  jr z,.drive
+  add a,'A'-1
+  ld l,a
+  ld h,':'
+
+.drive:
+  ld a,l
+  ld (de),a
+  inc de
+  ld a,h
+  ld (de),a
+  inc de
+  ld a,(Desc+9)
+  rrca
+  rrca
+  rrca
+  add a,'0'
+  ld (SizeMsg+1),a
+  ld hl,SizeMsg
+  ld bc,5
+  ldir
+  ld a,10
+  ld (de),a
+  inc de
+  pop af
+  inc a
+  ld hl,Old+14
+  cp (hl)
+  jr z,.loaded
+  cp 127
+  jr c,.load
+
+
+.error:
+  jp rdErr
+
+.loaded:
+  ld hl,Top
+  ld b,1
+  ld c,TN_VIEW
+  call TEC_SVC
+  ld c,TN_FRESH
+  call TEC_SVC
+  jp done
+
+SizeMsg:  DB    " 0 MB"
+
+; Serial, batch and older ROMs.
+
+printed:
   xor a
 
 .next:
@@ -203,20 +316,11 @@ list:
   inc a
   ld hl,Old+14   ; the volume count
   cp (hl)
-  jr z,done
+  jp z,done
   push af
-  ld e,CR
-  call page
-  ld e,LF
-  call page
-  pop bc         ; keeps carry
-  jr c,done      ; Esc
-  ld a,b
+  call crlf
+  pop af
   jr .next
-
-page:
-  ld c,TN_PAGE
-  jp TEC_SVC
 
 ; One volume, with its directory read
 ; from the card, so any volume will do.
@@ -251,7 +355,7 @@ info:
   pop de
   sbc hl,de
   call kbytes
-  jr done
+  jp done
 
 ; VOL /N NAME [2 or 8]
 

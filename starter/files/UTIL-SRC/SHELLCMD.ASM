@@ -59,8 +59,8 @@ DOSSEQ:
 DOSGO:
   jp BDOS
 
-; TYPE name: the file through the ROM's
-; pager to its 1Ah, read into 0080h.
+; TYPE: Enter advances to the next
+; 16 KB window, Esc closes the file.
 
 CMDTYPE:
   ld de,UseType
@@ -77,6 +77,63 @@ CMDTYPE:
   inc a
   jp z,BADW      ; missing file
 
+  call vLocal
+  jr z,TY1
+  ld hl,(6)
+  ld de,STKTOP+$4011 ; 16 KB + notice
+  or a
+  sbc hl,de
+  jr c,TY1
+  ld de,STKTOP
+
+.read:
+  push de
+  call SETDMA
+  call DOSSEQ
+  DB 20*2
+  pop de
+  or a
+  jr nz,.show
+  ld hl,DEFDMA
+
+.copy:
+  ld a,(hl)
+  cp $1A
+  jr z,.show
+  push hl
+  ld hl,STKTOP+$4000
+  or a
+  sbc hl,de
+  pop hl
+  jr nz,.save
+  push hl        ; pending DMA byte
+  ld hl,MoreTxt
+  ld bc,MoreLen
+  ldir
+  call tyView
+  pop hl
+  jr c,TYEND
+  ld de,STKTOP
+
+.save:
+  ld a,(hl)
+  ld (de),a
+  inc de
+  inc l
+  jr nz,.copy
+  jr .read
+
+.show:
+  call tyView
+  call tyClose
+  jp sameRow
+
+tyView:
+  ld hl,STKTOP
+  ld b,0
+  ld c,TN_VIEW
+  jp TEC_SVC
+
 TY1:
   call DOSSEQ
   DB 20*2+0      ; the next record
@@ -89,19 +146,23 @@ TY2:
   cp $1A         ; the text's end
   jr z,TYEND
   ld e,a
-  push hl
-  call OPAGE     ; paged
-  pop hl
-  jr c,TYEND     ; stopped
+  call PUTC
   inc l          ; 00h past the record
   jr nz,TY2
   jr TY1         ; the next record
 
 TYEND:
-  call DOSSEQ
-  DB 16*2+0      ; close it
+  call tyClose
   jp BDONE
 
+tyClose:
+  call DOSSEQ
+  DB 16*2+0      ; close it
+  ret
+
+MoreTxt:  DB    10,"[Enter for more]"
+MoreEnd:
+MoreLen   EQU   MoreEnd-MoreTxt
 UseType:  DB    "TYPE file$"
 
 ; The operand: past spaces, with PIECE
