@@ -9,13 +9,14 @@ Try HELP CD.
 F1 in an application
 shows its own keys.
 #DIR List files
-DIR lists names and
-sizes in bytes.
-DIR B: lists B.
-DIR *.ASM lists all
+DIR lists filenames
+and sizes in bytes.
+DIR B: lists files
+on drive B.
+DIR *.ASM lists
 assembly files.
-DIR /W names only.
-Esc ends a listing.
+DIR /W lists
+filenames only.
 #CD Volumes
 CD lists volumes.
 CD B: shows B.
