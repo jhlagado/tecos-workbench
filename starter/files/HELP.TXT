@@ -10,9 +10,8 @@ F1 in an application
 shows its own keys.
 #DIR List files
 DIR lists filenames
-and sizes in bytes.
-DIR B: lists files
-on drive B.
+and sizes. DIR B:
+lists files on B.
 DIR *.ASM lists
 assembly files.
 DIR /W lists
