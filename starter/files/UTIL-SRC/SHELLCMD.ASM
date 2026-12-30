@@ -59,11 +59,17 @@ DOSSEQ:
 DOSGO:
   jp BDOS
 
-; TYPE: Enter advances to the next
-; 16 KB window, Esc closes the file.
+; VIEW and TYPE: Enter advances to the
+; next 16 KB. Esc closes the file.
+
+cmdView:
+  ld de,useView
+  jr readText
 
 CMDTYPE:
   ld de,UseType
+
+readText:
   call args      ; name for errors
   or a
   jp z,OVBAD     ; missing name
@@ -163,6 +169,7 @@ tyClose:
 MoreTxt:  DB    10,"[Enter for more]"
 MoreEnd:
 MoreLen   EQU   MoreEnd-MoreTxt
+useView:  DB    "VIEW file$"
 UseType:  DB    "TYPE file$"
 
 ; The operand: past spaces, with PIECE

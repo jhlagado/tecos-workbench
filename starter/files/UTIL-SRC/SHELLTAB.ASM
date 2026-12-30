@@ -519,7 +519,7 @@ pickFind:
 ExtFile:  DB    "CMDR    EXT"
 runTypes: DB    "COM=",LF,"CMD=",LF
           DB    "MN3=",LF,"SVC=",$1A
-viewPick: DB    "TYPE "
+viewPick: DB    "VIEW "
 namePick: DB    "$",0
 PickErr:  DB    "Cannot use command$"
 

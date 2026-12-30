@@ -217,6 +217,8 @@ SHTAB:
   DW CMDSVC
   DB "DI",'R'+$80
   DW CMDDIR
+  DB "VIE",'W'+$80
+  DW cmdView
   DB "TYP",'E'+$80
   DW CMDTYPE
   DB "MOV",'E'+$80

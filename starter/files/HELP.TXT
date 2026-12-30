@@ -73,10 +73,16 @@ Y at the first >
 and Enter at the
 second.
 Esc cancels.
+#VIEW Read text
+VIEW NOTES.TXT
+opens a text file.
+Up and Down scroll.
+Esc closes the file.
+On TTY the text
+prints to the end.
 #TYPE Read text
-TYPE NOTES.TXT
-shows a text file.
-Esc stops reading.
+TYPE is another name
+for VIEW.
 #CLS Clear screen
 CLS clears the
 current display.
