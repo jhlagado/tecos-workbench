@@ -423,8 +423,8 @@ exit:
   set SHB_EXIT,(hl)
   jp BDONE
 
-; The starter calls WELCOME after the
-; display services. The prompt names A.
+; Leave the fourth LCD row for the
+; prompt. CD lists the drives.
 
 welcome:
   ld de,UseStart
@@ -442,12 +442,6 @@ welcome:
   call decimal
   ld de,Hint
   call PUTS
-  ld e,1         ; B and C assignments
-  call PDRIVE
-  call putSp
-  ld e,2
-  call PDRIVE
-  call CRLF
   ld hl,(6)      ; current BDOS entry
   dec h          ; less page zero
   ld e,0
@@ -471,7 +465,9 @@ UseExit:  DB    "EXIT$"
 UseStart: DB    "WELCOME$"
 UseAmp:   DB    "command &command$"
 Title:    DB    "Tecos $"
-Hint:     DB    " HELP",CR,LF,"$"
+Hint:     DB    CR,LF
+          DB    "For help, type HELP."
+          DB    CR,LF,"$"
 Room:     DB    " bytes free$"
 
 ; Before split cuts the line, see if it

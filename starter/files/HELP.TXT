@@ -165,8 +165,9 @@ lowest service if
 it can be removed.
 #WELCOME Greeting
 WELCOME shows the
-version, drives and
-free program bytes.
+Tecos version and
+free memory. Use CD
+to list drives.
 #ECHO Show text
 ECHO Hello
 prints Hello.
