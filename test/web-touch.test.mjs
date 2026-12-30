@@ -75,20 +75,24 @@ test("on a phone, tapping the screen and typing dir c:*.c* on the phone's keyboa
 
   assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("aria-label")), focused.id,
     "startup completion preserves the phone keyboard's focus");
-  await page.evaluate(phoneType, "dir c:*.c*\n");
-  await page.waitForFunction(() => globalThis.tecos.screen().some((l) => /^\d+ free on C:SYSTEM$/.test(l)), null, { timeout: 60_000 }).catch(() => {});
+  await page.evaluate(phoneType, "dir c:*.c*");
+  await page.waitForFunction(() => globalThis.tecos.screen().includes("A:WORK>dir c:*.c*"));
+  await page.evaluate(phoneType, "\n");
+  await page.waitForFunction(() => globalThis.tecos.screen().some((l) => /^\d+ free on C:SYSTEM$/.test(l)), null, { timeout: 60_000 });
   const lines = await screen();
-  const at = lines.indexOf("A:WORK>dir c:*.c*");
-  assert.ok(at >= 0, `the typed command is on the screen:\n${lines.join("\n")}`);
   // A fresh card's directory is in name order. DIR keeps that order in two
   // groups: files of one 16 KiB extent, then the larger ones.
-  const all = disk(await card(), "SYSTEM").list().sort((a, b) => a.entries[0].index - b.entries[0].index);
+  const system = disk(await card(), "SYSTEM");
+  const all = system.list().sort((a, b) => a.entries[0].index - b.entries[0].index);
   assert.deepEqual(all.map((f) => f.key), all.map((f) => f.key).sort(), "SYSTEM's directory is in name order");
   const found = all.filter((f) => !f.system && f.name.split(".")[1]?.startsWith("C"));
   const large = (f) => f.bytes > 16384;
   const rows = [...found.filter((f) => !large(f)), ...found.filter(large)].map((f) => f.name.padEnd(12) + String(f.bytes).padStart(8));
   assert.ok(rows.length > 1);
-  assert.deepEqual(lines.slice(at + 1).filter(Boolean).slice(0, rows.length + 1),
-    [...rows, `${found.length} files, ${found.reduce((n, f) => n + f.bytes, 0)} bytes`], `the whole directory follows it:\n${lines.join("\n")}`);
+  assert.deepEqual(lines.slice(0, rows.length + 2),
+    [...rows, `${found.length} files, ${found.reduce((n, f) => n + f.bytes, 0)} bytes`,
+      `${system.freeBytes()} free on C:SYSTEM`], `the whole directory in the viewer:\n${lines.join("\n")}`);
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(() => globalThis.tecos.screen().includes("A:WORK>"));
   assert.deepEqual(errors, []);
 });

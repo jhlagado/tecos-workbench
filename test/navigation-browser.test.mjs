@@ -30,11 +30,14 @@ test('browser arrows preserve empty history and recall, edit and execute stored 
   await page.waitForFunction(expected=>globalThis.tecos.screen().includes(expected),text);
  }
  await page.keyboard.type(' C:STARTUP.CMD');
+ await page.waitForFunction(()=>globalThis.tecos.screen().includes('A:WORK>TYPE C:STARTUP.CMD'));
  await page.keyboard.press('Enter');
  await page.waitForFunction(()=>{
   const lines=globalThis.tecos.screen();
-  return lines.includes('A:WORK>TYPE C:STARTUP.CMD')&&lines.includes('CON VDP 40')&&lines.includes('WELCOME')&&lines.includes('A:WORK>');
+  return lines.includes('CON VDP 40')&&lines.includes('WELCOME');
  },null,{timeout:60_000});
+ await page.keyboard.press('Escape');
+ await page.waitForFunction(()=>globalThis.tecos.screen().includes('A:WORK>'));
  // Use the active last line: earlier command echoes remain on the screen.
  const active=expected=>globalThis.tecos.screen().filter(line=>line.trim()).at(-1)===expected;
  for(const text of ['ECHO FIRST','ECHO SECOND']){

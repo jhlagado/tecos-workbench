@@ -86,18 +86,6 @@ function runPage(m, done, what, maxCycles = LIMIT) {
   m.runUntil(() => (pumpKeys(m), done()), maxCycles, what);
 }
 
-// A full LIVE directory can pause before the shell prints the prompt.
-// Only answer a real page break, using the console that owns the input.
-function listing(m, done) {
-  const pause = m.sym("LCPAUS");
-  runPage(m, () => {
-    if (m.cpu.cpu.pc === pause && m.cpu.cpu.a === 0x0d) {
-      m.enqueueInput(" ", m.videoConsole() ? "matrix" : "serial");
-    }
-    return done();
-  }, "DIR listing");
-}
-
 /** Count the matrix keys M holds down. */
 function watchKeys(m) {
   const down = new Set();
@@ -180,7 +168,7 @@ test("at A> under CON TTY a matrix key is let go and DIR behind it runs; without
   let mark = m.output.length;
   m.enqueueInput("x", "matrix");
   m.enqueueInput("DIR\r", "serial");
-  listing(m, () => !m.pending.length && m.ready() && /A:ASM>$/.test(m.text(mark)));
+  runPage(m, () => !m.pending.length && m.ready() && /A:ASM>$/.test(m.text(mark)), "DIR prompt");
   assert.match(m.text(mark), /\r\nHELLO3\.ASM {6}1920\r\n/, "DIR lists the card");
   assert.equal(down.size, 0, "no matrix key held");
 
@@ -220,8 +208,10 @@ test("on CRT: the page's matrix keys reach Tecos as before", { timeout: 300_000 
   const down = watchKeys(m);
   const mark = m.output.length;
   m.enqueueInput("dir\r", "matrix");
-  listing(m, () => !m.pending.length && m.ready() && /A:ASM>$/.test(m.text(mark)));
-  assert.match(m.text(mark), /\r\nHELLO3\.ASM {6}1920\r\n/, "DIR lists the card");
+  runPage(m, () => !m.pending.length && m.waitingForInput() &&
+    m.screen().some(line => /^HELLO3\.ASM {6}1920\s*$/.test(line)), "DIR viewer");
+  m.enqueueInput("\x1b", "matrix");
+  runPage(m, () => !m.pending.length && m.ready() && /A:ASM>$/.test(m.text(mark)), "DIR prompt");
   assert.equal(down.size, 0, "no matrix key held");
 });
 
@@ -312,7 +302,7 @@ test("with STARTUP.CMD ending in CON TTY, a screen key at the first prompt is le
   const mark = m.output.length;
   m.enqueueInput("x", "matrix");
   m.enqueueInput("DIR\r", "serial");
-  listing(m, () => !m.pending.length && m.ready() && /A:ASM>$/.test(m.text(mark)));
+  runPage(m, () => !m.pending.length && m.ready() && /A:ASM>$/.test(m.text(mark)), "DIR prompt");
   assert.match(m.text(mark), /\r\nHELLO3\.ASM {6}1920\r\n/, "DIR lists the card");
   assert.equal(down.size, 0, "no matrix key held");
 });
