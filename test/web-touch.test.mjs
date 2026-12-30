@@ -76,7 +76,7 @@ test("on a phone, tapping the screen and typing dir c:*.c* on the phone's keyboa
   assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("aria-label")), focused.id,
     "startup completion preserves the phone keyboard's focus");
   await page.evaluate(phoneType, "dir c:*.c*");
-  await page.waitForFunction(() => globalThis.tecos.screen().includes("A:WORK>dir c:*.c*"));
+  await page.waitForFunction(() => globalThis.tecos.screen().includes("A:WORK>dir c:*.c*_"));
   await page.evaluate(phoneType, "\n");
   await page.waitForFunction(() => globalThis.tecos.screen().some((l) => /^ \d+ free on C:SYSTEM$/.test(l)), null, { timeout: 60_000 });
   const lines = await screen();

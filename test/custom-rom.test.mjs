@@ -68,8 +68,11 @@ test("a local ROM boots a copy, survives power cycle and can be replaced by the 
   const loop = symbols.get("CINLP") - 0xc000;
   const end = symbols.get("CINRX") - 0xc000 + 5;
   assert.equal(changed[end - 1], 0xc9);
-  changed.copy(changed, 0x3f00, loop, end);
-  changed.set([0xc3, 0, 0xff], loop);
+  const tail = changed.length - (end - loop);
+  assert.ok(changed.subarray(tail).every(byte => byte === 0xff), "serial loop fits in unused ROM");
+  const target = 0xc000 + tail;
+  changed.copy(changed, tail, loop, end);
+  changed.set([0xc3, target & 255, target >> 8], loop);
   await pick(changed);
   await page.getByRole("button", { name: "ROM: local.bin" }).waitFor();
   await show("TECOS");

@@ -56,9 +56,9 @@ test("a starter card starts on the GLCD as asked, and the next start follows CON
   await lcd.page.waitForFunction(() => document.querySelector("[data-testid=serial]").textContent.split("[power on]").length === 3, null, { timeout: 30_000 });
   await consoleOn(lcd.page, "vdp");
   await vdpPrompt(lcd.page);
-  // 50 letters after the prompt fit on one row at 80 columns, and wrap at 40.
+  // 50 letters after the prompt fit on one row at 80 columns, and scroll at 40.
   await lcd.page.keyboard.type("x".repeat(50), { delay: 20 });
-  await lcd.page.waitForFunction(() => globalThis.tecos.screen().some((l) => /^A:WORK>x{50}\s*$/.test(l)), null, { timeout: 30_000 });
+  await lcd.page.waitForFunction(() => globalThis.tecos.screen().some((l) => /^A:WORK>x{50}_\s*$/.test(l)), null, { timeout: 30_000 });
   assert.deepEqual(lcd.errors, []);
   await lcd.context.close();
 
