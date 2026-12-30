@@ -78,7 +78,7 @@ test("on a phone, tapping the screen and typing dir c:*.c* on the phone's keyboa
   await page.evaluate(phoneType, "dir c:*.c*");
   await page.waitForFunction(() => globalThis.tecos.screen().includes("A:WORK>dir c:*.c*"));
   await page.evaluate(phoneType, "\n");
-  await page.waitForFunction(() => globalThis.tecos.screen().some((l) => /^\d+ free on C:SYSTEM$/.test(l)), null, { timeout: 60_000 });
+  await page.waitForFunction(() => globalThis.tecos.screen().some((l) => /^ \d+ free on C:SYSTEM$/.test(l)), null, { timeout: 60_000 });
   const lines = await screen();
   // A fresh card's directory is in name order. DIR keeps that order in two
   // groups: files of one 16 KiB extent, then the larger ones.
@@ -87,11 +87,12 @@ test("on a phone, tapping the screen and typing dir c:*.c* on the phone's keyboa
   assert.deepEqual(all.map((f) => f.key), all.map((f) => f.key).sort(), "SYSTEM's directory is in name order");
   const found = all.filter((f) => !f.system && f.name.split(".")[1]?.startsWith("C"));
   const large = (f) => f.bytes > 16384;
-  const rows = [...found.filter((f) => !large(f)), ...found.filter(large)].map((f) => f.name.padEnd(12) + String(f.bytes).padStart(8));
+  const rows = [...found.filter((f) => !large(f)), ...found.filter(large)].map((f, i) =>
+    (i === 0 ? ">" : " ") + f.name.padEnd(12) + String(f.bytes).padStart(7));
   assert.ok(rows.length > 1);
   assert.deepEqual(lines.slice(0, rows.length + 2),
-    [...rows, `${found.length} files, ${found.reduce((n, f) => n + f.bytes, 0)} bytes`,
-      `${system.freeBytes()} free on C:SYSTEM`], `the whole directory in the viewer:\n${lines.join("\n")}`);
+    [...rows, ` ${found.length} files, ${found.reduce((n, f) => n + f.bytes, 0)} bytes`,
+      ` ${system.freeBytes()} free on C:SYSTEM`], `the whole directory in the viewer:\n${lines.join("\n")}`);
   await page.keyboard.press("Escape");
   await page.waitForFunction(() => globalThis.tecos.screen().includes("A:WORK>"));
   assert.deepEqual(errors, []);

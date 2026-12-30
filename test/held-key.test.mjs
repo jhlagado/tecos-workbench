@@ -209,7 +209,7 @@ test("on CRT: the page's matrix keys reach Tecos as before", { timeout: 300_000 
   const mark = m.output.length;
   m.enqueueInput("dir\r", "matrix");
   runPage(m, () => !m.pending.length && m.waitingForInput() &&
-    m.screen().some(line => /^HELLO3\.ASM {6}1920\s*$/.test(line)), "DIR viewer");
+    m.screen().some(line => /^[> ]HELLO3\.ASM {5}1920\s*$/.test(line)), "DIR viewer");
   m.enqueueInput("\x1b", "matrix");
   runPage(m, () => !m.pending.length && m.ready() && /A:ASM>$/.test(m.text(mark)), "DIR prompt");
   assert.equal(down.size, 0, "no matrix key held");
