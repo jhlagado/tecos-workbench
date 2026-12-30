@@ -155,18 +155,18 @@ try {
   const lcdPrompt = (target, timeout = 30000) => untilLcd(target, (lines) => isPrompt(lines.at(-1)), "Tecos's prompt", timeout);
   // A page of its own is a profile of its own: a first visit. These run before
   // the main page loads, so only one machine runs at a time.
-  await check("a first visit starts on the VDP, with its pane open and the GLCD's folded", async () => {
+  await check("a first visit starts on the LCD, with its pane open and the GLCD's and the VDP's folded", async () => {
     const fresh = await browser.newPage({ viewport: { width: 1280, height: 800 } });
     fresh.on("pageerror", (e) => errors.push(e.message));
     try {
       await fresh.goto(base);
       await fresh.getByRole("heading", { name: "Emulator", exact: true }).waitFor();
-      await fresh.waitForFunction(() => globalThis.tecos.screen().some((l) => /^A:SYSTEM>\s*$/.test(l)), null, { timeout: 60000 });
-      await consoleOn(fresh, "vdp");
-      expect(await paneOpen(fresh, "vdp"), "true", "the VDP's pane");
+      await lcdPrompt(fresh, 60000);
+      await consoleOn(fresh, "lcd");
+      expect(await paneOpen(fresh, "vdp"), "false", "the VDP's pane");
       expect(await paneOpen(fresh, "glcd"), "false", "the GLCD's pane");
       expect(await paneOpen(fresh, "lcd"), "true", "the LCD's pane");
-      expect(await fresh.getByTestId("vdp").isVisible(), true, "the VDP is shown");
+      expect(await fresh.getByTestId("vdp").isVisible(), false, "the VDP is folded away");
       expect(await fresh.getByTestId("lcd").isVisible(), true, "the LCD is shown");
       expect(await fresh.getByTestId("glcd").isVisible(), false, "the GLCD is folded away");
     } finally {
@@ -196,7 +196,10 @@ try {
     }
   });
 
-  // A first visit starts on the VDP, whose text these checks read.
+  // These checks read the VDP's text, so choose it before the first visit.
+  await page.addInitScript(() => {
+    if (!localStorage.getItem("tecos-workbench.display")) localStorage.setItem("tecos-workbench.display", "vdp");
+  });
   await page.goto(base);
 
   await check("a first visit makes the starter card and starts it on the Emulator page; the Cards page lists it", async () => {

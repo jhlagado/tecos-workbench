@@ -65,10 +65,11 @@ test("a starter card starts on the GLCD as asked, and the next start follows CON
   const files = system(image);
   assert.ok(files.find("GLCD.SVC"));
   files.erase("GLCD.SVC");
+  // No line here loads VDP.SVC, so the ROM's LCD console stays.
+  files.write("STARTUP.CMD", Buffer.from("WELCOME\r\n\x1a", "latin1"));
   const missing = await open(browser, url, image, "glcd", "40");
-  // The unchanged STARTUP.CMD starts VDP.SVC before the missing GLCD.SVC.
-  await vdpPrompt(missing.page);
-  await consoleOn(missing.page, "vdp");
+  await untilLcd(missing.page, (lines) => isPrompt(lines.at(-1)), "the prompt on the LCD");
+  await consoleOn(missing.page, "lcd");
   assert.match(await missing.page.getByTestId("serial").textContent(), /This card has no GLCD\.SVC/);
   assert.equal(system(await storedImage(missing.page, missing.id)).find("GLCD.SVC"), undefined);
   assert.deepEqual(missing.errors, []);

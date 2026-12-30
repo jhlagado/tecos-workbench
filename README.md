@@ -83,7 +83,7 @@ console, and the display it moves to opens its pane and comes to the top.
 `CON GLCD` and `CON VDP` load their display service from SYSTEM when it isn't
 loaded. The next power-on starts where the console last was, and the page sets
 the display line in the card's `STARTUP.CMD` to match. A first visit starts on
-the VDP. The GLCD has a pale blue-grey look of the emulator's own (the board's
+the LCD. The GLCD has a pale blue-grey look of the emulator's own (the board's
 is yellow-green), and its dots change slowly, as an LCD's do, so text fades in
 and leaves a brief ghost as it scrolls.
 

@@ -42,14 +42,14 @@ function localStorageSet(key, value) {
 }
 
 const savedWidth = localStorageGet(`${PREFIX}.width`);
-// The display Tecos starts on: where the console last was, and the VDP on a
+// The display Tecos starts on: where the console last was, and the LCD on a
 // first visit. The board has all three. A choice saved as "tms", the VDP's
 // earlier name here, is the VDP.
 const storedDisplay = localStorageGet(`${PREFIX}.display`);
 const savedDisplay = storedDisplay === "tms" ? "vdp" : storedDisplay;
 const state = {
   width: ["32", "40", "80"].includes(savedWidth) ? savedWidth : "40",
-  display: ["lcd", "glcd", "vdp"].includes(savedDisplay) ? savedDisplay : "vdp",
+  display: ["lcd", "glcd", "vdp"].includes(savedDisplay) ? savedDisplay : "lcd",
   console: null, // The display Tecos's console is on: "lcd", "glcd" or "vdp".
   consoleSeen: null, // The display read last, and since when: { display, since }.
   prepareProblem: null, // Why the card in now couldn't be prepared, as shown.
