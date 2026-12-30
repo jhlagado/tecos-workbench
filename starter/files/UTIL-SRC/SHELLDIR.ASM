@@ -322,7 +322,7 @@ dirRow:
 LSTNL:
   ld e,CR
   call OPAGE
-  ret c          ; stopped at [more]
+  ret c          ; stopped at [Press a key]
   ld e,LF
 
 ; E through the ROM's pager.

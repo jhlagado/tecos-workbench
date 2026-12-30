@@ -247,7 +247,7 @@ TN_PARSE EQU 18
 
 ; PAGE: E through the ROM's pager, as
 ; TYPE and DIR use it: the row and
-; column kept, [more] one row short of
+; column kept, [Press a key] one row short of
 ; a full screen; on the LCD console a
 ; page is its four rows and the pause
 ; is the panel's blinking block on its

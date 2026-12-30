@@ -45,7 +45,7 @@ Mon3Msg:  DB    "MON3 unavailable$"
 ; Private bits 1 to 3 last for this BDOS
 ; 47 line, including warm boots: any
 ; such line, one of Commander's with no
-; echo, and one to hold at [key].
+; echo, and one to hold at [Press a key].
 
 SHB_CHN   EQU   1
 SHB_QT    EQU   2
@@ -365,7 +365,7 @@ echo:
   call PUTZ
   jp BDONE
 
-; PAUSE [text]: the text or [more], then
+; PAUSE [text]: the text or [Press a key], then
 ; a key, read with no echo. ^C ends the
 ; script and drops the rest of the line,
 ; with FF00h. In a program both are the
@@ -398,7 +398,7 @@ pause:
 .fail:
   jp FAILED
 
-MoreMsg:  DB    "[more]",0
+MoreMsg:  DB    "[Press a key]",0
 
 ; A new row, then HL past blanks with A
 ; its byte.
@@ -912,5 +912,5 @@ backFile:
   ret
 
 BackCmd:  DB    "CMDR "
-BackMsg:  DB    "[key]$"
+BackMsg:  DB    "[Press a key]$"
 

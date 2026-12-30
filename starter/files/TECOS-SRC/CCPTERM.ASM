@@ -10,11 +10,11 @@
 ; controls take none, and a byte past
 ; the width wraps first. One row short
 ; of 24 rows on serial it waits at
-; [more]. On a screen a page is all its
+; [Press a key]. On a screen a page is all its
 ; rows, and it waits before the LF or
 ; wrap that would take the first away,
 ; with a block on the bottom-right cell
-; for [more] (lcd.asm's LCPAUS).
+; for [Press a key] (lcd.asm's LCPAUS).
 ; TN_PAGE gives it to the shell. Carry:
 ; the listing stopped. Changes AF, DE,
 ; HL, and BC at a pause.
@@ -88,7 +88,7 @@ pgPut:
   jr .out
 
 ; A new row: one more counted, and with
-; the page full, [more] and a key, read
+; the page full, [Press a key] and a key, read
 ; with no echo. ^C stops and drops the
 ; rest of the line (CHPOS bit 1); Esc
 ; or Q stops; any other key starts a
@@ -103,7 +103,7 @@ pgNewLn:
   jr nc,.room    ; room on the page
 
 .more:
-  ld de,MoreMsg  ; [more] at the foot,
+  ld de,MoreMsg  ; [Press a key] at the foot,
   ld a,$0D       ; or a screen's block
   call LCPAUS
 
@@ -114,7 +114,7 @@ pgNewLn:
   or a
   jr z,.key
   push af        ; the key, kept
-  ld de,UnMore   ; [more] erased, or
+  ld de,UnMore   ; [Press a key] erased, or
   ld a,$0C       ; the block taken off
   call LCPAUS
   pop af
@@ -145,7 +145,7 @@ pgNewLn:
 ; screen, whose page is all its rows,
 ; the pause shown in its bottom-right
 ; cell; serial's is 23, one short of 24
-; for [more]. Changes AF.
+; for [Press a key]. Changes AF.
 
 pgRows:
   ld a,(VHGT)    ; the screen's rows

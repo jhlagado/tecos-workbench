@@ -340,7 +340,7 @@ LCCTL:
   jp LCDREC
 
 ; The pager's pause (ccpterm.asm). On
-; serial DE's text: [more] or its
+; serial DE's text: [Press a key] or its
 ; erasure. On a screen, A: 0Dh while a
 ; page waits for its key, 0Ch after it.
 ; The LCD's console shows the panel's

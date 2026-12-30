@@ -35,11 +35,12 @@ TRY IT
 
 Only the serial
 terminal prints
-[more] at a pause.
+[Press a key].
 In TEXT.ASM on line
-20 change [more] to
-[MORE]. Keep the
-rest of the line.
+20 change the prompt
+to
+[PRESS A KEY]. Keep
+the rest unchanged.
 
 Quit TED with F10
 and type BUILD. It
@@ -58,7 +59,8 @@ the serial terminal:
 
 TYPE C:HELP.TXT
 
-Look for [MORE].
+Look for
+[PRESS A KEY].
 Return to the
 original card.
 
