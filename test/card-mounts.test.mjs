@@ -64,7 +64,7 @@ test("reset keeps BASIC on A and starts the shell from C:SYSTEM", { timeout: 180
         const lines = globalThis.tecos.screen().filter((l) => l.trim());
         return lines.at(-4)?.trimEnd() === "Tecos 0.1" &&
           lines.at(-3)?.trimEnd() === "For help, type HELP." &&
-          /^\d+ bytes free$/.test(lines.at(-2)?.trimEnd()) &&
+          /^\d+ bytes RAM free$/.test(lines.at(-2)?.trimEnd()) &&
           new RegExp(`^A:${n}>[ ?]*$`).test(lines.at(-1).trimEnd());
       },
       name,
