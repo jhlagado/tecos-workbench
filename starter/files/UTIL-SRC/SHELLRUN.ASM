@@ -468,7 +468,7 @@ Title:    DB    "Tecos $"
 Hint:     DB    CR,LF
           DB    "For help, type HELP."
           DB    CR,LF,"$"
-Room:     DB    " bytes free$"
+Room:     DB    " bytes RAM free$"
 
 ; Before split cuts the line, see if it
 ; ends in Commander's marked return. If
