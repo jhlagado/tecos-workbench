@@ -459,8 +459,8 @@ SDRNG:
 ; After start token with CS/CLK low,
 ; read 512 bytes to writable HL with
 ; MOSI high. SDXB=0/LATEXP selects
-; LATCHV OR SDXB view. IXL counts 256
-; two-byte passes. Return HL advanced
+; LATCHV OR SDXB view. IX counts two
+; 256-byte passes. Return HL advanced
 ; and CLK low. Change AF/BC/DE. Keep IX.
 ; Restore LATCHV before RET. The stack
 ; can be behind the mapped bank, so the
@@ -478,9 +478,7 @@ SDRBLK:
   ld c,SDIO
   ld de,$0103
 
-; TAS has no names for IX's halves.
-
-  DB $DD,$2E,0   ; ld ixl,0: 256 passes
+  ld ix,$0200    ; IXH passes, IXL bytes
 
 SDRB2:
   out (c),d      ; bit 7: CLK low, the
@@ -526,50 +524,10 @@ SDRB2:
   rl b
   ld (hl),b
   inc hl
-  out (c),d      ; second byte: bit 7
-  out (c),e
-  in a,(SDIO)
-  rla
-  rl b
-  out (c),d      ; bit 6
-  out (c),e
-  in a,(SDIO)
-  rla
-  rl b
-  out (c),d      ; bit 5
-  out (c),e
-  in a,(SDIO)
-  rla
-  rl b
-  out (c),d      ; bit 4
-  out (c),e
-  in a,(SDIO)
-  rla
-  rl b
-  out (c),d      ; bit 3
-  out (c),e
-  in a,(SDIO)
-  rla
-  rl b
-  out (c),d      ; bit 2
-  out (c),e
-  in a,(SDIO)
-  rla
-  rl b
-  out (c),d      ; bit 1
-  out (c),e
-  in a,(SDIO)
-  rla
-  rl b
-  out (c),d      ; bit 0
-  out (c),e
-  in a,(SDIO)
-  rla
-  rl b
-  ld (hl),b
-  inc hl
   DB $DD,$2D     ; dec ixl
-  jp nz,SDRB2
+  jr nz,SDRB2
+  DB $DD,$25     ; dec ixh
+  jr nz,SDRB2
   out (c),d
   ld a,(LATCHV)
   out (SYSLAT),a
@@ -650,7 +608,7 @@ SDWB2:
   dec c
   jp nz,SDWB2
   dec d
-  jp nz,SDWB2
+  jr nz,SDWB2
   and $FD
   out (SDIO),a
   ld a,(LATCHV)

@@ -39,7 +39,7 @@ fileCmd:
   ld a,(hl)
   inc hl
   cp ':'         ; drive alone
-  jp nz,usage
+  jr nz,usage
   ld a,(Target+9)
   cp SPACE       ; reject lone type
   jr nz,usage
@@ -168,10 +168,7 @@ loadName:
 ; a name with a raw question mark.
 
 askDel:
-  ld hl,(DNUM)   ; how many files?
-  dec hl         ; one match?
-  ld a,h
-  or l
+  call oneFile
   jr nz,.many    ; count and drive
   call loadName  ; single match
   call showName  ; include drive
@@ -432,11 +429,14 @@ choices:
 canAll:
   ld a,(AskSt)
   or a
-  jr nz,.serial
+  jr nz,oneFile
   inc a          ; matrix keeps A
   ret
 
-.serial:
+
+; Z for a single file.
+
+oneFile:
   ld hl,(DNUM)
   dec hl
   ld a,h

@@ -408,7 +408,7 @@ FULLDIR:
 FINDLIM:
   or a
   sbc hl,de      ; index against limit
-  jp nc,NOENTRY  ; at/past exclusive end
+  jr nc,NOENTRY  ; at/past exclusive end
   ld a,(SRCHIDX)
   and 3
 

@@ -571,7 +571,7 @@ MNONE:
   pop af
 
   ld c,(ix+DGEOM)
-  jp MNDPH
+  jr MNDPH
 
 ; Build an eight-byte drive entry at HL
 ; from descriptor IX: DSTART (4), DLEN

@@ -177,10 +177,7 @@ DRPEND:
   ld e,0
   call dirNum     ; the count
   ld de,FILESM   ; plural
-  ld hl,(DNUM)
-  dec hl
-  ld a,h
-  or l
+  call oneFile
   jr nz,DRD1     ; more than one
   ld de,FILEM    ; singular
 

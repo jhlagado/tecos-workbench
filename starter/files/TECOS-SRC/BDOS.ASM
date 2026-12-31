@@ -732,7 +732,7 @@ LINVRT:
   pop bc
   call linHist
   xor a
-  jp LINTOE
+  jr LINTOE
 
 linHist:
   ld hl,HistPos
