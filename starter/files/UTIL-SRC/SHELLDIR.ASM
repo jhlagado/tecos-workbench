@@ -334,16 +334,8 @@ DRD1:
   call dirA
   ld a,':'
   call dirA
-  ld e,0
-
-.find:
-  call cdRead
+  call viewVol
   jp c,dirView
-  ld a,(CdOnDr)
-  ld hl,DDRV
-  inc e
-  cp (hl)
-  jr nz,.find
   ld hl,CdLabel
   ld b,11
   call dirTrim
@@ -492,20 +484,18 @@ dirShow:
   jp TEC_SVC
 
 ; Reserve one row before the files.
-; Keep the name and caption together.
+; The longest label fills it exactly.
+; Turn trailing spaces into CRs, which
+; the viewer ignores, so a short label
+; does not pan.
 
 volHead:
-  ld e,0
-
-.find:
-  call cdRead
+  call viewVol
   jp c,badPick
-  ld a,(CdOnDr)
-  ld hl,DDRV
-  inc e
-  cp (hl)
-  jr nz,.find
   ld de,STKTOP+1
+  ld hl,VolTitle
+  ld bc,8
+  ldir
   add a,'A'
   ld (de),a
   inc de
@@ -513,30 +503,20 @@ volHead:
   ld (de),a
   inc de
   ld hl,CdLabel
-  ld b,11
-  push de
-  call DRTRIM
-  pop de
-  ld a,b
-  or a
-  jr z,.title
-  ld c,b
-  ld b,0
-  ldir
-
-.title:
-  ld hl,Rows-1
-  or a
-  sbc hl,de
-  ld c,l
-  ld b,0
-  ld hl,VolTitle
-  ldir
+  ld c,11
+  ldir           ; DE is Rows-1
   ld a,LF
+
+.trim:
   ld (de),a
+  dec de
+  ld a,(de)
+  cp SPACE
+  ld a,CR
+  jr z,.trim     ; colon stops it
   ret
 
-VolTitle: DB    " Volumes           "
+VolTitle: DB    "Volume: "
 
 dirNum:
   call PUTNUM

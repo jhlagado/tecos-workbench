@@ -1,4 +1,4 @@
-; TAS source, Tecos starter 206
+; TAS source, Tecos starter 207
 ; Unchanged, it builds C:'s TAS.COM.
 ; SHA-256 of the program's 11970
 ; bytes, without the padding after

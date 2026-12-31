@@ -393,6 +393,22 @@ cdMatch:
   ld (CdOn),a    ; drive or FFh
   ret
 
+; Fetch the volume on DDRV. A is its
+; drive. Carry if none is mounted.
+
+viewVol:
+  ld e,0
+
+.find:
+  call cdRead
+  ret c
+  ld a,(CdOnDr)
+  ld hl,DDRV
+  inc e
+  cp (hl)
+  jr nz,.find
+  ret
+
 ; Fetch descriptor E, preserving DE.
 
 cdRead:
@@ -751,11 +767,7 @@ destList:
   or a
   sbc hl,de
   jr nz,.system
-  ld hl,GoBack
-  ld bc,6
-  ldir
-  ld a,$FF       ; Back
-  call saveIdx
+  call putBack
 
 .system:
   pop af
@@ -787,9 +799,7 @@ destList:
 
 .show:
   ld hl,(VolStart)
-  call pickView
-  ret c
-  call mapRow
+  call pickMap
   ret c
   ld e,a
   ld (CdIdx),a
@@ -802,19 +812,20 @@ destList:
   ccf
   ret
 
-; Choose the drive explicitly. Back
-; is the default. Never change C,
-; SYSTEM or a marked source drive.
+; Browsing mounts on the viewed drive.
+; For a transfer choose the drive, with
+; Back as the default. Never change C,
+; SYSTEM or a transfer's source drive.
 
 .mount:
-  ld hl,GoBack
-  ld de,DriveTxt
-  ld bc,6
-  ldir
+  ld a,(Action)
+  or a
+  ld a,(DDRV)
+  jr z,.view
   ld hl,DHEAD
   ld (VolMap),hl
-  ld a,$FF
-  call saveIdx
+  ld de,DriveTxt
+  call putBack
   xor a
   call offerDrv
   ld a,1
@@ -824,15 +835,19 @@ destList:
   sbc hl,de
   jr z,.failedNo
   ld hl,DriveTxt
-  call pickView
+  call pickMap
   ret c
-  call mapRow
-  ret c
-  cp 2
-  jr nc,.failedNo
   call canMount
-  ret z          ; protected, carry set
+  jr .check
+
+.view:
+  call notSys
+
+.check:
+  jr z,.fixed
   ld a,b
+  cp 2
+  jr nc,.fixed
   push af
   ld a,(CdIdx)
   ld e,a
@@ -850,6 +865,13 @@ destList:
 .failedNo:
   ld hl,MountErr
   ld de,MountEnd
+  jr .say
+
+.fixed:
+  ld hl,FixedErr
+  ld de,FixedEnd
+
+.say:
   call pickView
   scf
   ret
@@ -857,6 +879,8 @@ destList:
 GoBack:   DB    " Back",LF
 MountErr: DB    "Cannot mount volume"
 MountEnd:
+FixedErr: DB    "This drive is fixed"
+FixedEnd:
 
 pickView:
   ld b,1
@@ -876,21 +900,19 @@ offerDrv:
   ldir
   jp volLabel
 
+; Z refuses drive A: the source of a
+; transfer or SYSTEM. B is the drive.
+
 canMount:
-  ld b,a
-  ld a,(Action)
-  or a
-  jr z,.check
-  ld a,(DDRV)
-  cp b
-  scf
+  ld hl,DDRV
+  cp (hl)
   ret z
 
-.check:
+notSys:
+  ld b,a
   ld a,(SH_SYS)
   dec a
   cp b
-  scf
   ret
 
 MountTxt: DB    ": mount "
@@ -939,10 +961,13 @@ destAdd:
   pop af
   ret
 
-; BC is the viewer row. Reject Back
-; and rows beyond the saved indices.
+; Show rows HL to DE. A is the saved
+; index of the choice. Carry rejects
+; Esc, Back and rows past the map.
 
-mapRow:
+pickMap:
+  call pickView
+  ret c
   ld hl,DHEAD
   add hl,bc
   ret c          ; wrapped address
@@ -957,6 +982,14 @@ mapRow:
   cp $FF
   ccf
   ret
+
+; Append the Back row at DE.
+
+putBack:
+  ld hl,GoBack
+  ld bc,6
+  ldir
+  ld a,$FF
 
 saveIdx:
   ld hl,(VolMap)

@@ -304,9 +304,14 @@ dirOpen:
   ld (pickMod),a
   jr .expand
 
+; Enter edits the command and Ctrl
+; runs it. Shift edits the name.
+
 .enter:
-  and 1
+  bit 0,a
   jr nz,.name
+  xor 2          ; 2 edits, 0 runs
+  ld (pickMod),a
   ld hl,runTypes
   call pickFind
   jr nc,.name

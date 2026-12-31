@@ -17,13 +17,20 @@ assembly files.
 On LCD, GLCD or VDP
 use Up and Down in
 DIR to pick a file.
-Enter opens it.
-Ctrl+Enter edits
-the whole command.
+Enter puts its
+command on the line.
+Edit it or press
+Enter to run it.
+Ctrl+Enter runs it
+at once.
 Shift+Enter puts
 the cursor before
 the filename.
 Tab changes drives.
+Enter on the top row
+picks a volume for
+A: or B:. Right pans
+a long name.
 Space marks a file.
 Fn+5 copies, Fn+6
 moves. Choose a
