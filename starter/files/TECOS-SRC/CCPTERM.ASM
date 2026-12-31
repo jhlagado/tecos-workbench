@@ -167,14 +167,14 @@ vPaint:
   jr nz,.line
   jr vKeys
 
-; ESC O Q/R/S gives Fn+2/3/4.
+; ESC O P/Q/R/S gives Fn+1/2/3/4.
 
 vShort:
   call vKey
-  sub 'Q'
-  cp 3
+  sub 'P'
+  cp 4
   jr nc,vKeys
-  add a,'2'
+  add a,'1'
   jr vAction
 
 ; ESC [ 1 5/7/9 ~ gives Fn+5/6/8.

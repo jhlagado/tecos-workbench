@@ -799,7 +799,8 @@ destList:
 
 .show:
   ld hl,(VolStart)
-  call pickMap
+  call pickView
+  call mapRow
   ret c
   ld e,a
   ld (CdIdx),a
@@ -835,7 +836,8 @@ destList:
   sbc hl,de
   jr z,.failedNo
   ld hl,DriveTxt
-  call pickMap
+  call pickView
+  call mapRow
   ret c
   call canMount
   jr .check
@@ -961,21 +963,19 @@ destAdd:
   pop af
   ret
 
-; Show rows HL to DE. A is the saved
-; index of the choice. Carry rejects
-; Esc, Back and rows past the map.
+; After pickView, put the saved index
+; of row BC in A. Carry rejects Esc,
+; Back and rows past the map. Called
+; flat to spare the picker's stack.
 
-pickMap:
-  call pickView
+mapRow:
   ret c
   ld hl,DHEAD
   add hl,bc
   ret c          ; wrapped address
   ld de,(VolMap)
-  push hl
-  or a
-  sbc hl,de
-  pop hl
+  sbc hl,de      ; carry was clear
+  add hl,de      ; same carry
   ccf
   ret c
   ld a,(hl)
@@ -1003,6 +1003,11 @@ volLine:
   or a
   sbc hl,de
   jp c,badPick
+
+; Write drive letter A, a colon, the
+; label and LF at DE.
+
+volPut:
   ld (de),a
   inc de
   ld a,':'

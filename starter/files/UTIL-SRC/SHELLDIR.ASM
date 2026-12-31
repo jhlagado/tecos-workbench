@@ -438,6 +438,8 @@ dirView:
 .list:
   call dirShow
   jp c,BDONE
+  cp '1'         ; Fn+1 on any row
+  jp z,dirHelp
   cp 9
   jp z,browse
   ld d,a
@@ -458,25 +460,28 @@ dirView:
   jp c,BDONE
   jp dirOpen
 
+; ABI 6.15 shows text. 6.16 and 6.17
+; add a list, but no heading or marks.
+
 .older:
+  ld hl,(DNUM)
   ld b,0
   cp 16
   jr c,.text
-  ld hl,(DNUM)
   ld a,h
   or l
   jr z,.text
   inc b
 
-  ld hl,Rows
-  call dirShow
-  jp c,BDONE
-  jr .one
-
 .text:
+  push bc        ; keep the mode
   ld hl,Rows
   call dirShow
-  jp BDONE
+  pop de
+  jp c,BDONE
+  dec d          ; keep Enter in A
+  jr z,.one
+  jp BDONE       ; text has no choice
 
 dirShow:
   ld de,(dirEnd)
@@ -497,24 +502,17 @@ volHead:
   ld bc,8
   ldir
   add a,'A'
-  ld (de),a
-  inc de
-  ld a,':'
-  ld (de),a
-  inc de
-  ld hl,CdLabel
-  ld c,11
-  ldir           ; DE is Rows-1
-  ld a,LF
+  call volPut    ; DE ends at Rows
+  dec de         ; the LF
 
 .trim:
-  ld (de),a
   dec de
   ld a,(de)
   cp SPACE
+  ret nz         ; colon stops it
   ld a,CR
-  jr z,.trim     ; colon stops it
-  ret
+  ld (de),a
+  jr .trim
 
 VolTitle: DB    "Volume: "
 

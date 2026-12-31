@@ -264,6 +264,19 @@ pickName  EQU   DBASE+34
 pickType  EQU   pickName+16
 pickMod   EQU   pickName+18
 
+; Fn+1 needs no file. Edit the command
+; with the cursor at its end.
+
+dirHelp:
+  ld hl,helpPick
+
+pickEdit:
+  ld a,2
+
+pickAct:
+  ld (pickMod),a
+  jr pickCmd
+
 dirOpen:
   ld (pickMod),a
   ld hl,RowMap
@@ -276,15 +289,15 @@ dirOpen:
   call chkNode
   ld a,(DDRV)
   add a,'A'
-  ld (pickName),a
-  ld a,':'
-  ld (pickName+1),a
+  ld l,a
+  ld h,':'
+  ld (pickName),hl
 
   ld a,(pickMod)
   cp '2'
   jr c,.enter
   ld hl,renPick
-  jr z,.edit
+  jr z,pickEdit
   ld hl,viewPick
   cp '3'
   jr z,.run
@@ -295,14 +308,11 @@ dirOpen:
 
 .run:
   xor a          ; run directly
-  jr .action
+  jr pickAct
 
-.edit:
-  ld a,2         ; edit at end
-
-.action:
-  ld (pickMod),a
-  jr .expand
+.name:
+  ld hl,namePick
+  jr pickCmd
 
 ; Enter edits the command and Ctrl
 ; runs it. Shift edits the name.
@@ -316,22 +326,18 @@ dirOpen:
   call pickFind
   jr nc,.name
   call pickRead
-  jr c,.view
+  jr c,pickRO
   call pickFind
-  jr nc,.expand
+  jr nc,pickCmd
 
-.view:
+pickRO:
   ld hl,viewPick
-  jr .expand
-
-.name:
-  ld hl,namePick
 
 ; Expand every dollar sign before
 ; presenting or running any command.
 ; Match Commander's 39-byte limit.
 
-.expand:
+pickCmd:
   ld de,SH_LINE
   ld b,40
   ld c,0         ; no command yet
@@ -379,7 +385,7 @@ dirOpen:
 .done:
   ld a,c
   or a
-  jr z,.view
+  jr z,pickRO
   ld (SH_LEN),a
   ld a,(pickMod)
   or a
@@ -517,8 +523,13 @@ ExtFile:  DB    "CMDR    EXT"
 runTypes: DB    "COM=",LF,"CMD=",LF
           DB    "MN3=",LF,"SVC=",$1A
 renPick:  DB    "MOVE $ $",0
+helpPick: DB    "HELP DIR",0
 tedPick:  DB    "TED $",0
 delPick:  DB    "DEL $",0
+
+; Keep these two together: VIEW's rule
+; ends with the bare filename rule.
+
 viewPick: DB    "VIEW "
 namePick: DB    "$",0
 PickErr:  DB    "Cannot use command$"

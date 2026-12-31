@@ -36,6 +36,8 @@ Fn+5 copies, Fn+6
 moves. Choose a
 volume for the file
 or all marked files.
+Fn+1 offers this
+page. Press Enter.
 Esc goes back.
 #CD Volumes
 CD lists volumes.

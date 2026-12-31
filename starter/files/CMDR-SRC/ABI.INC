@@ -389,7 +389,7 @@ TN_BLOCK EQU 34
 ; writable space or '*' at byte 12.
 ; C error/Esc. NC BC row, HL line,
 ; A 0 plain, 1 Shift, 2 Ctrl or
-; B=2 Tab 9 or ASCII Fn+2,3,4,5,6,8.
+; B=2 Tab 9 or ASCII Fn+1 to 6 or 8.
 
 TN_VIEW EQU 35
 

@@ -1,7 +1,7 @@
 {
   "schema": "tecos-file-recipe-v1",
   "id": "starter",
-  "revision": "207",
+  "revision": "208",
   "name": "Tecos starter",
   "instruction": "Start on A:WORK with B:STORE. Both are empty. CD lists volumes. CD BASIC then BASIC TIMES opens BASIC. F5 runs, F9 saves and builds, F10 or Ctrl-Q quits. BASIC CAVERNS opens Caverns with the room descriptions on disk. CD ASM then LIVE HELLO opens the LIVE example. CD CMDR-SRC, CD TED-SRC or CD TAS-SRC then BUILD assembles the project. BUILD on BASIC-SRC makes BASIC.COM, BASC.COM and BASC.RTL. BUILD on UTIL-SRC makes the shell, HEX, VOL, XFER, ZIP, UNZIP, HELP and the services. BUILD on TECOS-SRC makes the ROM image, TECOS.ROM. BUILD on LIVE-SRC makes LIVE, its banks, LIVEX and HELLO. C:SYSTEM holds the shell, tools and display services. Use CD WORK to return to WORK.",
   "profile": "tecos",
@@ -195,8 +195,8 @@
           "name": "HELP.TXT",
           "url": "files/HELP.TXT",
           "drive": "SYSTEM",
-          "bytes": 4340,
-          "sha256": "4b81a8061b1db66a973ec3acb2c8db74be5b3fb37c4b1129c5b282de963e1e72"
+          "bytes": 4378,
+          "sha256": "1bcd4df66eeaee893cb9d05b4ee0002999cb3bc4c4df70540a26b4402930916a"
         }
       ]
     },
@@ -391,8 +391,8 @@
           "name": "SHELL.COM",
           "url": "files/SHELL.COM",
           "drive": "SYSTEM",
-          "bytes": 8473,
-          "sha256": "a35d46f07b2e820eced4aeb6ba6985a623bcb6fb1f317a6f57835e6f0f8f0c37"
+          "bytes": 8475,
+          "sha256": "7d51edd074daba286c628753e4ccb811c7e73059136fe72ec5ac997f8f947b9a"
         }
       ]
     },
@@ -924,7 +924,7 @@
           "url": "files/CMDR-SRC/ABI.INC",
           "drive": "CMDR-SRC",
           "bytes": 16340,
-          "sha256": "c2f3e654c6fd1323bd96a5ffc27005f8c6a197d8bc64b19639f5e5831d76939e"
+          "sha256": "90da036e2cafc802efdc73c1125a92eac726ea817ab75de7e1617eaeba87a9da"
         }
       ]
     },
@@ -980,7 +980,7 @@
           "url": "files/CMDR-SRC/BUILD.CMD",
           "drive": "CMDR-SRC",
           "bytes": 292,
-          "sha256": "4aff43061e38653c32f4dabaf0bc67d8ab17c6ed733695029fad318ca9248d0f"
+          "sha256": "ef2d1dc0030f9461aa1172ca9ec89da79d2f02a28d562f78c9617a8c88bc600a"
         }
       ]
     },
@@ -1610,7 +1610,7 @@
           "url": "files/TED-SRC/BUILD.CMD",
           "drive": "TED-SRC",
           "bytes": 259,
-          "sha256": "347482e3d115967128619ae7712001018f21fa9d98442b11c639307f5848b309"
+          "sha256": "3da21f6d507aa4b31f0cce561e14300b3c4c54a4b8273c10e653b06ee5e94bd7"
         }
       ]
     },
@@ -2058,7 +2058,7 @@
           "url": "files/TED-SRC/SETABI.INC",
           "drive": "TED-SRC",
           "bytes": 16340,
-          "sha256": "c2f3e654c6fd1323bd96a5ffc27005f8c6a197d8bc64b19639f5e5831d76939e"
+          "sha256": "90da036e2cafc802efdc73c1125a92eac726ea817ab75de7e1617eaeba87a9da"
         }
       ]
     },
@@ -2184,7 +2184,7 @@
           "url": "files/TAS-SRC/ABI.INC",
           "drive": "TAS-SRC",
           "bytes": 16340,
-          "sha256": "c2f3e654c6fd1323bd96a5ffc27005f8c6a197d8bc64b19639f5e5831d76939e"
+          "sha256": "90da036e2cafc802efdc73c1125a92eac726ea817ab75de7e1617eaeba87a9da"
         }
       ]
     },
@@ -2212,7 +2212,7 @@
           "url": "files/TAS-SRC/BUILD.CMD",
           "drive": "TAS-SRC",
           "bytes": 259,
-          "sha256": "af49c390ee612ac86ba0eca2fb894f9ccbb07b0cf5d70afcc7cad64e2644da4b"
+          "sha256": "4ac63ef1e83f6bba161309d97f864b309810c502be9906ba3b2a85f8280547f0"
         }
       ]
     },
@@ -2702,7 +2702,7 @@
           "url": "files/BASIC-SRC/ABI.INC",
           "drive": "BASIC-SRC",
           "bytes": 16340,
-          "sha256": "c2f3e654c6fd1323bd96a5ffc27005f8c6a197d8bc64b19639f5e5831d76939e"
+          "sha256": "90da036e2cafc802efdc73c1125a92eac726ea817ab75de7e1617eaeba87a9da"
         }
       ]
     },
@@ -5824,7 +5824,7 @@
           "url": "files/UTIL-SRC/ABI.INC",
           "drive": "UTIL-SRC",
           "bytes": 16340,
-          "sha256": "c2f3e654c6fd1323bd96a5ffc27005f8c6a197d8bc64b19639f5e5831d76939e"
+          "sha256": "90da036e2cafc802efdc73c1125a92eac726ea817ab75de7e1617eaeba87a9da"
         }
       ]
     },
@@ -6257,8 +6257,8 @@
           "name": "SHELLDIR.ASM",
           "url": "files/UTIL-SRC/SHELLDIR.ASM",
           "drive": "UTIL-SRC",
-          "bytes": 15028,
-          "sha256": "3c1bf36620b1c08f73c4d0deb9fc6cea7cce6a1eb7f476cf0316cccc5e7faeb5"
+          "bytes": 15175,
+          "sha256": "25f3b8394b7284f5aa21a891786e56a2b7d2aa9e7127983c7121575dd962031b"
         }
       ]
     },
@@ -6355,8 +6355,8 @@
           "name": "SHELLTAB.ASM",
           "url": "files/UTIL-SRC/SHELLTAB.ASM",
           "drive": "UTIL-SRC",
-          "bytes": 9985,
-          "sha256": "47e51bda0772fa40d1e3cdb34363453556472bfda8a9e79997f7e1df6960b439"
+          "bytes": 10176,
+          "sha256": "d41eb63bd8dd8e00b01e94744963c5b4c33706a9f3e45665f4b27083f9045947"
         }
       ]
     },
@@ -6369,8 +6369,8 @@
           "name": "SHELLVOL.ASM",
           "url": "files/UTIL-SRC/SHELLVOL.ASM",
           "drive": "UTIL-SRC",
-          "bytes": 15385,
-          "sha256": "89b91433b7cd18a396ae72c6467af968bd7b347e1104c1af82ee9528f0e6fb0f"
+          "bytes": 15538,
+          "sha256": "fa157267c60e07a9f95245f6b00557353485808792cec4507bb8cdd2d803a373"
         }
       ]
     },
@@ -6538,7 +6538,7 @@
           "url": "files/LIVE-SRC/ABI.INC",
           "drive": "LIVE-SRC",
           "bytes": 16340,
-          "sha256": "c2f3e654c6fd1323bd96a5ffc27005f8c6a197d8bc64b19639f5e5831d76939e"
+          "sha256": "90da036e2cafc802efdc73c1125a92eac726ea817ab75de7e1617eaeba87a9da"
         }
       ]
     },
@@ -8064,7 +8064,7 @@
           "url": "files/TECOS-SRC/ABI.INC",
           "drive": "TECOS-SRC",
           "bytes": 16340,
-          "sha256": "c2f3e654c6fd1323bd96a5ffc27005f8c6a197d8bc64b19639f5e5831d76939e"
+          "sha256": "90da036e2cafc802efdc73c1125a92eac726ea817ab75de7e1617eaeba87a9da"
         }
       ]
     },
@@ -8301,8 +8301,8 @@
           "name": "CCPTERM.ASM",
           "url": "files/TECOS-SRC/CCPTERM.ASM",
           "drive": "TECOS-SRC",
-          "bytes": 11335,
-          "sha256": "87dfaf460fe03077379254487d58dbcf76af190fe83dfbe0df862e3e10162f34"
+          "bytes": 11339,
+          "sha256": "fbf1249269eacdd6a89eb6d0d1cdd1643cad4559b3a61d969033ba2765047872"
         }
       ]
     },
