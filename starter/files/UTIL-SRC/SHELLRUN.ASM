@@ -799,8 +799,8 @@ cmdBack:
 
 .hold:
   call drain
-  ld de,BackMsg
-  call PUTS
+  ld hl,MoreMsg
+  call PUTZ
 
 .wait:
   call poll
@@ -907,5 +907,4 @@ backFile:
   ret
 
 BackCmd:  DB    "CMDR "
-BackMsg:  DB    "[Press a key]$"
 

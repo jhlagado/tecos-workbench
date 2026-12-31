@@ -40,79 +40,6 @@ DR3:
   ld a,h
   or a
   jp nz,diskFail
-  jp DRPASS
-
-; Build the table before any file
-; changes. Return H from the final
-; search so a disk error is distinct
-; from the end of the directory.
-
-scanDir:
-
-; The table empty: its 128 bucket
-; heads null, and DNODE, just past
-; them, the next free node.
-
-  xor a
-  ld hl,DHEAD
-  ld b,a         ; 256 bytes
-
-DRZ0:
-  ld (hl),a      ; null bucket links
-  inc hl
-  djnz DRZ0      ; HL ends at DNODE
-  ld (DNEXT),hl  ; no node taken
-
-; No file shown, no bytes, pass A first
-; and no name marked: DNUM to HMAP's
-; end cleared, DIGB with them.
-
-  ld hl,DNUM
-  ld b,DCLR      ; DNUM to HMAP's end
-
-DRH0:
-  ld (hl),a      ; cleared
-  inc hl
-  djnz DRH0      ; each one
-
-; The marks: every entry of the
-; pattern, EX '?'. An entry past a
-; file's first, EX or S2 nonzero, marks
-; its name's hash: such a file may hold
-; more than one entry. The same scan
-; keeps each name's maximum end record
-; in the table, under the same hash.
-
-  ld a,'?'       ; '?' as EX:
-  ld (CFEX),a    ; every extent
-  call SETDMA
-  call DOSSEQ    ; BDOS 17 on CFCB
-  DB 17*2+1      ; the first entry
-
-DRH1:
-  inc a
-  jr z,DRH3      ; the end
-  call DRENT     ; HL: the entry
-  call DAGKEY    ; its key, A its hash
-  push hl        ; HL at EX
-  ld c,a         ; the hash
-  ld a,(hl)      ; EX
-  inc hl
-  inc hl         ; past S1
-  or (hl)        ; EX or S2
-  and $3F
-  jr z,DRH2      ; a first entry
-  ld a,c
-  call HBITH     ; its name's mark
-  or (hl)        ; marked
-  ld (hl),a      ; set
-
-DRH2:
-  pop hl         ; at EX
-  call DAGADD    ; its maximum
-  call DOSSEQ    ; BDOS 18 on CFCB
-  DB 18*2+1      ; the next entry
-  jr DRH1
 
 ; Pass A lists, from its first entry,
 ; each file whose name is not marked:
@@ -120,11 +47,6 @@ DRH2:
 ; the table's maximum. Each pass is one
 ; search: nothing between its matches
 ; calls the BDOS but for the console.
-
-DRH3:
-  xor a          ; EX 0:
-  ld (CFEX),a    ; first entries
-  ret
 
 DRPASS:
   call DOSSEQ    ; BDOS 17
@@ -185,12 +107,12 @@ DRN2:
 DRN3:
   call dirRow    ; first row is ready
   ld hl,(dirEnd)
-  ld a,h
-  or l
-  jr z,.plain
   push hl
   call DRNAME
   pop hl
+  ld a,h
+  or l
+  jr z,.bytes
   set 7,(hl)     ; markable row
   call DAGFIND   ; DKEY from HBIT
   jp c,badPick
@@ -201,10 +123,6 @@ DRN3:
   ld (hl),e      ; DE: matched node
   inc hl
   ld (hl),d
-  jr .bytes
-
-.plain:
-  call DRNAME
 
 .bytes:
   ld hl,FCBONE+33
@@ -221,9 +139,7 @@ DRN3:
 ; The pointer needs one column.
 ; Drop one leading blank in a view.
   ld de,DIGB
-  ld hl,(dirEnd)
-  ld a,h
-  or l
+  call dirChk
   jr z,.size
   ld a,(de)
   cp SPACE
@@ -303,11 +219,11 @@ DRD1:
   and $0F
   ld hl,DDRV
   cp (hl)
-  jp z,dirView
+  jr z,.view
   ld hl,(DNUM)   ; keep short lists
   ld a,h
   or l
-  jp nz,dirView  ; no spare row
+  jr nz,.view    ; no spare row
   call dirNL
   jr .drive      ; new row
 
@@ -317,9 +233,7 @@ DRD1:
 .drive:
   ld a,(DDRV)
   ld e,a
-  ld hl,(dirEnd)
-  ld a,h
-  or l
+  call dirChk
   jr nz,.label
   call PDRIVE    ; console d:NAME
   jp BDONE
@@ -335,11 +249,13 @@ DRD1:
   ld a,':'
   call dirA
   call viewVol
-  jp c,dirView
+  jr c,.view
   ld hl,CdLabel
   ld b,11
   call dirTrim
-  jp dirView
+
+.view:
+  jr dirView
 
 ; Carry below 29 columns. Serial is 80.
 
@@ -372,6 +288,8 @@ DIRPAT:
   ld a,(hl)
   cp SPACE       ; none given?
   ret nz         ; a name given
+
+dirAll:
   ld b,11
 
 DR1:
@@ -418,10 +336,8 @@ dirStart:
   ret
 
 dirView:
-  ld hl,(dirEnd)
-  ld a,h
-  or l
-  jp z,BDONE
+  call dirChk
+  jr z,.done
   ld a,(ABIMIN)
   cp 18
   jr c,.older
@@ -437,7 +353,7 @@ dirView:
 
 .list:
   call dirShow
-  jp c,BDONE
+  jr c,.done
   cp '1'         ; Fn+1 on any row
   jp z,dirHelp
   cp 9
@@ -457,7 +373,7 @@ dirView:
   ld hl,(DNUM)
   scf
   sbc hl,bc
-  jp c,BDONE
+  jr c,.done
   jp dirOpen
 
 ; ABI 6.15 shows text. 6.16 and 6.17
@@ -478,9 +394,11 @@ dirView:
   ld hl,Rows
   call dirShow
   pop de
-  jp c,BDONE
+  jr c,.done
   dec d          ; keep Enter in A
   jr z,.one
+
+.done:
   jp BDONE       ; text has no choice
 
 dirShow:
@@ -521,9 +439,7 @@ dirNum:
   ex de,hl
 
 dirStr:
-  ld hl,(dirEnd)
-  ld a,h
-  or l
+  call dirChk
   jp z,PUTS
   ex de,hl
 
@@ -557,9 +473,7 @@ dirNL:
 dirA:
   ld e,a
   push hl
-  ld hl,(dirEnd)
-  ld a,h
-  or l
+  call dirChk
   jr z,.print
   ld (hl),e
   inc hl
@@ -570,6 +484,89 @@ dirA:
 .print:
   pop hl
   jp PUTC
+
+dirChk:
+  ld hl,(dirEnd)
+  ld a,h
+  or l
+  ret
+
+; Build the table before any file
+; changes. Return H from the final
+; search so a disk error is distinct
+; from the end of the directory.
+
+scanDir:
+
+; The table empty: its 128 bucket
+; heads null, and DNODE, just past
+; them, the next free node.
+
+  xor a
+  ld hl,DHEAD
+  ld b,a         ; 256 bytes
+
+DRZ0:
+  ld (hl),a      ; null bucket links
+  inc hl
+  djnz DRZ0      ; HL ends at DNODE
+  ld (DNEXT),hl  ; no node taken
+
+; No file shown, no bytes, pass A first
+; and no name marked: DNUM to HMAP's
+; end cleared, DIGB with them.
+
+  ld hl,DNUM
+  ld b,DCLR      ; DNUM to HMAP's end
+
+DRH0:
+  ld (hl),a      ; cleared
+  inc hl
+  djnz DRH0      ; each one
+
+; The marks: every entry of the
+; pattern, EX '?'. An entry past a
+; file's first, EX or S2 nonzero, marks
+; its name's hash: such a file may hold
+; more than one entry. The same scan
+; keeps each name's maximum end record
+; in the table, under the same hash.
+
+  ld a,'?'       ; '?' as EX:
+  ld (CFEX),a    ; every extent
+  call SETDMA
+  call DOSSEQ    ; BDOS 17 on CFCB
+  DB 17*2+1      ; the first entry
+
+DRH1:
+  inc a
+  jr z,DRH3      ; the end
+  call DRENT     ; HL: the entry
+  call DAGKEY    ; its key, A its hash
+  push hl        ; HL at EX
+  ld c,a         ; the hash
+  ld a,(hl)      ; EX
+  inc hl
+  inc hl         ; past S1
+  or (hl)        ; EX or S2
+  and $3F
+  jr z,DRH2      ; a first entry
+  ld a,c
+  call HBITH     ; its name's mark
+  or (hl)        ; marked
+  ld (hl),a      ; set
+
+DRH2:
+  pop hl         ; at EX
+  call DAGADD    ; its maximum
+  call DOSSEQ    ; BDOS 18 on CFCB
+  DB 18*2+1      ; the next entry
+  jr DRH1
+
+DRH3:
+  xor a          ; EX 0:
+  ld (CFEX),a    ; first entries
+  ret
 
 ; HL = match A's entry in the record at
 ; 0080h, A being its slot plus 1, and
@@ -720,26 +717,23 @@ DRNAME:
   ld hl,FCBONE+9
   ld b,3
   call DRTRIM    ; right padding only
-  ld a,b
-  or a           ; empty type: no dot
-  jr z,DRPAD
+  jr z,DRPAD     ; empty type: no dot
   ld a,'.'
   call dirA
   dec c          ; dot uses one column
   call DRPART    ; consume printed width
 
 DRPAD:
-  ld a,c
-  or a           ; no padding at width 0
-  ret z
+  dec c          ; no padding at width 0
+  ret m
   ld a,SPACE
-  call dirA     ; BC preserves width
-  dec c          ; one padding column
+  call dirA      ; BC preserves width
   jr DRPAD
 
 ; HL is a field start, B its positive
 ; width. Return B trimmed at the right,
 ; possibly zero, with HL and C kept.
+; Z if B is zero.
 ; Attributes are masked before the space
 ; test. Changes AF and DE.
 

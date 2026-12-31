@@ -17,7 +17,7 @@ startup:
   jp nextCmd
 
 Nested:   DB    "Script already open$"
-StName:   DB    0,"STARTUP CMD"
+StName:   DB    0,"STARTUP "
 ScrExt:   DB    "CMD"
 
 ; Z: the piece's first word is a
@@ -258,7 +258,6 @@ scrCheck:
   jp CRLF
 
 LineMsg:  DB    "Line $"
-FailMsg:  DB    " failed$"
 
 ; The script's next byte in A, NC. Carry
 ; at a zero, at 1Ah or after the last

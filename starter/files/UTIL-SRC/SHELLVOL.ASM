@@ -123,7 +123,11 @@ cdShow:
   ld hl,CdDrv
   cp (hl)
   jp z,sameRow   ; prompt shows it
-  jr cdPrint
+
+cdPrint:
+  ld e,(hl)      ; requested drive
+  call PDRIVE    ; d:NAME
+  jp BDONE
 
 ; The volume on d: and its size.
 
@@ -133,14 +137,7 @@ cdAlone:
   ld e,a
   call PDRIVE    ; d:NAME
   ld a,2         ; that drive's size
-  call volWalk
-  jp BDONE
-
-cdPrint:
-  ld a,(CdDrv)   ; requested drive
-  ld e,a
-  call PDRIVE    ; d:NAME
-  jp BDONE
+  jr cdWalk
 
 ; A single command at a local prompt.
 ; The last part of a chain has no next
@@ -184,6 +181,8 @@ vLocal:
 cdPrints:
   call CRLF
   ld a,1         ; list all volumes
+
+cdWalk:
   call volWalk
   jp BDONE       ; end of card
 
@@ -369,9 +368,7 @@ cdPick:
 
 .loaded:
   ld hl,DBASE
-  ld b,1
-  ld c,TN_VIEW
-  call TEC_SVC
+  call pickView
   jp c,sameRow
   ld e,c
   call cdRead
@@ -457,7 +454,7 @@ dirBatch:
   jr nz,.pick    ; HL at first mark
   ex de,hl
   bit 7,(hl)
-  jp z,dirView   ; totals
+  jr z,.back     ; totals
   ld de,12
   add hl,de
 
@@ -474,6 +471,8 @@ dirBatch:
   pop bc
   jr nc,.send
   ld (hl),b      ; restore old mark
+
+.back:
   jp dirView
 
 .send:
@@ -576,7 +575,7 @@ chkNode:
   push hl
   ld b,8
   call chkField
-  jp z,badPick   ; empty stem
+  jr z,chkBad    ; empty stem
   pop hl
   ld bc,8
   add hl,bc
@@ -609,14 +608,12 @@ chkField:
   push de
   call DRTRIM
   pop de
-  ld a,b
-  or a
   ret z
 
 .check:
   ld a,(hl)
   cp SPACE+1
-  jp c,badPick
+  jr c,chkBad
   push hl
   push bc
   ld hl,badSet
@@ -624,11 +621,11 @@ chkField:
   cpir
   pop bc
   pop hl
-  jp z,badPick
+  jr z,chkBad
   cp 'a'
   jr c,.valid
   cp 'z'+1
-  jp c,badPick
+  jr c,chkBad
 
 .valid:
   ld (de),a
@@ -637,6 +634,9 @@ chkField:
   djnz .check
   or a
   ret
+
+chkBad:
+  jp badPick
 
 ; HL at mark, BC rows left. Keep A.
 
@@ -661,13 +661,15 @@ nextMark:
 
 browse:
   cp '2'
-  jp nc,dirView
+  jr nc,.view
   ld (Action),a
   call findMark
   jr z,.list
   ld hl,Unmark
   ld de,UnmarkE
   call pickView
+
+.view:
   jp dirView
 
 .list:
@@ -677,7 +679,7 @@ browse:
   xor a
   ld (Action),a
   call destList
-  jp c,dirView
+  jr c,.view
   dec a
   jr .open
 
@@ -697,7 +699,7 @@ browse:
 .drive:
   ld hl,DDRV
   cp (hl)
-  jp z,dirView
+  jr z,.view
   ld b,a
   ld e,0
 
@@ -714,12 +716,7 @@ browse:
 
 .open:
   ld hl,CFCB+1
-  ld b,11
-
-.all:
-  ld (hl),'?'
-  inc hl
-  djnz .all
+  call dirAll
 
 openDir:
   ld hl,Rows
@@ -900,7 +897,7 @@ offerDrv:
   ld hl,MountTxt
   ld bc,8
   ldir
-  jp volLabel
+  jr volLabel
 
 ; Z refuses drive A: the source of a
 ; transfer or SYSTEM. B is the drive.
@@ -920,18 +917,10 @@ notSys:
 MountTxt: DB    ": mount "
 
 destRow:
-  ld hl,DDRV
-  cp (hl)
+  ld b,a
+  call canMount
+  ld a,b
   ret z
-  ld hl,SH_SYS
-  inc a
-  cp (hl)
-  jr nz,.add
-  dec a
-  ret
-
-.add:
-  dec a
 
 destAdd:
   push af
