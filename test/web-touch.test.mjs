@@ -90,8 +90,8 @@ test("on a phone, tapping the screen and typing dir c:*.c* on the phone's keyboa
   const rows = [...found.filter((f) => !large(f)), ...found.filter(large)].map((f, i) =>
     (i === 0 ? ">" : " ") + f.name.padEnd(12) + String(f.bytes).padStart(7));
   assert.ok(rows.length > 1);
-  assert.deepEqual(lines.slice(0, rows.length + 2),
-    [...rows, ` ${found.length} files, ${found.reduce((n, f) => n + f.bytes, 0)} bytes`,
+  assert.deepEqual(lines.slice(0, rows.length + 3),
+    [" Volume: C:SYSTEM", ...rows, ` ${found.length} files, ${found.reduce((n, f) => n + f.bytes, 0)} bytes`,
       ` ${system.freeBytes()} free on C:SYSTEM`], `the whole directory in the viewer:\n${lines.join("\n")}`);
   await page.keyboard.press("Escape");
   await page.waitForFunction(() => globalThis.tecos.screen().includes("A:WORK>"));
