@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { symbolsFromD8 } from '../tec-os/host/machine.mjs';
+import { symbolsFromD8 } from './lib/machine.mjs';
 import { bindGuestProfile, GuestCacheObserver } from '../src/guest-cache.mjs';
 import profile from '../src/guest-profile.json' with { type: 'json' };
 const rom = new Uint8Array(readFileSync(new URL('../tec-os/dist/tecos.rom', import.meta.url)));
@@ -11,7 +11,7 @@ const s = Object.fromEntries(symbols), binding = await bindGuestProfile(rom, sym
 function fixture() {
   const memory = new Uint8Array(0x10000); memory.set(rom, 0xc000);
   const r = { pc: 0, sp: 0x9000, a: 0, b: 0, c: 0, d: 0, e: 0, h: 0, l: 0 };
-  const m = { cpu: { hardware: { memory }, cpu: r }, banks: Array.from({ length: 9 }, () => new Uint8Array(0x4000)),
+  const m = { bus: { memory }, cpu: { state: r }, banks: Array.from({ length: 9 }, () => new Uint8Array(0x4000)),
     get pc() { return r.pc; }, sysCtrl: 1, physicalBank: -1, classicBankIn: true, cycles: 0 };
   const image = new Uint8Array(512 * 64);
   m.sdImage = image;

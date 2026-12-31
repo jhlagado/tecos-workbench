@@ -1,4 +1,4 @@
-// Locate the viewer and resolve runtime,
+// Locate the viewer and resolve
 // esbuild and Playwright dependencies
 // from the Tecos submodule.
 

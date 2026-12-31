@@ -42,10 +42,10 @@ export class GuestCacheObserver {
     this.symbols = facts?.symbols ?? Object.freeze({});
     this.supported = !!facts && binding.supported === true && machine.sdImage === image &&
       Object.entries(profile.memoryProfile).every(([key, value]) => memoryProfile?.[key] === value) &&
-      !machine.main && !machine.expand && isByteArray(machine.cpu?.hardware?.memory) &&
-      machine.cpu.hardware.memory.length === 0x10000 && machine.banks?.length === 9 &&
+      !machine.main && !machine.expand && isByteArray(machine.bus?.memory) &&
+      machine.bus.memory.length === 0x10000 && machine.banks?.length === 9 &&
       machine.banks.every(bank => isByteArray(bank) && bank.length === 0x4000) &&
-      facts.rom.every((byte, index) => machine.cpu.hardware.memory[0xc000 + index] === byte);
+      facts.rom.every((byte, index) => machine.bus.memory[0xc000 + index] === byte);
     const s = this.symbols;
     this.selected = new Set(['COLD', 'BENTRY', 'SVCDSP', 'HKBENTER', 'HKWORK', 'HKNOTICE',
       'HKNOK', 'HKNCLR', 'BCONIN', 'FNCIN', 'FNLINE', 'BDERR', 'CINMX', 'CINLP', 'WBOOTR', 'CPMINIT'].map(name => s[name]));
@@ -70,7 +70,7 @@ export class GuestCacheObserver {
     this.sawCold = this.cleared = this.clearing = false;
   }
 
-  physical(at) { return Number.isInteger(at) && at >= 0 && at < 0xc000 ? this.machine.cpu.hardware.memory[at] : undefined; }
+  physical(at) { return Number.isInteger(at) && at >= 0 && at < 0xc000 ? this.machine.bus.memory[at] : undefined; }
   word(at) { const lo = this.physical(at), hi = this.physical(at + 1); return hi === undefined || lo === undefined ? undefined : lo | hi << 8; }
   n(name) { return this.physical(this.symbols[name]); }
   classic() {
@@ -80,7 +80,7 @@ export class GuestCacheObserver {
   }
   rootContext() { return this.classic() && this.n('HKDEP') === 0 && this.n('HKBUSY') === 0; }
   returns(opcode) { return opcode === 0xc9 || (opcode & 0xc7) === 0xc0; }
-  registers() { const r = this.machine.cpu.cpu; return { pc: this.machine.pc, sp: r.sp, hl: r.h << 8 | r.l, de: r.d << 8 | r.e, bc: r.b << 8 | r.c }; }
+  registers() { const r = this.machine.cpu.state; return { pc: this.machine.pc, sp: r.sp, hl: r.h << 8 | r.l, de: r.d << 8 | r.e, bc: r.b << 8 | r.c }; }
 
   cache(busy, depth) {
     const m = this.machine, s = this.symbols;
@@ -123,11 +123,11 @@ export class GuestCacheObserver {
   }
 
   beforeStep() {
-    if (!this.supported) return null;
-    const m = this.machine, s = this.symbols, pc = m.pc, sp = m.cpu.cpu.sp;
+    if (!this.supported || this.machine.executingInstruction === false) return null;
+    const m = this.machine, s = this.symbols, pc = m.pc, sp = m.cpu.state.sp;
     const potentialReturn = (this.report && sp === s.HKSTKT - 12) || (this.bios && !this.bios.ckeyReturned && sp === this.bios.keySP);
     if (!this.selected.has(pc) && !potentialReturn) return null;
-    const pre = { ...this.registers(), cycles: m.cycles, serial: this.serial, opcode: m.cpu.hardware.memory[pc], back: this.word(sp), owner: this.owner };
+    const pre = { ...this.registers(), cycles: m.cycles, serial: this.serial, opcode: m.bus.memory[pc], back: this.word(sp), owner: this.owner };
     if (pc === s.COLD) {
       this.initialized = false; this.sawCold = true; this.cleared = this.clearing = false;
       this.cold = this.owner = this.bios = this.worker = this.report = this.last = null;
@@ -135,7 +135,7 @@ export class GuestCacheObserver {
     if (pc === s.WBOOTR || pc === s.CPMINIT) this.invalidate();
     if (pc === s.COLDZ + 31 && this.sawCold && pre.hl === s.WSBASE && pre.de === s.WSBASE + 1 && pre.bc === s.WSSPAN) this.clearing = true;
     if ((pc === s.BENTRY || pc === s.SVCDSP) && this.rootContext() && Number.isInteger(pre.back)) {
-      this.owner = { kind: pc === s.BENTRY ? 'bdos' : 'hardware', fn: m.cpu.cpu.c, sp, back: pre.back, installed: false };
+      this.owner = { kind: pc === s.BENTRY ? 'bdos' : 'hardware', fn: m.cpu.state.c, sp, back: pre.back, installed: false };
       this.bios = null;
     }
     if (pc === s.HKBENTER && this.rootContext()) {
@@ -163,7 +163,7 @@ export class GuestCacheObserver {
   afterStep(pre) {
     if (!this.supported) return;
     this.serial++;
-    const m = this.machine, s = this.symbols, r = m.cpu.cpu;
+    const m = this.machine, s = this.symbols, r = m.cpu.state;
     if (!pre && !this.selected.has(m.pc)) return;
     if (pre && (pre.serial !== this.serial - 1 || m.cycles <= pre.cycles)) { this.invalidate(); return; }
     if (pre?.pc === s.COLDZ + 31 && this.clearing && m.pc === pre.pc + 2 && (r.b << 8 | r.c) === 0) { this.cleared = true; this.clearing = false; }

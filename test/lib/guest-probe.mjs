@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { Machine, symbolsFromD8 } from '../../tec-os/host/machine.mjs';
+import { Machine, symbolsFromD8 } from './machine.mjs';
 import { fontBytes } from '../../tec-os/tools/lib/font.mjs';
 import { prepareCard } from '../../tec-os/host/card.mjs';
 import { createContainer, parseContainer, findVolume, volumePayload } from '../../tec-os/tools/lib/container.mjs';
@@ -64,7 +64,7 @@ assert.ok(startupDrive >= 0);
 loadedShell[startupDrive] = 3; // SYSTEM is C: on the starter card.
 
 function ordinaryInput(f) {
-  const m = f.m, memory = m.cpu.hardware.memory;
+  const m = f.m, memory = m.bus.memory;
   const route = memory[s.CONMOD] & 1 ? 'matrix' : 'serial';
   if (m.pc !== s[route === 'matrix' ? 'CINMX' : 'CINLP'] || !m.classicBankIn || memory[s.HKDEP] !== 1 || memory[s.HKBUSY] || memory[s.STPOS] < 0x80) return null;
   const word = at => Number.isInteger(at) && at >= 0 && at < 0xffff ? memory[at] | memory[at + 1] << 8 : undefined;
@@ -93,9 +93,9 @@ function nestedLayoutCard(image) {
 
 function puritySnapshot(m) {
   const sd = Object.fromEntries(Object.entries(m.sd).filter(([key, value]) => key !== 'image' && typeof value !== 'function'));
-  return { memory: m.cpu.hardware.memory.slice(), banks: m.banks.map(bank => bank.slice()),
-    cpu: Object.fromEntries(Object.entries(m.cpu.cpu).filter(([key]) => key !== 'hardware').map(([key, value]) => {
-      assert.ok(typeof value === 'number' || typeof value === 'boolean' || key === 'flags' || key === 'flags_prime', `unexpected CPU snapshot field ${key}`);
+  return { memory: m.bus.memory.slice(), banks: m.banks.map(bank => bank.slice()),
+    cpu: Object.fromEntries(Object.entries(m.cpu.state).map(([key, value]) => {
+      assert.ok(typeof value === 'number' || typeof value === 'boolean' || key === 'flags' || key === 'flagsPrime', `unexpected CPU snapshot field ${key}`);
       return [key, structuredClone(value)];
     })), cycles: m.cycles, latch: m.sysCtrl,
     card: m.sdImage.slice(), sd: structuredClone(sd) };
@@ -133,17 +133,17 @@ async function fixture({ board = 'serial', fixtureProgram = null, observe = true
   const observations = []; let steps = 0, purityChecks = 0, workerLowest = s.HKSTKT, maxDepth = 0, workerSamples = 0, callbackEntries = 0, nestedEntries = [];
   const step = () => {
     if (measureStack && m.classicBankIn) {
-      const memory = m.cpu.hardware.memory, depth = memory[s.HKDEP], busy = memory[s.HKBUSY];
-      if (m.pc === s.BENTRY && depth > 0) nestedEntries.push({ pc: m.pc, cycles: m.cycles, fn: m.cpu.cpu.c, depth, busy,
+      const memory = m.bus.memory, depth = memory[s.HKDEP], busy = memory[s.HKBUSY];
+      if (m.pc === s.BENTRY && depth > 0) nestedEntries.push({ pc: m.pc, cycles: m.cycles, fn: m.cpu.state.c, depth, busy,
         apiReturn: memory[s.APIRTPC] | memory[s.APIRTPC + 1] << 8 });
       if (fixtureProgram?.hook === m.pc && busy) callbackEntries++;
     }
     const pre = observe ? observer.beforeStep() : null;
     const prePC = m.pc; m.step(); steps++;
     if (measureStack && m.classicBankIn) {
-      maxDepth = Math.max(maxDepth, m.cpu.hardware.memory[s.HKDEP]);
-      const sp = m.cpu.cpu.sp;
-      if (m.cpu.hardware.memory[s.HKBUSY] && sp > s.STKTOP && sp <= s.HKSTKT) { workerLowest = Math.min(workerLowest, sp); workerSamples++; }
+      maxDepth = Math.max(maxDepth, m.bus.memory[s.HKDEP]);
+      const sp = m.cpu.state.sp;
+      if (m.bus.memory[s.HKBUSY] && sp > s.STKTOP && sp <= s.HKSTKT) { workerLowest = Math.min(workerLowest, sp); workerSamples++; }
     }
     const eligible = [s.RETWORD + 9, s.HKAPIRET + 8].includes(prePC) ||
       [s.CINLP, s.CINMX, s.HKNOTICE, s.HKNOTICE - 17].includes(m.pc);
@@ -151,7 +151,7 @@ async function fixture({ board = 'serial', fixtureProgram = null, observe = true
     if (observe) observer.afterStep(pre);
     if (before) { assert.deepEqual(puritySnapshot(m), before); purityChecks++; }
     const status = observer.status();
-    if (status.current) observations.push({ ...status.sample, a: m.cpu.cpu.a, observedError: status.error, ambiguousError: status.ambiguousError, resolvedPending: status.resolvedPending, prePC, sp: m.cpu.cpu.sp, depth: m.cpu.hardware.memory[s.HKDEP], busy: m.cpu.hardware.memory[s.HKBUSY] });
+    if (status.current) observations.push({ ...status.sample, a: m.cpu.state.a, observedError: status.error, ambiguousError: status.ambiguousError, resolvedPending: status.resolvedPending, prePC, sp: m.cpu.state.sp, depth: m.bus.memory[s.HKDEP], busy: m.bus.memory[s.HKBUSY] });
   };
   const run = (done, why) => {
     const end = m.cycles + LIMIT;
@@ -165,7 +165,7 @@ async function fixture({ board = 'serial', fixtureProgram = null, observe = true
     if (observe) run(() => ordinaryInput(probe) !== null, 'explicit boot to first owned ordinary input');
     else { assert.ok(Number.isInteger(bootSteps) && bootSteps > 0); for (let i = 0; i < bootSteps; i++) { m.pumpInput(); step(); } }
   } catch (error) {
-    console.log(JSON.stringify({ case: 'fixture-boot-failure', board, pc: m.pc, sp: m.cpu.cpu.sp, cycles: m.cycles,
+    console.log(JSON.stringify({ case: 'fixture-boot-failure', board, pc: m.pc, sp: m.cpu.state.sp, cycles: m.cycles,
       card: sha(image), status: observer.status(), observations: observations.slice(-10),
       fixture: fixtureProgram ? { sha256: sha(fixtureProgram.bytes), bytesHex: Buffer.from(fixtureProgram.bytes).toString('hex'),
         labels: Object.fromEntries(Object.entries(fixtureProgram).filter(([name]) => name !== 'bytes')) } : null }));

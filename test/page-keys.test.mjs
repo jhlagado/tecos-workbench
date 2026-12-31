@@ -75,7 +75,7 @@ function conin(m, inputs) {
   code.push(0x18, 0xfe);
   code.forEach((v, i) => m.write(0x200 + i, v));
   const end = 0x200 + code.length - 2;
-  Object.assign(m.cpu.cpu, { sp: 0x100, pc: 0x200 });
+  Object.assign(m.cpu.state, { sp: 0x100, pc: 0x200 });
   for (const input of inputs) queueInput(m, input);
   m.runUntil(() => (pumpKeys(m), m.pc === end), 300_000_000, "six bytes through CONIN");
   return String.fromCharCode(...Array.from({ length: 6 }, (_, i) => m.read(0x300 + i)));

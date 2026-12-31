@@ -1,15 +1,16 @@
 // Build the page assets and card through
 // the same tools and helpers as the app.
-// Use the pinned Tecos Machine and
+// Use the Workbench machine and
 // its matching fixed test time.
 
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { prepareCard } from "../../tec-os/host/card.mjs";
-import { Machine } from "../../tec-os/test/lib/machine.mjs";
-import { symbolsFromD8 } from "../../tec-os/host/machine.mjs";
+import { Machine, symbolsFromD8 } from "./machine.mjs";
 import { web, recipe, recipeOn, card, DIST } from "./assets.mjs";
 
+import { fontBytes } from "../../tec-os/tools/lib/font.mjs";
+Machine.font = fontBytes(resolve(import.meta.dirname, "../../tec-os"));
 export { Machine, prepareCard };
 export const TEST_CLOCK = new Date(2026, 0, 1, 12, 0, 0); // Fixed Tecos test time.
 export { web, recipe, recipeOn, card, DIST };

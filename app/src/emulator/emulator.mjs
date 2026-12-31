@@ -10,10 +10,10 @@
 // changes it (WB-5); Change card powers off, puts the other card in and powers
 // on.
 
-import { getMatrixCombosForAscii } from "@jhlagado/debug80-runtime/platforms/tec1g/matrix-keymap";
+import { getMatrixCombosForAscii } from "@core/machine/matrix-keymap.mjs";
 import { createView, drawPanel, glcdTick } from "./displays.mjs";
 import { loadRom, localRom } from "./rom.mjs";
-import { Machine } from "@tecos/host/machine.mjs";
+import { Machine } from "@core/machine/machine.mjs";
 import { prepareCard } from "@tecos/host/card.mjs";
 import { parseContainer } from "@tecos/tools/lib/container.mjs";
 import { keyInput, keyText, pumpKeys, queueInput, resetKeys } from "@core/keys.mjs";

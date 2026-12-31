@@ -28,7 +28,7 @@ const STUBS = {
     export const provideRunningImage = (...a) => h().store.provideRunningImage(...a);
     export const readImage = (...a) => h().store.readImage(...a);
     export const saveRun = (...a) => h().store.saveRun(...a);`,
-  "@tecos/host/machine.mjs": `export class Machine { constructor(options) { return globalThis.__harness.createMachine(options); } }
+  "@core/machine/machine.mjs": `export class Machine { constructor(options) { return globalThis.__harness.createMachine(options); } }
     export const symbolsFromD8 = (d8) => new Map(d8.symbols.map((s) => [s.name, s.address]));`,
   "@tecos/host/card.mjs": `export const prepareCard = (...a) => globalThis.__harness.prepareCard(...a);`,
   "@core/guest-cache.mjs": `export const bindGuestProfile = async () => null;
@@ -37,8 +37,8 @@ const STUBS = {
     export const queueInput = () => {}; export const resetKeys = () => {};`,
   "@core/vdp.mjs": `export const isText80 = () => false; export const renderText80 = () => {}; export const renderVdp = () => {};`,
   "@core/lcd.mjs": `export const createLcdRenderer = () => ({ tick() {}, update() {} });`,
-  "@jhlagado/debug80-runtime/platforms/tec1g/matrix-keymap": `export const getMatrixCombosForAscii = () => [];`,
-  "@jhlagado/debug80-runtime/platforms/tec1g/update-controller": `export const serializeTec1gUpdateFromRuntimeState = () => ({});`,
+  "@core/machine/matrix-keymap.mjs": `export const getMatrixCombosForAscii = () => [];`,
+  "@core/machine/display.mjs": `export const displayState = () => ({});`,
 };
 
 let bundled = null;

@@ -33,8 +33,8 @@ application has no card format of its own.
 ## The emulator
 
 The TEC-1G is a plain module, `src/emulator/emulator.mjs`: one machine for as
-long as the page is open, running Tecos's ROM through Tecos's own
-`host/machine.mjs`, with the modules for keys, screens, the guest cache and
+long as the page is open, running Tecos's ROM through the Workbench board in
+`src/machine/machine.mjs` at the repository root, with the modules for keys, screens, the guest cache and
 saving from the `src/` folder at the top of the repository (`@core` in
 `vite.config.ts`), which the machine tests also use. The Emulator page attaches
 its screens, front panel and serial console to it, and the machine keeps

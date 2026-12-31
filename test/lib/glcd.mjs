@@ -2,7 +2,7 @@
 // RAM (globalThis.tecos.glcd), and Tecos's Machine.glcdScreen reads each
 // 6 x 8 cell against the ROM's font, as Tecos's own tests do.
 import { fileURLToPath } from "node:url";
-import { Machine } from "../../tec-os/host/machine.mjs";
+import { Machine } from "./machine.mjs";
 import { fontBytes } from "../../tec-os/tools/lib/font.mjs";
 
 Machine.font ??= fontBytes(fileURLToPath(new URL("../../tec-os", import.meta.url)));

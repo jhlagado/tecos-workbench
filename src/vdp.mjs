@@ -2,8 +2,6 @@
 // and registers. Text at 80/40 columns
 // uses six-pixel cells. Graphics I uses
 // 32 columns with eight-pixel cells.
-// Other modes use the runtime's
-// supplied framebuffer.
 
 const PALETTE = [
   0x000000, 0x000000, 0x21c842, 0x5edc78, 0x5455ed, 0x7d76fc, 0xd4524d, 0x42ebf5,
@@ -103,19 +101,18 @@ export function renderText80(image, snapshot) {
 
 /**
  * Render the current mode to 256x192.
- * Return false for an unsupported mode
- * without a fallback framebuffer.
  * A disabled display is filled with its
  * backdrop colour and returns true.
  */
-export function renderVdp(image, snapshot, fallbackFramebuffer) {
+export function renderVdp(image, snapshot) {
   const d = image.data;
   const r = snapshot.registers;
   const vram = snapshot.vram;
   const backdrop = PALETTE[r[7] & 0x0f];
   const enabled = (r[1] & 0x40) !== 0;
   const text = (r[1] & 0x10) !== 0;
-  const graphics1 = (r[1] & 0x18) === 0 && (r[0] & 0x02) === 0;
+  const graphics2 = (r[0] & 2) !== 0;
+  const multicolour = (r[1] & 8) !== 0;
   if (!enabled) {
     for (let y = 0; y < 192; y += 1) for (let x = 0; x < 256; x += 1) put(d, x, y, backdrop);
     return true;
@@ -141,18 +138,27 @@ export function renderVdp(image, snapshot, fallbackFramebuffer) {
     }
     return true;
   }
-  if (graphics1 && !fallbackFramebuffer) {
+  {
     const names = (r[2] & 0x0f) * 0x400;
     const patterns = (r[4] & 0x07) * 0x800;
     const colors = r[3] * 0x40;
     for (let row = 0; row < 24; row += 1) {
       for (let col = 0; col < 32; col += 1) {
         const code = vram[names + row * 32 + col];
-        const c = vram[colors + (code >> 3)];
-        const fg = (c >> 4) === 0 ? backdrop : PALETTE[c >> 4];
-        const bg = (c & 0x0f) === 0 ? backdrop : PALETTE[c & 0x0f];
         for (let line = 0; line < 8; line += 1) {
-          const bits = vram[patterns + code * 8 + line];
+          // Graphics II splits the screen into thirds. R3 and R4 mask
+          // the offsets independently, allowing shared table sections.
+          const offset = ((row >> 3) << 11) | (code << 3) | line;
+          const pattern = graphics2
+            ? (patterns & 0x2000) | (offset & ((patterns & 0x1800) | 0x7ff))
+            : patterns + code * 8 + line;
+          const colour = graphics2
+            ? (colors & 0x2000) | (offset & ((colors & 0x1fc0) | 63))
+            : colors + (code >> 3);
+          const c = multicolour ? vram[patterns + code * 8 + (row % 4) * 2 + (line >> 2)] : vram[colour];
+          const bits = multicolour ? 0xf0 : vram[pattern];
+          const fg = (c >> 4) === 0 ? backdrop : PALETTE[c >> 4];
+          const bg = (c & 15) === 0 ? backdrop : PALETTE[c & 15];
           for (let px = 0; px < 8; px += 1) put(d, col * 8 + px, row * 8 + line, bits & (0x80 >> px) ? fg : bg);
         }
       }
@@ -160,9 +166,4 @@ export function renderVdp(image, snapshot, fallbackFramebuffer) {
     drawSprites(d, r, vram);
     return true;
   }
-  if (fallbackFramebuffer) {
-    for (let i = 0; i < 256 * 192; i += 1) put(d, i & 255, i >> 8, fallbackFramebuffer[i] ?? 0);
-    return true;
-  }
-  return false;
 }

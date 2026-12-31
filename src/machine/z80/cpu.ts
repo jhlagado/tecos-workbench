@@ -95,10 +95,14 @@ export class Z80 {
     Object.assign(this.state, initialState());
   }
 
+  get acceptsInterrupt() {
+    return this.state.iff1 && !this.state.afterEi;
+  }
+
   step(intAsserted = false, data = 0xff): number {
     const s = this.state;
     refresh(s);
-    if (intAsserted && s.iff1 && !s.afterEi) {
+    if (intAsserted && this.acceptsInterrupt) {
       s.halted = s.iff1 = s.iff2 = false;
       if (s.imode === 0) {
         // The device supplied the opcode. Only operands consume memory at PC.

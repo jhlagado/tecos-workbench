@@ -3,7 +3,7 @@
 // provide guest cache observations.
 import { findVolume, parseContainer, volumePayload } from "@tecos/tools/lib/container.mjs";
 import { CpmVolume } from "@tecos/tools/lib/cpmfs.mjs";
-import { symbolsFromD8 } from "@tecos/host/machine.mjs";
+import { symbolsFromD8 } from "@core/machine/machine.mjs";
 import { bindGuestProfile } from "@core/guest-cache.mjs";
 
 async function fetchBytes(url) {

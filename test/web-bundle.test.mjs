@@ -1,5 +1,5 @@
 // The Workbench's bundle, as its build makes it, refers to no Node globals and
-// holds one copy of the machine's runtime, the one Tecos installs. Its size is
+// includes the Workbench CPU and board. The bundle size is
 // reported. Run npm run tecos before this test.
 
 import { test } from "node:test";
@@ -12,7 +12,7 @@ import { APP } from "./lib/assets.mjs";
 
 const NODE_GLOBALS = ["Buffer", "process", "global", "require", "module", "__dirname", "__filename", "setImmediate", "clearImmediate"];
 
-test("the Workbench's bundle uses no Node globals and one runtime, and reports its size", { timeout: 300_000 }, async (t) => {
+test("the Workbench's bundle uses no Node globals and the local machine, and reports its size", { timeout: 300_000 }, async (t) => {
   // A build of its own with source maps, so the runtime's files can be named.
   const out = mkdtempSync(join(tmpdir(), "workbench-bundle-"));
   t.after(() => rmSync(out, { recursive: true, force: true }));
@@ -24,9 +24,9 @@ test("the Workbench's bundle uses no Node globals and one runtime, and reports i
   const found = NODE_GLOBALS.filter((name) => new RegExp(`(?<![.\\w$\`'"])${name}(?![\\w$])`).test(js));
   assert.deepEqual(found, [], `the bundle refers to ${found.join(", ")}`);
   const map = JSON.parse(readFileSync(join(out, "assets", `${scripts[0]}.map`), "utf8"));
-  const runtimes = new Set(map.sources.filter((s) => s.includes("debug80-runtime/")).map((s) => s.replace(/debug80-runtime\/.*/, "")));
-  assert.equal(runtimes.size, 1, `one runtime: ${[...runtimes].join(", ")}`);
-  assert.match([...runtimes][0], /tec-os\/node_modules\/@jhlagado\/$/, "from tec-os/");
+  assert.deepEqual(map.sources.filter(s => s.includes('debug80-runtime/') || s.includes('tec-os/host/machine.mjs')), []);
+  for (const path of ['machine/machine.mjs', 'machine/z80/cpu.ts', 'machine/tms9918.mjs'])
+    assert.ok(map.sources.some(s => s.endsWith(path)), path);
   // The size is information, never a failure (lifted on 28 November 2026).
   t.diagnostic(`bundle: ${Buffer.byteLength(js.replace(/\n\/\/# sourceMappingURL=.*\n?$/, ""))} bytes`);
 });

@@ -223,12 +223,12 @@ errors before restarting.
 
 
 Tecos is a submodule at `tec-os/`, and its commit there is the pin. The
-Workbench imports Tecos's machine, card and recipe libraries from it and holds
-no copy of them. `pins.json` holds the SHA-256 of the ROM, of each file on the
+Workbench owns the [TEC-1G machine](src/machine/README.md) and imports
+the card and recipe libraries from Tecos. `pins.json` holds the SHA-256 of the ROM, of each file on the
 card, with a source volume's under the volume's name as in `TED/ABI.INC`, and
 of the starter recipe's canonical form, as Tecos's build at the pin gives
 them. The application's own dependencies are in `app/`; the tests take
-the runtime, esbuild and Playwright from `tec-os/node_modules`, which
+esbuild and Playwright from `tec-os/node_modules`, which
 `npm run tecos` installs.
 
 The build needs the pinned Tecos submodule and the inputs recorded in

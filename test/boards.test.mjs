@@ -56,3 +56,50 @@ test("with no card the serial board says no volume is mounted, offers R retry> a
   assert.match(m.text(0), /No volume mounted, error \w+/, "the reason on serial");
   assert.doesNotMatch(m.text(0), /A(:\w*)?>/, "no prompt");
 });
+
+test("LIVE creates and reopens a project while VDP frame interrupts are masked", async () => {
+  const image = await card();
+  for (const create of [true, false]) {
+    const m = power(image, "vdp", 32);
+    m.runUntilChecked(() => m.ready(), BOOT, "shell");
+    const wait = re => {
+      m.runUntilChecked(() => re.test(m.lcdScreen().join("|")), 200e6, String(re));
+      const settled = m.cycles + 350000;
+      m.runUntil(() => m.cycles >= settled, 400000);
+    };
+    const key = (code, fn = false) => {
+      for (const down of [true, false]) {
+        if (fn) m.tec1g.applyMatrixKey(0, 2, down);
+        m.tec1g.applyMatrixKey(code >> 3, code & 7, down);
+        const end = m.cycles + (down ? 150000 : 800000);
+        m.runUntil(() => m.cycles >= end, 900000);
+      }
+    };
+    m.typeMatrix("live greet\r");
+    if (create) {
+      wait(/Create project\?Enter/);
+      key(10);
+    }
+    wait(/0100>RET.*DEBUG/);
+    assert.equal(m.cpu.state.iff1, false);
+    // Enable vertical blank through the board port while LIVE has DI.
+    m.bus.ioWrite(0xbf, m.vdp.registers[1] | 32);
+    m.bus.ioWrite(0xbf, 0x81);
+    m.bus.ioRead(0xbf);
+    const frame = m.cycles + 80000;
+    m.runUntil(() => m.cycles >= frame, 80100);
+    assert.equal(m.vdp.intAsserted, true);
+    key(20, true);
+    wait(/HELP 1\//);
+    key(12);
+    wait(/DEBUG/);
+    assert.equal(m.bus.ioRead(0xbf) & 128, 128);
+    m.bus.ioWrite(0xbf, m.vdp.registers[1] & ~32);
+    m.bus.ioWrite(0xbf, 0x81);
+    key(19, true);
+    wait(/Quit LIVE/);
+    key(10);
+    m.runUntilChecked(() => m.ready(), BOOT, "return to shell");
+    assert.deepEqual(m.violations, []);
+  }
+});

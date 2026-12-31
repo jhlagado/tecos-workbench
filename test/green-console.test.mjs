@@ -26,10 +26,10 @@ async function boot(width) {
  * command processor's CPU registers.
  */
 function putPair(m, width) {
-  const cpu = m.cpu.cpu;
+  const cpu = m.cpu.state;
   const saved = Object.fromEntries(["a", "b", "c", "d", "e", "h", "l", "sp", "pc"].map((r) => [r, cpu[r]]));
   const flags = { ...cpu.flags };
-  const r = m.tec1g.state.display.tms9918.stateSnapshot().registers;
+  const r = m.vdp.registers;
   const names = width === 80 ? (r[2] & 0x0c) << 10 : (r[2] & 0x0f) * 0x400;
   const at = names + 2 * width + 3;
   const code = [0x3e, at & 0xff, 0xd3, 0xbf, 0x3e, 0x40 | (at >> 8), 0xd3, 0xbf,
@@ -46,7 +46,7 @@ function putPair(m, width) {
 function checkConsole(m, width, t) {
   assert.equal(m.read(m.sym("VWID")), width, "the ROM's width");
   putPair(m, width);
-  const snapshot = m.tec1g.state.display.tms9918.stateSnapshot();
+  const snapshot = m.vdp;
   const { registers: r, vram: v } = snapshot;
   assert.equal(r[7], 0x31, "register 7 selects light green (3) on black (1)");
   assert.equal(isText80(r), width === 80);

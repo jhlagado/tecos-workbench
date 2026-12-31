@@ -54,10 +54,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { findVolume, parseContainer, volumePayload } from "../tec-os/tools/lib/container.mjs";
 import { CpmVolume } from "../tec-os/tools/lib/cpmfs.mjs";
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { HOLD_CYCLES, STARTUP_CYCLES, pumpKeys } from "../src/keys.mjs";
-import { ROOT } from "./lib/root.mjs";
 import { card, power, recipeOn } from "./lib/page.mjs";
 
 const LIMIT = 400_000_000; // Per-step cycle limit.
@@ -224,7 +221,7 @@ test("on CRT: while a program has EXPAND 1 in Tecos's window, bytes there that r
   assert.ok(m.pending[0].down, "x is down");
   const latch = m.sysCtrl;
   const bytes = { STPOS: 0x80, STFLAG: 0, CONMOD: 0, KBLAST: m.pending[0].key };
-  m.cpu.hardware.ioWrite(0xff, latch | 0x04);
+  m.bus.ioWrite(0xff, latch | 0x04);
   const kept = Object.keys(bytes).map((n) => [m.sym(n), m.read(m.sym(n))]);
   for (const [n, v] of Object.entries(bytes)) m.write(m.sym(n), v);
   assert.ok(!m.videoConsole(), "EXPAND 1's byte reads as CON TTY");
@@ -233,7 +230,7 @@ test("on CRT: while a program has EXPAND 1 in Tecos's window, bytes there that r
   const head = m.pending[0];
   const up = head.up;
   for (const [a, v] of kept) m.write(a, v);
-  m.cpu.hardware.ioWrite(0xff, latch);
+  m.bus.ioWrite(0xff, latch);
   assert.equal(head.letGo, undefined, "x not let go");
   assert.ok(!up, "x not taken as read");
   assert.ok(m.videoConsole(), "CON: is CRT: again");
@@ -312,7 +309,7 @@ test("a cold boot that a program enters at COLD forgets the startup mark before 
   const m = power(await card(recipeOn("ASM")), "glcd", 40);
   runPage(m, () => m.ready() && m.videoConsole(), "the prompt");
   assert.equal(m.keyGate, true, "startup over at A>");
-  m.cpu.cpu.pc = m.sym("COLD");
+  m.cpu.state.pc = m.sym("COLD");
   const pos = m.sym("STPOS");
   runPage(m, () => m.read(pos) < 0x80, "STPOS cleared");
   runPage(m, () => !(m.sysCtrl & 0x04) && m.read(pos) >= 0x80, "STBOOT's mark");

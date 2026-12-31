@@ -20,8 +20,8 @@ test('actual guest F21 ACK is observed before compute; a card-byte snapshot cann
   const p = program(), f = await fixture({ fixtureProgram: p });
   f.m.enqueueInput('OBSPROBE\r', 'serial');
   f.run(() => f.m.pc === p.afterWrite, 'explicit guest command through F21 return');
-  assert.equal(f.m.cpu.cpu.a, 0);
-  const physical = f.m.cpu.hardware.memory, cache = f.m.banks[0];
+  assert.equal(f.m.cpu.state.a, 0);
+  const physical = f.m.bus.memory, cache = f.m.banks[0];
   assert.equal(physical[p.fcb + 32], 1, 'actual FCB advances one accepted record');
   const v = findVolume(parseContainer(f.image), 'A'), fs = new CpmVolume(volumePayload(f.image, v), v.g);
   const allocation = physical[p.fcb + 16] | (fs.wide ? physical[p.fcb + 17] << 8 : 0);

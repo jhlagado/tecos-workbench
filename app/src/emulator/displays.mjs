@@ -1,5 +1,5 @@
 // Each attached panel owns its canvases, scan history and dot levels.
-import { serializeTec1gUpdateFromRuntimeState } from "@jhlagado/debug80-runtime/platforms/tec1g/update-controller";
+import { displayState } from "@core/machine/display.mjs";
 import { isText80, renderText80, renderVdp } from "@core/vdp.mjs";
 import { createLcdRenderer } from "@core/lcd.mjs";
 
@@ -68,8 +68,8 @@ function buildLeds(host) {
 }
 
 export function drawPanel(view, m, now) {
-  const p = serializeTec1gUpdateFromRuntimeState(m.tec1g.state);
-  drawVdp(view, p.tms9918, m.tec1g.state.display.tms9918);
+  const p = displayState(m.tec1g.state);
+  drawVdp(view, p.tms9918);
   setGlcd(view, p.glcd, p.glcdState);
   drawDigits(view, p.digits);
   drawLeds(view, p);
@@ -80,14 +80,14 @@ export function drawPanel(view, m, now) {
 
 const hex2 = (v) => v.toString(16).toUpperCase().padStart(2, "0") + "h";
 
-function drawVdp(view, vdp, device) {
+function drawVdp(view, vdp) {
   const { vdpCtx, el } = view;
   if (!vdp?.active) {
     vdpCtx.fillStyle = "#000";
     vdpCtx.fillRect(0, 0, el.vdp.width, el.vdp.height);
     return;
   }
-  const snapshot = device.stateSnapshot();
+  const snapshot = vdp;
   const r = snapshot.registers;
   vdpCtx.imageSmoothingEnabled = false;
   if (isText80(r)) {
@@ -98,8 +98,7 @@ function drawVdp(view, vdp, device) {
     return;
   }
   const [bitmap, ctx, image] = view.vdpBitmap;
-  const ownMode = (r[1] & 0x10) !== 0 || ((r[1] & 0x18) === 0 && (r[0] & 0x02) === 0);
-  renderVdp(image, snapshot, ownMode ? null : vdp.framebuffer);
+  renderVdp(image, snapshot);
   ctx.putImageData(image, 0, 0);
   vdpCtx.drawImage(bitmap, 0, 0, el.vdp.width, el.vdp.height);
 }

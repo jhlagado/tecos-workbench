@@ -8,10 +8,6 @@
 // The ROM's font comes with notices, which ship as the Viewer ships them:
 // checked by its hash, as FONT-NOTICES.txt beside the page and inline in it.
 //
-// The machine's runtime, @jhlagado/debug80-runtime, is the one Tecos installs:
-// every import of it resolves through the submodule, so there is one copy at
-// Tecos's pinned version.
-//
 // A build names what it was built from, as the Viewer's does: the page says
 // which commits of this repository and Tecos it holds, and build.json, written
 // last, records both full commits, whether each tree was clean, and the hash
@@ -31,7 +27,6 @@ import { cardFiles } from "../tools/tecos.mjs";
 const root = fileURLToPath(new URL("..", import.meta.url));
 const tecos = resolve(root, "tec-os");
 const dist = resolve(tecos, "dist");
-const RUNTIME = /^@jhlagado\/debug80-runtime(\/|$)/;
 
 /** The ROM's symbols as the emulator reads them: each label with a numeric address. */
 function symbols() {
@@ -125,10 +120,6 @@ export function tecosAssets() {
       html = html.replace("</head>", `  ${identity}\n  </head>`);
       const label = `<p class="build" data-testid="build">${buildLabel(state)}</p>`;
       return html.replace("</body>", () => `  <footer class="notices">${label}${notices().html}</footer>\n  </body>`);
-    },
-    async resolveId(source, importer, options) {
-      if (!RUNTIME.test(source) || options?.custom?.["tecos-assets"]) return null;
-      return this.resolve(source, resolve(tecos, "package.json"), { ...options, skipSelf: true, custom: { "tecos-assets": true } });
     },
     configureServer(server) {
       server.middlewares.use((req, res, next) => {

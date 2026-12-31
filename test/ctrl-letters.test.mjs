@@ -7,13 +7,7 @@ import { findVolume, parseContainer, volumePayload } from "../tec-os/tools/lib/c
 import { CpmVolume } from "../tec-os/tools/lib/cpmfs.mjs";
 import { keyInput, pumpKeys, queueInput } from "../src/keys.mjs";
 import { card, power } from "./lib/page.mjs";
-import { resolve } from "node:path";
-import { pathToFileURL } from "node:url";
-import { ROOT } from "./lib/root.mjs";
-
-// The runtime's key table, which the page bundles; it is exported for import
-// only, so by the file its export map names.
-const { getMatrixCombosForAscii } = await import(pathToFileURL(resolve(ROOT, "tec-os/node_modules/@jhlagado/debug80-runtime/dist/platforms/tec1g/matrix-keymap.js")));
+import { getMatrixCombosForAscii } from "../src/machine/matrix-keymap.mjs";
 const LIMIT = 300_000_000;
 const key = (k, more = {}) => ({ key: k, ctrlKey: false, altKey: false, metaKey: false, shiftKey: false, ...more });
 
