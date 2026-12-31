@@ -25,6 +25,7 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 const port = 4173;
 const base = `http://127.0.0.1:${port}/`;
 const root = new URL("..", import.meta.url).pathname;
+const starter = `Starter ${JSON.parse(readFileSync(join(root, "dist/starter/recipe.json"), "utf8")).revision}`;
 try {
   await fetch(base);
   console.error(`port ${port} is already serving something; stop it first`);
@@ -186,7 +187,7 @@ try {
       await navs.nth(1).getByRole("link", { name: "Cards", exact: true }).click();
       await phone.getByRole("heading", { name: "Cards", exact: true }).waitFor();
       const list = phone.getByRole("list", { name: "Cards", exact: true });
-      await list.getByRole("link", { name: /^Starter card/ }).waitFor({ timeout: 20000 });
+      await list.getByRole("link", { name: /^Starter \d+/ }).waitFor({ timeout: 20000 });
       expect(await phone.locator("table").first().isVisible(), false, "table hidden");
       await navs.nth(1).getByRole("link", { name: "Emulator", exact: true }).click();
       await phone.getByRole("heading", { name: "Emulator", exact: true }).waitFor();
@@ -203,7 +204,7 @@ try {
   await page.goto(base);
 
   await check("a first visit makes the starter card and starts it on the Emulator page; the Cards page lists it", async () => {
-    await page.waitForFunction(() => document.querySelector("[data-testid=emulator-card]")?.textContent === "Emulator: Starter card, running", null, { timeout: 60000 });
+    await page.waitForFunction((text) => document.querySelector("[data-testid=emulator-card]")?.textContent === text, `Emulator: ${starter}, running`, { timeout: 60000 });
     await heading("Emulator").waitFor();
     expect(await hash(), "#/emulator", "address");
     expect(await page.evaluate(() => "__k" in document.getElementById("app")), true, "Preact's root marker");
@@ -212,13 +213,15 @@ try {
     await heading("Cards").waitFor();
     expect(await page.title(), "Cards · Tecos Workbench", "title");
     expect((await current()).join("|"), "Cards", "current page in the sidebar");
-    expect((await names()).join("|"), "Starter card", "the library");
-    expect(await page.locator("tbody tr td:nth-child(5)").first().textContent(), "The starter", "came from");
+    expect((await names()).join("|"), starter, "the library");
+    const source = page.locator("tbody tr td:nth-child(5)").first();
+    await source.getByText("Latest").waitFor();
+    expect(await source.textContent(), `Based on ${starter}Latest`, "came from");
     expect(errors.length, 0, `errors ${errors.join(" | ")}`);
   });
 
   await check("the status bar names the emulator's card and the storage state", async () => {
-    expect(await page.getByTestId("emulator-card").textContent(), "Emulator: Starter card, running", "emulator");
+    expect(await page.getByTestId("emulator-card").textContent(), `Emulator: ${starter}, running`, "emulator");
     await page.waitForFunction(() => !document.querySelector("[data-testid=storage-state]").textContent.includes("unknown"));
     const storage = await page.getByTestId("storage-state").textContent();
     expect(/^Storage: (persistent|may be cleared)( · [\d.]+ (bytes|KB|MiB) used)?$/.test(storage), true, `storage "${storage}"`);
@@ -266,16 +269,16 @@ try {
     await page.getByText("No files on WORK.").waitFor();
   });
 
-  await check("New starter card on the Cards page says at once it is under way, then adds a second, under a name of its own, running in the emulator", async () => {
+  await check("Create starter card on the Cards page says at once it is under way, then adds a second, under a name of its own, running in the emulator", async () => {
     await role("link", "Cards").first().click();
-    await role("button", "New starter card").click();
+    await role("button", "Create starter card").click();
     await page.getByTestId("making-starter").waitFor({ timeout: 1000 });
-    await page.waitForFunction(() => document.querySelector("[data-testid=emulator-card]")?.textContent === "Emulator: Starter card 2, running", null, { timeout: 30000 });
+    await page.waitForFunction((text) => document.querySelector("[data-testid=emulator-card]")?.textContent === text, `Emulator: ${starter} 2, running`, { timeout: 30000 });
     await heading("Emulator").waitFor();
     // The checks after this one work on the first starter card, in the emulator as before.
     await role("button", "Change card").click();
-    await role("menuitem", "Starter card").click();
-    await page.waitForFunction(() => document.querySelector("[data-testid=emulator-card]")?.textContent === "Emulator: Starter card, running", null, { timeout: 30000 });
+    await role("menuitem", starter).click();
+    await page.waitForFunction((text) => document.querySelector("[data-testid=emulator-card]")?.textContent === text, `Emulator: ${starter}, running`, { timeout: 30000 });
     await onScreen(/A:SYSTEM>\s*$/, 60000);
     await role("link", "Cards").first().click();
     await heading("Cards").waitFor();
@@ -284,9 +287,9 @@ try {
 
   await check("table: Name sorts ascending, then descending", async () => {
     await role("button", "Name").click();
-    expect((await names()).join("|"), "Blank card|Starter card|Starter card 2", "ascending");
+    expect((await names()).join("|"), `Blank card|${starter}|${starter} 2`, "ascending");
     await role("button", "Name").click();
-    expect((await names()).join("|"), "Starter card 2|Starter card|Blank card", "descending");
+    expect((await names()).join("|"), `${starter} 2|${starter}|Blank card`, "descending");
   });
 
   await check("table: Size sorts by number, not text", async () => {
@@ -311,7 +314,7 @@ try {
   });
 
   await check("drop-down: keyboard opens a row's commands, Escape closes, focus returns", async () => {
-    const trigger = role("button", "Commands for Starter card 2");
+    const trigger = role("button", `Commands for ${starter} 2`);
     await trigger.focus();
     await page.keyboard.press("Enter");
     await page.getByRole("menu").waitFor();
@@ -321,7 +324,7 @@ try {
   });
 
   await check("dialog: Rename from a row opens with focus inside, and Tab stays inside", async () => {
-    await rowCommand("Starter card 2", "Rename…");
+    await rowCommand(`${starter} 2`, "Rename…");
     const dialog = role("dialog", "Rename card");
     await dialog.waitFor();
     for (let i = 0; i < 6; i++) {
@@ -333,11 +336,11 @@ try {
   await check("dialog: Escape closes it without a change", async () => {
     await page.keyboard.press("Escape");
     await page.getByRole("dialog").waitFor({ state: "detached" });
-    expect((await names()).includes("Starter card 2"), true, "name kept");
+    expect((await names()).includes(`${starter} 2`), true, "name kept");
   });
 
   await check("dialog: a new name and Enter renames the card", async () => {
-    await rowCommand("Starter card 2", "Rename…");
+    await rowCommand(`${starter} 2`, "Rename…");
     const input = role("textbox", "Card name");
     await input.fill("Arcade");
     await input.press("Enter");
@@ -384,7 +387,7 @@ try {
   await check("Duplicate copies a card under a name of its own", async () => {
     await rowCommand("Arcade", "Duplicate");
     await role("link", "Arcade copy").waitFor();
-    expect(await page.locator("tr", { hasText: "Arcade copy" }).locator("td:nth-child(5)").textContent(), "A copy", "came from");
+    expect(await page.locator("tr", { hasText: "Arcade copy" }).locator("td:nth-child(5)").textContent(), `Based on ${starter}Latest`, "came from");
   });
 
   let arcade;
@@ -493,7 +496,7 @@ try {
     await role("dialog", "Delete 2 cards?").waitFor();
     await role("button", "Delete").click();
     await toast("2 cards deleted");
-    expect((await names()).sort().join("|"), "Arcade|Arcade 2|Starter card", "cards left");
+    expect((await names()).sort().join("|"), `Arcade|Arcade 2|${starter}`, "cards left");
     expect(await selection(), "0 of 3 selected", "selection");
   });
 

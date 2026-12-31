@@ -15,6 +15,7 @@ const STUBS = {
     export const useSyncExternalStore = (_s, get) => get();`,
   "@/tecos/card": `const h = () => globalThis.__harness;
     export const STARTER_MS = 90000;
+    export const starterRecipe = async () => h().recipe ?? { revision: "42" };
     export const starterCard = (...a) => h().starterCard(...a);
     export const blankCard = () => new Uint8Array(0);
     export const cardFromFile = (bytes) => bytes;`,
@@ -22,7 +23,13 @@ const STUBS = {
     export const allCards = async () => [...h().cards];
     export const getMeta = async (key) => h().meta.get(key);
     export const setMeta = async (key, value) => void h().meta.set(key, value);
-    export const saveCard = async (record) => void h().cards.push(record);`,
+    export const latestImage = async () => new Uint8Array(16);
+    export const changeCard = async (id, patch) => Object.assign(h().cards.find(c => c.id === id), patch);
+    export const saveCard = async (record) => {
+      const i = h().cards.findIndex(c => c.id === record.id);
+      if (i < 0) h().cards.push(record);
+      else h().cards[i] = record;
+    };`,
 };
 
 async function storeHarness(harness) {
@@ -72,4 +79,37 @@ test("callers that find the library empty together share one starter card, and o
   assert.equal(harness.db.cards.length, 1, "one card added");
   assert.equal((await store.cardToRun()).id, a.id, "and the next caller finds it");
   assert.equal(builds, 1);
+});
+
+test("the generating recipe survives edits, runs and copies without guessing older cards' revisions", async () => {
+  const old = { id: "old", name: "Starter 73", origin: "starter", version: 73, lastUsed: 1 };
+  const harness = {
+    db: { cards: [old], meta: new Map() },
+    recipe: { revision: "73" },
+    starterCard(recipe) {
+      assert.equal(recipe, this.recipe);
+      return new Uint8Array(16);
+    },
+  };
+  const store = await storeHarness(harness);
+  await store.cardToRun();
+  const card = await store.newStarterCard();
+  assert.equal(card.name, "Starter 73 2");
+  assert.equal(card.version, 1);
+  assert.equal(card.starterRevision, "73");
+  harness.recipe = { revision: "74" };
+  await store.renameCard(card.id, "Games");
+  await store.changeImage(card.id, (image) => image);
+  const run = await store.beginRun(card.id);
+  await store.saveRun(card.id, run.version, run.image);
+  store.endRun(card.id);
+  const saved = harness.db.cards.find((item) => item.id === card.id);
+  assert.equal(saved.name, "Games");
+  assert.equal(saved.starterRevision, "73");
+  assert.equal(saved.version, 3);
+  assert.equal((await store.duplicateCard(card.id)).starterRevision, "73");
+  assert.equal((await store.newStarterCard()).name, "Starter 74");
+  assert.equal((await store.duplicateCard(old.id)).starterRevision, undefined);
+  assert.equal(old.name, "Starter 73");
+  assert.equal("starterRevision" in old, false);
 });

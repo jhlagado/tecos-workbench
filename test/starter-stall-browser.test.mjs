@@ -5,6 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { parseContainer, volumePayload } from "../tec-os/tools/lib/container.mjs";
 import { CpmVolume } from "../tec-os/tools/lib/cpmfs.mjs";
+import { recipe } from "./lib/assets.mjs";
 import { card, web } from "./lib/page.mjs";
 import { fromTecos } from "./lib/root.mjs";
 import { open, serve } from "./lib/serve.mjs";
@@ -97,7 +98,7 @@ test("on a first visit a card asked for while the starter card downloads goes in
   await context.close();
 });
 
-test("New starter card boots on the first try when a file takes over 15 seconds", { timeout: 60_000 }, async (t) => {
+test("Create starter card boots on the first try when a file takes over 15 seconds", { timeout: 60_000 }, async (t) => {
   web();
   const { chromium } = fromTecos("playwright");
   const server = await serve();
@@ -112,15 +113,15 @@ test("New starter card boots on the first try when a file takes over 15 seconds"
     await new Promise((resolve) => setTimeout(resolve, 16_000));
     await route.continue();
   });
-  await page.getByRole("button", { name: "New starter card", exact: true }).click();
+  await page.getByRole("button", { name: "Create starter card", exact: true }).click();
   await requested;
   const making = page.getByTestId("making-starter");
   await making.waitFor();
   assert.equal(await page.getByRole("button", { name: "Making starter card…" }).isDisabled(), true);
   await making.waitFor({ state: "detached" });
-  await cardIs(page, "Emulator: Starter card, running", 10_000);
+  await cardIs(page, `Emulator: Starter ${recipe().revision}, running`, 10_000);
   await prompt(page);
-  assert.equal(server.asked.filter((path) => path === "/starter/recipe.json").length, 1);
+  assert.equal(server.asked.filter((path) => path === "/starter/recipe.json").length, 2);
   assert.deepEqual(errors, []);
   await context.close();
 });

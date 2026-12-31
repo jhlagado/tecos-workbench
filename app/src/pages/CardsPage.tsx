@@ -23,7 +23,7 @@ export function CardsPage() {
   const [dropping, setDropping] = useState(false);
 
   const revision = useStarterRevision();
-  const actions: CardActions = useMemo(() => ({ revision, onRename: setRenaming, onDelete: (card) => setDeleting([card]) }), [revision]);
+  const actions: CardActions = useMemo(() => ({ revision: revision ?? undefined, onRename: setRenaming, onDelete: (card) => setDeleting([card]) }), [revision]);
   const selected = cards.filter((card) => selection[card.id]);
   const open = (card: Card) => navigate(routes.card(card.id));
   const makingStarter = useMakingStarter();
@@ -59,8 +59,10 @@ export function CardsPage() {
       </div>
 
       <section className="space-y-2 rounded-md border p-3 text-sm">
-        <h2 className="font-semibold">{revision ? `Current release · Starter ${revision}` : "Starter release unavailable"}</h2>
-        <p>Create saves a card in this browser and runs it. Download saves only an image for an SD card.</p>
+        <h2 className="font-semibold">
+          {revision === undefined ? "Checking starter release…" : revision ? `Current release · Starter ${revision}` : "Starter release unavailable"}
+        </h2>
+        <p>Create a card to run Tecos in this browser. Download the image to write it to an SD card.</p>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <Button onClick={() => startCard("starter", open, navigate)} disabled={makingStarter} aria-busy={makingStarter}>
             {makingStarter ? "Making starter card…" : "Create starter card"}
@@ -94,7 +96,7 @@ export function CardsPage() {
       )}
       {status === "ready" && cards.length === 0 && !problem && !makingStarter && (
         <p className="text-muted-foreground text-sm">
-          No cards yet. Create starter card makes one with Tecos and its programs.
+          No cards yet. Create a starter card to save a copy here.
         </p>
       )}
 

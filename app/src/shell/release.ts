@@ -28,8 +28,8 @@ function watch<T>(read: (signal: AbortSignal) => Promise<T>, show: (value: T) =>
 }
 
 export function useStarterRevision() {
-  const [revision, setRevision] = useState<string | undefined>();
-  useEffect(() => watch(async (signal) => (await starterRecipe(signal)).revision, setRevision, () => setRevision(undefined)), []);
+  const [revision, setRevision] = useState<string | null | undefined>();
+  useEffect(() => watch(async (signal) => (await starterRecipe(signal)).revision, setRevision, () => setRevision(null)), []);
   return revision;
 }
 

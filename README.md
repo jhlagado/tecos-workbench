@@ -7,7 +7,7 @@ anywhere.
 
 Open [Cards](https://workbench.tec-os.org/#/) to download the supplied 16 KiB
 Tecos ROM as `tecos.bin` or Intel HEX (`tecos.hex`), or save `starter.img`.
-These downloads leave your cards alone. **Card → Download Tecos ROM** also
+These downloads leave your cards alone. **Card → Download Tecos ROM (.bin)** also
 saves `tecos.bin`. For the assembly source, make a
 starter card and open its TECOS-SRC volume. Read README.TXT there before
 running `BUILD` to make TECOS.ROM.
@@ -29,7 +29,7 @@ While a local ROM runs, change files from Tecos itself.
 
 It has three pages:
 
-- **Cards**, the front page: the card library. New starter card, New blank
+- **Cards**, the front page: the card library. Create starter card, New blank
   card, Import image and Duplicate add cards; Export image saves one to disk as
   `NAME.img`. A blank card has empty WORK (A:, 2 MiB), STORE (B:, 2 MiB)
   and SYSTEM (C:, 8 MiB) volumes. The browser keeps the last three versions
@@ -156,8 +156,19 @@ your shell choice.
 Create a new starter card to try the current release alongside your own
 card. The emulator creates a starter card when you first open it with
 an empty library. Opening Cards directly leaves the library empty.
-The starter download has a 15 second limit. You can choose another
-card while it downloads.
+**Create starter card** saves a copy in the browser and runs it.
+**Download starter image (.img)** saves the same release as a file
+without adding a card. Use **Export image** to keep your own changes.
+
+The name starts with the release number, for example **Starter 205**.
+**Based on Starter 205** stays with the card and its copies after edits
+and renaming. **Latest** means the original release is current. Your
+files may have changed. Older cards with no recorded revision keep
+their names and show no revision.
+
+Workbench checks for updates when you return to the tab and every five
+minutes. To refresh, save your work in Tecos, power off the emulator
+and choose **Refresh Workbench**. You can keep working until then.
 
 ## Running a card
 

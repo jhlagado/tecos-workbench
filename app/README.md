@@ -17,7 +17,7 @@ The card library lives in the browser's IndexedDB, in the database
 `tecos-workbench`: a record for each card and the last three versions of its
 image. Every change to a card (a file added or deleted) saves a new version
 and drops the oldest. A first visit starts the library with the starter card;
-after that, New starter card, New blank card, Import image and Duplicate add
+after that, Create starter card, New blank card, Import image and Duplicate add
 cards, and Export image saves one to disk as `NAME.img`. A `.img` file dropped
 on the Cards page is imported; files dropped on a card's file list are added to
 the volume shown, in user area 0, under their CP/M names. A blank card
