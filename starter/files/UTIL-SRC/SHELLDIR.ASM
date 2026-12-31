@@ -311,8 +311,11 @@ dirRow:
 ; selects BDOS. At most 512 entries
 ; of up to 23 bytes plus the summary fit
 ; below the 512 node pointers.
+; The viewer's place is the nine bytes
+; before the volume's row or its CR.
 
-Rows      EQU   STKTOP+23
+ViewAt    EQU   STKTOP
+Rows      EQU   ViewAt+32
 ; Keep the map just below SVCFLOOR
 ; so the largest directory and the
 ; volume list fit even at that limit.
@@ -342,11 +345,17 @@ dirView:
   cp 18
   jr c,.older
   call volHead
+  ld b,2
+  ld a,(ABIMIN)
+  cp 19
+  jr c,.mode
+  inc b          ; keeps its place
+
+.mode:
   ld hl,(DNUM)
   ld a,h
   or l
-  ld b,2
-  ld hl,STKTOP+1
+  ld hl,Rows-22
   jr z,.list     ; empty: on heading
   dec hl
   ld (hl),CR     ; start on first file
@@ -373,8 +382,9 @@ dirView:
   ld hl,(DNUM)
   scf
   sbc hl,bc
-  jr c,.done
-  jp dirOpen
+  jp nc,dirOpen
+  ld b,18        ; totals: stay in DIR
+  jr dirStay
 
 ; ABI 6.15 shows text. 6.16 and 6.17
 ; add a list, but no heading or marks.
@@ -401,6 +411,18 @@ dirView:
 .done:
   jp BDONE       ; text has no choice
 
+; The preview was left empty. Without a
+; kept place the prompt comes back.
+
+dirBack:
+  ld b,19
+
+dirStay:
+  ld a,(ABIMIN)
+  cp b
+  jp nc,dirView
+  jp BDONE
+
 dirShow:
   ld de,(dirEnd)
   ld c,TN_VIEW
@@ -415,7 +437,7 @@ dirShow:
 volHead:
   call viewVol
   jp c,badPick
-  ld de,STKTOP+1
+  ld de,Rows-22
   ld hl,VolTitle
   ld bc,8
   ldir
@@ -503,6 +525,9 @@ scanDir:
 ; them, the next free node.
 
   xor a
+  ld h,a
+  ld l,a
+  ld (ViewAt+1),hl  ; no kept place
   ld hl,DHEAD
   ld b,a         ; 256 bytes
 

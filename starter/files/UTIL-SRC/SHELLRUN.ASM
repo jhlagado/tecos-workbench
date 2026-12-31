@@ -132,11 +132,7 @@ askLine:
   jr nz,leave
   call PROMPT
   ld a,$FF
-readPick:
-  ld (SH_HIST),a    ; with the history
-  ld de,SH_BUF
-  ld c,10
-  call BDOS
+  call readBuf
 runPick:
   ld hl,SH_LEN
   ld e,(hl)
@@ -148,6 +144,15 @@ runPick:
   jp z,BDONE     ; an empty line
   call split
   jp runPart
+
+; A is SH_HIST: FFh or the cursor's
+; place in a prepared line.
+
+readBuf:
+  ld (SH_HIST),a    ; with the history
+  ld de,SH_BUF
+  ld c,10
+  jp BDOS
 
 leave:
   res SHB_SEL,(hl)

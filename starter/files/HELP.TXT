@@ -21,6 +21,7 @@ Enter puts its
 command on the line.
 Edit it or press
 Enter to run it.
+Esc returns to DIR.
 Ctrl+Enter runs it
 at once.
 Shift+Enter puts
@@ -38,7 +39,7 @@ volume for the file
 or all marked files.
 Fn+1 offers this
 page. Press Enter.
-Esc goes back.
+Esc leaves DIR.
 #CD Volumes
 CD lists volumes.
 Up and Down select.

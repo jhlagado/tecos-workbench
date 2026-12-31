@@ -304,7 +304,10 @@ dirOpen:
   ld hl,tedPick
   cp '4'
   jr z,.run
-  ld hl,delPick  ; Fn+8
+  cp '8'
+  jp nz,dirView  ; no other key
+  ld hl,delPick
+  jr pickEdit
 
 .run:
   xor a          ; run directly
@@ -392,7 +395,11 @@ pickCmd:
   jp z,runPick
   call PROMPT
   ld a,(pickMod)
-  jp readPick
+  call readBuf
+  ld a,(SH_LEN)
+  or a
+  jp nz,runPick
+  jp dirBack     ; Esc: rows remain
 
 pickPut:
   ld (de),a
@@ -411,10 +418,23 @@ pickOK:
 ; Read SYSTEM's associations in
 ; the current user area. Restore DMA
 ; after the last sequential read.
+; CFCB, the nodes, rows and map stay
+; for a return to DIR. The text and its
+; end mark lie below the map: 512 rows
+; of 22 bytes, sizes to 8 MiB, and 56
+; of totals end lower. Only a malformed
+; directory reaches it, and is refused.
+
+ExtBuf    EQU   RowMap-1025
 
 pickRead:
+  ld hl,(dirEnd)
+  ld de,ExtBuf
+  or a
+  sbc hl,de
+  jp nc,badPick
   ld hl,ExtFile
-  ld de,CFCB
+  ld de,FCBONE
   ld a,(SH_SYS)
   ld (de),a
   inc de
@@ -428,11 +448,11 @@ pickRead:
   inc de
   djnz .zero
   call DOSSEQ
-  DB 15*2+1
+  DB 15*2
   inc a
   scf
   ret z
-  ld hl,DNODE
+  ld hl,ExtBuf
   ld b,8
 
 .read:
@@ -442,7 +462,7 @@ pickRead:
   ld c,26
   call BDOS
   call DOSSEQ
-  DB 20*2+1
+  DB 20*2
   pop hl
   pop bc
   or a
@@ -468,7 +488,7 @@ pickRead:
   pop af
   cp 2
   ccf
-  ld hl,DNODE
+  ld hl,ExtBuf
   ret
 
 ; Match an entire suffix or *.

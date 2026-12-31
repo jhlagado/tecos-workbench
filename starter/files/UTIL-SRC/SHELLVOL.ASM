@@ -660,7 +660,7 @@ nextMark:
 ; of directory would discard marks.
 
 browse:
-  cp '2'
+  cp '0'
   jr nc,.view
   ld (Action),a
   call findMark

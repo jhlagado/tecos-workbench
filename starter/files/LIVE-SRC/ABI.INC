@@ -1,4 +1,4 @@
-; Tecos ABI 6.18. Check TNA at ABITAB
+; Tecos ABI 6.19. Check TNA at ABITAB
 ; and major 6 at ABIMAJ before calling
 ; TEC_SVC. A new major may renumber
 ; services. Check ABIMIN for additions.
@@ -103,7 +103,8 @@ TN_VIDEO EQU 3
 
 ; Retired: TNTONE EQU 4
 
-; Selector 5, once the joystick; a program reads it itself, is retired at ABI 6.2 and returns TN_EBAD.
+; Read the joystick directly.
+; Since 6.2 selector 5 returns TN_EBAD.
 
 ; Retired: TNJOY EQU 5
 
@@ -117,7 +118,8 @@ TN_VIDEO EQU 3
 
 TN_KEYS EQU 6
 
-; Selector 7, once the cursor position; the console takes ESC [ r ; c H, is retired at ABI 6.2 and returns TN_EBAD.
+; Use ESC [ r ; c H for cursor position.
+; Since 6.2 selector 7 returns TN_EBAD.
 
 ; Retired: TNPUTAT EQU 7
 
@@ -383,13 +385,16 @@ TN_BLOCK EQU 34
 ; VIEW: foreground, outside BDOS
 ; and loader callbacks.
 ; B=0 text, 1 list, 2 files (6.18).
+; B=3 saves position (6.19) in the
+; 9 bytes before HL. Zero (HL-8) on entry
+; for a new list.
 ; B=2 skips a heading beginning CR.
-; [HL,DE) LF or CR LF. In B=2
+; [HL,DE) LF or CR LF. In B=2 or 3
 ; bit 7 of byte 0 tags rows with a
 ; writable space or '*' at byte 12.
 ; C error/Esc. NC BC row, HL line,
 ; A 0 plain, 1 Shift, 2 Ctrl or
-; B=2 Tab 9 or ASCII Fn+1 to 6 or 8.
+; B=2,3 Tab 9, ASCII Fn+1 to 6 or 8.
 
 TN_VIEW EQU 35
 
