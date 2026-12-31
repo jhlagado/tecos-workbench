@@ -23,7 +23,13 @@ the whole command.
 Shift+Enter puts
 the cursor before
 the filename.
-Esc cancels.
+Tab changes drives.
+Space marks a file.
+Fn+5 copies, Fn+6
+moves. Choose a
+volume for the file
+or all marked files.
+Esc goes back.
 #CD Volumes
 CD lists volumes.
 Up and Down select.

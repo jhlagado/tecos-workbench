@@ -6,7 +6,7 @@ another:
   ld de,(DNEXT)  ; past last node
   or a
   sbc hl,de      ; Z ends the batch
-  jr z,fileEnd
+  ret z          ; typed or DIR
   call CRLF      ; between results
   jp fileNext
 

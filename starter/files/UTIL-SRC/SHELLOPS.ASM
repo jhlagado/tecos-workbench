@@ -75,7 +75,7 @@ fileCmd:
   ld (Here),hl   ; first match
   ld a,(Action)
   or a
-  jp nz,fileNext    ; process one file
+  jp nz,transfer
   ld hl,CFCB
   call notRun    ; before asking
   jp askDel      ; confirm once
@@ -539,6 +539,10 @@ cancel:
 
 ; The target name is fixed for a single
 ; file or taken from each source.
+
+transfer:
+  call fileNext
+  jp fileEnd
 
 fileNext:
   call loadName  ; current source

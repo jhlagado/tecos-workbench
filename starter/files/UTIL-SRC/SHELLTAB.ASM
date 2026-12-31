@@ -283,24 +283,17 @@ dirOpen:
   ld a,(pickMod)
   cp '2'
   jr c,.enter
-  ld c,a
-  sub '2'
-  add a,a
-  ld e,a
-  ld d,0
-  ld hl,pickKeys
-  add hl,de
-  ld e,(hl)
-  inc hl
-  ld d,(hl)
-  ex de,hl
-  ld a,c
-  cp '2'
+  ld hl,renPick
   jr z,.edit
-  cp '5'
-  jr z,.edit
-  cp '6'
-  jr z,.edit
+  ld hl,viewPick
+  cp '3'
+  jr z,.run
+  ld hl,tedPick
+  cp '4'
+  jr z,.run
+  ld hl,delPick  ; Fn+8
+
+.run:
   xor a          ; run directly
   jr .action
 
@@ -518,13 +511,8 @@ pickFind:
 ExtFile:  DB    "CMDR    EXT"
 runTypes: DB    "COM=",LF,"CMD=",LF
           DB    "MN3=",LF,"SVC=",$1A
-pickKeys: DW    renPick,viewPick
-          DW    tedPick,copyPick
-          DW    movePick,0,delPick
 renPick:  DB    "MOVE $ $",0
 tedPick:  DB    "TED $",0
-copyPick: DB    "COPY $ ",0
-movePick: DB    "MOVE $ ",0
 delPick:  DB    "DEL $",0
 viewPick: DB    "VIEW "
 namePick: DB    "$",0

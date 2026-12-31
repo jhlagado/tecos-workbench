@@ -427,31 +427,40 @@ cdRaw:
   pop de
   ret
 
-; Fn+5/6. Keep the original viewer
-; result for the unmarked case.
-; Rows are in display order, which
-; can differ from the node order.
+; Fn+5/6 use the marked rows in
+; display order. With no marks, mark
+; the current file until the picker
+; returns. Only file rows have bit 7.
 
 dirBatch:
-  push af
-  push bc
-  push hl
   sub '4'
   ld (Action),a
+  push hl
   call findMark
-  jr nz,.pick
-  pop hl
-  pop bc
-  pop af
-  ret
+  pop de
+  jr nz,.pick    ; HL at first mark
+  ex de,hl
+  bit 7,(hl)
+  jp z,dirView   ; totals
+  ld de,12
+  add hl,de
 
 .pick:
-  ld sp,STKTOP   ; leave dirView
+  ld b,(hl)
+  push bc
+  push hl
+  ld (hl),'*'
   ld hl,0
   ld (DNEXT),hl  ; validate before mount
   call gather
   call destList
-  jp c,dirView
+  pop hl
+  pop bc
+  jr nc,.send
+  ld (hl),b      ; restore old mark
+  jp dirView
+
+.send:
   ld (Target),a
   xor a
   ld (ByName),a
@@ -471,7 +480,20 @@ dirBatch:
   call CRLF
   ld e,$FF
   call errMode
-  jp fileNext
+  ld hl,CFCB
+  ld de,DHEAD    ; picker map now free
+  ld bc,36
+  ldir
+  call fileNext
+  ld e,0
+  call errMode
+  ld hl,DHEAD
+  ld de,CFCB
+  ld bc,36
+  ldir
+  ld a,(CFCB)
+  dec a
+  jp openDir
 
 findMark:
   ld bc,(DNUM)
@@ -675,8 +697,6 @@ browse:
   jr nz,.scan
 
 .open:
-  ld hl,Rows
-  ld (dirEnd),hl
   ld hl,CFCB+1
   ld b,11
 
@@ -684,6 +704,10 @@ browse:
   ld (hl),'?'
   inc hl
   djnz .all
+
+openDir:
+  ld hl,Rows
+  ld (dirEnd),hl
   jp DR3
 
 Unmark:   DB    "Unmark files first"

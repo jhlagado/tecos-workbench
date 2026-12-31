@@ -455,12 +455,9 @@ dirView:
   jp z,browse
   dec bc         ; skip header
   cp '5'
-  jr z,.batch
+  jp z,dirBatch
   cp '6'
-  jr nz,.one
-
-.batch:
-  call dirBatch
+  jp z,dirBatch
 
 .one:
   ld hl,(DNUM)
