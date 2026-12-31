@@ -12,6 +12,7 @@
     "jsxImportSource": "preact",
     "strict": true,
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "skipLibCheck": true,
     "isolatedModules": true,
     "verbatimModuleSyntax": true,
@@ -40,6 +41,7 @@
   },
   "include": [
     "src",
+    "../src/machine/z80",
     "vite.config.ts"
   ]
 }
