@@ -336,9 +336,9 @@ dirStart:
 ; an action here changes nothing.
 
 dirNew:
-  call dirDrop
   call dirChk
-  jp z,BDONE
+  jp z,BDONE     ; keep MENU return
+  call dirDrop
   call putCls
 
 dirView:
