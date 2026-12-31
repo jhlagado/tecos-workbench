@@ -29,8 +29,8 @@ DUSAVE:
 
 ; Sum floor(DSM/8)+1 allocation-vector
 ; bytes from ALVLEN, modulo 65536
-; through SUMDE. Return DE=sum, HL past
-; the vector and BC=0. Changes AF. Equal
+; through SUMDE. Return DE=sum, HL at
+; DPH+2 and BC=0. Changes AF. Equal
 ; sums do not prove identical bytes.
 
 ALVSUM:
@@ -38,7 +38,10 @@ ALVSUM:
   ex de,hl       ; SUMDE source in DE
   ld hl,0        ; 16-bit sum from zero
   call SUMDE     ; allocation bytes
-  ex de,hl       ; DE=sum, HL=end
+  ex de,hl       ; DE=sum
+  ld hl,(DPHPTR)
+  inc hl
+  inc hl         ; saved checksum
   ret
 
 ; Return HL=(DPHPTR)+6, the current

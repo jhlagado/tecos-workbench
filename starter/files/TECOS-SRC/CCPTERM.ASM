@@ -7,8 +7,8 @@ pgPut:
   ret
 
 ; TN_VIEW takes [HL,DE), LF or
-; CR LF lines. No sentinel or writes
-; to the buffer. Enter returns a row
+; CR LF lines. Mode 2 may mark
+; writable rows. Enter returns a row
 ; number in BC and its address in HL.
 ; Esc returns carry. Text has no
 ; marker. It uses the whole width.
@@ -21,10 +21,13 @@ svView:
   scf
   ret nz
   ld a,b
-  cp 2
+  cp 3
   ccf
   ret c
-  ld (Gutter),a
+  ld (ViewMode),a
+  inc a
+  srl a          ; modes 1,2: one gutter
+  ld c,a
   ld (Base),hl
   ld (Top),hl
   ld (Current),hl
@@ -33,6 +36,14 @@ svView:
   sbc hl,de
   ccf
   ret c
+  ld hl,Index    ; zero Index..Row
+  ld b,11
+  xor a
+
+.clr:
+  ld (hl),a
+  inc hl
+  djnz .clr
   ld hl,(VWID)
   call VTOWN
   scf
@@ -41,23 +52,16 @@ svView:
   cp 2
   ret c
   dec a          ; leave the last row
+  ld h,c         ; L=Width, H=Gutter
+  ld (Width),hl
+  ld l,a         ; L=Height, H=Window
   ld h,a
-  ld (Height),a
-  ld a,(Gutter)
-  or a
-  ld a,h
-  jr nz,.list
-  ld a,1
+  dec c          ; Z when Gutter=1
+  jr z,.list
+  ld h,1
 
 .list:
-  ld (Window),a
-  ld a,l
-  ld (Width),a
-  xor a
-  ld (Row),a
-  ld hl,0
-  ld (Index),hl
-  ld (Shift),hl
+  ld (Height),hl
   call vCls
   ld a,(Height)
   ld d,a
@@ -71,10 +75,14 @@ svView:
 
 .hint:
   call SVROW
-  jr vPaint
-
-vReadKey: DB    "Up/Dn scroll Esc end"
-vPickKey: DB    "Enter OK    Esc back"
+  ld a,(ViewMode)
+  dec a
+  ld b,a         ; skip volume heading
+  dec a          ; FE, FF or 0
+  ld hl,(Base)
+  or (hl)        ; only files can match
+  cp 13          ; leading CR skips
+  jp z,vDown
 
 ; Paint each visible line once. HL
 ; advances to the next line or Limit.
@@ -85,16 +93,16 @@ vPaint:
   ld c,0
 
 .line:
-  push bc
-  push hl
-  ld hl,Cells
-  ld de,Cells+1
-  ld bc,79
-  ld (hl),' '
-  ldir
-  pop hl
-  pop bc
   ld de,Cells
+  push de
+  ld b,80
+  ld a,' '
+
+.clr:
+  ld (de),a
+  inc de
+  djnz .clr
+  pop de
   ld a,(Gutter)
   or a
   jr z,.text
@@ -134,11 +142,12 @@ vPaint:
 .cell:
   ld (de),a
   inc de
-  push hl
-  ld hl,Cells+80
-  or a
-  sbc hl,de
-  pop hl
+
+; In an 80-cell span the low byte
+; reaches this value exactly once.
+
+  ld a,e
+  cp LOW(Cells+80)
   jr nz,.byte
   call vNext
 
@@ -147,43 +156,103 @@ vPaint:
   push hl
   push bc
   ld d,c
-  ld e,0
-  ld hl,Cells
   ld a,(Width)
   ld b,a
-  call SVROW
+  call vRow0
   pop bc
   pop hl
   inc c
   ld a,(Height)
   cp c
   jr nz,.line
+  jr vKeys
+
+; ESC O Q/R/S gives Fn+2/3/4.
+
+vShort:
+  call vKey
+  sub 'Q'
+  cp 3
+  jr nc,vKeys
+  add a,'2'
+  jr vAction
+
+; ESC [ 1 5/7/9 ~ gives Fn+5/6/8.
+
+vLong:
+  cp '5'
+  jr z,.tail
+  cp '7'
+  jr z,.lower
+  cp '9'
+  jr nz,vKeys
+
+.lower:
+  dec a
+
+.tail:
+  push af
+  call vKey
+  pop bc         ; B = saved action key
+  cp '~'
+  jr nz,vKeys
+  ld a,b
+
+vAction:
+  ld hl,ViewMode
+  bit 1,(hl)
+  jr z,vKeys
+  jr vReturn
+
+vAccept:
+  ld a,(KBSTR+4)    ; Enter modifier
+
+vReturn:
+  push af
+  call vCls
+  pop af
+  ld bc,(Index)
+  ld hl,(Current)
+  or a
+  ret
+
+vCancel:
+  call vCls
+  scf
+  ret
 
 vKeys:
   call vKey
   jr z,vKeys
+  cp 9
+  jr z,vAction   ; Tab in DIR
   cp 13
-  jp z,vAccept
+  jr z,vAccept
   cp ' '
-  jr z,vPgDn
+  jr z,vSpace
   cp 27
   jr nz,vKeys
   call vKey
-  jp z,vCancel
+  jr z,vCancel
+  cp 'O'
+  jr z,vShort
   cp '['
   jr nz,vKeys
   call vKey
-  ld b,1
+  ld b,0         ; move to boundary
   cp 'H'
-  jr z,vFirst
+  jp z,vUp
   cp 'F'
-  jr z,vLast
+  jr z,vDown
+  inc b          ; single step
   cp '1'
   jr nz,vArrow
   call vKey
   cp ';'
-  jr nz,vKeys
+  jr nz,vLong
   call vKey
+  cp '2'
+  jr z,vRange
   cp '5'
   jr nz,vKeys
   call vKey
@@ -201,12 +270,53 @@ vArrow:
   jr nz,vKeys
   jr vUp
 
-vFirst:
-  ld b,0         ; until start
-  jr vUp
+; Shift marks the row being left.
+; Space toggles and advances. Only
+; tagged file rows have a mark cell.
 
-vLast:
-  ld b,0         ; until end
+vRange:
+  call vKey
+  sub 'A'
+  cp 2
+  jr nc,vKeys
+  inc a
+  ld c,a         ; 1 up, 2 down
+  jr vToggle
+
+vSpace:
+  ld c,0
+
+vToggle:
+  ld a,(ViewMode)
+  cp 2
+  jr z,.file
+  ld a,c
+  or a
+  jr nz,vKeys
+  jr vPgDn
+
+.file:
+  ld hl,(Current)
+  bit 7,(hl)
+  jr z,.move
+  ld de,12
+  add hl,de
+  ld a,c
+  or a
+  ld a,'*'
+  jr nz,.set
+  ld a,(hl)
+  xor 10         ; space <-> '*'
+
+.set:
+  ld (hl),a
+  ld (Painted),hl   ; mark differs
+
+.move:
+  ld b,1
+  ld a,c
+  dec a
+  jr z,vUp
   jr vDown
 
 vPgDn:
@@ -277,43 +387,41 @@ vMoved:
   ld de,(Painted)
   or a
   sbc hl,de
-  jr z,.same
+  ld a,(Row)
+  ld d,a
   ld a,c
   ld (Row),a
-  jp vPaint
-
-.same:
-  ld a,(Row)
-  cp c
-  jp z,vKeys
+  jp nz,vPaint
+  cp d
+  jr z,vDone
   push bc
   ld a,' '
   call vMark
   pop bc
-  ld a,c
-  ld (Row),a
+  ld d,c
   ld a,vPointer
   call vMark
-  jp vKeys
 
+vDone:
+  jp vKeys
 
 vMark:
   ld (Cells),a
-  ld de,(Gutter) ; Row follows gutter
+  ld b,1
+
+vRow0:
   ld e,0
   ld hl,Cells
-  ld b,1
   jp SVROW
 
 ; End of buffer. Keep all pairs.
 
 vAtend:
-  push de
-  ld de,(Limit)
-  or a
-  sbc hl,de
-  add hl,de
-  pop de
+  ld a,(Limit)
+  cp l
+  ret nz
+  ld a,(Limit+1)
+  cp h
   ret
 
 vNext:
@@ -346,14 +454,13 @@ vPrev:
   inc hl
 
 .start:
-  or a
   ret
 
 vLeft:
   ld hl,(Shift)
   ld a,h
   or l
-  jp z,vKeys
+  jr z,vDone
   dec hl
   dec b
   jr z,vPan
@@ -379,24 +486,26 @@ vRight:
   dec de         ; saturate at 65535
 
 .width:
+  ld hl,(Width)  ; L=Width, H=Gutter
+  ld a,l
+  sub h
+  ld l,a
+  ld h,0
   ex de,hl
-  ld de,(Width)
-  ld a,e
-  sub d
-  ld e,a
-  ld d,0
   or a
   sbc hl,de
-  jp c,vKeys
+  jr c,vDone
   ld de,(Shift)
-  or a
+  scf
   sbc hl,de
-  jp c,vKeys
-  jp z,vKeys
-  add hl,de
+  jr c,vDone
   dec b
-  jr nz,vPan
-  ex de,hl
+  jr nz,.max
+  ld h,b
+  ld l,b
+
+.max:
+  add hl,de
   inc hl
 
 vPan:
@@ -420,20 +529,21 @@ vRead:
   push hl
   ld hl,TabCol
   inc (hl)
-  pop hl
   cp 9
-  jr z,.tab
-  or a
-  ret
-
-.tab:
-  ld a,(TabCol)
+  jr nz,.char
+  ld a,(hl)
+  pop hl
   and 7
   jr z,.space
   dec hl
 
 .space:
   ld a,' '
+  ret
+
+.char:
+  pop hl
+  or a
   ret
 
 vKey:
@@ -447,22 +557,6 @@ vCls:
   ld de,ViewCls
   ld c,9
   jp BDOS
-
-vAccept:
-; Modifier sampled with Enter.
-  ld a,(KBSTR+4)
-  push af
-  call vCls
-  pop af
-  ld bc,(Index)
-  ld hl,(Current)
-  or a
-  ret
-
-vCancel:
-  call vCls
-  scf
-  ret
 
 ; One keystroke in a scrolling field.
 ; HL: capacity, length, cursor, text.
@@ -512,14 +606,12 @@ svEdit:
   ld a,c
   sub (hl)
   ld d,b
+  inc a
   ld b,a
   ld a,(hl)
   inc (hl)
   push hl
   call .at
-  ld a,b
-  or a
-  jr z,.last
 
 .put:
   ld a,(hl)
@@ -527,9 +619,6 @@ svEdit:
   ld d,a
   inc hl
   djnz .put
-
-.last:
-  ld (hl),d
   pop hl
   inc c
   jr .show
@@ -564,16 +653,17 @@ svEdit:
   sub (hl)
   jr z,.show
   push hl
-  push bc
-  ld c,a
-  ld b,0
+  ld b,a
   ld a,(hl)
   call .at
-  ld d,h
-  ld e,l
+
+.mv:
   inc hl
-  ldir
-  pop bc
+  ld a,(hl)
+  dec hl
+  ld (hl),a
+  inc hl
+  djnz .mv
   pop hl
 
 ; B cells left, C bytes after cursor.
@@ -592,9 +682,8 @@ svEdit:
   jr z,.room
   cp 17
   jr nc,.wide
-  srl a
-  jr nc,.room
   inc a
+  srl a
   jr .room
 
 .wide:
@@ -668,13 +757,15 @@ svEdit:
 
 shField:
   ld a,(VCOL)
-  ld (Gutter),a
   ld b,a
   ld a,(VWID)
-  sub b
+  scf
+  sbc a,b
   jp c,linWrap
-  jp z,linWrap
-  ld (Width),a
+  inc a
+  ld h,b
+  ld l,a
+  ld (Width),hl
   call linSeed
   jr nz,.seed
   ld (CMDLEN),a
@@ -709,12 +800,10 @@ shField:
 
 .move:
   cp $C1         ; Up or Down
-  jr z,.recall
-  cp $C2
-  jr z,.recall
-  cp $C3         ; Right or Left
   jr c,.ascii
-  cp $C5
+  cp $C3
+  jr c,.recall
+  cp $C5         ; Right or Left
   jr nc,.read
   sub $41
   jr .key
@@ -777,29 +866,32 @@ fieldKey:
   ld (de),a
   ld hl,(SOPEN)  ; H capacity, L flag
   push hl
-  ld a,h
-  ld (SOPEN),a
   ld a,(CMDLEN)
-  ld (CMDBUF),a
+  ld l,h
+  ld h,a
+  ld (SOPEN),hl
   ld a,(LINPOS)
   ld (CMDLEN),a
   ld hl,SOPEN
   call svEdit
-  ld a,(CMDLEN)
-  ld (LINPOS),a
-  ld a,(CMDBUF)
+  ld hl,(CMDBUF)
+  ld a,l
   ld (CMDLEN),a
+  ld a,h
+  ld (LINPOS),a
   pop hl
   ld (SOPEN),hl
   ret
 
 fieldOut:
+  ld hl,(Width)  ; L=Width, H=Gutter
+  ld b,l
+  ld e,h
   ld a,(VROW)
   ld d,a
-  ld a,(Gutter)
-  ld e,a
-  ld a,(Width)
-  ld b,a
   ld hl,Cells
   jp SVROW
+
+vReadKey: DB    "Up/Dn scroll Esc end"
+vPickKey: DB    "Enter OK    Esc back"
 

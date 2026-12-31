@@ -213,7 +213,8 @@ Gutter:   DS    1
 Row:      DS    1
 Cells:    DS    80
 TabCol:   DS    1
-          DS    28
+ViewMode: DS    1
+          DS    27
 
 ; A5h guard between CCP scratch and the
 ; downward-growing stack. Guard plus

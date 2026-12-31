@@ -238,7 +238,7 @@ volWalk:
   ld e,a         ; from the first
 
 .next:
-  call cdRead    ; keeps index
+  call cdRaw     ; compare raw labels
   ret c          ; past the last
   ld hl,CdLabel  ; compare labels
   push de
@@ -281,6 +281,7 @@ volOn:
 ; twenty columns at most.
 
 volRow:
+  call cleanLbl
   call CRLF
   ld hl,CdLabel
   ld b,11
@@ -395,10 +396,568 @@ cdMatch:
 ; Fetch descriptor E, preserving DE.
 
 cdRead:
+  call cdRaw
+  ret c
+
+; Keep delimiters and attributes out
+; of every displayed descriptor.
+
+cleanLbl:
+  ld hl,CdLabel
+  ld b,11
+
+.byte:
+  ld a,(hl)
+  sub SPACE
+  cp 95
+  jr c,.next
+  ld (hl),'?'
+
+.next:
+  inc hl
+  djnz .byte
+  or a
+  ret
+
+cdRaw:
   push de
   ld hl,CdDesc
   ld c,TN_DESC
   call TEC_SVC
   pop de
+  ret
+
+; Fn+5/6. Keep the original viewer
+; result for the unmarked case.
+; Rows are in display order, which
+; can differ from the node order.
+
+dirBatch:
+  push af
+  push bc
+  push hl
+  sub '4'
+  ld (Action),a
+  call findMark
+  jr nz,.pick
+  pop hl
+  pop bc
+  pop af
+  ret
+
+.pick:
+  ld sp,STKTOP   ; leave dirView
+  ld hl,0
+  ld (DNEXT),hl  ; validate before mount
+  call gather
+  call destList
+  jp c,dirView
+  ld (Target),a
+  xor a
+  ld (ByName),a
+  ld (All),a
+  ld hl,DDRV
+  inc (hl)       ; shellops counts A=1
+
+; Reuse consumed text for the batch.
+; A 16-byte node fits before the next
+; row. No writes to disk until every
+; selected name has passed validation.
+
+  ld hl,STKTOP
+  ld (Here),hl
+  ld (DNEXT),hl
+  call gather
+  call CRLF
+  ld e,$FF
+  call errMode
+  jp fileNext
+
+findMark:
+  ld bc,(DNUM)
+  ld hl,Rows+12
+
+.find:
+  ld a,b
+  or c
+  ret z
+  ld a,(hl)
+  cp '*'
+  jr z,.found
+  call nextMark
+  jr .find
+
+.found:
+  or a
+  ret
+
+gather:
+  ld de,RowMap
+  ld bc,(DNUM)
+  ld hl,Rows+12
+
+.row:
+  ld a,(hl)
+  call nextMark
+  push bc
+  push hl
+  ex de,hl
+  ld e,(hl)
+  inc hl
+  ld d,(hl)
+  inc hl
+  push hl
+  cp '*'
+  jr nz,.skip
+  ex de,hl
+  push hl
+  call chkNode
+  pop hl
+  ld de,(DNEXT)
+  ld a,d
+  or e
+  jr z,.skip
+  ld bc,16
+  ldir
+  ld (DNEXT),de
+
+.skip:
+  pop de
+  pop hl
+  pop bc
+  ld a,b
+  or c
+  jr nz,.row
+  ret
+
+; Validate and copy a masked node.
+; Suppress the dot for an empty type.
+
+chkNode:
+  ld de,pickName+2
+  push hl
+  ld b,8
+  call chkField
+  jp z,badPick   ; empty stem
+  pop hl
+  ld bc,8
+  add hl,bc
+  ld a,'.'
+  ld (de),a
+  inc de
+  ld (pickType),de
+  ld b,3
+  call chkField
+  jr nz,.end
+  dec de
+  ld (pickType),de
+
+.end:
+  xor a
+  ld (de),a
+  ret
+
+; TN_PARSE exclusions, delimiters,
+; wildcards and shell separators.
+
+badSet:   DB    "<>,;:[]%|()/",92
+          DB    ".=?*!&",$7F
+badEnd:
+
+; Only trailing padding is legal.
+; Z on return means an empty field.
+
+chkField:
+  push de
+  call DRTRIM
+  pop de
+  ld a,b
+  or a
+  ret z
+
+.check:
+  ld a,(hl)
+  cp SPACE+1
+  jp c,badPick
+  push hl
+  push bc
+  ld hl,badSet
+  ld bc,badEnd-badSet
+  cpir
+  pop bc
+  pop hl
+  jp z,badPick
+  cp 'a'
+  jr c,.valid
+  cp 'z'+1
+  jp c,badPick
+
+.valid:
+  ld (de),a
+  inc de
+  inc hl
+  djnz .check
+  or a
+  ret
+
+; HL at mark, BC rows left. Keep A.
+
+nextMark:
+  push af
+
+.byte:
+  ld a,(hl)
+  inc hl
+  cp LF
+  jr nz,.byte
+  push de
+  ld de,12
+  add hl,de
+  pop de
+  pop af
+  dec bc
+  ret
+
+; Enter on the volume row. A change
+; of directory would discard marks.
+
+browse:
+  cp '2'
+  jp nc,dirView
+  ld (Action),a
+  call findMark
+  jr z,.list
+  ld hl,Unmark
+  ld de,UnmarkE
+  call pickView
+  jp dirView
+
+.list:
+  ld a,(Action)
+  cp 9
+  jr z,.cycle
+  xor a
+  ld (Action),a
+  call destList
+  jp c,dirView
+  dec a
+  jr .open
+
+; Tab uses the viewed drive, never
+; the prompt. Check both neighbours
+; in order without mounting either.
+
+.cycle:
+  ld a,(DDRV)
+
+.next:
+  inc a
+  cp 3
+  jr c,.drive
+  xor a
+
+.drive:
+  ld hl,DDRV
+  cp (hl)
+  jp z,dirView
+  ld b,a
+  ld e,0
+
+.scan:
+  push bc
+  call cdRaw
+  pop bc
+  ld a,b
+  jr c,.next
+  ld hl,CdOnDr
+  inc e
+  cp (hl)
+  jr nz,.scan
+
+.open:
+  ld hl,Rows
+  ld (dirEnd),hl
+  ld hl,CFCB+1
+  ld b,11
+
+.all:
+  ld (hl),'?'
+  inc hl
+  djnz .all
+  jp DR3
+
+Unmark:   DB    "Unmark files first"
+UnmarkE:
+
+; The volume map reuses hash heads
+; only after DIR has resolved every
+; file. The volume text follows the
+; summary. Each row has 14 bytes.
+; The drive map reuses DHEAD while
+; its text occupies the upper half.
+
+destList:
+  ld de,(dirEnd)
+  ld (VolStart),de
+  ld hl,DHEAD
+  ld (VolMap),hl
+  ld a,(DDRV)
+  cp 2
+  jr z,.fromC
+  xor 1
+  jr .first
+
+.fromC:
+  ld a,(CURDSK)
+  and 1
+
+.first:
+  call destRow
+  xor 1
+  call destRow
+  ld a,2
+  call destRow
+  ld a,(SH_SYS)
+  dec a
+  ld hl,DDRV
+  cp (hl)
+  jr z,.free
+  push af
+  ld hl,(VolStart)
+  or a
+  sbc hl,de
+  jr nz,.system
+  ld hl,GoBack
+  ld bc,6
+  ldir
+  ld a,$FF       ; Back
+  call saveIdx
+
+.system:
+  pop af
+  call destAdd
+
+.free:
+  xor a
+
+.next:
+  push de
+  ld e,a
+  call cdRead
+  ld a,e
+  pop de
+  jr c,.show
+  push af
+  ld hl,CdOnDr
+  bit 7,(hl)
+  jr z,.skip
+  call saveIdx
+  ld a,'-'
+  call volLine
+
+.skip:
+  pop af
+  inc a
+  cp 127
+  jr c,.next
+
+.show:
+  ld hl,(VolStart)
+  call pickView
+  ret c
+  call mapRow
+  ret c
+  ld e,a
+  ld (CdIdx),a
+  call cdRead
+  ret c
+  ld a,(CdOnDr)
+  inc a
+  jr z,.mount
+  cp 4           ; mounted A to C
+  ccf
+  ret
+
+; Choose the drive explicitly. Back
+; is the default. Never change C,
+; SYSTEM or a marked source drive.
+
+.mount:
+  ld hl,GoBack
+  ld de,DriveTxt
+  ld bc,6
+  ldir
+  ld hl,DHEAD
+  ld (VolMap),hl
+  ld a,$FF
+  call saveIdx
+  xor a
+  call offerDrv
+  ld a,1
+  call offerDrv
+  ld hl,DriveTxt+6
+  or a
+  sbc hl,de
+  jr z,.failedNo
+  ld hl,DriveTxt
+  call pickView
+  ret c
+  call mapRow
+  ret c
+  cp 2
+  jr nc,.failedNo
+  call canMount
+  ret z          ; protected, carry set
+  ld a,b
+  push af
+  ld a,(CdIdx)
+  ld e,a
+  ld c,TN_MOUNT
+  call TEC_SVC
+  jr c,.failed
+  pop af
+  inc a
+  or a
+  ret
+
+.failed:
+  pop af
+
+.failedNo:
+  ld hl,MountErr
+  ld de,MountEnd
+  call pickView
+  scf
+  ret
+
+GoBack:   DB    " Back",LF
+MountErr: DB    "Cannot mount volume"
+MountEnd:
+
+pickView:
+  ld b,1
+  ld c,TN_VIEW
+  jp TEC_SVC
+
+offerDrv:
+  call canMount
+  ret z
+  ld a,b
+  call saveIdx
+  add a,'A'
+  ld (de),a
+  inc de
+  ld hl,MountTxt
+  ld bc,8
+  ldir
+  jp volLabel
+
+canMount:
+  ld b,a
+  ld a,(Action)
+  or a
+  jr z,.check
+  ld a,(DDRV)
+  cp b
+  scf
+  ret z
+
+.check:
+  ld a,(SH_SYS)
+  dec a
+  cp b
+  scf
+  ret
+
+MountTxt: DB    ": mount "
+
+destRow:
+  ld hl,DDRV
+  cp (hl)
+  ret z
+  ld hl,SH_SYS
+  inc a
+  cp (hl)
+  jr nz,.add
+  dec a
+  ret
+
+.add:
+  dec a
+
+destAdd:
+  push af
+  push de
+  ld e,0
+  ld b,a
+
+.find:
+  push bc
+  call cdRead
+  pop bc
+  jr c,.none
+  ld a,(CdOnDr)
+  inc e
+  cp b
+  jr nz,.find
+  ld a,e
+  dec a
+  call saveIdx
+  pop de
+  ld a,b
+  add a,'A'
+  call volLine
+  pop af
+  ret
+
+.none:
+  pop de
+  pop af
+  ret
+
+; BC is the viewer row. Reject Back
+; and rows beyond the saved indices.
+
+mapRow:
+  ld hl,DHEAD
+  add hl,bc
+  ret c          ; wrapped address
+  ld de,(VolMap)
+  push hl
+  or a
+  sbc hl,de
+  pop hl
+  ccf
+  ret c
+  ld a,(hl)
+  cp $FF
+  ccf
+  ret
+
+saveIdx:
+  ld hl,(VolMap)
+  ld (hl),a
+  inc hl
+  ld (VolMap),hl
+  ret
+
+volLine:
+  ld hl,RowMap-14
+  or a
+  sbc hl,de
+  jp c,badPick
+  ld (de),a
+  inc de
+  ld a,':'
+  ld (de),a
+  inc de
+
+volLabel:
+  ld hl,CdLabel
+  ld bc,11
+  ldir
+  ld a,LF
+  ld (de),a
+  inc de
   ret
 

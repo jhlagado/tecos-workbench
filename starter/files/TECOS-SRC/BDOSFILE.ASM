@@ -74,11 +74,7 @@ WRLOOP:
   or a
   jr nz,WRDIRTY  ; dirty: bounded
                  ; rebuild
-  call ALVSUM    ; DE=16-bit ALV sum
-
-  ld hl,(DPHPTR)
-  inc hl
-  inc hl
+  call ALVSUM    ; DE=sum, HL at DPH+2
   ld a,(hl)
   cp e           ; saved sum low byte
   jr nz,WRFULL   ; sum differs: full
@@ -512,10 +508,7 @@ MAKEUSED:
   call FCBEX
   inc hl
   inc hl
-  set 7,(hl)
-
-  ld a,(RETCODE)
-  ret
+  jp OPENRC      ; mark S2, return slot
 
 ; Function 21: reject read-only
 ; drive/file access, set ZEROFIL=0 and

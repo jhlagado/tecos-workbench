@@ -190,11 +190,7 @@ LOGOK:
   ld d,(hl)
   ld (XLTPTR),de
 
-  ld bc,7        ; from DPH+1 to +8
-  add hl,bc
-  ld e,(hl)      ; buffer pointer low
-  inc hl
-  ld d,(hl)
+  call LOGWORD   ; DPH+1 to buffer at +8
   ld (DIRPTR),de
   inc hl
   ld e,(hl)      ; DPH+10: DPB pointer
@@ -224,12 +220,7 @@ LOGOK:
   ld (DIRCNT),hl
   ld (DIRUSED),hl
 
-  ld hl,(DPBPTR)
-  ld bc,7        ; DPB+7: DRM
-  add hl,bc
-  ld e,(hl)
-  inc hl
-  ld d,(hl)
+  call LOGDRM    ; DE = last slot
   ex de,hl       ; DRM in HL
   call SRLHL2    ; entries/4
   inc hl         ; floor(DRM/4)+1
@@ -295,15 +286,25 @@ LOGFAST:
 
 LOGCNT:
 
+  call LOGDRM    ; DE = last slot
+  inc de         ; total slots=DRM+1
+  ld (DIRCNT),de
+  jp NEWSRCH     ; reset shared iterator
+
+; Read the directory limit at DPB+7.
+; LOGWORD reads DE at HL+7 and leaves
+; HL on the high byte. Changes BC/F.
+
+LOGDRM:
   ld hl,(DPBPTR)
-  ld bc,7        ; DPB+7: DRM
+
+LOGWORD:
+  ld bc,7
   add hl,bc
   ld e,(hl)
   inc hl
   ld d,(hl)
-  inc de         ; total slots=DRM+1
-  ld (DIRCNT),de
-  jp NEWSRCH     ; reset shared iterator
+  ret
 
 ; Finish a rebuild: retain the maximum
 ; mark through DUSAVE and save ALVSUM's
@@ -316,10 +317,7 @@ LOGCNT:
 
 LOGDONE:
   call DUSAVE    ; retain maximum mark
-  call ALVSUM    ; DE=ALV checksum
-  ld hl,(DPHPTR)
-  inc hl         ; DPH+2 checksum word
-  inc hl
+  call ALVSUM    ; DE=sum, HL at DPH+2
   ld (hl),e
   inc hl
   ld (hl),d

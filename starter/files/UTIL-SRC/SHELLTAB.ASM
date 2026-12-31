@@ -18,6 +18,7 @@ DCAND  EQU DKEY+11
 DHASH  EQU DCAND+3
 DLINK  EQU DHASH+1
 DHEAD  EQU DBASE+64
+DriveTxt EQU DHEAD+128
 DNODE  EQU DHEAD+256
 
 ; HL is an entry/FCB, before its eleven
@@ -255,64 +256,62 @@ DAWNEXT:
   jr DAW1
 
 ; DIR has finished with the hash table.
-; Keep the chosen drive and the exact
-; twelve name cells, independent of pan.
-; Reuse the nodes for CMDR.EXT.
+; Use the same 8.3 key as marked
+; actions. Keep the scratch name clear
+; of DNEXT and dirEnd during gather.
 
-pickName  EQU   DBASE
-pickType  EQU   DBASE+16
-pickMod   EQU   DBASE+18
+pickName  EQU   DBASE+34
+pickType  EQU   pickName+16
+pickMod   EQU   pickName+18
 
 dirOpen:
   ld (pickMod),a
-  ld de,pickName
+  ld hl,RowMap
+  add hl,bc
+  add hl,bc
+  ld e,(hl)
+  inc hl
+  ld d,(hl)
+  ex de,hl
+  call chkNode
   ld a,(DDRV)
   add a,'A'
-  ld (de),a
-  inc de
+  ld (pickName),a
   ld a,':'
-  ld (de),a
-  inc de
-  ld bc,12
-  ldir
-  ex de,hl
-  ld b,12
+  ld (pickName+1),a
 
-.trim:
-  dec hl
-  ld a,(hl)
-  cp SPACE
-  jr nz,.end
-  djnz .trim
-  jp BDONE
-
-.end:
-  inc hl
-  ld (hl),0
-  ld (pickType),hl
-  ld hl,pickName+2
-
-; Refuse names which could change
-; the command or split its argument.
-
-.scan:
-  ld a,(hl)
-  or a
-  jr z,.ready
-  cp SPACE+1
-  jp c,badPick
-  cp '!'
-  jp z,badPick
-  cp '&'
-  jp z,badPick
-  cp '.'
-  inc hl
-  jr nz,.scan
-  ld (pickType),hl
-  jr .scan
-
-.ready:
   ld a,(pickMod)
+  cp '2'
+  jr c,.enter
+  ld c,a
+  sub '2'
+  add a,a
+  ld e,a
+  ld d,0
+  ld hl,pickKeys
+  add hl,de
+  ld e,(hl)
+  inc hl
+  ld d,(hl)
+  ex de,hl
+  ld a,c
+  cp '2'
+  jr z,.edit
+  cp '5'
+  jr z,.edit
+  cp '6'
+  jr z,.edit
+  xor a          ; run directly
+  jr .action
+
+.edit:
+  ld a,2         ; edit at end
+
+.action:
+  ld (pickMod),a
+  jr .expand
+
+.enter:
   and 1
   jr nz,.name
   ld hl,runTypes
@@ -519,6 +518,14 @@ pickFind:
 ExtFile:  DB    "CMDR    EXT"
 runTypes: DB    "COM=",LF,"CMD=",LF
           DB    "MN3=",LF,"SVC=",$1A
+pickKeys: DW    renPick,viewPick
+          DW    tedPick,copyPick
+          DW    movePick,0,delPick
+renPick:  DB    "MOVE $ $",0
+tedPick:  DB    "TED $",0
+copyPick: DB    "COPY $ ",0
+movePick: DB    "MOVE $ ",0
+delPick:  DB    "DEL $",0
 viewPick: DB    "VIEW "
 namePick: DB    "$",0
 PickErr:  DB    "Cannot use command$"

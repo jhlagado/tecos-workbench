@@ -1,4 +1,4 @@
-; Tecos ABI 6.17. Check TNA at ABITAB
+; Tecos ABI 6.18. Check TNA at ABITAB
 ; and major 6 at ABIMAJ before calling
 ; TEC_SVC. A new major may renumber
 ; services. Check ABIMIN for additions.
@@ -380,15 +380,16 @@ TN_UC1 EQU 33
 
 TN_BLOCK EQU 34
 
-; VIEW: foreground, outside BDOS and
-; loader callbacks. B=0 text, 1 list.
-; HL begins the read-only buffer and
-; DE points beyond it. LF or CR LF.
-; Enter: NC, BC zero-based row, HL
-; line address. Esc or unavailable:
-; carry. Uses loader scratch. ABI 6.15.
-; Since 6.16 A on Enter gives 0 plain,
-; 1 Shift or 2 Ctrl.
+; VIEW: foreground, outside BDOS
+; and loader callbacks.
+; B=0 text, 1 list, 2 files (6.18).
+; B=2 skips a heading beginning CR.
+; [HL,DE) LF or CR LF. In B=2
+; bit 7 of byte 0 tags rows with a
+; writable space or '*' at byte 12.
+; C error/Esc. NC BC row, HL line,
+; A 0 plain, 1 Shift, 2 Ctrl or
+; B=2 Tab 9 or ASCII Fn+2,3,4,5,6,8.
 
 TN_VIEW EQU 35
 

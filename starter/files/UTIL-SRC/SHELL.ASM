@@ -236,11 +236,11 @@ SHTAB:
   DB 0
 
 ; Leave room for LBUF and its 128
-; bytes below 1F80h. Keep 512 directory
+; bytes below 2300h. Keep 512 directory
 ; nodes, then a 36-byte FCB and 48
 ; bytes of stack below the TPA floor.
 
-DBASE     EQU   $1F80
+DBASE     EQU   $2300
 CFCB      EQU   DBASE+$2140
 CFEX      EQU   CFCB+12
 STKTOP    EQU   CFCB+36+48
@@ -293,4 +293,6 @@ Left      EQU   Here+2
 Local     EQU   Left+2
 AskSt     EQU   Local+1
 AskMsg    EQU   AskSt+1
+VolMap    EQU   CdName
+VolStart  EQU   CdName+2
 

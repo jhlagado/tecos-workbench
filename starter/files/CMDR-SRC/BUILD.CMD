@@ -1,4 +1,4 @@
-; CMDR source, Tecos starter 204
+; CMDR source, Tecos starter 205
 ; Unchanged, it builds C:'s CMDR.COM.
 ; SHA-256 of the program's 12402
 ; bytes, without the padding after

@@ -207,12 +207,8 @@ SIZELOOP:
   jr z,SIZEDONE
 
   ld hl,(MATCHPTR)
-  call RECBASE   ; CAND=extent base
-  ld hl,(MATCHPTR)
-  ld de,15
-  add hl,de
-  ld e,(hl)      ; unsigned entry RC
-  call ADDCAND   ; CAND += RC
+  ld de,1        ; RC follows S2
+  call RECBASE   ; extent base plus RC
 
   ld hl,FSIZE2
   ld de,CAND2
@@ -259,10 +255,8 @@ SIZEDONE:
 
 FNSETRR:
   ex de,hl       ; HL: the FCB
-  call RECBASE   ; CAND=extent base
-  call FCBCR     ; caller next-record CR
-  ld e,(hl)      ; unsigned CR
-  call ADDCAND   ; CAND += CR
+  ld de,18       ; S2 at 14, CR at 32
+  call RECBASE   ; extent base plus CR
   ld de,CAND0
   call PUBRR     ; position -> r0..r2
   jr ZERORET
@@ -280,35 +274,32 @@ PUBRR:
   ldir
   ret
 
-; Compute a record base from the FCB or
-; entry base in HL:
-; ((S2&3Fh)*32+(EX&1Fh))*128. EX is byte
-; 12 and S2 byte 14. Both upper S2 bits
-; are excluded.
-; Store three little-endian bytes in
-; CAND0..2 and return its top byte in A,
-; B=0. Changes AF/BC/DE/HL.
+; HL points to an entry or FCB. DE is
+; the offset from S2 to RC or CR, D=0.
+; Store the 24-bit record in CAND0..2:
+; ((S2&3Fh)*32+(EX&1Fh))*128 + RC/CR.
+; Changes AF/BC/DE/HL.
 
 RECBASE:
-  ld de,12
-  add hl,de      ; EX offset
+  ld bc,12
+  add hl,bc      ; EX offset
   ld a,(hl)
-  and $1F        ; EX low five bits
-  ld c,a
+  and $1F
+  ld c,a         ; BC = masked EX
   inc hl
-  inc hl         ; skip S1 to S2
+  inc hl         ; S2 at byte 14
   ld a,(hl)
-  and $3F        ; S2 low six bits
-  ld h,0
+  and $3F
+  add hl,de
+  ld e,(hl)      ; DE = unsigned RC/CR
+  ld h,b         ; B is still zero
   ld l,a
   add hl,hl      ; five shifts: S2*32
   add hl,hl
   add hl,hl
   add hl,hl
   add hl,hl
-  ld e,c         ; EX adds extent index
-  ld d,0
-  add hl,de
+  add hl,bc      ; include EX
   xor a          ; 24-bit top byte
   ld b,7         ; seven shifts: *128
 
@@ -316,19 +307,13 @@ RECBSHFT:
   add hl,hl
   rla            ; carry into top byte
   djnz RECBSHFT
-  ld (CAND0),hl  ; low/middle bytes
-  ld (CAND2),a
-  ret
 
-; Add E to the 24-bit CAND0..CAND2.
-; Changes AF/D/HL.
+; A:HL holds the shifted extent. Add
+; DE before storing the three bytes.
 
 ADDCAND:
-  ld d,0
-  ld hl,(CAND0)
-  add hl,de
+  add hl,de      ; add full RC/CR byte
   ld (CAND0),hl
-  ld a,(CAND2)
   adc a,0        ; 24-bit carry
   ld (CAND2),a
   ret
@@ -502,29 +487,24 @@ OPENHIT:
   inc de         ; caller destination +1
   ld bc,31
   ldir           ; through map byte 31
-  ld hl,(SRCHFCB)
-  ld de,12
-  add hl,de
+  ld hl,-20      ; DE now at FCB+32
+  add hl,de      ; back to EX at +12
   ld a,(hl)      ; copied entry EX
   and $1F
   ld c,a         ; entry EX&1Fh
   pop af         ; restore request
   ld (hl),a      ; normalized caller EX
   cp c
+  inc hl
+  inc hl         ; S2, keep comparison
   jr z,OPENRC    ; same: retain RC
   ld a,0
   rra            ; earlier: 80h, else 0
   inc hl
-  inc hl
-  inc hl
   ld (hl),a      ; caller RC byte 15
-  dec hl
-  dec hl
-  dec hl         ; back to EX
+  dec hl         ; back to S2
 
 OPENRC:
-  inc hl
-  inc hl
   set 7,(hl)     ; caller S2 unmodified
 
 ; Modes 2..4 enter here: return RETCODE

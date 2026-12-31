@@ -37,6 +37,9 @@ DR3:
   ld (CFCB),a    ; named, from 1
 
   call scanDir   ; all extents
+  ld a,h
+  or a
+  jp nz,diskFail
   jp DRPASS
 
 ; Build the table before any file
@@ -181,7 +184,29 @@ DRN2:
 
 DRN3:
   call dirRow    ; first row is ready
+  ld hl,(dirEnd)
+  ld a,h
+  or l
+  jr z,.plain
+  push hl
   call DRNAME
+  pop hl
+  set 7,(hl)     ; markable row
+  call DAGFIND   ; DKEY from HBIT
+  jp c,badPick
+  ld hl,(DNUM)
+  add hl,hl
+  ld bc,RowMap
+  add hl,bc
+  ld (hl),e      ; DE: matched node
+  inc hl
+  ld (hl),d
+  jr .bytes
+
+.plain:
+  call DRNAME
+
+.bytes:
   ld hl,FCBONE+33
   call RECB      ; EHL: its bytes
   push hl
@@ -202,8 +227,17 @@ DRN3:
   jr z,.size
   ld a,(de)
   cp SPACE
-  jr nz,.size
+  jr nz,.extra
   inc de
+  ld a,(de)
+  cp SPACE
+  jr z,.size
+
+.extra:
+  push de        ; long size field
+  ld a,SPACE     ; extra mark cell
+  call dirA
+  pop de
 
 .size:
   call dirStr
@@ -213,6 +247,9 @@ DRN3:
   jp DRNEXT      ; the next match
 
 DRPEND:
+  ld a,h
+  or a
+  jp nz,diskFail
   ld hl,DPASS
   ld a,(hl)
   inc (hl)       ; pass B next
@@ -362,8 +399,15 @@ dirRow:
 
 ; Spare bytes before DHEAD. Zero
 ; selects BDOS. At most 512 entries
-; of 22 bytes plus the summary fit
-; in the 12 KB above the stack.
+; of up to 23 bytes plus the summary fit
+; below the 512 node pointers.
+
+Rows      EQU   STKTOP+23
+; Keep the map just below SVCFLOOR
+; so the largest directory and the
+; volume list fit even at that limit.
+
+RowMap    EQU   $7A00-1024
 
 dirEnd    EQU   DBASE+32
 
@@ -373,50 +417,129 @@ dirStart:
   call vLocal
   jp z,CRLF
   ld hl,(6)
-  ld de,STKTOP+$3000
+  ld de,RowMap+1024
   or a
   sbc hl,de
   jp c,CRLF
-  ld hl,STKTOP
+  ld hl,Rows
   ld (dirEnd),hl
   ret
 
 dirView:
+  ld hl,(dirEnd)
+  ld a,h
+  or l
+  jp z,BDONE
   ld a,(ABIMIN)
-  cp 16
-  jr c,dirText
+  cp 18
+  jr c,.older
+  call volHead
   ld hl,(DNUM)
   ld a,h
   or l
-  jr z,dirText
-  ld b,1
+  ld b,2
+  ld hl,STKTOP+1
+  jr z,.list     ; empty: on heading
+  dec hl
+  ld (hl),CR     ; start on first file
+
+.list:
   call dirShow
   jp c,BDONE
-  push hl
+  cp 9
+  jp z,browse
+  ld d,a
+  ld a,b
+  or c
+  ld a,d
+  jp z,browse
+  dec bc         ; skip header
+  cp '5'
+  jr z,.batch
+  cp '6'
+  jr nz,.one
+
+.batch:
+  call dirBatch
+
+.one:
   ld hl,(DNUM)
   scf
   sbc hl,bc
-  pop hl
   jp c,BDONE
   jp dirOpen
 
-dirText:
+.older:
   ld b,0
+  cp 16
+  jr c,.text
+  ld hl,(DNUM)
+  ld a,h
+  or l
+  jr z,.text
+  inc b
+
+  ld hl,Rows
+  call dirShow
+  jp c,BDONE
+  jr .one
+
+.text:
+  ld hl,Rows
   call dirShow
   jp BDONE
 
 dirShow:
   ld de,(dirEnd)
-  ld a,d
-  or e
-  jr nz,.show
-  scf
-  ret
-
-.show:
-  ld hl,STKTOP
   ld c,TN_VIEW
   jp TEC_SVC
+
+; Reserve one row before the files.
+; Keep the name and caption together.
+
+volHead:
+  ld e,0
+
+.find:
+  call cdRead
+  jp c,badPick
+  ld a,(CdOnDr)
+  ld hl,DDRV
+  inc e
+  cp (hl)
+  jr nz,.find
+  ld de,STKTOP+1
+  add a,'A'
+  ld (de),a
+  inc de
+  ld a,':'
+  ld (de),a
+  inc de
+  ld hl,CdLabel
+  ld b,11
+  push de
+  call DRTRIM
+  pop de
+  ld a,b
+  or a
+  jr z,.title
+  ld c,b
+  ld b,0
+  ldir
+
+.title:
+  ld hl,Rows-1
+  or a
+  sbc hl,de
+  ld c,l
+  ld b,0
+  ld hl,VolTitle
+  ldir
+  ld a,LF
+  ld (de),a
+  ret
+
+VolTitle: DB    " Volumes           "
 
 dirNum:
   call PUTNUM
@@ -676,6 +799,19 @@ DRPART:
 DRPT1:
   ld a,(hl)
   and $7F        ; keep the old masking
+  cp SPACE
+  jr nc,.safe
+  push hl        ; keep LF out of rows
+  ld hl,(dirEnd)
+  ld e,a
+  ld a,h
+  or l
+  ld a,e
+  pop hl
+  jr z,.safe
+  ld a,'?'
+
+.safe:
   call dirA      ; keeps BC and HL
   dec c          ; interior spaces count
   inc hl

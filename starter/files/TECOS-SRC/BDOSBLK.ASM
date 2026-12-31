@@ -10,12 +10,10 @@
 ; Clobbers A, BC and F.
 
 FCBLOCK:
-  call FCBADDR   ; map cell address
+  ld ix,(DPBPTR)
+  call FCBADDR   ; Z: one-byte cell
   ld e,(hl)      ; the block's low byte
   ld d,0
-  ld ix,(DPBPTR)
-  ld a,(ix+6)    ; DSM's high byte
-  or a
   ret z          ; one-byte map cell
   inc hl
   ld d,(hl)      ; high byte of block
@@ -45,20 +43,16 @@ FCBOFF:
 ; Return HL at SEQREC's allocation-map
 ; cell in PARAM's FCB. Block index =
 ; ((EX AND EXM)*128 + SEQREC) >> BSH.
-; Requires BSH>=1. Clobbers A, BC, DE
-; and F.
+; Requires IX=DPB and BSH>=1.
+; Z for a one-byte cell, NZ for two.
+; Clobbers A, BC, DE and F.
 
 FCBADDR:
 
 ; DPB offsets: BSH=2, EXM=4.
 
-  ld hl,(DPBPTR)
-  inc hl
-  inc hl
-  ld b,(hl)      ; BSH
-  inc hl
-  inc hl
-  ld c,(hl)      ; EXM
+  ld b,(ix+2)    ; BSH
+  ld c,(ix+4)    ; EXM
   call FCBEX
   ld a,(hl)
   and c          ; extent within entry
@@ -73,21 +67,16 @@ RECSHFT:
   srl h          ; divide by block size
   rr l
   djnz RECSHFT
-  ld a,l         ; block index in map
-
-  ld c,a
-  ld hl,(DPBPTR)
-  ld de,6
-  add hl,de
-  ld a,(hl)      ; DSM's high byte
+  ld a,(ix+6)    ; DSM high byte
   or a
-  ld a,c
-  jr z,BLOCKBYT  ; one-byte cell offset
-  add a,a        ; two-byte cell offset
+  jr z,BLOCKBYT  ; one-byte cells
+  add hl,hl      ; word index to bytes
+
+; Keep Z through the address arithmetic.
+; D is still zero from FCBEX (DE=12).
 
 BLOCKBYT:
-  ld e,a
-  ld d,0
+  ld e,l         ; byte index in map
   ld hl,(PARAM)
   ld bc,16       ; FCB map offset 16
   add hl,bc
@@ -157,8 +146,6 @@ ALFOUND:
   call FCBADDR   ; record map cell
   pop de
   ld (hl),e      ; the block's low byte
-  ld a,(ix+6)
-  or a
   jr z,ALLOCDON  ; one-byte map cell
   inc hl
   ld (hl),d      ; block high byte
