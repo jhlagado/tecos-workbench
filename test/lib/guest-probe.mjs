@@ -21,13 +21,23 @@ const memoryProfile = { ram96: false, windowRam: true, mains: 2, expands: 2 };
 const binding = await bindGuestProfile(rom, symbols);
 const LIMIT = 50_000_000;
 // The pinned SHELL.COM, loaded at 0100h: its stack top, set by the LD SP,nn
-// after the size check, and its one LD DE,buffer / LD C,10 / CALL 5.
+// after the size check, and its one line read, LD (SH_HIST),A / LD DE,SH_BUF /
+// LD C,10 / JP 5. The prompt reaches it by LD A,FFh / CALL, so the BDOS
+// returns straight to the prompt.
 const shellInput = (() => {
   assert.equal(shell[0x0b], 0x31, 'LD SP,STKTOP');
-  const call = Buffer.from([0x0e, 10, 0xcd, 5, 0]), read = shell.indexOf(call);
-  assert.ok(read >= 3 && shell.indexOf(call, read + 1) < 0, 'one BDOS 10 call');
+  const only = (bytes, what) => {
+    const at = shell.indexOf(Buffer.from(bytes));
+    assert.ok(at >= 0 && shell.indexOf(Buffer.from(bytes), at + 1) < 0, what);
+    return at;
+  };
+  const read = only([0x0e, 10, 0xc3, 5, 0], 'one BDOS 10 jump');
+  assert.equal(shell.indexOf(Buffer.from([0x0e, 10, 0xcd, 5, 0])), -1, 'no other BDOS 10 call');
   assert.equal(shell[read - 3], 0x11, 'LD DE,SH_BUF');
-  return { sp: shell.readUInt16LE(0x0c), buffer: shell.readUInt16LE(read - 2), back: 0x105 + read };
+  assert.equal(shell[read - 6], 0x32, 'LD (SH_HIST),A');
+  const entry = 0x100 + read - 6;
+  const prompt = only([0x3e, 0xff, 0xcd, entry & 255, entry >> 8], 'one prompt call');
+  return { sp: shell.readUInt16LE(0x0c), buffer: shell.readUInt16LE(read - 2), back: 0x105 + prompt };
 })();
 
 function program({ hardware = false, bios = false } = {}) {
@@ -59,10 +69,10 @@ function ordinaryInput(f) {
   if (m.pc !== s[route === 'matrix' ? 'CINMX' : 'CINLP'] || !m.classicBankIn || memory[s.HKDEP] !== 1 || memory[s.HKBUSY] || memory[s.STPOS] < 0x80) return null;
   const word = at => Number.isInteger(at) && at >= 0 && at < 0xffff ? memory[at] | memory[at + 1] << 8 : undefined;
   const sp = word(s.OLDSP), back = word(sp), buffer = m.lineBuf;
-  if (![0x0e, 10, 0xcd, 5, 0].every((byte, i) => memory[back - 5 + i] === byte)) return null;
   let kind;
-  if (sp === s.CSTKTOP - 2 && buffer === s.CMDBUF) kind = 'bare command input';
-  // SHELL.COM at 0100h sets its own SP and calls BDOS 10 with DE=SH_BUF.
+  if (sp === s.CSTKTOP - 2 && buffer === s.CMDBUF &&
+      [0x0e, 10, 0xcd, 5, 0].every((byte, i) => memory[back - 5 + i] === byte)) kind = 'bare command input';
+  // SHELL.COM at 0100h sets its own SP and enters BDOS 10 with DE=SH_BUF.
   // Check the entire loaded program, the return site and both operands.
   // STPOS: startup tried and the shell selected. HFLAG: a prompt's line.
   if ((memory[s.STPOS] & 0x81) === 0x81 && memory[s.HFLAG] === 0xff && back === shellInput.back &&
