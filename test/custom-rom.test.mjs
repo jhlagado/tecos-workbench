@@ -63,15 +63,19 @@ test("a local ROM boots a copy, survives power cycle and can be replaced by the 
   await show("Tecos");
   await click("Load ROM…");
   // Move the serial wait loop, including its relative branches and
-  // absolute CALL, to the free ROM tail. CINRX is no longer at its
-  // published address, so a PC-based input queue would stall.
+  // absolute CALL, into the test ROM's missing-volume message. This
+  // card has a mounted volume. Keep the shortened message terminated.
+  // A queue tied to the published CINRX address would stall here.
   const loop = symbols.get("CINLP") - 0xc000;
   const end = symbols.get("CINRX") - 0xc000 + 5;
   assert.equal(changed[end - 1], 0xc9);
-  const tail = changed.length - (end - loop);
-  assert.ok(changed.subarray(tail).every(byte => byte === 0xff), "serial loop fits in unused ROM");
-  const target = 0xc000 + tail;
-  changed.copy(changed, tail, loop, end);
+  const message = Buffer.from("No volume mounted, error ");
+  const start = changed.indexOf(message);
+  assert.ok(start >= 0 && end > loop && end - loop < message.length);
+  const scratch = start + message.length - (end - loop);
+  changed[scratch - 1] = 0;
+  const target = 0xc000 + scratch;
+  changed.copy(changed, scratch, loop, end);
   changed.set([0xc3, target & 255, target >> 8], loop);
   await pick(changed);
   await page.getByRole("button", { name: "ROM: local.bin" }).waitFor();
