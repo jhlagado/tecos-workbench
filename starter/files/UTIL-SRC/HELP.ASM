@@ -1,5 +1,8 @@
 ; HELP reads SYSTEM's text into the TPA.
 ; Each # starts a topic at column one.
+; Lines wrap once, after loading, to the
+; console width. HEAD then marks topics,
+; so a wrapped # stays body text.
 ; Top points to the selected menu entry
 ; or the first visible line of a topic.
 
@@ -11,6 +14,7 @@ TAIL      EQU   $80
 LF        EQU   10
 CR        EQU   13
 ESC       EQU   27
+HEAD      EQU   1
 
   ORG $0100
 
@@ -36,13 +40,13 @@ Hint:     DB    "Type HELP",CR,LF,"$"
 listing:
   ld c,TN_INFO
   call TEC_SVC
-  ld a,h         ; console height
+  ld a,h         ; H rows, L columns
   or a
-  jr nz,.rows
-  ld a,24        ; serial
+  jr nz,.size
+  ld hl,$1850    ; serial, 24 by 80
 
-.rows:
-  ld (Rows),a
+.size:
+  ld (Width),hl  ; and Rows
   ld a,(SH_SYS)  ; SYSTEM drive
   ld (File),a
   ld c,15
@@ -88,6 +92,109 @@ listing:
 
 .end:
   ld (hl),0
+
+; Wrap each source line in place. HL is
+; the character, B the columns left plus
+; one and DE the last break, or zero.
+
+reflow:
+  ld hl,Text
+
+.source:
+  ld a,(hl)
+  cp '#'
+  jr nz,.wrap
+  ld (hl),HEAD
+
+.wrap:
+  ld a,(Width)
+  ld b,a
+  inc b
+  ld de,0
+
+.fit:
+  ld a,(hl)
+  cp ' '
+  jr z,.space
+  jr nc,.count
+  cp HEAD        ; one column, as the
+  jr z,.count    ; menu's marker is
+
+; Any other control ends the visible
+; text. Go to the next source line.
+
+.tail:
+  ld a,(hl)
+  or a
+  jr z,.ready
+  inc hl
+  cp LF
+  jr z,.source
+  jr .tail
+
+; Break at the first space of a run, but
+; never within an indent.
+
+.space:
+  dec hl
+  ld a,(hl)
+  inc hl
+  cp ' '+1
+  jr c,.count
+  ld d,h
+  ld e,l
+
+.count:
+  inc hl
+  djnz .fit
+  dec hl         ; first past the edge
+  ld a,d
+  or e
+  jr z,.split
+
+; CR hides the run and LF replaces its
+; last space. Trailing spaces need no
+; new row.
+
+  ex de,hl
+  ld (hl),CR
+
+.trim:
+  inc hl
+  ld a,(hl)
+  cp ' '
+  jr z,.trim
+  jr c,.tail
+  dec hl
+  ld (hl),LF
+  inc hl
+  jr .wrap
+
+; Split a long word: insert LF and move
+; the rest up one byte, below BDOS.
+
+.split:
+  push hl
+  ld e,LF
+
+.shift:
+  ld a,(hl)
+  ld (hl),e
+  ld e,a
+  inc hl
+  or a
+  jr nz,.shift
+  ld de,(6)
+  sbc hl,de      ; OR cleared carry
+  add hl,de      ; same carry
+  pop de
+  jp nc,tooBig
+  ld (hl),a      ; final zero
+  ex de,hl
+  inc hl
+  jr .wrap
+
+.ready:
   ld hl,Text
   call header
   jp c,noText
@@ -106,7 +213,7 @@ listing:
   dec b
   jr .skip
 
-; Match the first word after # against
+; Match the first word after HEAD with
 ; the upper-case tail, in full.
 
 .try:
@@ -263,7 +370,7 @@ next:
   or a
   scf
   ret z
-  cp '#'
+  cp HEAD
   scf
   ret z
   or a
@@ -271,7 +378,7 @@ next:
 
 header:
   ld a,(hl)
-  cp '#'
+  cp HEAD
   jr nz,next
   ret
 
@@ -304,7 +411,7 @@ prev:
   or a
   ret nz
   ld a,(hl)
-  cp '#'
+  cp HEAD
   jr nz,prev
   ret
 
@@ -330,7 +437,7 @@ paint:
 
 .line:
   ld a,(hl)
-  cp '#'
+  cp HEAD
   jr nz,.char
   inc hl
 
@@ -404,7 +511,8 @@ Missing:  DB    "Cannot read HELP.TXT$"
 Large:    DB    "HELP.TXT too large$"
 Unknown:  DB    "Topic not found$"
 Clear:    DB    ESC,"[H",ESC,"[2J$"
-Rows:     DB    0
+Width:    DB    0
+Rows:     DB    0          ; after Width
 Inside:   DB    0
 Choice:   DW    0
 First:    DW    0

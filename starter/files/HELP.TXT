@@ -9,41 +9,37 @@ Try HELP CD.
 F1 in an application
 shows its own keys.
 #DIR List files
-DIR lists filenames
-and sizes. DIR B:
-lists files on B.
-DIR *.ASM lists
-assembly files.
-On LCD, GLCD or VDP
-use Up and Down in
-DIR to pick a file.
-Enter puts its
-command on the line.
-Edit it or press
-Enter to run it.
-Esc returns to DIR.
-Ctrl+Enter runs it
-at once.
-Shift+Enter puts
-the cursor before
-the filename.
-Tab changes drives.
-Enter on the top row
-picks a volume for
-A: or B:. Right pans
-a long name.
-Space marks a file.
-Fn+5 copies, Fn+6
-moves. Choose a
-volume for the file
-or all marked files.
-Fn+1 offers this
-page. Press Enter.
-Fn+7 changes volume.
-Fn+8 prepares DEL.
-Fn+9 opens the menu.
-Fn+0 or Esc closes
-the directory.
+Use Up and Down to select a file. Esc closes DIR.
+
+Opening a file
+Enter shows a command without running it. For example, pressing Enter on HELP.TXT on drive C prepares the command
+TED C:HELP.TXT
+Edit the command or press Enter again to run it. Esc cancels the command and returns to DIR.
+Ctrl+Enter runs the command immediately.
+Shift+Enter leaves the cursor before the filename. Type the command followed by a space.
+
+File shortcuts
+Fn+2  Rename a file. Change the second name in the MOVE command.
+Fn+3  Read the file without editing it.
+Fn+4  Edit the file in TED.
+Fn+8  Delete a file. Check the filename and press Enter to run DEL. Press Enter again to delete the file or Esc to cancel.
+
+Copying and moving
+Press Fn+5 to copy or Fn+6 to move the selected file. Select the destination volume and press Enter. If the volume has no drive letter, choose a drive for it. Esc cancels.
+Space marks a file or removes its mark. Hold Shift and press Up or Down to mark a group. Fn+5 and Fn+6 then apply only to the marked files.
+
+Drives and volumes
+Tab cycles through the drives. The shell stays on its original drive.
+Press Fn+7 or press Enter on the volume name at the top. Choose a volume and press Enter to list its files. A volume without a drive letter takes the place of the one on display. Drive C: stays on SYSTEM.
+Right reveals the end of a long volume name.
+
+Other keys
+Fn+1  Show HELP DIR on the command line. Press Enter to read it.
+Fn+9  Open the menu.
+Fn+0  Close DIR.
+
+At the prompt
+DIR lists files and sizes on the current drive. DIR B: lists files on drive B. DIR *.ASM lists only files with the ASM extension.
 #CD Volumes
 CD lists volumes.
 Up and Down select.
