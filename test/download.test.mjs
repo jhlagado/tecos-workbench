@@ -71,7 +71,7 @@ test("Card offers the pinned Tecos ROM without a card open", async (t) => {
   await page.getByRole("menubar").getByText("Card", { exact: true }).click();
   assert.equal(await page.getByRole("menuitem", { name: "Export image" }).isDisabled(), true);
   const pending = page.waitForEvent("download");
-  await page.getByRole("menuitem", { name: "Download Tecos ROM" }).click();
+  await page.getByRole("menuitem", { name: "Download Tecos ROM (.bin)", exact: true }).click();
   const file = await pending;
   assert.equal(file.suggestedFilename(), "tecos.bin");
   const bytes = await readFile(await file.path());
