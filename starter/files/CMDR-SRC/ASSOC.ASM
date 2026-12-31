@@ -1,7 +1,7 @@
 ; Text files, included by cmdr.asm after
-; run.asm: the reader that CMDR.EXT,
-; CMDR.MNU and CMDRHELP.HLP share, and
-; the command CMDR.EXT gives a type.
+; run.asm: the reader that TECOS.EXT,
+; TECOS.MNU and CMDRHELP.HLP share, and
+; the command TECOS.EXT gives a type.
 
 ; Read the text named at HL from CMDR's
 ; own drive, or from drive A, to TxBuf,
@@ -70,10 +70,10 @@ loadTx:
   ld hl,TxBuf
   ret
 
-; Find the line in CMDR.EXT for the type
-; at (Nm): TYP=command, or *=command
-; for any type. NC: HL at the command.
-; CY: no file or no line.
+; Find the line in TECOS.EXT for the
+; type at (Nm): TYP=command, or
+; *=command for any type. NC: HL at the
+; command. CY: no file or no line.
 
 assoc:
   ld hl,ExtName

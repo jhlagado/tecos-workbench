@@ -64,13 +64,11 @@ fileCmd:
   call SKIPSP    ; trailing blanks
   or a
   jr nz,usage    ; no third operand
-  call CRLF
-  ld e,$FF       ; errors return
-  call errMode
+  call errOn
   ld a,(CFCB)    ; source drive
   ld (DDRV),a    ; keep through MAKE
   call countDir  ; unique names
-  jp z,emptyLst
+  jr z,emptyLst
   ld hl,DNODE
   ld (Here),hl   ; first match
   ld a,(Action)
@@ -86,9 +84,6 @@ fileCmd:
 
 countDir:
   call scanDir   ; all extents
-  ld a,h         ; search status
-  or a
-  jp nz,diskFail    ; no partial list
   ld hl,(DNEXT)  ; end of table
   ld de,DNODE
   sbc hl,de      ; bytes in use
@@ -99,6 +94,11 @@ countDir:
   rr l
   djnz .halve    ; divide by 16
   ld (DNUM),hl
+
+; HL is the number shown, Z if none.
+
+anyFile:
+  ld hl,(DNUM)
   ld a,h
   or l
   ret

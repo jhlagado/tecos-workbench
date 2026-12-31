@@ -77,6 +77,7 @@ nextCmd:
   jr z,.line
   xor a
   ld (SH_NEXT+1),a
+  call dirDrop
 
 .line:
   call scrCheck
@@ -127,9 +128,14 @@ askLine:
   xor a
   ld (SH_ORG),a
   ld (SH_COUNT),a
+  ld hl,SH_SOFF
+  ld b,(hl)
+  ld (hl),a      ; once only
   ld hl,SH_STATE
   bit SHB_EXIT,(hl)
   jr nz,leave
+  inc b          ; RET_RAN?
+  call z,dirAgain
   call PROMPT
   ld a,$FF
   call readBuf
@@ -159,6 +165,53 @@ leave:
   res SHB_EXIT,(hl)
   set SHB_FRSH,(hl)
   jp 0           ; the row is ready
+
+; DIR's place over the programs it runs.
+; No script is open, so SH_SOFF is free
+; to say so: it counts to 80h in one.
+; Opening a script clears it.
+
+RetName   EQU   SH_SFCB
+RetPat    EQU   SH_SFCB+11
+RetDrv    EQU   SH_SFCB+23
+RetRow    EQU   SH_SFCB+24
+RET_DIR   EQU   $FD   ; DIR is back
+RET_SET   EQU   $FE   ; DIR's line
+RET_RAN   EQU   $FF   ; a program ran
+
+; The line has ended. Return for the
+; prompt after a failure. Let output be
+; read, then list again. SH_SOFF was
+; cleared first, so no error in here
+; starts DIR a second time.
+
+dirAgain:
+  call didFail
+  ret nz
+  ld a,(SH_VIS)
+  add a,a
+  call nz,holdKey
+  ld a,(RetDrv)  ; the prompt's drive
+  ld (CURDSK),a
+  ld e,a
+  ld c,14
+  call BDOS
+  pop hl         ; keep the stack level
+  ld a,RET_DIR
+  ld (SH_SOFF),a
+  ld hl,RetPat
+  jp dirRedo
+
+; Forget it, unless a script is open.
+; A is what SH_SOFF was.
+
+dirDrop:
+  ld hl,SH_SOFF
+  ld a,(hl)
+  cp RET_DIR
+  ret c
+  ld (hl),0
+  ret
 
 ; Past blanks and ! from SH_LINE, with
 ; HL at the first remaining byte and Z
@@ -339,6 +392,13 @@ runPart:
 
 ; Not the shell's: the ROM runs it.
 
+  ld hl,SH_SOFF
+  ld a,(hl)
+  cp RET_SET
+  jr nz,.start
+  inc (hl)       ; RET_RAN
+
+.start:
   ld a,1<<SHE_RUN
   ld (SH_EVENT),a
   jp 0
@@ -487,6 +547,7 @@ quiet:
   call final
   call backMark
   ret nz
+  call dirDrop   ; Commander's instead
   ld hl,SH_STATE
   set SHB_QT,(hl)
   xor a
@@ -752,6 +813,9 @@ keep:
 ; All of SH_LINE is on the same page.
 
 cmdBack:
+  ld a,(SH_SOFF)
+  cp RET_SET
+  ret nc         ; DIR has SH_SFCB
   ld hl,SH_STATE
   bit SHB_CHN,(hl)
   ret z
@@ -803,6 +867,10 @@ cmdBack:
   jp runPart
 
 .hold:
+  call holdKey
+  jp runPart
+
+holdKey:
   call drain
   ld hl,MoreMsg
   call PUTZ
@@ -811,8 +879,7 @@ cmdBack:
   call poll
   or a
   jr z,.wait
-  call drain     ; rest of an arrow
-  jp runPart
+  jp drain       ; rest of an arrow
 
 ; HL to DE is the return piece. On
 ; success Z, DE at the marker space

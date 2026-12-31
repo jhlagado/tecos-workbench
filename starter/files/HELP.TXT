@@ -39,7 +39,11 @@ volume for the file
 or all marked files.
 Fn+1 offers this
 page. Press Enter.
-Esc leaves DIR.
+Fn+7 changes volume.
+Fn+8 prepares DEL.
+Fn+9 opens the menu.
+Fn+0 or Esc closes
+the directory.
 #CD Volumes
 CD lists volumes.
 Up and Down select.
@@ -119,6 +123,18 @@ assembly examples.
 CD BASIC selects the
 BASIC examples.
 VOL shows sizes.
+#MENU Run a command
+MENU lists commands
+from TECOS.MNU on
+the current volume
+or SYSTEM.
+MENU B:GAME.BAS
+uses B:GAME.BAS for
+each $ in a command.
+Enter edits the line
+before it runs.
+Ctrl+Enter runs it
+at once. Esc exits.
 #CMDR File manager
 CMDR opens panels.
 Tab swaps panels.

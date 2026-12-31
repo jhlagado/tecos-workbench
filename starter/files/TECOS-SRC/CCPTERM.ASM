@@ -10,10 +10,14 @@ pgPut:
 ; CR LF lines. Mode 2 may mark
 ; writable rows. Mode 3 is mode 2 with
 ; its position in the 9 bytes before HL.
-; Enter returns a row
-; number in BC and its address in HL.
-; Esc returns carry. Text has no
-; marker. It uses the whole width.
+; Modes 4 and 6 are 1 and 2 with that
+; position, every key event and the
+; caller's three footers at IX. They
+; leave the screen for the caller to
+; clear. Enter returns a row number in
+; BC and its address in HL. Esc returns
+; carry. Text has no marker. It uses the
+; whole width.
 
 vPointer  EQU   '>'
 ViewLen   EQU   9
@@ -24,10 +28,11 @@ svView:
   scf
   ret nz
   ld a,b
-  cp 4
+  cp 7
   ccf
   ret c
   ld (ViewMode),a
+  ld (Footers),ix
   cp 1           ; lists: one gutter
   sbc a,a
   inc a
@@ -80,7 +85,6 @@ svView:
   dec hl
   or a
   jr z,.skip
-  ld de,Top
   ldir
   jr vPaint
 
@@ -172,85 +176,26 @@ vPaint:
   ld a,(Height)
   cp c
   jr nz,.line
-  jp vDone
 
-; ESC O P/Q/R/S gives Fn+1/2/3/4.
+; Draw the last row if it needs other
+; text, then take a key.
 
-vShort:
-  call vKey
-  sub 'P'
-  cp 4
-  jr nc,vKeys
-  add a,'1'
-  jr vAction
-
-; ESC [ 1 5/7/9 ~ gives Fn+5/6/8.
-
-vLong:
-  cp '5'
-  jr z,.tail
-  cp '7'
-  jr z,.lower
-  cp '9'
-  jr nz,vKeys
-
-.lower:
-  dec a
-
-.tail:
-  push af
-  call vKey
-  pop bc         ; B = saved action key
-  cp '~'
-  jr nz,vKeys
-  ld a,b
-
-vAction:
-  ld hl,ViewMode
-  bit 1,(hl)
-  jr z,vKeys
-  jr vReturn
-
-; Mode 3 ignores Enter on totals.
-
-vAccept:
-  ld hl,(HintKey)   ; H=ViewMode
-  bit 1,h
-  jr z,.take
-  ld a,l
-  cp LOW(vReadKey)
-  jr z,vKeys
-
-.take:
-  ld a,(KBSTR+4)    ; Enter modifier
-
-vReturn:
-  push af
-  call vClose
-  pop af
-  ld bc,(Index)
-  ld hl,(Current)
-  or a
-  ret
-
-vCancel:
-  call vClose
-  scf
-  ret
+vDone:
+  call vHint
 
 vKeys:
   call vKey
   jr z,vKeys
   cp 9
-  jr z,vAction   ; Tab in DIR
+  jp z,vAction   ; Tab
   cp 13
-  jr z,vAccept
+  jp z,vAccept
   cp ' '
-  jr z,vSpace
+  jp z,vSpace
   cp 27
   jr nz,vKeys
   call vKey
-  jr z,vCancel
+  jp z,vCancel
   cp 'O'
   jr z,vShort
   cp '['
@@ -260,8 +205,10 @@ vKeys:
   cp 'H'
   jp z,vUp
   cp 'F'
-  jr z,vDown
+  jp z,vDown
   inc b          ; single step
+  cp '2'
+  jr z,vTwo
   cp '1'
   jr nz,vArrow
   call vKey
@@ -269,7 +216,7 @@ vKeys:
   jr nz,vLong
   call vKey
   cp '2'
-  jr z,vRange
+  jp z,vRange
   cp '5'
   jr nz,vKeys
   call vKey
@@ -282,20 +229,105 @@ vArrow:
   cp 'D'
   jp z,vLeft
   cp 'B'
-  jr z,vDown
+  jp z,vDown
   cp 'A'
-  jr nz,vKeys
-  jr vUp
+  jp z,vUp
+
+vAgain:
+  jr vKeys
+
+; ESC O P/Q/R/S gives Fn+1/2/3/4.
+
+vShort:
+  call vKey
+  sub 'P'
+  cp 4
+  jr nc,vAgain
+  add a,'1'
+  jr vAction
+
+; ESC [ 2 0/1 ~ gives Fn+9/0. Colon is
+; Fn+0 until it is returned.
+
+vTwo:
+  call vKey
+  add a,10
+
+; ESC [ 1 5/7/8/9 ~ gives Fn+5/6/7/8.
+
+vLong:
+  cp '6'
+  jr c,.tail
+  dec a
+
+.tail:
+  push af
+  call vKey
+  pop bc         ; B = saved action key
+  cp '~'
+  jr nz,vAgain
+  ld a,b
+
+; Modes 2 and 3 keep the keys they had,
+; since some callers take any other to
+; mean delete.
+
+vAction:
+  ld hl,ViewMode
+  bit 2,(hl)
+  jr nz,.event
+  bit 1,(hl)
+  jr z,vAgain
+  cp '8'
+  jr z,vTake
+  cp '7'
+  jr nc,vAgain
+
+.event:
+  cp ':'
+  jr nz,vTake
+  ld a,'0'
+
+vTake:
+  or a
+
+vReturn:
+  push af
+  call vClose
+  pop af
+  ld bc,(Index)
+  ld hl,(Current)
+  ret
+
+vCancel:
+  scf
+  jr vReturn
+
+; Mode 3 ignores Enter below the first
+; line unless the line is tagged.
+
+vAccept:
+  ld a,(ViewMode)
+  cp 3
+  jr nz,.take
+  call vClass
+  jr z,.take
+  jr nc,vAgain
+
+.take:
+  ld a,(KBSTR+4)    ; Enter modifier
+  jr vTake
 
 ; Shift marks the row being left.
-; Space toggles and advances. Only
-; tagged file rows have a mark cell.
+; Space toggles and advances. A tagged
+; line has a mark cell at byte 12, where
+; anything but a space or * is left.
 
 vRange:
   call vKey
   sub 'A'
   cp 2
-  jr nc,vKeys
+  jr nc,vAgain
   inc a
   ld c,a         ; 1 up, 2 down
   jr vToggle
@@ -306,37 +338,46 @@ vSpace:
 vToggle:
   ld a,(ViewMode)
   bit 1,a
-  jr nz,.file
-  ld a,c
-  or a
-  jr nz,vKeys
-  jr vPgDn
-
-.file:
+  jr z,vPlain
   ld hl,(Current)
   bit 7,(hl)
   jr z,.move
+  push hl
   ld de,12
   add hl,de
-  ld a,c
-  or a
-  ld a,'*'
-  jr nz,.set
+  ex (sp),hl
+  call vNext
+  pop de         ; DE = mark cell
+  scf
+  sbc hl,de
+  jr c,.move     ; past a short line
+  ex de,hl
   ld a,(hl)
-  xor 10         ; space <-> '*'
+  cp ' '
+  jr z,.flip
+  cp '*'
+  jr nz,.move
+  inc c
+  dec c
+  jr nz,.move    ; Shift keeps a mark
 
-.set:
+.flip:
+  xor 10         ; space <-> '*'
   ld (hl),a
   ld (Painted),hl   ; mark differs
 
 .move:
   ld b,1
-  ld a,c
-  dec a
+  dec c
   jr z,vUp
   jr vDown
 
-vPgDn:
+; Without marks Space pages down.
+
+vPlain:
+  ld a,c
+  or a
+  jp nz,vKeys
   ld hl,Height
   ld b,(hl)
 
@@ -404,13 +445,13 @@ vMoved:
   ld de,(Painted)
   or a
   sbc hl,de
-  ld a,(Row)
-  ld d,a
-  ld a,c
-  ld (Row),a
+  ld hl,Row
+  ld d,(hl)
+  ld (hl),c
   jp nz,vPaint
+  ld a,c
   cp d
-  jr z,vDone
+  jr z,.done
   push bc
   ld a,' '
   call vMark
@@ -419,57 +460,68 @@ vMoved:
   ld a,vPointer
   call vMark
 
-vDone:
-  call vHint
-  jp vKeys
+.done:
+  jp vDone
 
-; Draw the last row only when it needs
-; other text. Mode 3 names the action
-; of the volume heading, a file and
-; the totals.
+; The caller's footers are for the first
+; line, a tagged line and any other.
+; Setting bit 0 keeps the three apart
+; and never gives zero.
 
 vHint:
   ld a,(ViewMode)
+  ld hl,vReadKey
   or a
-  jr z,.read
-  cp 3
-  jr nz,.pick
+  jr z,.draw
+  ld hl,vPickKey
+  cp 4
+  jr c,.draw
+  call vClass
+  ld hl,(Footers)
+  jr z,.draw
+  ld de,20
+  jr c,.tagged
+  add hl,de
+
+.tagged:
+  add hl,de
+
+.draw:
+  ld a,l
+  or 1
+  ld de,HintKey
+  ex de,hl
+  cp (hl)
+  ret z
+  ld (hl),a
+  ex de,hl
+  ld a,(Height)
+  ld d,a
+  ld b,20
+  jr vRowAt
+
+; Z on the first line. Otherwise carry
+; tells a tagged line. RLA keeps Z.
+
+vClass:
   ld hl,(Index)
   ld a,h
   or l
-  ld hl,vVolKey
-  jr z,.draw
-  ld hl,(Current)
-  bit 7,(hl)
-  ld hl,vFileKey
-  jr nz,.draw
-
-.read:
-  ld hl,vReadKey
-  jr .draw
-
-.pick:
-  ld hl,vPickKey
-
-.draw:
-  ld a,(HintKey)
-  cp l
   ret z
-  ld a,l
-  ld (HintKey),a
-  ld a,(Height)
-  ld d,a
-  ld e,0
-  ld b,20
-  jp SVROW
+  ld hl,(Current)
+  ld a,(hl)
+  rla
+  ret
 
 vMark:
   ld (Cells),a
   ld b,1
 
 vRow0:
-  ld e,0
   ld hl,Cells
+
+vRowAt:
+  ld e,0
   jp SVROW
 
 ; End of buffer. Keep all pairs.
@@ -548,8 +600,7 @@ vRight:
   ld l,a
   ld h,0
   ex de,hl
-  or a
-  sbc hl,de
+  sbc hl,de      ; SUB left no carry
   jp c,vDone
   ld de,(Shift)
   scf
@@ -609,27 +660,32 @@ vKey:
   or a
   ret
 
-; The caller's nine bytes, for LDIR.
+; The caller's nine bytes and Top, for
+; LDIR.
 
 vPlace:
   ld hl,(Base)
   ld bc,-ViewLen
   add hl,bc
   ld bc,ViewLen
+  ld de,Top
   ret
 
-; Give a mode 3 caller its position.
+; Give the caller of mode 3, 4 or 6 its
+; position.
 
 vClose:
   ld a,(ViewMode)
   cp 3
-  jr nz,vCls
+  jr c,vCls
   call vPlace
   ex de,hl
-  ld hl,Top
   ldir
 
 vCls:
+  ld a,(ViewMode)
+  bit 2,a
+  ret nz
   ld de,ViewCls
   ld c,9
   jp BDOS
@@ -970,6 +1026,4 @@ fieldOut:
 
 vReadKey: DB    "Up/Dn scroll Esc end"
 vPickKey: DB    "Enter OK    Esc back"
-vVolKey:  DB    "Enter: change volume"
-vFileKey: DB    "Fn+1 Help   Esc Exit"
 

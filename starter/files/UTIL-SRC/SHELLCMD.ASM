@@ -236,8 +236,7 @@ useDrive:
   ld a,(de)      ; its drive byte
   or a
   ret nz         ; a drive was named
-  ld a,(CURDSK)
-  and $0F        ; the current drive
+  call curDrive
   inc a          ; the current drive
   ld (de),a
   ret

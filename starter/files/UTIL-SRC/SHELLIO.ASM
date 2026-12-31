@@ -12,12 +12,10 @@ SKIPSP:
   jr SKIPSP
 
 ; The prompt: the drive at 0004h, its
-; volume and >. The mask keeps it right
-; on a ROM that leaves a user there.
+; volume and >.
 
 PROMPT:
-  ld a,(CURDSK)  ; 0004h: the drive
-  and $0F        ; without the user
+  call curDrive
   ld e,a
   call PDRIVE
   ld e,'>'       ; then >
@@ -31,6 +29,15 @@ PUTC:
   call BDOS
   pop hl
   pop bc
+  ret
+
+; The drive at 0004h. The mask keeps it
+; right on a ROM that leaves a user
+; there.
+
+curDrive:
+  ld a,(CURDSK)
+  and $0F
   ret
 
 ; Drive E, 0 for A, and its volume.
@@ -74,15 +81,15 @@ SETDMA:
 
 putSp:
   ld e,SPACE
-  jp PUTC
+  jr PUTC
 
 putA:
   ld e,a
-  jp PUTC
+  jr PUTC
 
 putDot:
   ld e,'.'
-  jp PUTC
+  jr PUTC
 
 code0:
   ld de,0
@@ -90,7 +97,7 @@ code0:
 
 putCls:
   ld de,ClsMsg
-  jp PUTS
+  jr PUTS
 
 svcInfo:
   ld c,TN_INFO

@@ -68,7 +68,7 @@ start:
   ld de,SHTAB
   call lookUp    ; other built-ins
   call CRLF
-  jp BADW        ; unknown command
+  jr BADW        ; unknown command
 
 ; As the shell, end the ROM's retries:
 ; it reports this and runs Commander.
@@ -235,15 +235,17 @@ SHTAB:
   DW exit
   DB 0
 
-; Leave room for LBUF and its 128
-; bytes below 2300h. Keep 512 directory
-; nodes, then a 36-byte FCB and 48
-; bytes of stack below the TPA floor.
+; Keep the variables below 2400h, then
+; 512 directory nodes, a 36-byte FCB and
+; 48 bytes of stack below the TPA floor.
+; LBUF covers the last eight nodes. Each
+; command has parsed it before it scans.
 
-DBASE     EQU   $2300
+DBASE     EQU   $2400
 CFCB      EQU   DBASE+$2140
 CFEX      EQU   CFCB+12
 STKTOP    EQU   CFCB+36+48
+LBUF      EQU   CFCB-128
 
 %INCLUDE "shellrun.asm"
 %INCLUDE "shellscr.asm"
@@ -280,8 +282,7 @@ DIGB      EQU   DTOT+3
 DPASS     EQU   DIGB+9
 HMAP      EQU   DPASS+1
 Syntax    EQU   HMAP+16
-LBUF      EQU   Syntax+2
-DCLR      EQU   LBUF-DNUM
+DCLR      EQU   Syntax+2-DNUM
 Target    EQU   DLINK+2
 Backup    EQU   CdDesc
 Action    EQU   CdDrv

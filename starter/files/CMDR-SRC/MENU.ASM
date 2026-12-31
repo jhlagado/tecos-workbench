@@ -1,6 +1,6 @@
 ; F9, included by cmdr.asm: a menu of
-; commands from CMDR.MNU, a text file of
-; lines Label=command. The active
+; commands from TECOS.MNU, a text file
+; of lines Label=command. The active
 ; panel's volume can have its own. The
 ; other set is the one on CMDR's own
 ; drive, and Tab changes between them.

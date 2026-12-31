@@ -271,18 +271,7 @@ need:
   push de
   ex de,hl
   ld de,CFCB
-  ld a,(SH_SYS)
-  ld (de),a
-  inc de
-  ld bc,11
-  ldir
-  xor a
-  ld b,24
-
-.zero:
-  ld (de),a
-  inc de
-  djnz .zero
+  call sysFile
   ld de,CFCB
   ld hl,STKTOP   ; above our memory
   ld b,RES_LOAD

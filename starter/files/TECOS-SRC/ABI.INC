@@ -1,4 +1,4 @@
-; Tecos ABI 6.19. Check TNA at ABITAB
+; Tecos ABI 6.20. Check TNA at ABITAB
 ; and major 6 at ABIMAJ before calling
 ; TEC_SVC. A new major may renumber
 ; services. Check ABIMIN for additions.
@@ -15,12 +15,7 @@ ABIMAJ EQU $C006
 ; puts the cursor at D,E. Minor 11:
 ; TN_ROW, and BDOS
 ; output keeps any key typed, with no
-; ^S pause or ^P echo. Minor 10: services 10, 14,
-; 16 and 28 retired, each refused with
-; TN_EBAD. Minor 9: TN_FRESH. Minor 8:
-; resident control.
-; Minor 7: scripts in the ROM
-; and service 28 for a shell. Minor 6:
+; ^S pause or ^P echo. Minor 6:
 ; the LCD's console in the ROM, the
 ; VDP's in VDP.SVC and the GLCD's in
 ; GLCD.SVC, with TN_DRVR taking CRT and
@@ -388,13 +383,17 @@ TN_BLOCK EQU 34
 ; B=3 saves position (6.19) in the
 ; 9 bytes before HL. Zero (HL-8) on entry
 ; for a new list.
-; B=2 skips a heading beginning CR.
-; [HL,DE) LF or CR LF. In B=2 or 3
+; B=4 list, 6 files (6.20) do too, with
+; every key and IX = 3 footers of 20
+; cells: line 0, tagged, other. The
+; caller clears the screen.
+; B>1 skips a heading beginning CR.
+; [HL,DE) LF or CR LF. In B=2, 3 or 6
 ; bit 7 of byte 0 tags rows with a
 ; writable space or '*' at byte 12.
 ; C error/Esc. NC BC row, HL line,
-; A 0 plain, 1 Shift, 2 Ctrl or
-; B=2,3 Tab 9, ASCII Fn+1 to 6 or 8.
+; A 0 plain, 1 Shift, 2 Ctrl, Tab 9 or
+; ASCII Fn digit (B=2,3 only 1-6,8).
 
 TN_VIEW EQU 35
 

@@ -196,9 +196,9 @@ SlDisk: DS 1     ; service file open
 
 ; TN_VIEW runs in the foreground only.
 ; No loader is active during the call.
-; Keep Width, Gutter consecutive, and
-; HintKey, ViewMode. Top to Row is the
-; position mode 3 keeps for its caller.
+; Keep Width, Gutter consecutive. Top to
+; Row is the position modes 3, 4 and 6
+; keep for the caller.
 
 LOADBUF:
 Base:     DS    2
@@ -217,7 +217,8 @@ HintKey:  DS    1
 ViewMode: DS    1
 Cells:    DS    80
 TabCol:   DS    1
-          DS    26
+Footers:  DS    2
+          DS    24
 
 ; A5h guard between CCP scratch and the
 ; downward-growing stack. Guard plus

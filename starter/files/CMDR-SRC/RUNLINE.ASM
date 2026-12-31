@@ -29,10 +29,10 @@ ComTx:    DB    "COM"
 SvcTx:    DB    "SVC"
 Mn3Tx:    DB    "MN3"
 CmdTx:    DB    "CMD"
-ExtName:  DB    "CMDR    EXT"
-MnuName:  DB    "CMDR    MNU"
+ExtName:  DB    "TECOS   EXT"
+MnuName:  DB    "TECOS   MNU"
 HlpName:  DB    "CMDRHELPHLP"
-BackTx    EQU   ExtName
+BackTx:   DB    "CMDR "
 HexTx:    DB    "HEX",SPACE+80h
 TedTx:    DB    "TED",SPACE+80h
 BasicTx:  DB    "BASIC",SPACE+80h

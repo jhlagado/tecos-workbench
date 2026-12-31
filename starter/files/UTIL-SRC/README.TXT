@@ -9,8 +9,8 @@ C:SYSTEM.
 BUILD
 
 BUILD makes all
-ten here. It takes
-about 3 minutes.
+eleven here in about
+4 minutes.
 
 To build one, type
 its line from
@@ -23,11 +23,12 @@ TAS GLCD GLCD.SVC
 
 Seconds for each:
 
-SHELL  44  HELP  12
-VOL    20  XFER  16
-UNZIP  28  ZIP   19
-GLCD   14  VDP   14
-MON3   28
+SHELL  60  HELP  13
+MENU   16  HEX   14
+VOL    22  XFER  17
+UNZIP  29  ZIP   20
+GLCD   15  VDP   15
+MON3   29
 
 Unchanged sources
 give the programs
@@ -134,6 +135,7 @@ SHELL.ASM  shell
  SHELL*.ASM
  SHELL.INC  ROM data
 HELP.ASM   help text
+MENU.ASM   F9 menu
 HEX.ASM    hex view
 VOL.ASM    volumes
  VOL*.ASM

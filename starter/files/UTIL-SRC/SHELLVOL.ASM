@@ -11,8 +11,7 @@ cd:
   ld de,UseCd
   call args      ; first operand
   ld b,a         ; keep first byte
-  ld a,(CURDSK)
-  and $0F        ; drive bits only
+  call curDrive
   ld (CdDrv),a   ; the current drive
   ld a,b
   or a
@@ -118,8 +117,7 @@ cdCheck:
 ; volume. Another drive's is shown here.
 
 cdShow:
-  ld a,(CURDSK)
-  and $0F        ; current drive
+  call curDrive
   ld hl,CdDrv
   cp (hl)
   jp z,sameRow   ; prompt shows it
@@ -333,12 +331,8 @@ cdPick:
   pop de
   jr c,.loaded
   push af
-  ld a,SPACE
-  ld hl,CdLabel
-  ld bc,11
-  ldir
-  ld (de),a      ; gap before drive
-  inc de
+  ld a,SPACE     ; gap before drive
+  call volCopy
   ld a,(CdOnDr)
   inc a          ; FFh means unmounted
   ld hl,$2020    ; two spaces
@@ -464,8 +458,7 @@ dirBatch:
   push hl
   ld (hl),'*'
   ld hl,0
-  ld (DNEXT),hl  ; validate before mount
-  call gather
+  call gather    ; validate before mount
   call destList
   pop hl
   pop bc
@@ -490,21 +483,23 @@ dirBatch:
 
   ld hl,STKTOP
   ld (Here),hl
-  ld (DNEXT),hl
   call gather
-  call CRLF
-  ld e,$FF
-  call errMode
+  call errOn
   ld hl,CFCB
   ld de,DHEAD    ; picker map now free
-  ld bc,36
+  ld bc,12
   ldir
   call fileNext
   ld e,0
   call errMode
   ld hl,DHEAD
+
+; List again, for the drive and pattern
+; at HL. The search clears the rest.
+
+dirRedo:
   ld de,CFCB
-  ld bc,36
+  ld bc,12
   ldir
   ld a,(CFCB)
   dec a
@@ -528,7 +523,11 @@ findMark:
   or a
   ret
 
+; Copy the marked nodes to HL. With HL
+; zero, only check their names.
+
 gather:
+  ld (DNEXT),hl
   ld de,RowMap
   ld bc,(DNUM)
   ld hl,Rows+12
@@ -656,12 +655,11 @@ nextMark:
   dec bc
   ret
 
-; Enter on the volume row. A change
-; of directory would discard marks.
+; Enter on the volume row, Fn+7 or Tab.
+; A change of directory would discard
+; marks.
 
 browse:
-  cp '0'
-  jr nc,.view
   ld (Action),a
   call findMark
   jr z,.list
@@ -719,6 +717,9 @@ browse:
   call dirAll
 
 openDir:
+  push af        ; the drive
+  call putCls
+  pop af
   ld hl,Rows
   ld (dirEnd),hl
   jp DR3
@@ -862,8 +863,8 @@ destList:
   pop af
 
 .failedNo:
-  ld hl,MountErr
-  ld de,MountEnd
+  ld hl,CdMsg
+  ld de,CdMsg+19    ; without its $
   jr .say
 
 .fixed:
@@ -876,8 +877,6 @@ destList:
   ret
 
 GoBack:   DB    " Back",LF
-MountErr: DB    "Cannot mount volume"
-MountEnd:
 FixedErr: DB    "This drive is fixed"
 FixedEnd:
 
@@ -1004,10 +1003,14 @@ volPut:
   inc de
 
 volLabel:
+  ld a,LF
+
+; The label at DE, then byte A.
+
+volCopy:
   ld hl,CdLabel
   ld bc,11
   ldir
-  ld a,LF
   ld (de),a
   inc de
   ret

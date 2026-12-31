@@ -28,8 +28,7 @@ CMDDIR:
   ld a,(CFCB)    ; the drive named
   dec a          ; A: is 1, to 0
   jp p,DR3       ; a drive named
-  ld a,(CURDSK)  ; none: the
-  and $0F        ; the current drive
+  call curDrive
 
 DR3:
   ld (DDRV),a
@@ -37,9 +36,6 @@ DR3:
   ld (CFCB),a    ; named, from 1
 
   call scanDir   ; all extents
-  ld a,h
-  or a
-  jp nz,diskFail
 
 ; Pass A lists, from its first entry,
 ; each file whose name is not marked:
@@ -113,6 +109,7 @@ DRN3:
   ld a,h
   or l
   jr z,.bytes
+  ld (RowAt),hl
   set 7,(hl)     ; markable row
   call DAGFIND   ; DKEY from HBIT
   jp c,badPick
@@ -123,6 +120,7 @@ DRN3:
   ld (hl),e      ; DE: matched node
   inc hl
   ld (hl),d
+  call dirPlace
 
 .bytes:
   ld hl,FCBONE+33
@@ -163,9 +161,7 @@ DRN3:
   jp DRNEXT      ; the next match
 
 DRPEND:
-  ld a,h
-  or a
-  jp nz,diskFail
+  call scanOK
   ld hl,DPASS
   ld a,(hl)
   inc (hl)       ; pass B next
@@ -215,14 +211,11 @@ DRD1:
   jr nc,.wide    ; fits on one row
   ld de,ShortF
   call dirStr
-  ld a,(CURDSK)  ; prompt names it
-  and $0F
+  call curDrive
   ld hl,DDRV
   cp (hl)
   jr z,.view
-  ld hl,(DNUM)   ; keep short lists
-  ld a,h
-  or l
+  call anyFile
   jr nz,.view    ; no spare row
   call dirNL
   jr .drive      ; new row
@@ -255,7 +248,7 @@ DRD1:
   call dirTrim
 
 .view:
-  jr dirView
+  jr dirNew
 
 ; Carry below 29 columns. Serial is 80.
 
@@ -301,15 +294,13 @@ DR1:
 ; DIRPAT already started the first row.
 
 dirRow:
-  ld hl,(DNUM)
-  ld a,h
-  or l
+  call anyFile
   ret z          ; no files yet
   jp dirNL
 
 ; Spare bytes before DHEAD. Zero
 ; selects BDOS. At most 512 entries
-; of up to 23 bytes plus the summary fit
+; of up to 21 bytes plus the summary fit
 ; below the 512 node pointers.
 ; The viewer's place is the nine bytes
 ; before the volume's row or its CR.
@@ -323,6 +314,7 @@ Rows      EQU   ViewAt+32
 RowMap    EQU   $7A00-1024
 
 dirEnd    EQU   DBASE+32
+RowAt     EQU   DBASE+54
 
 dirStart:
   ld hl,0
@@ -338,40 +330,61 @@ dirStart:
   ld (dirEnd),hl
   ret
 
-dirView:
+; Clear the prompt or the last command,
+; then show the rows. The ROM leaves its
+; window up in mode 6, so a key without
+; an action here changes nothing.
+
+dirNew:
+  call dirDrop
   call dirChk
-  jr z,.done
+  jp z,BDONE
+  call putCls
+
+dirView:
   ld a,(ABIMIN)
-  cp 18
+  sub 18
   jr c,.older
-  call volHead
-  ld b,2
-  ld a,(ABIMIN)
-  cp 19
+  add a,2        ; 6.18 takes mode 2
+  cp 4           ; 6.19 keeps its place
   jr c,.mode
-  inc b          ; keeps its place
+  ld a,6         ; 6.20 gives all keys
 
 .mode:
-  ld hl,(DNUM)
-  ld a,h
-  or l
+  push af
+  call volHead
+  call anyFile
   ld hl,Rows-22
   jr z,.list     ; empty: on heading
   dec hl
   ld (hl),CR     ; start on first file
 
 .list:
+  pop bc
   call dirShow
   jr c,.done
+  cp '0'
+  jr z,.done
   cp '1'         ; Fn+1 on any row
   jp z,dirHelp
+  cp '7'
+  jr z,.volume
   cp 9
-  jp z,browse
+  jr z,.volume
   ld d,a
   ld a,b
   or c
   ld a,d
-  jp z,browse
+  jr nz,.file
+  cp '9'
+  jp z,dirMenu   ; no file named
+  cp 9           ; Enter on the heading
+  jr nc,dirView
+
+.volume:
+  jp browse
+
+.file:
   dec bc         ; skip header
   cp '5'
   jp z,dirBatch
@@ -383,19 +396,21 @@ dirView:
   scf
   sbc hl,bc
   jp nc,dirOpen
-  ld b,18        ; totals: stay in DIR
-  jr dirStay
+  cp '9'
+  jp z,dirMenu
+  ld a,(ABIMIN)
+  cp 18          ; totals: stay in DIR
+  jr nc,dirView
+  jr .done
 
 ; ABI 6.15 shows text. 6.16 and 6.17
 ; add a list, but no heading or marks.
 
 .older:
-  ld hl,(DNUM)
   ld b,0
-  cp 16
-  jr c,.text
-  ld a,h
-  or l
+  add a,2        ; carry from 6.16
+  jr nc,.text
+  call anyFile
   jr z,.text
   inc b
 
@@ -409,24 +424,30 @@ dirView:
   jr z,.one
 
 .done:
+  call putCls
   jp BDONE       ; text has no choice
 
 ; The preview was left empty. Without a
 ; kept place the prompt comes back.
 
 dirBack:
-  ld b,19
-
-dirStay:
   ld a,(ABIMIN)
-  cp b
-  jp nc,dirView
+  cp 19
+  jp nc,dirNew
   jp BDONE
 
 dirShow:
   ld de,(dirEnd)
+  ld ix,DirKeys
   ld c,TN_VIEW
   jp TEC_SVC
+
+; What the last row says on the volume,
+; a file and the totals, 20 cells each.
+
+DirKeys:  DB    "Enter: change volume"
+          DB    "Fn+1 Help   Esc Exit"
+          DB    "Up/Dn scroll Esc end"
 
 ; Reserve one row before the files.
 ; The longest label fills it exactly.
@@ -485,9 +506,14 @@ dirTrim:
   djnz dirTrim
   ret
 
+; The viewer needs only LF, which leaves
+; room for the volume list after the
+; longest directory.
+
 dirNL:
+  call dirChk
   ld a,CR
-  call dirA
+  call z,dirA
   ld a,LF
 
 ; Preserve BC and HL for name fields.
@@ -514,9 +540,8 @@ dirChk:
   ret
 
 ; Build the table before any file
-; changes. Return H from the final
-; search so a disk error is distinct
-; from the end of the directory.
+; changes. A disk error in the final
+; search ends the command.
 
 scanDir:
 
@@ -524,12 +549,15 @@ scanDir:
 ; heads null, and DNODE, just past
 ; them, the next free node.
 
+  ld hl,ViewAt+1    ; no kept place
+  ld b,8
   xor a
-  ld h,a
-  ld l,a
-  ld (ViewAt+1),hl  ; no kept place
-  ld hl,DHEAD
-  ld b,a         ; 256 bytes
+
+.place:
+  ld (hl),a
+  inc hl
+  djnz .place
+  ld hl,DHEAD    ; B=0: 256 bytes
 
 DRZ0:
   ld (hl),a      ; null bucket links
@@ -591,7 +619,15 @@ DRH2:
 DRH3:
   xor a          ; EX 0:
   ld (CFEX),a    ; first entries
-  ret
+
+; Report a search that ended with an
+; error in H. Z and NC without one.
+
+scanOK:
+  ld a,h
+  or a
+  ret z
+  jp diskFail
 
 ; HL = match A's entry in the record at
 ; 0080h, A being its slot plus 1, and

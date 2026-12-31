@@ -18,7 +18,7 @@
 ; waits for a key after output or a
 ; failure.
 ; Enter on any other file runs the
-; command CMDR.EXT gives its type, and
+; command TECOS.EXT gives its type, and
 ; comes back to the file, or with none
 ; views it.
 ; The line is built in the default
@@ -86,7 +86,7 @@ runKey:
   call act
   jr runFld
 
-; Another file: the command CMDR.EXT
+; Another file: the command TECOS.EXT
 ; gives its type, each $ the file with
 ; its drive. With no command, or one
 ; too long for the line, view it.

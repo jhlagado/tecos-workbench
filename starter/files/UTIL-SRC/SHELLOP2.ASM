@@ -100,6 +100,12 @@ fileEnd:
   call errMode
   jp BDONE       ; resume shell
 
+; Start a row, with errors returned.
+
+errOn:
+  call CRLF
+  ld e,$FF
+
 errMode:
   ld c,45        ; set error mode
   jp BDOS

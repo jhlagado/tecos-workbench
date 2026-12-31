@@ -277,22 +277,26 @@ pickAct:
   ld (pickMod),a
   jr pickCmd
 
+; MENU on the volume row or the totals
+; takes the drive on display.
+
+dirMenu:
+  xor a
+  ld (pickName+2),a
+  call pickDrv
+
+runMenu:
+  ld hl,menuPick
+
+runNow:
+  xor a          ; run directly
+  jr pickAct
+
 dirOpen:
   ld (pickMod),a
-  ld hl,RowMap
-  add hl,bc
-  add hl,bc
-  ld e,(hl)
-  inc hl
-  ld d,(hl)
-  ex de,hl
+  call rowNode
   call chkNode
-  ld a,(DDRV)
-  add a,'A'
-  ld l,a
-  ld h,':'
-  ld (pickName),hl
-
+  call pickDrv
   ld a,(pickMod)
   cp '2'
   jr c,.enter
@@ -300,18 +304,16 @@ dirOpen:
   jr z,pickEdit
   ld hl,viewPick
   cp '3'
-  jr z,.run
+  jr z,runNow
   ld hl,tedPick
   cp '4'
-  jr z,.run
+  jr z,runNow
   cp '8'
-  jp nz,dirView  ; no other key
   ld hl,delPick
-  jr pickEdit
-
-.run:
-  xor a          ; run directly
-  jr pickAct
+  jr z,pickEdit
+  cp '9'
+  jr z,runMenu
+  jp dirView     ; no other key
 
 .name:
   ld hl,namePick
@@ -390,16 +392,108 @@ pickCmd:
   or a
   jr z,pickRO
   ld (SH_LEN),a
+  call putCls
   ld a,(pickMod)
   or a
-  jp z,runPick
+  jr z,pickRun
   call PROMPT
   ld a,(pickMod)
   call readBuf
   ld a,(SH_LEN)
   or a
-  jp nz,runPick
-  jp dirBack     ; Esc: rows remain
+  jp z,dirBack   ; Esc: rows remain
+
+; Keep DIR's place over a program: the
+; file's name, DIR's drive and pattern,
+; the prompt's drive and its row, from
+; 1. The line may hold programs, built-ins
+; or both. A list opens only with no
+; script and no line from BDOS 47, so
+; SH_SFCB is free.
+
+pickRun:
+  ld bc,(ViewAt+4)
+  ld (RetRow),bc
+  dec bc
+  call rowNode
+  ld de,RetName
+  ld bc,11
+  ldir
+  ld hl,CFCB
+  ld c,12        ; RetPat is next
+  ldir
+  ld a,(CURDSK)  ; and RetDrv
+  ld (de),a
+  ld a,RET_SET
+  ld (SH_SOFF),a
+  jp runPick
+
+; After a program, open on the file it
+; was run from, or on its old row or the
+; last one if that name has gone. Leave
+; the first file to the viewer, with the
+; volume's row above it. DKEY is the
+; name just listed at RowAt.
+
+dirPlace:
+  ld a,(SH_SOFF)
+  cp RET_DIR
+  ret nz
+  ld hl,DKEY
+  ld de,RetName
+  ld b,11
+
+.same:
+  ld a,(de)
+  cp (hl)
+  inc hl
+  inc de
+  jr nz,.other
+  djnz .same
+  ld a,b         ; found: look no more
+  ld (SH_SOFF),a
+  jr .put
+
+.other:
+  ld hl,(RetRow)
+  ld de,(DNUM)
+  scf
+  sbc hl,de
+  ret c          ; past the old row
+
+.put:
+  ld hl,(DNUM)
+  ld a,h
+  or l
+  ret z
+  inc hl
+  ld (ViewAt+4),hl
+  ld hl,(RowAt)
+  ld (ViewAt),hl
+  ld (ViewAt+2),hl
+  ret            ; scanDir cleared rest
+
+; DIR's drive before the filename.
+
+pickDrv:
+  ld a,(DDRV)
+  add a,'A'
+  ld l,a
+  ld h,':'
+  ld (pickName),hl
+  ret
+
+; HL: the node of row BC, from 0.
+
+rowNode:
+  ld hl,RowMap
+  add hl,bc
+  add hl,bc
+  ld e,(hl)
+  inc hl
+  ld d,(hl)
+  ex de,hl
+  ret
 
 pickPut:
   ld (de),a
@@ -409,6 +503,7 @@ pickPut:
 
 badPick:
   ld sp,STKTOP
+  call putCls
   ld de,PickErr
   jp ERRMSG
 
@@ -421,7 +516,7 @@ pickOK:
 ; CFCB, the nodes, rows and map stay
 ; for a return to DIR. The text and its
 ; end mark lie below the map: 512 rows
-; of 22 bytes, sizes to 8 MiB, and 56
+; of 21 bytes, sizes to 8 MiB, and 56
 ; of totals end lower. Only a malformed
 ; directory reaches it, and is refused.
 
@@ -432,21 +527,10 @@ pickRead:
   ld de,ExtBuf
   or a
   sbc hl,de
-  jp nc,badPick
+  jr nc,badPick
   ld hl,ExtFile
   ld de,FCBONE
-  ld a,(SH_SYS)
-  ld (de),a
-  inc de
-  ld bc,11
-  ldir
-  xor a
-  ld b,24
-
-.zero:
-  ld (de),a
-  inc de
-  djnz .zero
+  call sysFile
   call DOSSEQ
   DB 15*2
   inc a
@@ -489,6 +573,24 @@ pickRead:
   cp 2
   ccf
   ld hl,ExtBuf
+  ret
+
+; The name at HL on SYSTEM into the FCB
+; at DE, ready to open.
+
+sysFile:
+  ld a,(SH_SYS)
+  ld (de),a
+  inc de
+  ld bc,11
+  ldir
+  xor a
+  ld b,24
+
+.zero:
+  ld (de),a
+  inc de
+  djnz .zero
   ret
 
 ; Match an entire suffix or *.
@@ -539,11 +641,12 @@ pickFind:
   jr nz,.skip
   jr pickFind
 
-ExtFile:  DB    "CMDR    EXT"
+ExtFile:  DB    "TECOS   EXT"
 runTypes: DB    "COM=",LF,"CMD=",LF
           DB    "MN3=",LF,"SVC=",$1A
 renPick:  DB    "MOVE $ $",0
 helpPick: DB    "HELP DIR",0
+menuPick: DB    "MENU $",0
 tedPick:  DB    "TED $",0
 delPick:  DB    "DEL $",0
 
