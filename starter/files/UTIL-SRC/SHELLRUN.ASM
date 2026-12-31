@@ -720,8 +720,7 @@ carry:
   ld a,(SH_STATE)
   bit SHB_QT,a
   ret z
-  ld a,(SH_SOPEN)
-  or a
+  call scrOpen
   ret nz         ; a script's FCB there
   ld de,SH_LINE
   call final
@@ -792,8 +791,7 @@ keep:
 
 .save:
   ld b,a
-  ld a,(SH_SOPEN)
-  or a
+  call scrOpen
   ld a,b
   ret nz
   ld de,SH_SFCB

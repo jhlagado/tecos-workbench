@@ -168,15 +168,7 @@ SVCLIM: DB 8,12,12
 ; CSI final bytes for VTPFIN's scan:
 ; each byte is followed by its handler.
 
-VTFTAB: DB 'A'
-  DW VTUP
-  DB 'B'
-  DW VTDOWN
-  DB 'C'
-  DW VTRIGHT
-  DB 'D'
-  DW VTLEFT
-  DB 'H'
+VTFTAB: DB 'H'
   DW VTPOS
   DB 'f'
   DW VTPOS

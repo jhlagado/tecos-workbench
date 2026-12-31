@@ -45,6 +45,13 @@ SPIWB:
   djnz SPIWB
   ret
 
+; Discard two bytes before reading the
+; last byte of a three-byte response.
+
+sdThree:
+  call SPIR
+  call SPIR
+
 ; Receive eight bits with CS low and
 ; MOSI high. Return the byte in A with
 ; CLK low and B=0. Change F/E. C/D/HL
@@ -233,9 +240,7 @@ SDI8:
   call SDCMD
   dec a          ; idle?
   jr nz,SDI8X
-  call SPIR
-  call SPIR
-  call SPIR
+  call sdThree
   and $0F
   dec a
   jr nz,SDI8F
@@ -303,9 +308,7 @@ SDI58:
   jr nz,SDI58F
   call SPIR
   push af
-  call SPIR
-  call SPIR
-  call SPIR
+  call sdThree
   call SPIEND
   pop af
   bit 6,a
@@ -371,8 +374,7 @@ LBAARG:
   or a
   scf
   ret nz
-  bit 7,e
-  scf
+  bit 7,e        ; keeps carry set
   ret nz
   ld d,e
   ld e,h
@@ -413,9 +415,7 @@ SDREAD:
 ; data is written before the payload.
 
 SDRTOK:
-  push de
-  call SPIR
-  pop de
+  call SPIR      ; keeps both counters
   cp $FE
   jr z,SDRDAT
   inc a
@@ -636,7 +636,7 @@ SDWRITE:
   jp nz,SDRCMD
   ld c,$FF
   call SPIW
-  ld c,$FE
+  dec c          ; FEh start token
   call SPIW
   call SDWBLK
 
@@ -654,9 +654,7 @@ SDWRITE:
 ; deselects with SDEWRSP.
 
 SDWRS:
-  push de
-  call SPIR
-  pop de
+  call SPIR      ; preserves D
   cp $FF
   jr nz,SDWRG
   dec d
@@ -683,9 +681,7 @@ SDWBSY:
   ld d,0
 
 SDWB:
-  push de
-  call SPIR
-  pop de
+  call SPIR      ; keeps both counters
   or a
   jr nz,SDWDON
   dec c

@@ -372,8 +372,7 @@ ROTEST:
 
 FNDELETE:
   call CHKRO     ; drive gate
-  ld a,2         ; mode 2: all extents
-  call SRCHA
+  call SRCHALL   ; all matching extents
   xor a          ; no completed writes
   ld (WRTYPE),a
 
@@ -577,8 +576,7 @@ MUTALL:
   ld (COPYPTR),hl
   xor a          ; no completed writes
   ld (WRTYPE),a
-  ld a,2         ; mode 2: all extents
-  call SRCHA
+  call SRCHALL   ; all matching extents
 
 MUTLOOP:
   call FINDENT

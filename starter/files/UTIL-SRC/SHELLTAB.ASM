@@ -462,9 +462,7 @@ dirPlace:
   ret c          ; past the old row
 
 .put:
-  ld hl,(DNUM)
-  ld a,h
-  or l
+  call anyFile
   ret z
   inc hl
   ld (ViewAt+4),hl

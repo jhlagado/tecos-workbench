@@ -235,13 +235,13 @@ SHTAB:
   DW exit
   DB 0
 
-; Keep the variables below 2360h, then
+; Keep the variables below 2350h, then
 ; 512 directory nodes, a 36-byte FCB and
 ; 64 bytes of stack below the TPA floor.
 ; LBUF covers the last eight nodes. Each
 ; command has parsed it before it scans.
 
-DBASE     EQU   $2360
+DBASE     EQU   $2350
 CFCB      EQU   DBASE+$2140
 CFEX      EQU   CFCB+12
 STKTOP    EQU   CFCB+36+64

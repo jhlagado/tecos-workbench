@@ -198,8 +198,7 @@ FNSIZE:
   ld (FSIZE0),a  ; zero maximum
   ld (FSIZE1),a
   ld (FSIZE2),a
-  ld a,2         ; mode 2: all extents
-  call SRCHA
+  call SRCHALL   ; all matching extents
 
 SIZELOOP:
   call FINDENT
@@ -345,6 +344,8 @@ FNRESETD:
 ; (PARAM): set OPENMOD and SRCHFCB, then
 ; fall into NEWSRCH. Changes as NEWSRCH.
 
+SRCHALL:
+  ld a,2         ; all extents
 SRCHA:
   ld (OPENMOD),a
   ld hl,(PARAM)

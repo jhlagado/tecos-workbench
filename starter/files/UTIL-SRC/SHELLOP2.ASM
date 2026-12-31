@@ -1,15 +1,3 @@
-another:
-  ld hl,(Here)   ; current node
-  ld de,16       ; fixed stride
-  add hl,de
-  ld (Here),hl
-  ld de,(DNEXT)  ; past last node
-  or a
-  sbc hl,de      ; Z ends the batch
-  ret z          ; typed or DIR
-  call CRLF      ; between results
-  jp fileNext
-
 bakFail:
   ld hl,Backup
   call showName  ; recovery name
@@ -89,7 +77,17 @@ nameFail:
   call CRLF
   pop de
 
+; A zero prefix marks a verb that
+; takes the common " failed" ending.
+
 fileFail:
+  ld a,(de)
+  or a
+  jr nz,.plain
+  inc de
+  call PUTS
+  ld de,FailMsg
+.plain:
   call PUTS      ; describe failure
 
 failEnd:
@@ -198,11 +196,11 @@ DiskFull: DB    "Disk full$"
 DiskErr:  DB    "Drive error$"
 Locked:   DB    "Read-only$"
 Running:  DB    "Script is running$"
-ReadErr:  DB    "Read"
+ReadErr:  DB    0,"Read$"
 FailMsg:  DB    " failed$"
-WriteErr: DB    "Write failed$"
-CloseErr: DB    "Close failed$"
-MoveFail: DB    "Rename failed$"
+WriteErr: DB    0,"Write$"
+CloseErr: DB    0,"Close$"
+MoveFail: DB    0,"Rename$"
 OldKept:  DB    CR,LF,"Old file kept$"
 Both:     DB    "Both files"
 Remain:   DB    " remain$"

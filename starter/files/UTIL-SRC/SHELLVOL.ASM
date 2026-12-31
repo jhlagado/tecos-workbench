@@ -41,8 +41,7 @@ cd:
 ; would be read from another.
 
 .name:
-  ld a,(SH_SOPEN)
-  or a
+  call scrOpen
   jr z,.free     ; no script open
   ld a,(CdDrv)
   inc a          ; one-based drive
@@ -882,8 +881,7 @@ FixedEnd:
 
 pickView:
   ld b,1
-  ld c,TN_VIEW
-  jp TEC_SVC
+  jp showView
 
 offerDrv:
   call canMount

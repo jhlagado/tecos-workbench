@@ -71,8 +71,7 @@ openScr:
 ; leaves the rest of it readable.
 
 openRow:
-  ld a,(SH_SOPEN)
-  or a
+  call scrOpen
   jr z,.new
   call DOSSEQ    ; does NAME.CMD exist?
   DB 15*2        ; open FCBONE
@@ -135,8 +134,7 @@ open:
 ; end, which closes it.
 
 scrLine:
-  ld a,(SH_SOPEN)
-  or a
+  call scrOpen
   scf
   ret z
   rlca           ; bit 7: startup
@@ -326,6 +324,13 @@ scrByte:
   cp $1A
   scf
   ret z
+  or a
+  ret
+
+; NZ while a command script is open.
+
+scrOpen:
+  ld a,(SH_SOPEN)
   or a
   ret
 

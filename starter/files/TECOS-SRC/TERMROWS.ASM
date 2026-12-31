@@ -2,60 +2,40 @@
 ; and lines inserted, deleted and
 ; cleared, and the cursor's drawing.
 
-; HL=LINEBUF+A. Caller bounds A first.
-; Keeps A/BC/DE. Changes F.
-
-LBADR:
-  push de
-  ld e,a
-  ld d,0
-  ld hl,LINEBUF
-  add hl,de
-  pop de
-  ret
-
-; CSI n @: insert blanks at the cursor,
-; shift retained cells right, lose those
-; past the edge. VTNC supplies positive
-; B and remaining C. Z bypasses row I/O.
-; Skip a zero transfer before LDDR.
-; VTBLNK fills B cells and writes back.
-; Cursor coordinates stay.
-; Changes AF/BC/DE/HL and driver regs.
+; CSI n @ inserts blanks. Copy from
+; the right so overlapping cells survive.
+; LDDR leaves HL one before the cursor.
 
 VTICH:
   call VTNC
-  ret z
-  push bc
-  ld a,c
-  sub b
-  jr z,VTICF     ; none: only blanks to
-                 ; write
-  push af
-  ld a,(VWID)
-  dec a
-  call LBADR
+  ret c
+  jr z,VTBLNK
+  dec bc
+  add hl,bc
   ex de,hl
-  ld a,(VWID)
-  dec a
-  sub b
-  call LBADR
-  pop af
-
-; Copy from the right to preserve cells
-; whose source and destination overlap.
-
-  ld c,a
-  ld b,0
+  add hl,bc
+  ex de,hl
+  inc bc
   lddr
+  inc hl
+  jr VTBLNK
 
-VTICF:
-  pop bc
-  ld a,(VCOL)
+; CSI n P deletes cells. Copy left.
+; DE then points to the first blank.
+; Both block moves preserve A.
+
+VTDCH:
+  call VTNC
+  ret c
+  jr z,VTBLNK
+  ex de,hl
+  ldir
+  ex de,hl
+
+; Blank A cells from HL and write back.
 
 VTBLNK:
-  call LBADR     ; B blanks from LINEBUF
-                 ; + A
+  ld b,a
 
 VTBLL:
   ld (hl),' '    ; a blank in each cell
@@ -64,41 +44,6 @@ VTBLL:
   ld a,(VROW)
   ld b,a
   jp VWRROW
-
-; CSI n P: delete cells at the cursor,
-; shift later cells left and blank the
-; last B through VTBLNK. VTNC supplies
-; positive B. Z bypasses row I/O. Skip
-; a zero transfer before LDIR. Cursor
-; coordinates stay. Changes AF/BC/DE/HL
-; and driver registers.
-
-VTDCH:
-  call VTNC
-  ret z
-  push bc
-  ld a,c
-  sub b
-  jr z,VTDCF     ; none: only blanks to
-                 ; write
-  push af
-  ld a,(VCOL)
-  call LBADR
-  ex de,hl
-  ld a,(VCOL)
-  add a,b
-  call LBADR
-  pop af
-  ld c,a
-  ld b,0
-  ldir
-
-VTDCF:
-  pop bc
-  ld a,(VWID)    ; the last B cells
-                 ; blanked
-  sub b
-  jr VTBLNK
 
 ; Line edit count: Z outside the scroll
 ; region, no row/column edit and B/C/E

@@ -137,6 +137,7 @@ readText:
 tyView:
   ld hl,STKTOP
   ld b,0
+showView:
   ld c,TN_VIEW
   jp TEC_SVC
 

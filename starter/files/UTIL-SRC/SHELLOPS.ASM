@@ -137,8 +137,7 @@ emptyLst:
   ld a,(Action)
   or a
   jp nz,fileFail    ; COPY or MOVE
-  ld a,(SH_SOPEN)
-  or a
+  call scrOpen
   jp z,fileFail  ; typed DEL
   call PUTS      ; nothing to clean
   jp fileEnd
@@ -233,8 +232,7 @@ putCount:
 ; record could come from another file.
 
 notRun:
-  ld a,(SH_SOPEN)
-  or a
+  call scrOpen
   ret z          ; no script
   ld de,SH_SFCB
   ld b,12        ; drive and name
@@ -797,6 +795,18 @@ placed:
   jp fileFail
 
 ; Step to the next name.
+
+another:
+  ld hl,(Here)   ; current node
+  ld de,16       ; fixed stride
+  add hl,de
+  ld (Here),hl
+  ld de,(DNEXT)  ; past last node
+  or a
+  sbc hl,de      ; Z ends the batch
+  ret z          ; typed or DIR
+  call CRLF      ; between results
+  jp fileNext
 
 %INCLUDE "SHELLOP2.ASM"
 

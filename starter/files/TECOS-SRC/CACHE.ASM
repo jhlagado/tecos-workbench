@@ -139,8 +139,7 @@ CENT:
 
 CDCLR:
   ld c,0
-  call CDPUT
-  jp HKDEL
+  jr CDWrite
 
 ; Valid line A: CDGET reads its dirty
 ; byte, CDSET writes 1 and CDCLR writes
@@ -155,8 +154,9 @@ CDGET:
 
 CDSET:
   ld c,1
+CDWrite:
   call CDPUT
-  jp HKADD
+  jp HKUpdate    ; C still holds dirty bit
 
 CDPUT:
   push af

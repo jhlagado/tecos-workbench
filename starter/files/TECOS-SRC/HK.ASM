@@ -5,47 +5,37 @@
 ; the line can be reused. New arrivals
 ; join the next round.
 
-HKADD:
-  push af
-  push de
-  ld e,a
-  ld hl,HKQ
-  ld a,(HKCNT)
-  ld b,a
-  or a
-  jr z,HKAPP
-HKA1:
-  ld a,(hl)
-  cp e
-  jr z,HKAEND
-  inc hl
-  djnz HKA1
-HKAPP:
-  ld (hl),e
-  ld hl,HKCNT
-  inc (hl)
-HKAEND:
-  pop de
-  pop af
-  ret
+; CDPUT leaves the new dirty bit in C.
+; Look up line A once for both actions.
+; On a miss HL points to the next slot.
 
-HKDEL:
+HKUpdate:
   push af
   push de
   ld e,a
-  ld a,(HKCNT)
-  or a
-  jr z,HKDEND
-  ld b,a
   ld hl,HKQ
-HKD1:
+  ld a,(HKCNT)
+  ld b,a
+  or a
+  jr z,HKMiss
+HKFind:
   ld a,(hl)
   cp e
   jr z,HKFOUND
   inc hl
-  djnz HKD1
+  djnz HKFind
+HKMiss:
+  ld a,c
+  or a
+  jr z,HKDEND    ; already clean
+  ld (hl),e
+  ld hl,HKCNT
+  inc (hl)
   jr HKDEND
 HKFOUND:
+  ld a,c
+  or a
+  jr nz,HKDEND   ; already queued
   dec b
   jr z,HKDEC
 HKSHIFT:
@@ -69,7 +59,7 @@ HKDEC:
   ld (hl),0      ; pending line gone
 HKDA:
   inc a          ; L+2, held form
-  ld hl,CANY
+  dec hl         ; CANY precedes CPEND
   cp (hl)
   jr nz,HKDB
   ld (hl),1      ; still held behind
@@ -77,9 +67,8 @@ HKDB:
   ld hl,HKCNT
   dec (hl)
   jr nz,HKINVAL
-  xor a
-  ld (CANY),a
-  ld (CPEND),a
+  ld hl,0
+  ld (CANY),hl   ; clear both markers
 HKINVAL:
   ld a,(HKRLEN)
   or a

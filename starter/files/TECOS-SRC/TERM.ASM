@@ -278,6 +278,10 @@ VTPFIN:
                  ; sequence ends
   ld (ESCST),a
   ld a,c
+  sub 'A'
+  cp 4
+  jr c,VTMove    ; CSI A through D
+  ld a,c
   ld hl,VTFTAB
   ld b,VTFCNT
 
@@ -357,76 +361,36 @@ VTN1:
   ld b,a
   ret
 
-; Final actions enter with ESCST=0 and
-; ESCP1/ESCP2 set, and return by RET.
-; They may change AF/BC/DE/HL. Cursor
-; moves clip to screen, not the region.
-; CSI n A: subtract VTN count from row,
-; saturating at 0. VTSETR stores row.
+; CSI A/B move up/down, C/D right/left.
+; A is the index 0..3, C the final byte.
+; The dimensions run in reverse order
+; to the cursor pair in RAM.
 
-VTUP:
-  call VTN
-  ld a,(VROW)
-  sub b
-  jr nc,VTSETR
-  xor a
-
-VTSETR:
-  ld (VROW),a
-  ret
-
-; CSI n B: add count to row, saturate
-; byte overflow before clipping to
-; VHGT-1. Column and region stay.
-; Changes AF/B/HL.
-
-VTDOWN:
-  call VTN
-  ld a,(VROW)
-  add a,b
-  jr nc,VTDN1
-  sbc a,a        ; carry: FFh
-                 ; clipping to the
-                 ; dimension
-
-VTDN1:
+VTMove:
+  ld de,VROW
   ld hl,VHGT
-  call VTCLIP
-  jr VTSETR
-
-; CSI n C: add count to column, saturate
-; byte overflow before clipping to
-; VWID-1. Row and region stay. VTSETC
-; also serves left and position actions.
-; Changes AF/B/HL.
-
-VTRIGHT:
+  cp 2
+  jr c,.step
+  inc de         ; VCOL
+  dec hl         ; VWID
+.step:
   call VTN
-  ld a,(VCOL)
-  add a,b
-  jr nc,VTRT1    ; past 255: saturate as
-                 ; above
-  sbc a,a        ; carry: FFh
-
-VTRT1:
-  ld hl,VWID
-  call VTCLIP
-
-VTSETC:
-  ld (VCOL),a
-  ret
-
-; CSI n D: subtract count from column,
-; saturating at 0. Row and region stay.
-; Changes AF/B.
-
-VTLEFT:
-  call VTN
-  ld a,(VCOL)
+  ld a,(de)
+  bit 1,c        ; B and C increase
+  jr nz,.more
   sub b
-  jr nc,VTSETC
-  xor a
-  jr VTSETC
+  jr nc,.set
+  xor a          ; clip at zero
+  jr .set
+.more:
+  add a,b
+  jr nc,.clip
+  sbc a,a        ; overflow means FFh
+.clip:
+  call VTCLIP
+.set:
+  ld (de),a
+  ret
 
 ; CSI r;c H/f: 1-based screen position,
 ; clipped to VHGT/VWID. First 0 means
@@ -458,7 +422,7 @@ VTPR:
 VTPC:
   ld hl,VWID
   call VTCLIP
-  jr VTSETC
+  jp VTCOL
 
 ; CSI 2J clears all. Any other first
 ; parameter clears from the cursor cell
@@ -534,15 +498,12 @@ VTSGRS:
   ld (VATTR),a
   ret
 
-; Character edits use LINEBUF, then
-; write the complete row back. VTNC:
-; Z at/past width, B/C not results, DE
-; kept. Else NZ, C=cells remaining and
-; B=count clipped to C, at least 1, with
-; the cursor row read into LINEBUF
-; through VRDROW, which may change DE
-; and driver registers. Changes AF/HL
-; plus B/C results.
+; Read the cursor row once. Carry means
+; pending wrap, with no row access.
+; HL points at the cursor in LINEBUF,
+; DE is A blanks further right. BC is
+; the retained length, Z if none.
+; Changes AF/BC/DE/HL and driver regs.
 
 VTNC:
   ld a,(VWID)
@@ -566,10 +527,24 @@ VTNC1:
   ld b,a
   call VRDROW    ; row to LINEBUF
   pop bc
-  or 1           ; NZ for the caller
+  ld a,(VCOL)
+  ld e,a
+  ld d,0
+  ld hl,LINEBUF
+  add hl,de
+  push hl
+  ld e,b
+  add hl,de
+  ex de,hl
+  pop hl
+  ld a,c
+  sub b          ; clipped, no borrow
+  ld c,a
+  ld a,b
+  ld b,0
   ret
 
 VTNCZ:
-  xor a          ; Z: nothing to edit
+  scf
   ret
 

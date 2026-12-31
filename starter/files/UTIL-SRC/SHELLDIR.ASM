@@ -436,8 +436,7 @@ dirBack:
 dirShow:
   ld de,(dirEnd)
   ld ix,DirKeys
-  ld c,TN_VIEW
-  jp TEC_SVC
+  jp showView
 
 ; What the last row says on the volume,
 ; a file and the totals, 20 cells each.
