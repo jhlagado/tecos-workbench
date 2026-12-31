@@ -120,7 +120,10 @@ export function tecosAssets() {
     },
     transformIndexHtml(html) {
       if (html.split("</body>").length !== 2) throw new Error("index.html needs exactly one </body> for the font notices");
-      const label = `<p class="build" data-testid="build">${buildLabel(before ?? sourceState())}</p>`;
+      const state = before ?? sourceState();
+      const identity = `<meta name="workbench-build" content="${state.workbench.commit}/${state.tecos.commit}">`;
+      html = html.replace("</head>", `  ${identity}\n  </head>`);
+      const label = `<p class="build" data-testid="build">${buildLabel(state)}</p>`;
       return html.replace("</body>", () => `  <footer class="notices">${label}${notices().html}</footer>\n  </body>`);
     },
     async resolveId(source, importer, options) {

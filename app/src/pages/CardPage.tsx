@@ -227,7 +227,11 @@ function Files({
       download(new Blob([bytes as Uint8Array<ArrayBuffer>], { type: "application/octet-stream" }), f.name);
     });
 
-  async function upload(list: File[]) {
+  function upload(list: File[]) {
+    return attempt("Upload", () => uploadFiles(list));
+  }
+
+  async function uploadFiles(list: File[]) {
     if (fixed) {
       toast.error(locked ? `${card.name} is busy in the emulator` : `${volume.label} is read-only`, {
         description: locked ? "Power off or wait for the supplied ROM’s prompt." : "Files can't be added to it.",
@@ -246,8 +250,8 @@ function Files({
         description: "A CP/M name is up to 8 letters or digits, then a dot and up to 3 more, as in GAME.COM.",
       });
     if (!named.length) return;
-    const done = await attempt("Upload", () => apply((img) => writeFiles(img, volume.index, named, mode)));
-    if (done) toast.success(named.length === 1 ? `${named[0].name} added to ${volume.label}` : `${named.length} files added to ${volume.label}`);
+    await apply((img) => writeFiles(img, volume.index, named, mode));
+    toast.success(named.length === 1 ? `${named[0].name} added to ${volume.label}` : `${named.length} files added to ${volume.label}`);
   }
 
   async function remove(list: CardFile[]) {

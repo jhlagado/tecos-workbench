@@ -10,6 +10,7 @@ export type CardRecord = {
   id: string;
   name: string;
   origin: Origin;
+  starterRevision?: string;
   size: number;
   created: number;
   lastUsed: number;

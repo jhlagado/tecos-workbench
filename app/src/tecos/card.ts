@@ -138,8 +138,12 @@ async function starterFetch(path: string, signal?: AbortSignal) {
  * The starter card's recipe, which the build places under starter/: its files'
  * names and SHA-256s, no bytes. SIGNAL, if given, abandons the download.
  */
-export async function starterRecipe(signal?: AbortSignal): Promise<unknown> {
-  return (await starterFetch("recipe.json", signal)).json();
+export async function starterRecipe(signal?: AbortSignal) {
+  const recipe = await (await starterFetch("recipe.json", signal)).json();
+  if (recipe?.id !== "starter" || typeof recipe.revision !== "string" || !/^\d+$/.test(recipe.revision)) {
+    throw new Error("Invalid starter revision");
+  }
+  return recipe as { revision: string };
 }
 
 /**

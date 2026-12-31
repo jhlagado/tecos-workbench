@@ -53,7 +53,17 @@ export function when(time: number) {
   return date.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 }
 
-export type CardActions = { onRename: (card: Card) => void; onDelete: (card: Card) => void };
+function Origin({ card, revision }: { card: Card; revision?: string }) {
+  if (!card.starterRevision) return <>{origins[card.origin]}</>;
+  return (
+    <span className="block text-xs">
+      Based on Starter {card.starterRevision}
+      {card.starterRevision === revision && <span className="ml-2 rounded bg-muted px-1.5 py-0.5 font-medium">Latest</span>}
+    </span>
+  );
+}
+
+export type CardActions = { revision?: string; onRename: (card: Card) => void; onDelete: (card: Card) => void };
 
 type Sortable = { toggleSorting: (desc: boolean) => void; getIsSorted: () => false | "asc" | "desc" };
 
@@ -125,7 +135,7 @@ function makeColumns(actions: CardActions) {
       header: ({ column }) => <SortHeader label="Last used" column={column} />,
       cell: ({ getValue }) => when(getValue()),
     }),
-    helper.accessor("origin", { header: "Came from", cell: ({ getValue }) => origins[getValue()] }),
+    helper.accessor("origin", { header: "Came from", cell: ({ row }) => <Origin card={row.original} revision={actions.revision} /> }),
     helper.display({ id: "actions", cell: ({ row }) => <RowActions card={row.original} {...actions} /> }),
   ]);
 }
@@ -195,6 +205,7 @@ export function CardList({ cards, actions }: { cards: Card[]; actions: CardActio
           <Link href={routes.card(card.id)} className="min-w-0 flex-1">
             <span className="block truncate font-medium">{card.name}</span>
             <span className="text-muted-foreground block text-xs">
+              <Origin card={card} revision={actions.revision} />
               {size(card.size)} · {when(card.lastUsed)}
             </span>
           </Link>

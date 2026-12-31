@@ -4,6 +4,7 @@ import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { attempt, chooseImport, DeleteCardsDialog, draggingFiles, importCards, startCard, useMakingStarter } from "@/cards/commands";
 import { downloadStarter, exportCard, useLibrary, type Card } from "@/cards/store";
+import { useStarterRevision } from "@/shell/release";
 import { useTitle } from "@/shell/Shell";
 import { routes } from "@/shell/routes";
 import { CardList, CardTable, type CardActions, type Selection } from "./CardTable";
@@ -21,7 +22,8 @@ export function CardsPage() {
   const [downloading, setDownloading] = useState(false);
   const [dropping, setDropping] = useState(false);
 
-  const actions: CardActions = useMemo(() => ({ onRename: setRenaming, onDelete: (card) => setDeleting([card]) }), []);
+  const revision = useStarterRevision();
+  const actions: CardActions = useMemo(() => ({ revision, onRename: setRenaming, onDelete: (card) => setDeleting([card]) }), [revision]);
   const selected = cards.filter((card) => selection[card.id]);
   const open = (card: Card) => navigate(routes.card(card.id));
   const makingStarter = useMakingStarter();
@@ -53,32 +55,35 @@ export function CardsPage() {
           <Button variant="outline" onClick={() => startCard("blank", open, navigate)}>
             New blank card
           </Button>
-          <Button onClick={() => startCard("starter", open, navigate)} disabled={makingStarter} aria-busy={makingStarter}>
-            {makingStarter ? "Making starter card…" : "New starter card"}
-          </Button>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-        <span className="font-medium">Downloads</span>
-        <a className="underline underline-offset-4" href="roms/tecos.rom" download="tecos.bin">Tecos ROM (.bin)</a>
-        <a className="underline underline-offset-4" href="roms/tecos.hex" download="tecos.hex">Tecos ROM (Intel HEX)</a>
-        <button
-          className="cursor-pointer underline underline-offset-4 disabled:cursor-wait"
-          disabled={downloading}
-          aria-busy={downloading}
-          onClick={async () => {
-            setDownloading(true);
-            try {
-              await attempt("Download starter card", downloadStarter);
-            } finally {
-              setDownloading(false);
-            }
-          }}
-        >
-          {downloading ? "Preparing starter card…" : "Starter card (.img)"}
-        </button>
-      </div>
+      <section className="space-y-2 rounded-md border p-3 text-sm">
+        <h2 className="font-semibold">{revision ? `Current release · Starter ${revision}` : "Starter release unavailable"}</h2>
+        <p>Create saves a card in this browser and runs it. Download saves only an image for an SD card.</p>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <Button onClick={() => startCard("starter", open, navigate)} disabled={makingStarter} aria-busy={makingStarter}>
+            {makingStarter ? "Making starter card…" : "Create starter card"}
+          </Button>
+          <button
+            className="cursor-pointer underline underline-offset-4 disabled:cursor-wait"
+            disabled={downloading}
+            aria-busy={downloading}
+            onClick={async () => {
+              setDownloading(true);
+              try {
+                await attempt("Download starter image", downloadStarter);
+              } finally {
+                setDownloading(false);
+              }
+            }}
+          >
+            {downloading ? "Preparing starter image…" : "Download starter image (.img)"}
+          </button>
+          <a className="underline underline-offset-4" href="roms/tecos.rom" download="tecos.bin">Download Tecos ROM (.bin)</a>
+          <a className="underline underline-offset-4" href="roms/tecos.hex" download="tecos.hex">Download Tecos ROM (Intel HEX)</a>
+        </div>
+      </section>
 
       {status === "loading" && <p className="text-muted-foreground text-sm">Reading the library…</p>}
       {problem && (
@@ -89,7 +94,7 @@ export function CardsPage() {
       )}
       {status === "ready" && cards.length === 0 && !problem && !makingStarter && (
         <p className="text-muted-foreground text-sm">
-          No cards yet. New starter card makes one with Tecos and its programs.
+          No cards yet. Create starter card makes one with Tecos and its programs.
         </p>
       )}
 

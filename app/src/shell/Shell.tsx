@@ -12,8 +12,11 @@ import {
   MenubarTrigger,
 } from "@/components/ui/menubar";
 import { cn } from "@/lib/utils";
-import { attempt, chooseImport, ImportChooser, startCard, useMakingStarter } from "@/cards/commands";
-import { exportCard, size, useCard, useStorage } from "@/cards/store";
+import { commandsPending, attempt, chooseImport, ImportChooser, startCard, useMakingStarter } from "@/cards/commands";
+import { downloadStarter, exportCard, size, useCard, useStorage } from "@/cards/store";
+import { snapshot } from "@/emulator/emulator.mjs";
+import { useUpdate } from "./release";
+import { toast } from "sonner";
 import { useEmulator } from "@/emulator/useEmulator";
 import { routes, viewerAddress } from "./routes";
 import { NAME } from "@/edition";
@@ -47,6 +50,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const card = useCard(onCard ? params.id : "");
   const storage = useStorage();
   const machine = useEmulator();
+  const updated = useUpdate();
   const open = (c: { id: string }) => navigate(routes.card(c.id));
   const makingStarter = useMakingStarter();
   // Export image takes the card shown: on the Emulator page, the one running.
@@ -68,7 +72,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <MenubarTrigger>Card</MenubarTrigger>
             <MenubarContent>
               <MenubarItem disabled={makingStarter} onSelect={() => startCard("starter", open, navigate)}>
-                {makingStarter ? "Making starter card…" : "New starter card"}
+                {makingStarter ? "Making starter card…" : "Create starter card"}
               </MenubarItem>
               <MenubarItem onSelect={() => startCard("blank", open, navigate)}>New blank card</MenubarItem>
               <MenubarItem onSelect={chooseImport}>Import image…</MenubarItem>
@@ -76,8 +80,14 @@ export function Shell({ children }: { children: ReactNode }) {
               <MenubarItem disabled={!exporting} onSelect={() => exporting && attempt("Export", () => exportCard(exporting))}>
                 Export image
               </MenubarItem>
+              <MenubarItem onSelect={() => attempt("Download starter image", downloadStarter)}>
+                Download starter image (.img)
+              </MenubarItem>
               <MenubarItem asChild>
-                <a href="roms/tecos.rom" download="tecos.bin">Download Tecos ROM</a>
+                <a href="roms/tecos.rom" download="tecos.bin">Download Tecos ROM (.bin)</a>
+              </MenubarItem>
+              <MenubarItem asChild>
+                <a href="roms/tecos.hex" download="tecos.hex">Download Tecos ROM (Intel HEX)</a>
               </MenubarItem>
             </MenubarContent>
           </MenubarMenu>
@@ -105,6 +115,21 @@ export function Shell({ children }: { children: ReactNode }) {
           <span className="sr-only"> (opens in a new tab)</span>
         </a>
       </header>
+
+      {updated && (
+        <div role="status" className="border-b bg-muted px-3 py-1 text-sm">
+          Workbench update available.{" "}
+          {machine.power !== "off" ? "Save your work and power off the emulator to refresh." : (
+            <button className="cursor-pointer underline" disabled={makingStarter} onClick={() => {
+              if (snapshot().power !== "off" || commandsPending()) {
+                toast.info("Finish the current operation and power off before refreshing.");
+                return;
+              }
+              if (window.confirm("Refresh Workbench now? Save any unfinished work first.")) window.location.reload();
+            }}>Refresh Workbench</button>
+          )}
+        </div>
+      )}
 
       {makingStarter && (
         <div

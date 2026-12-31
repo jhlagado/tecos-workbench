@@ -20,18 +20,24 @@ export { useMakingStarter } from "./store";
 // The library's commands as the menu bar, the Cards page and the drop zone
 // give them: each reports what it did, or why it couldn't, in a toast.
 
+let pending = 0;
+export const commandsPending = () => pending > 0;
+
 /** Run COMMAND, toast its failure, and give its result or null. */
 export async function attempt<T>(what: string, command: () => Promise<T>) {
+  pending++;
   try {
     return await command();
   } catch (e) {
     toast.error(`${what} failed`, { description: message(e) });
     return null;
+  } finally {
+    pending--;
   }
 }
 
 /**
- * New starter card: made, then put in the emulator and shown running there.
+ * Create starter card: made, then put in the emulator and shown running there.
  * New blank card: opened on WORK so files can be added.
  */
 export async function startCard(kind: "starter" | "blank", open: (card: Card) => void, navigate: (to: string) => void) {
@@ -45,7 +51,7 @@ export async function startCard(kind: "starter" | "blank", open: (card: Card) =>
   }
   if (isMakingStarter()) return;
   // The banner says it is under way, on every page.
-  const card = await attempt("New starter card", newStarterCard);
+  const card = await attempt("Create starter card", newStarterCard);
   if (card) {
     toast.success(`${card.name} added, and running in the emulator`);
     runCard(card, navigate);

@@ -1,6 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 
-import { blankCard, cardFromFile, STARTER_MS, starterCard } from "@/tecos/card";
+import { blankCard, cardFromFile, STARTER_MS, starterCard, starterRecipe } from "@/tecos/card";
 import * as db from "./db";
 import type { CardRecord, Origin } from "./db";
 
@@ -82,9 +82,10 @@ function freeName(name: string) {
   for (let n = 2; ; n += 1) if (!taken.has(`${name} ${n}`)) return `${name} ${n}`;
 }
 
-async function addCard(name: string, origin: Origin, image: Uint8Array) {
+async function addCard(name: string, origin: Origin, image: Uint8Array, starterRevision?: string) {
   const now = Date.now();
   const card: Card = { id: newId(), name: freeName(name), origin, size: image.length, created: now, lastUsed: now, version: 1, saved: newId() };
+  if (starterRevision !== undefined) card.starterRevision = starterRevision;
   await db.saveCard(card, image, null);
   set({ cards: [...library.cards, card], problem: null });
   askToKeep();
@@ -106,8 +107,8 @@ export const useMakingStarter = () =>
 export async function newStarterCard() {
   setMaking(1);
   try {
-    const image = await starterImage();
-    return await addCard("Starter card", "starter", image);
+    const { image, revision } = await starterImage();
+    return await addCard(`Starter ${revision}`, "starter", image, revision);
   } finally {
     setMaking(-1);
   }
@@ -131,7 +132,7 @@ export async function importFiles(files: File[]) {
 }
 
 export async function duplicateCard(id: string) {
-  return addCard(`${find(id).name} copy`, "copy", await readImage(id));
+  return addCard(`${find(id).name} copy`, "copy", await readImage(id), find(id).starterRevision);
 }
 
 /** Refuse to change the card in the emulator: it is the machine's until it is powered off (WB-5). */
@@ -249,7 +250,8 @@ export function provideRunningImage(give: () => Uint8Array | null) {
 async function starterImage() {
   const signal = AbortSignal.timeout(STARTER_MS);
   try {
-    return await starterCard(undefined, signal);
+    const recipe = await starterRecipe(signal);
+    return { image: await starterCard(recipe, signal), revision: recipe.revision };
   } catch (e) {
     throw signal.aborted ? new Error(`the starter card's files took longer than ${STARTER_MS / 1000} seconds to download`) : e;
   }
@@ -260,7 +262,7 @@ function downloadImage(image: Uint8Array, name: string) {
 }
 
 export async function downloadStarter() {
-  downloadImage(await starterImage(), "starter.img");
+  downloadImage((await starterImage()).image, "starter.img");
 }
 
 /** Save the card's image to disk as NAME.img: the emulator's bytes if it is running, else the last version. */
