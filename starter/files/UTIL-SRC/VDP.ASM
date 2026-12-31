@@ -1,5 +1,5 @@
 ; VDP.SVC: the VDP's console, record
-; version 4. 80 x 24 and 40 x 24 use
+; version 5. 80 x 24 and 40 x 24 use
 ; 6-pixel cells. Graphics I is 32 x 24
 ; in 8-pixel cells. CON VDP selects the
 ; width. INIT needs a VDP that answered
@@ -65,6 +65,7 @@ VDMV: DB 0       ; 1 builds hidden page
 VDTPG: DB 0      ; page offset high byte
 VDREGP: DW 0     ; width's ROM registers
 LBUF: DW 0       ; the ROM's LINEBUF
+VDSHAD: DS 8     ; guest R0..7
 
 ; INIT: ABI 6, a VDP from the probe
 ; and the width, then CRT's hook through
@@ -267,7 +268,7 @@ TMSFLIP:
 ; or 10h. Keeps BC/DE. Changes AF/HL.
 
 TMSR2:
-  ld a,(VDTPS)   ; VDTPS / 4: R2 units.
+; A is the offset just stored in VDTPS.
   rrca
   rrca
 
@@ -372,16 +373,28 @@ TMSCOL:
 ; range are the caller's responsibility.
 ; Changes AF/BC/DE/HL. No flag result.
 
+; A cooperative client writes all eight
+; registers after claiming video. Read
+; the shadow between completed calls.
+
 GFXREG:
-  ld l,a
+  ld c,a         ; value to send
   ld a,b
+  cp 8
+  jr nc,GFXRG1   ; no extended shadow
+  ld e,a
+  ld d,0
+  ld hl,VDSHAD
+  add hl,de
+  ld (hl),c
   dec a          ; R1?
-  jr nz,GFXRG1   ; non-R1: no tracking
-  ld a,l
+  jr nz,GFXRG1
+  ld a,c
   and $20
   ld (VDTIE),a
 
 GFXRG1:
+  ld l,c
   ld a,b
   or $80         ; register-write pair
   ld h,a

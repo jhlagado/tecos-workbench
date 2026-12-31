@@ -467,30 +467,30 @@ VDPWR EQU 20    ; BC bytes from DE to
 VDPRD EQU 22    ; BC bytes from VRAM
                  ; address HL to DE
 
-; Version 3 adds VDPWID (KS39).
-; A=80/40/32 selects width without
-; taking a claim. Invalid width or a
-; held claim returns carry. Success
-; updates memory. Only effective CRT is
-; invalidated for later console
-; reselection and clearing.
+; V3: A=80/40/32 sets the width.
+; Carry for invalid A or a held claim.
+; Success invalidates only active CRT
+; for reselection and clearing.
 
 VDPWVER EQU 3
-VDPVER EQU 4    ; VDP.SVC's record
+VDPVER EQU 5    ; VDP.SVC's record
 VDPWID EQU 24   ; width entry,
                  ; A=columns
 
-; State offsets from the VDP table
-; returned by TN_FIND, VDP.SVC's VDBLK.
-; Its record goes when VDP.SVC does.
-; Page values are zero or VDTPG's
-; high-byte offset.
+; From TN_FIND until VDP.SVC unloads.
+; Pages hold zero or VDTPG's high byte.
 
 VDPVRB EQU 36   ; record version byte
 VDPTPD EQU 41   ; drawn page high
                  ; offset
 VDPTPS EQU 42   ; shown page high
                  ; offset
+
+; V5: last VDPREG values for R0..7.
+; Initialise all eight under one claim
+; before reading between calls.
+
+VDPSHAD EQU 49
 
 ; Shared hardware and debugger values.
 
