@@ -92,7 +92,8 @@ test("LIVE creates and reopens a project while VDP frame interrupts are masked",
     key(20, true);
     wait(/HELP 1\//);
     key(12);
-    wait(/DEBUG/);
+    // Help closes onto the instruction. The initial DEBUG hint has expired.
+    wait(/0100>RET/);
     assert.equal(m.bus.ioRead(0xbf) & 128, 128);
     m.bus.ioWrite(0xbf, m.vdp.registers[1] & ~32);
     m.bus.ioWrite(0xbf, 0x81);
