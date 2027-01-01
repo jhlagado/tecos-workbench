@@ -13,7 +13,7 @@ import { LIBRARY, serve } from "./lib/serve.mjs";
 import { storedImage } from "./lib/workbench.mjs";
 
 const TBUG = ["TBUG.SVC", "TBUG_ED.SVC", "TBUG_OV1.SVC", "TBUG_OV2.SVC", "TBUG_OV3.SVC", "TBUG_OV4.SVC",
-  "TBUG_DBG.SVC", "TBUG_DSK.SVC", "TBUG_SAV.SVC", "TBUG.HLP", "FLIGHT.COM", "FLIGHT.TBG"];
+  "TBUG_DBG.SVC", "TBUG_CMT.SVC", "TBUG_DSK.SVC", "TBUG_SAV.SVC", "TBUG.HLP", "FLIGHT.COM", "FLIGHT.TBG"];
 
 /** The only card's id in a library that began empty. */
 const onlyCard = (page) =>
@@ -112,5 +112,17 @@ test("Create starter card reaches the prompt and TBUG opens FLIGHT", { timeout: 
     });
     assert.deepEqual(await lcdScreen(page), stopped, key + " with Ctrl preserves the stopped registers");
   }
+  await press("Shift+Tab");
+  await untilLcd(page, lines => lines[0]?.trim() === "No comment", "Comments on the LCD");
+  await press("F3");
+  await until(() => globalThis.tecos.screen()[0]?.includes("TBUG COMMENT"));
+  await press("Escape");
+  await until(() => globalThis.tecos.screen()[0]?.includes("TBUG DEBUG"));
+  await press("Shift+Tab");
+  await untilLcd(page, lines => lines.map(row => row.trim()).join("") === "1234", "four watch slots");
+  await press("F3");
+  await until(() => globalThis.tecos.screen()[0]?.includes("Watches"));
+  await press("Escape");
+  await until(() => globalThis.tecos.screen()[0]?.includes("TBUG DEBUG"));
   assert.deepEqual(errors, []);
 });
