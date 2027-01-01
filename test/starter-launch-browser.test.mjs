@@ -66,7 +66,8 @@ test("Create starter card reaches the prompt and TBUG opens FLIGHT", { timeout: 
   });
   await untilLcd(page, (lines) => lines[0]?.includes("PC 0100"), "the program counter on the LCD");
   await page.keyboard.press("Tab", { delay: 100 });
-  await until(() => globalThis.tecos.screen()[0]?.includes("Esc Code"));
+  await until(() => globalThis.tecos.screen()[0]?.includes("TBUG Registers"));
+  await untilLcd(page, (lines) => lines[0]?.includes("PC 0100"), "the LCD keeps the stopped registers");
   await page.keyboard.press("Escape", { delay: 100 });
   await until(() => globalThis.tecos.screen()[0]?.includes("TBUG Code"));
   assert.deepEqual(errors, []);
