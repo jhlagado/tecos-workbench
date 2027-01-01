@@ -7,13 +7,13 @@ import assert from "node:assert/strict";
 import { findVolume, parseContainer, volumePayload } from "../tec-os/tools/lib/container.mjs";
 import { CpmVolume } from "../tec-os/tools/lib/cpmfs.mjs";
 import { DIST, web } from "./lib/assets.mjs";
-import { isPrompt, untilLcd } from "./lib/lcd.mjs";
+import { isPrompt, lcdScreen, untilLcd } from "./lib/lcd.mjs";
 import { fromTecos } from "./lib/root.mjs";
 import { LIBRARY, serve } from "./lib/serve.mjs";
 import { storedImage } from "./lib/workbench.mjs";
 
 const TBUG = ["TBUG.SVC", "TBUG_ED.SVC", "TBUG_OV1.SVC", "TBUG_OV2.SVC", "TBUG_OV3.SVC", "TBUG_OV4.SVC",
-  "TBUG_DBG.SVC", "TBUG_DSK.SVC", "TBUG_SAV.SVC", "FLIGHT.COM", "FLIGHT.TBG"];
+  "TBUG_DBG.SVC", "TBUG_DSK.SVC", "TBUG_SAV.SVC", "TBUG.HLP", "FLIGHT.COM", "FLIGHT.TBG"];
 
 /** The only card's id in a library that began empty. */
 const onlyCard = (page) =>
@@ -65,10 +65,30 @@ test("Create starter card reaches the prompt and TBUG opens FLIGHT", { timeout: 
     throw new Error(`TBUG FLIGHT did not open:\n${(await page.evaluate(() => globalThis.tecos.screen())).join("\n")}`, { cause: error });
   });
   await untilLcd(page, (lines) => lines[0]?.includes("PC 0100"), "the program counter on the LCD");
-  await page.keyboard.press("Tab", { delay: 100 });
-  await until(() => globalThis.tecos.screen()[0]?.includes("TBUG Registers"));
-  await untilLcd(page, (lines) => lines[0]?.includes("PC 0100"), "the LCD keeps the stopped registers");
-  await page.keyboard.press("Escape", { delay: 100 });
+  const press = (key) => page.keyboard.press(key, { delay: 100 });
+  await press("Tab");
+  await untilLcd(page, (lines) => lines.some(line => line.includes("AF'")), "alternate registers");
+  assert.match((await page.evaluate(() => globalThis.tecos.screen()))[0], /TBUG Code/);
+  await press("Shift+Tab");
+  await untilLcd(page, (lines) => lines[0]?.includes("PC 0100"), "main registers");
+  await press("F3");
+  await until(() => globalThis.tecos.screen()[0]?.includes("Registers"));
+  await press("Control+Enter");
+  await until(() => globalThis.tecos.screen()[0]?.includes("Memory"));
+  await press("Escape");
   await until(() => globalThis.tecos.screen()[0]?.includes("TBUG Code"));
+  // Stop away from entry so an accidental restart is visible too.
+  await press("F7");
+  const stopped = await untilLcd(page, lines => lines[0]?.includes("PC 0103"), "return from INIT");
+  for (const key of ["F5", "F6", "F7", "F8"]) {
+    await press("F3");
+    await until(() => globalThis.tecos.screen()[0]?.includes("Registers"));
+    await press("Control+" + key);
+    await until(() => {
+      const rows = globalThis.tecos.screen();
+      return rows[0]?.includes("TBUG Code") && rows.some(row => row.startsWith(">0103 "));
+    });
+    assert.deepEqual(await lcdScreen(page), stopped, key + " with Ctrl preserves the stopped registers");
+  }
   assert.deepEqual(errors, []);
 });
