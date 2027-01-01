@@ -75,6 +75,12 @@ test("Create starter card reaches the prompt and TBUG opens FLIGHT", { timeout: 
   await until(() => globalThis.tecos.screen()[0]?.includes("Registers"));
   await press("Control+Enter");
   await until(() => globalThis.tecos.screen()[0]?.includes("Memory"));
+  // From Memory, Fn+4 must open the document at the Code selection.
+  await press("F4");
+  await until(() => {
+    const rows = globalThis.tecos.screen();
+    return rows[0]?.includes("TBUG Edit") && rows.some(row => row.includes("0100>CALL INIT"));
+  });
   await press("Escape");
   await until(() => globalThis.tecos.screen()[0]?.includes("TBUG Code"));
   // Stop away from entry so an accidental restart is visible too.
