@@ -60,6 +60,9 @@ try {
   const commit = build.workbench.commit.slice(0, 7);
 
   if (!checkOnly) {
+    execFileSync(process.execPath, ["--test", "test/experiment-browser.test.mjs"], {
+      cwd: root, stdio: "inherit", env: { ...process.env, RELEASE_SITE: site },
+    });
     git(root, "fetch", "-q", "origin");
     if (git(root, "rev-parse", "HEAD") !== git(root, "rev-parse", "origin/main")) throw new Error("push main first");
     git(root, "worktree", "add", "-q", "--detach", pages, "origin/gh-pages");

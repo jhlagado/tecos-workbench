@@ -2,8 +2,8 @@ import { useMemo, useState } from "react";
 import { useLocation } from "wouter";
 
 import { Button } from "@/components/ui/button";
-import { attempt, chooseImport, DeleteCardsDialog, draggingFiles, importCards, startCard, useMakingStarter } from "@/cards/commands";
-import { downloadStarter, exportCard, useLibrary, type Card } from "@/cards/store";
+import { attempt, chooseImport, DeleteCardsDialog, draggingFiles, importCards, runCard, startCard, useMakingStarter } from "@/cards/commands";
+import { downloadStarter, exportCard, newTbugCard, useLibrary, type Card } from "@/cards/store";
 import { useStarterRevision } from "@/shell/release";
 import { useTitle } from "@/shell/Shell";
 import { routes } from "@/shell/routes";
@@ -20,6 +20,7 @@ export function CardsPage() {
   const [deleting, setDeleting] = useState<Card[]>([]);
   const [selection, setSelection] = useState<Selection>({});
   const [downloading, setDownloading] = useState(false);
+  const [creatingTbug, setCreatingTbug] = useState(false);
   const [dropping, setDropping] = useState(false);
 
   const revision = useStarterRevision();
@@ -87,10 +88,22 @@ export function CardsPage() {
         </div>
       </section>
 
-      <p className="text-sm">
-        <a className="underline underline-offset-4" href="tbug-acb58566.img" download="tbug.img">Download the experimental TBUG card (.img)</a>.{" "}
-        Import the image and start the emulator with that card. At the prompt, run <code>CON VDP 32</code> then <code>TBUG FLIGHT</code>.
-      </p>
+      <div className="flex flex-wrap items-center gap-3 text-sm">
+        <Button
+          variant="outline"
+          disabled={creatingTbug || makingStarter || status !== "ready"}
+          aria-busy={creatingTbug}
+          onClick={async () => {
+            setCreatingTbug(true);
+            const card = await attempt("Create TBUG card", newTbugCard);
+            setCreatingTbug(false);
+            if (card) runCard(card, navigate);
+          }}
+        >
+          {creatingTbug ? "Creating TBUG card…" : "Create TBUG card"}
+        </Button>
+        <p>Experimental debugger. At the prompt, run <code>CON VDP 32</code> then <code>TBUG FLIGHT</code>.</p>
+      </div>
 
       {status === "loading" && <p className="text-muted-foreground text-sm">Reading the library…</p>}
       {problem && (
