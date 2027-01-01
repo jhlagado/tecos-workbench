@@ -1,7 +1,7 @@
 {
   "schema": "tecos-file-recipe-v1",
   "id": "starter",
-  "revision": "216",
+  "revision": "217",
   "name": "Tecos starter",
   "instruction": "Start on A:WORK with B:STORE. Both are empty. CD lists volumes. CD BASIC then BASIC TIMES opens BASIC. F5 runs, F9 saves and builds, F10 or Ctrl-Q quits. BASIC CAVERNS opens Caverns with the room descriptions on disk. CD ASM then LIVE HELLO opens the LIVE example. CD CMDR-SRC, CD TED-SRC or CD TAS-SRC then BUILD assembles the project. BUILD on BASIC-SRC makes BASIC.COM, BASC.COM and BASC.RTL. BUILD on UTIL-SRC makes the shell, HEX, VOL, XFER, ZIP, UNZIP, HELP, MENU and the services. BUILD on TECOS-SRC makes the ROM image, TECOS.ROM. BUILD on LIVE-SRC makes LIVE, its banks, LIVEX and HELLO. C:SYSTEM holds the shell, tools and display services. Use CD WORK to return to WORK.",
   "profile": "tecos",
@@ -127,6 +127,48 @@
           "drive": "SYSTEM",
           "bytes": 728,
           "sha256": "4f08284e3711f82c478209970d35934e36d721377074ea3085d22431b7fa4091"
+        }
+      ]
+    },
+    {
+      "id": "system-flight-asm",
+      "name": "FLIGHT.ASM",
+      "description": "On C: run CON VDP 32 then TBUG FLIGHT",
+      "files": [
+        {
+          "name": "FLIGHT.ASM",
+          "url": "files/FLIGHT.ASM",
+          "drive": "SYSTEM",
+          "bytes": 1659,
+          "sha256": "49b072d5bc398998d8cf9cfbb794cde504dff3f5c16f79e39f17b386cbabe4c0"
+        }
+      ]
+    },
+    {
+      "id": "system-flight-com",
+      "name": "FLIGHT.COM",
+      "description": "On C: run CON VDP 32 then TBUG FLIGHT",
+      "files": [
+        {
+          "name": "FLIGHT.COM",
+          "url": "files/FLIGHT.COM",
+          "drive": "SYSTEM",
+          "bytes": 709,
+          "sha256": "795dd25203c0f76a52e441eb239fe715d10a05de42e29d2af261a68425d3d056"
+        }
+      ]
+    },
+    {
+      "id": "system-flight-tbg",
+      "name": "FLIGHT.TBG",
+      "description": "On C: run CON VDP 32 then TBUG FLIGHT",
+      "files": [
+        {
+          "name": "FLIGHT.TBG",
+          "url": "files/FLIGHT.TBG",
+          "drive": "SYSTEM",
+          "bytes": 3712,
+          "sha256": "118b66fe8ca249e5a3eb7189848d32ae6ed96216fe02f662f8ab0622887a5d50"
         }
       ]
     },
@@ -369,6 +411,20 @@
       ]
     },
     {
+      "id": "system-scene-inc",
+      "name": "SCENE.INC",
+      "description": "On C: run CON VDP 32 then TBUG FLIGHT",
+      "files": [
+        {
+          "name": "SCENE.INC",
+          "url": "files/SCENE.INC",
+          "drive": "SYSTEM",
+          "bytes": 3854,
+          "sha256": "4de51fbccf8334abbea8424a9a0bf7d627a3385152ca7ccc9b2a3a91fc53fd6b"
+        }
+      ]
+    },
+    {
       "id": "system-shell-com",
       "name": "SHELL.COM",
       "description": "the shell, loaded by the ROM: ! and & lines, COPY, DEL, SERVICES and the rest in no resident pages; EXIT leaves it, SHELL.COM starts it again",
@@ -407,6 +463,132 @@
           "drive": "SYSTEM",
           "bytes": 11970,
           "sha256": "241265f9766268e83a871893ddabd401378d0d255fe7783a36661be0506cf8f0"
+        }
+      ]
+    },
+    {
+      "id": "system-tbug-svc",
+      "name": "TBUG.SVC",
+      "description": "TBUG symbolic debugger for the 32-column VDP",
+      "files": [
+        {
+          "name": "TBUG.SVC",
+          "url": "files/TBUG.SVC",
+          "drive": "SYSTEM",
+          "bytes": 674,
+          "sha256": "bed2a05003a268a617406f1090fa1ffb7bbfad820e5348495238a4ca58fd82aa"
+        }
+      ]
+    },
+    {
+      "id": "system-tbug_dbg-svc",
+      "name": "TBUG_DBG.SVC",
+      "description": "TBUG symbolic debugger for the 32-column VDP",
+      "files": [
+        {
+          "name": "TBUG_DBG.SVC",
+          "url": "files/TBUG_DBG.SVC",
+          "drive": "SYSTEM",
+          "bytes": 15412,
+          "sha256": "141caa4cbddcbf99d5e7177b12ca271ac1210c31d3d3daa859e92f766fa92e66"
+        }
+      ]
+    },
+    {
+      "id": "system-tbug_dsk-svc",
+      "name": "TBUG_DSK.SVC",
+      "description": "TBUG symbolic debugger for the 32-column VDP",
+      "files": [
+        {
+          "name": "TBUG_DSK.SVC",
+          "url": "files/TBUG_DSK.SVC",
+          "drive": "SYSTEM",
+          "bytes": 10432,
+          "sha256": "02e685f3e8d280f469f54628ca3df5fa7bc0b394fa85c75d6802a44b8fb29ea9"
+        }
+      ]
+    },
+    {
+      "id": "system-tbug_ed-svc",
+      "name": "TBUG_ED.SVC",
+      "description": "TBUG symbolic debugger for the 32-column VDP",
+      "files": [
+        {
+          "name": "TBUG_ED.SVC",
+          "url": "files/TBUG_ED.SVC",
+          "drive": "SYSTEM",
+          "bytes": 8405,
+          "sha256": "dc7c1f8c9c190cc848a7f9bb65a25c4a30def84ca37717ea44899d802da2b2b8"
+        }
+      ]
+    },
+    {
+      "id": "system-tbug_ov1-svc",
+      "name": "TBUG_OV1.SVC",
+      "description": "TBUG symbolic debugger for the 32-column VDP",
+      "files": [
+        {
+          "name": "TBUG_OV1.SVC",
+          "url": "files/TBUG_OV1.SVC",
+          "drive": "SYSTEM",
+          "bytes": 3101,
+          "sha256": "fbdf60abf555480ba5ca1796f6aba67e978c9d24fb187ad1f285b9c98ea10087"
+        }
+      ]
+    },
+    {
+      "id": "system-tbug_ov2-svc",
+      "name": "TBUG_OV2.SVC",
+      "description": "TBUG symbolic debugger for the 32-column VDP",
+      "files": [
+        {
+          "name": "TBUG_OV2.SVC",
+          "url": "files/TBUG_OV2.SVC",
+          "drive": "SYSTEM",
+          "bytes": 3277,
+          "sha256": "9b845e4ad73c91399530fe4ff341c4d011ef3853653bbedf6d3fc25cc296ebad"
+        }
+      ]
+    },
+    {
+      "id": "system-tbug_ov3-svc",
+      "name": "TBUG_OV3.SVC",
+      "description": "TBUG symbolic debugger for the 32-column VDP",
+      "files": [
+        {
+          "name": "TBUG_OV3.SVC",
+          "url": "files/TBUG_OV3.SVC",
+          "drive": "SYSTEM",
+          "bytes": 2353,
+          "sha256": "4a09c4774e3f82d99408f929c0c6895093f29456f317b4fdf35980727f993877"
+        }
+      ]
+    },
+    {
+      "id": "system-tbug_ov4-svc",
+      "name": "TBUG_OV4.SVC",
+      "description": "TBUG symbolic debugger for the 32-column VDP",
+      "files": [
+        {
+          "name": "TBUG_OV4.SVC",
+          "url": "files/TBUG_OV4.SVC",
+          "drive": "SYSTEM",
+          "bytes": 3530,
+          "sha256": "be83f15d4ea5be2a22c894b0a2b6026b0f83ba80ac604144a2a776e14253909d"
+        }
+      ]
+    },
+    {
+      "id": "system-tbug_sav-svc",
+      "name": "TBUG_SAV.SVC",
+      "description": "TBUG symbolic debugger for the 32-column VDP",
+      "files": [
+        {
+          "name": "TBUG_SAV.SVC",
+          "url": "files/TBUG_SAV.SVC",
+          "drive": "SYSTEM",
+          "bytes": 12684,
+          "sha256": "1f574f9208d1fb45d613951fe2acceff2d74af2111169ffa860638fb24604805"
         }
       ]
     },
@@ -994,7 +1176,7 @@
           "url": "files/CMDR-SRC/BUILD.CMD",
           "drive": "CMDR-SRC",
           "bytes": 292,
-          "sha256": "722fbde42e5e9b6f14a9e549dd5e175aa2c23e867044a748162a7d8ba4e63340"
+          "sha256": "60369b1907e97ab762641320b0d8e98fdb983cab1b17960f628d1d13009e9a6f"
         }
       ]
     },
@@ -1624,7 +1806,7 @@
           "url": "files/TED-SRC/BUILD.CMD",
           "drive": "TED-SRC",
           "bytes": 259,
-          "sha256": "7c671a705b8570fb6c6f040b257d7b16b60ee9ccc060d88c50d450810ec59f72"
+          "sha256": "9e9137fa925e08f4116968a99bd94b5c0a7076455d7910f1ee316df061986ea6"
         }
       ]
     },
@@ -2226,7 +2408,7 @@
           "url": "files/TAS-SRC/BUILD.CMD",
           "drive": "TAS-SRC",
           "bytes": 259,
-          "sha256": "39efe57e995cedd38ac64a690eb6ad87e7bc01f1c4fe491d10a81bb953c597c4"
+          "sha256": "a903c8ebb12eb921800097c6bf8807bfb35c1f7fa58b3ab15d83a3510d15ad74"
         }
       ]
     },
@@ -6627,6 +6809,20 @@
       ]
     },
     {
+      "id": "live-src-dbclab-asm",
+      "name": "DBCLAB.ASM",
+      "description": "LIVE source",
+      "files": [
+        {
+          "name": "DBCLAB.ASM",
+          "url": "files/LIVE-SRC/DBCLAB.ASM",
+          "drive": "LIVE-SRC",
+          "bytes": 321,
+          "sha256": "df5eadc87abc0662b9e3be0a0c0a2a42132e29ecf05f7695e0ac6edb8b5a37f5"
+        }
+      ]
+    },
+    {
       "id": "live-src-dbcmds-asm",
       "name": "DBCMDS.ASM",
       "description": "LIVE source",
@@ -6649,8 +6845,8 @@
           "name": "DBCODE.ASM",
           "url": "files/LIVE-SRC/DBCODE.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 14567,
-          "sha256": "6abf2f01e387c0c11c4144d480dd8ca93ffb92e8efa299d72b5148bf0709e670"
+          "bytes": 10211,
+          "sha256": "4789e7a409fbcceb19460ce1b733002a0feafa4f12bae3211679cfe5636b62a9"
         }
       ]
     },
@@ -6677,8 +6873,8 @@
           "name": "DBDATA.ASM",
           "url": "files/LIVE-SRC/DBDATA.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 6364,
-          "sha256": "53a98ff5ae0527ed7c3d9822860b367cb7c667efad2d74e6d415af8d6459ac79"
+          "bytes": 6335,
+          "sha256": "be76bae68e9f7b1d7d9e88179c1b711a7f8d3117a62828a88f22a7cfde360a71"
         }
       ]
     },
@@ -6707,6 +6903,20 @@
           "drive": "LIVE-SRC",
           "bytes": 16340,
           "sha256": "68618be3919c72e28483fdcf396f3d419558f6b7af3f46bfc941ff029399a93a"
+        }
+      ]
+    },
+    {
+      "id": "live-src-dbdraw-asm",
+      "name": "DBDRAW.ASM",
+      "description": "LIVE source",
+      "files": [
+        {
+          "name": "DBDRAW.ASM",
+          "url": "files/LIVE-SRC/DBDRAW.ASM",
+          "drive": "LIVE-SRC",
+          "bytes": 4435,
+          "sha256": "835f8155df9feadaf11c8d86447ecc7a2ad6535250c1479bf24c6b62e709dd31"
         }
       ]
     },
@@ -6789,8 +6999,8 @@
           "name": "DBLCD.ASM",
           "url": "files/LIVE-SRC/DBLCD.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 8400,
-          "sha256": "a563a35e59ae4c4a2417a3eb4c9c49c7a820983e7f5ffd4660cfeca2ce68963e"
+          "bytes": 8103,
+          "sha256": "baa9df2b52ef6f416cf37ef8b8e9bd7bbf814628e0824de9efeb11d5a79a49b0"
         }
       ]
     },

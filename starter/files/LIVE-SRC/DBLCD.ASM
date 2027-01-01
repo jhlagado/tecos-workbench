@@ -55,25 +55,7 @@ lcdAddr:
   ld e,13
   jr lcdSpan
 
-; With labels, a label at LsAt gets a
-; row of its own, NAME:, above its
-; instruction, but never the last row.
-; sName finds none without labels.
-
-cdLabel:
-  ld a,(CdLine)
-  cp 3
-  ret nc
-  call lcdRow
-  ld hl,(LsAt)
-  call sName
-  jr c,.none
-  ld a,':'
-  call putc
-  ld hl,CdLine
-  inc (hl)
-
-.none:
+%INCLUDE "dbclab.asm"
 
 ; End a formatted row: putc writes to
 ; the message row again.

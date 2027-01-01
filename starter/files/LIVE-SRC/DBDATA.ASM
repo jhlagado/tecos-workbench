@@ -70,7 +70,6 @@ MmSet     EQU   MmCur+2
 CdHoff    EQU   MmSet+1
 HsBuf     EQU   CdHoff+1
 HsEnd     EQU   HsBuf+HSIZE*HDEPTH
-CdRows    EQU   SESSION+487
 
 ; lcdSnap first runs after the
 ; header decides a Debugger start.
