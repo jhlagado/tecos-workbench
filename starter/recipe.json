@@ -1,7 +1,7 @@
 {
   "schema": "tecos-file-recipe-v1",
   "id": "starter",
-  "revision": "223",
+  "revision": "224",
   "name": "Tecos starter",
   "instruction": "Start on A:WORK with B:STORE. Both are empty. CD lists volumes. CD BASIC then BASIC TIMES opens BASIC. F5 runs, F9 saves and builds, F10 or Ctrl-Q quits. BASIC CAVERNS opens Caverns with the room descriptions on disk. CD ASM then LIVE HELLO opens the LIVE example. CD CMDR-SRC, CD TED-SRC or CD TAS-SRC then BUILD assembles the project. BUILD on BASIC-SRC makes BASIC.COM, BASC.COM and BASC.RTL. BUILD on UTIL-SRC makes the shell, HEX, VOL, XFER, ZIP, UNZIP, HELP, MENU and the services. BUILD on TECOS-SRC makes the ROM image, TECOS.ROM. BUILD on LIVE-SRC makes LIVE, its banks, LIVEX and HELLO. C:SYSTEM holds the shell, tools and display services. Use CD WORK to return to WORK.",
   "profile": "tecos",
@@ -475,8 +475,8 @@
           "name": "TBUG_DBG.SVC",
           "url": "files/TBUG_DBG.SVC",
           "drive": "SYSTEM",
-          "bytes": 16056,
-          "sha256": "2400b96ebc3b699ae315acad2b86fc344d833d88c183a279c6806abf5d91edcc"
+          "bytes": 16064,
+          "sha256": "cea12456ee82c3d3626b852c3375ebc627cfd0bb4da0cd64311f21982d8628f7"
         }
       ]
     },
@@ -1162,7 +1162,7 @@
           "url": "files/CMDR-SRC/BUILD.CMD",
           "drive": "CMDR-SRC",
           "bytes": 292,
-          "sha256": "76b28cbb77b494b95d30ae0a13e61118c19a68940f828ab5df1e0ca0d986990c"
+          "sha256": "ecba2841d7f4c3558357ff7541246dca6a330a102b7278ac8c789a7a6f627b3e"
         }
       ]
     },
@@ -1792,7 +1792,7 @@
           "url": "files/TED-SRC/BUILD.CMD",
           "drive": "TED-SRC",
           "bytes": 259,
-          "sha256": "994ae6a94e93230f564e8869d0321248fa1c71f525ef4dbdf879a82b5c1a479a"
+          "sha256": "acd60d433e755d50f0bbd482c6bab3d8826dcc5c2523458cc323014a0ada83e3"
         }
       ]
     },
@@ -2394,7 +2394,7 @@
           "url": "files/TAS-SRC/BUILD.CMD",
           "drive": "TAS-SRC",
           "bytes": 259,
-          "sha256": "1413be3f211ee90197020827d7c30ab2a788279c7a0150ab318097a8048b8196"
+          "sha256": "cca0da3b3dabed1f8f1d8d6a676e8d000ecb8f24d98652d6db6a9153e2f34687"
         }
       ]
     },
