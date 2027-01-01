@@ -1,0 +1,53 @@
+// The release gate: the starter card that Cards creates boots to its prompt
+// with TBUG and FLIGHT on SYSTEM and an empty WORK.
+
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { findVolume, parseContainer, volumePayload } from "../tec-os/tools/lib/container.mjs";
+import { CpmVolume } from "../tec-os/tools/lib/cpmfs.mjs";
+import { DIST, web } from "./lib/assets.mjs";
+import { isPrompt, untilLcd } from "./lib/lcd.mjs";
+import { fromTecos } from "./lib/root.mjs";
+import { LIBRARY, serve } from "./lib/serve.mjs";
+import { storedImage } from "./lib/workbench.mjs";
+
+const TBUG = ["TBUG.SVC", "TBUG_ED.SVC", "TBUG_OV1.SVC", "TBUG_OV2.SVC", "TBUG_OV3.SVC", "TBUG_OV4.SVC",
+  "TBUG_DBG.SVC", "TBUG_DSK.SVC", "TBUG_SAV.SVC", "FLIGHT.COM", "FLIGHT.TBG"];
+
+/** The only card's id in a library that began empty. */
+const onlyCard = (page) =>
+  page.evaluate((name) => new Promise((ok, no) => {
+    const open = indexedDB.open(name);
+    open.onerror = () => no(open.error);
+    open.onsuccess = () => {
+      const keys = open.result.transaction("cards").objectStore("cards").getAllKeys();
+      keys.onerror = () => (open.result.close(), no(keys.error));
+      keys.onsuccess = () => (open.result.close(), keys.result.length === 1 ? ok(keys.result[0]) : no(new Error(`${keys.result.length} cards`)));
+    };
+  }), LIBRARY);
+
+test("Create starter card reaches the prompt with TBUG and FLIGHT on SYSTEM", { timeout: 180_000 }, async (t) => {
+  // tools/publish.mjs gives the staged site, so the files tested are the files published.
+  if (!process.env.RELEASE_SITE) web();
+  const server = await serve({ directory: process.env.RELEASE_SITE || DIST });
+  t.after(() => server.close());
+  const browser = await fromTecos("playwright").chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto(`http://127.0.0.1:${server.address().port}/#/`);
+  await page.getByRole("button", { name: "Create starter card", exact: true }).click();
+  await page.waitForURL("**/#/emulator", { timeout: 90_000 });
+  await untilLcd(page, (lines) => isPrompt(lines.at(-1)), "the shell prompt");
+
+  const image = await storedImage(page, await onlyCard(page));
+  const files = (label) => {
+    const v = findVolume(parseContainer(image), label);
+    return new CpmVolume(volumePayload(image, v), v.g).list().map((file) => file.name);
+  };
+  const system = files("SYSTEM");
+  assert.deepEqual(TBUG.filter((name) => !system.includes(name)), [], "missing from SYSTEM");
+  assert.deepEqual(files("WORK"), []);
+  assert.deepEqual(errors, []);
+});

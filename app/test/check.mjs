@@ -402,8 +402,8 @@ try {
     expect(volumes.map((v) => v.split(/\d MiB/)[0]).join("|"), "A: SYSTEM|B: WORK|ASM|BASIC|CMDR|TED|TAS", "volumes");
     await role("region", "Files").getByRole("heading", { name: /^SYSTEM/ }).waitFor();
     const system = await files();
-    for (const name of ["SHELL.COM", "STARTUP.CMD", "TAS.COM", "LIVE.SVC", "HELLO.COM", "HELLO.TBG"]) expect(system.includes(name), true, name);
-    for (const name of ["TBUG.SVC", "TEA.COM"]) expect(system.includes(name), false, name);
+    for (const name of ["SHELL.COM", "STARTUP.CMD", "TAS.COM", "LIVE.SVC", "HELLO.COM", "HELLO.TBG", "TBUG.SVC", "FLIGHT.COM"]) expect(system.includes(name), true, name);
+    expect(system.includes("TEA.COM"), false, "TEA.COM");
   });
 
   await check("choosing a volume shows its files", async () => {

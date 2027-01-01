@@ -114,12 +114,6 @@ export async function newStarterCard() {
   }
 }
 
-export async function newTbugCard() {
-  const response = await fetch("tbug-acb58566.img");
-  if (!response.ok) throw new Error(`TBUG image unavailable (${response.status})`);
-  return addCard("TBUG", "import", await cardFromFile(await response.blob()));
-}
-
 export const newBlankCard = () => addCard("Blank card", "blank", blankCard());
 
 /** Add each file that is a Tecos card, and say why for each that isn't. */

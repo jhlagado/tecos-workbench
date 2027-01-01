@@ -60,7 +60,7 @@ try {
   const commit = build.workbench.commit.slice(0, 7);
 
   if (!checkOnly) {
-    execFileSync(process.execPath, ["--test", "test/experiment-browser.test.mjs"], {
+    execFileSync(process.execPath, ["--test", "test/starter-launch-browser.test.mjs"], {
       cwd: root, stdio: "inherit", env: { ...process.env, RELEASE_SITE: site },
     });
     git(root, "fetch", "-q", "origin");
