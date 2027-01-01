@@ -87,6 +87,11 @@ export function CardsPage() {
         </div>
       </section>
 
+      <p className="text-sm">
+        <a className="underline underline-offset-4" href="tbug-acb58566.img" download="tbug.img">Download the experimental TBUG card (.img)</a>.{" "}
+        Import the image and start the emulator with that card. At the prompt, run <code>CON VDP 32</code> then <code>TBUG FLIGHT</code>.
+      </p>
+
       {status === "loading" && <p className="text-muted-foreground text-sm">Reading the library…</p>}
       {problem && (
         <p role="alert" className="text-destructive text-sm">
