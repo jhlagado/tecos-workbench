@@ -60,9 +60,14 @@ test("Create starter card reaches the prompt and TBUG opens FLIGHT", { timeout: 
   await page.keyboard.type("tbug flight\n", { delay: 85 });
   await until(() => {
     const rows = globalThis.tecos.screen();
-    return rows[1]?.includes("PC 0100") && rows.some((row) => /CALL\s+INIT\b/.test(row));
+    return rows[0]?.includes("TBUG Code") && rows.some((row) => /CALL\s+INIT\b/.test(row));
   }).catch(async (error) => {
     throw new Error(`TBUG FLIGHT did not open:\n${(await page.evaluate(() => globalThis.tecos.screen())).join("\n")}`, { cause: error });
   });
+  await untilLcd(page, (lines) => lines[0]?.includes("PC 0100"), "the program counter on the LCD");
+  await page.keyboard.press("Tab", { delay: 100 });
+  await until(() => globalThis.tecos.screen()[0]?.includes("Esc Code"));
+  await page.keyboard.press("Escape", { delay: 100 });
+  await until(() => globalThis.tecos.screen()[0]?.includes("TBUG Code"));
   assert.deepEqual(errors, []);
 });
