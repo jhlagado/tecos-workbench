@@ -1,7 +1,7 @@
 {
   "schema": "tecos-file-recipe-v1",
   "id": "starter",
-  "revision": "219",
+  "revision": "220",
   "name": "Tecos starter",
   "instruction": "Start on A:WORK with B:STORE. Both are empty. CD lists volumes. CD BASIC then BASIC TIMES opens BASIC. F5 runs, F9 saves and builds, F10 or Ctrl-Q quits. BASIC CAVERNS opens Caverns with the room descriptions on disk. CD ASM then LIVE HELLO opens the LIVE example. CD CMDR-SRC, CD TED-SRC or CD TAS-SRC then BUILD assembles the project. BUILD on BASIC-SRC makes BASIC.COM, BASC.COM and BASC.RTL. BUILD on UTIL-SRC makes the shell, HEX, VOL, XFER, ZIP, UNZIP, HELP, MENU and the services. BUILD on TECOS-SRC makes the ROM image, TECOS.ROM. BUILD on LIVE-SRC makes LIVE, its banks, LIVEX and HELLO. C:SYSTEM holds the shell, tools and display services. Use CD WORK to return to WORK.",
   "profile": "tecos",
@@ -447,8 +447,8 @@
           "name": "TBUG.SVC",
           "url": "files/TBUG.SVC",
           "drive": "SYSTEM",
-          "bytes": 674,
-          "sha256": "bed2a05003a268a617406f1090fa1ffb7bbfad820e5348495238a4ca58fd82aa"
+          "bytes": 1032,
+          "sha256": "0f0070c42e6892dad222ceaebbddff1d207eea0a2555b69a68ab990f9bc97c7d"
         }
       ]
     },
@@ -461,8 +461,8 @@
           "name": "TBUG_DBG.SVC",
           "url": "files/TBUG_DBG.SVC",
           "drive": "SYSTEM",
-          "bytes": 15408,
-          "sha256": "d28e65af0f1c8488543d4f0aa8f551959bd74bc47451efcef77574f51f2437f3"
+          "bytes": 16006,
+          "sha256": "80d2b60db90c5c5748c149b23ab29ffc2f21cfdf8d96eaef2e8f92fc638b87a9"
         }
       ]
     },
@@ -475,8 +475,8 @@
           "name": "TBUG_DSK.SVC",
           "url": "files/TBUG_DSK.SVC",
           "drive": "SYSTEM",
-          "bytes": 10432,
-          "sha256": "02e685f3e8d280f469f54628ca3df5fa7bc0b394fa85c75d6802a44b8fb29ea9"
+          "bytes": 10528,
+          "sha256": "730717b2c0f38328d5aa142c69965276057e94c6f7d79714a3aa95deb0edf4ca"
         }
       ]
     },
@@ -489,8 +489,8 @@
           "name": "TBUG_ED.SVC",
           "url": "files/TBUG_ED.SVC",
           "drive": "SYSTEM",
-          "bytes": 8405,
-          "sha256": "dc7c1f8c9c190cc848a7f9bb65a25c4a30def84ca37717ea44899d802da2b2b8"
+          "bytes": 8525,
+          "sha256": "2aff0b92aca6646dc932df414df33a13aaa5324585a3337d639ed784083d00e7"
         }
       ]
     },
@@ -504,7 +504,7 @@
           "url": "files/TBUG_OV1.SVC",
           "drive": "SYSTEM",
           "bytes": 3101,
-          "sha256": "fbdf60abf555480ba5ca1796f6aba67e978c9d24fb187ad1f285b9c98ea10087"
+          "sha256": "f9af5fbf179fa46eb1f094b61742658f4b9b570702dbeefc49aac6d7b04c9382"
         }
       ]
     },
@@ -517,8 +517,8 @@
           "name": "TBUG_OV2.SVC",
           "url": "files/TBUG_OV2.SVC",
           "drive": "SYSTEM",
-          "bytes": 3277,
-          "sha256": "9b845e4ad73c91399530fe4ff341c4d011ef3853653bbedf6d3fc25cc296ebad"
+          "bytes": 3278,
+          "sha256": "dc19d5ff23f082d54e07ab14c7c48d7e2da3229045ab070fee4770b71af27092"
         }
       ]
     },
@@ -531,8 +531,8 @@
           "name": "TBUG_OV3.SVC",
           "url": "files/TBUG_OV3.SVC",
           "drive": "SYSTEM",
-          "bytes": 2353,
-          "sha256": "4a09c4774e3f82d99408f929c0c6895093f29456f317b4fdf35980727f993877"
+          "bytes": 2985,
+          "sha256": "3007d285d9338789c20889d96e7381bd8693bf96037905cfbc730f68e16f197b"
         }
       ]
     },
@@ -546,7 +546,7 @@
           "url": "files/TBUG_OV4.SVC",
           "drive": "SYSTEM",
           "bytes": 3530,
-          "sha256": "be83f15d4ea5be2a22c894b0a2b6026b0f83ba80ac604144a2a776e14253909d"
+          "sha256": "34b6895d8df63c3d295da98192c869e0694c414a826fb280ac0cca643bf59105"
         }
       ]
     },
@@ -1148,7 +1148,7 @@
           "url": "files/CMDR-SRC/BUILD.CMD",
           "drive": "CMDR-SRC",
           "bytes": 292,
-          "sha256": "23f19dfa88325267b024416a7fb079ed8481112a0c30b652aa225c999f71b545"
+          "sha256": "174f8314849b2ef55c22e44f521e80d233998d293c1c14e4c31410dd791c2486"
         }
       ]
     },
@@ -1778,7 +1778,7 @@
           "url": "files/TED-SRC/BUILD.CMD",
           "drive": "TED-SRC",
           "bytes": 259,
-          "sha256": "3750b964b3e1b512cdc4fe801d996a501f5bb70eca0e490527069a25b31e03db"
+          "sha256": "b39ef3ff032d99e00e225eee59b1afc6e4d7678146f88eb0c2e1badb5ea0c891"
         }
       ]
     },
@@ -2380,7 +2380,7 @@
           "url": "files/TAS-SRC/BUILD.CMD",
           "drive": "TAS-SRC",
           "bytes": 259,
-          "sha256": "c5f7f48c77a8b04f1d19ad84471e4f0be728a1c43ad649282808892d49e8be69"
+          "sha256": "383e09b6e233d330c3314dac8a611dbb171809199464c5692add0c86f7afc069"
         }
       ]
     },
