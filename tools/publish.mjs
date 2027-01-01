@@ -1,5 +1,6 @@
 // Publish the committed Workbench: build it, stage gh-pages, compare the
-// staged tree with the build, push, then compare every public file.
+// staged tree with the build, push, compare every public file, then check
+// that the published files create a starter card and start TBUG on it.
 // --check only compares the public site with a build of this commit.
 // The previous build's hashed assets stay for one release, since a browser
 // may hold its page for ten minutes after the new one is up.
@@ -60,9 +61,6 @@ try {
   const commit = build.workbench.commit.slice(0, 7);
 
   if (!checkOnly) {
-    execFileSync(process.execPath, ["--test", "test/starter-launch-browser.test.mjs"], {
-      cwd: root, stdio: "inherit", env: { ...process.env, RELEASE_SITE: site },
-    });
     git(root, "fetch", "-q", "origin");
     if (git(root, "rev-parse", "HEAD") !== git(root, "rev-parse", "origin/main")) throw new Error("push main first");
     git(root, "worktree", "add", "-q", "--detach", pages, "origin/gh-pages");
@@ -90,6 +88,13 @@ try {
   // Once more over the whole site, now that the last file has arrived.
   if (!checkOnly && (bad = await differences(names)).length) throw new Error(`public files changed: ${bad.join(", ")}`);
   console.log(`${SITE} serves ${commit}: ${names.length} files match`);
+
+  // The same files, now public: a failure here is reported after publication.
+  if (!checkOnly) {
+    execFileSync(process.execPath, ["--test", "test/starter-launch-browser.test.mjs"], {
+      cwd: root, stdio: "inherit", env: { ...process.env, RELEASE_SITE: site },
+    });
+  }
 } catch (error) {
   console.error(`publish: ${error.message}`);
   process.exitCode = 1;

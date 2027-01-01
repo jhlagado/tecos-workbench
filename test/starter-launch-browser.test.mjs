@@ -1,5 +1,6 @@
-// The release gate: the starter card that Cards creates boots to its prompt
-// with TBUG and FLIGHT on SYSTEM and an empty WORK.
+// The check after publication: the starter card that Cards creates boots to
+// its prompt with TBUG and FLIGHT on SYSTEM and an empty WORK, and TBUG opens
+// FLIGHT at its first instruction on the VDP.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -26,7 +27,7 @@ const onlyCard = (page) =>
     };
   }), LIBRARY);
 
-test("Create starter card reaches the prompt with TBUG and FLIGHT on SYSTEM", { timeout: 180_000 }, async (t) => {
+test("Create starter card reaches the prompt and TBUG opens FLIGHT", { timeout: 180_000 }, async (t) => {
   // tools/publish.mjs gives the staged site, so the files tested are the files published.
   if (!process.env.RELEASE_SITE) web();
   const server = await serve({ directory: process.env.RELEASE_SITE || DIST });
@@ -49,5 +50,19 @@ test("Create starter card reaches the prompt with TBUG and FLIGHT on SYSTEM", { 
   const system = files("SYSTEM");
   assert.deepEqual(TBUG.filter((name) => !system.includes(name)), [], "missing from SYSTEM");
   assert.deepEqual(files("WORK"), []);
+
+  const until = (test) => page.waitForFunction(test, null, { timeout: 60_000 });
+  await page.getByTestId("lcd").click();
+  await page.keyboard.type("con vdp 32\n", { delay: 85 });
+  await until(() => globalThis.tecos.screen().some((row) => /^A:WORK>\s*$/.test(row)));
+  await page.keyboard.type("c:\n", { delay: 85 });
+  await until(() => globalThis.tecos.screen().some((row) => /^C:SYSTEM>\s*$/.test(row)));
+  await page.keyboard.type("tbug flight\n", { delay: 85 });
+  await until(() => {
+    const rows = globalThis.tecos.screen();
+    return rows[1]?.includes("PC 0100") && rows.some((row) => /CALL\s+INIT\b/.test(row));
+  }).catch(async (error) => {
+    throw new Error(`TBUG FLIGHT did not open:\n${(await page.evaluate(() => globalThis.tecos.screen())).join("\n")}`, { cause: error });
+  });
   assert.deepEqual(errors, []);
 });
