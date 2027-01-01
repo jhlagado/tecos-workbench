@@ -73,7 +73,15 @@ test("Create starter card reaches the prompt and TBUG opens FLIGHT", { timeout: 
   await untilLcd(page, (lines) => lines[0]?.includes("PC 0100"), "main registers");
   await press("F3");
   await until(() => globalThis.tecos.screen()[0]?.includes("Registers"));
+  // Follow the same register both ways without running the program.
   await press("Control+Enter");
+  await until(() => {
+    const rows = globalThis.tecos.screen();
+    return rows[0]?.includes("TBUG Code") && rows.some(row => row.includes("0100 CALL INIT"));
+  });
+  await press("F3");
+  await until(() => globalThis.tecos.screen()[0]?.includes("Registers"));
+  await press("Shift+Enter");
   await until(() => globalThis.tecos.screen()[0]?.includes("Memory"));
   // From Memory, Fn+4 must open the document at the Code selection.
   await press("F4");
