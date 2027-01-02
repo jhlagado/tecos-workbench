@@ -70,6 +70,9 @@ test("Create starter card reaches the prompt and TBUG opens FLIGHT", { timeout: 
   await prompt();
   await page.keyboard.type("tblist\n", { delay: 85 });
   await until(() => globalThis.tecos.screen()[0]?.includes("stop 1"));
+  // The stop waits for the launch Enter to be released on the matrix.
+  // Leave a gap before pressing the same key to resume.
+  await page.waitForTimeout(400);
   await press("Enter");
   await until(() => globalThis.tecos.screen()[0]?.includes("stop 2"));
   await press("Escape");
