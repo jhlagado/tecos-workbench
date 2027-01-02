@@ -143,9 +143,13 @@ test("Create starter card reaches the prompt and TBUG opens FLIGHT", { timeout: 
   await press("F1");
   await until(() => globalThis.tecos.screen().some(row => row.includes("Watches")));
   await press("ArrowDown");
-  await press("ArrowUp");
+  await page.waitForTimeout(350);
   await press("Enter");
   await until(() => globalThis.tecos.screen()[0]?.includes("Registers"));
+  await press("Escape");
+  await until(() => globalThis.tecos.screen()[0]?.includes("TBUG DEBUG"));
+  await press("Shift+F1");
+  await until(() => globalThis.tecos.screen().some(row => row.includes("HELP 1/9")));
   await press("Escape");
   await until(() => globalThis.tecos.screen()[0]?.includes("TBUG DEBUG"));
   await press("Control+l");
