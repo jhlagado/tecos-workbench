@@ -77,6 +77,11 @@ test("Create starter card reaches the prompt and TBUG opens FLIGHT", { timeout: 
   await until(() => globalThis.tecos.screen()[0]?.includes("stop 2"));
   await press("Escape");
   await prompt();
+  const flying = () => until(() => globalThis.tecos.screen()[0]?.includes("QUIT"));
+  await page.keyboard.type("flight\n", { delay: 85 });
+  await flying();
+  await press("q");
+  await prompt();
   await page.keyboard.type("tbug flight\n", { delay: 85 });
   await until(() => {
     const rows = globalThis.tecos.screen();
@@ -185,5 +190,14 @@ test("Create starter card reaches the prompt and TBUG opens FLIGHT", { timeout: 
   await until(() => globalThis.tecos.screen()[0]?.includes("Watches"));
   await press("Shift+Enter");
   await until(() => globalThis.tecos.screen()[0]?.includes("Memory"));
+  await press("Control+F5");
+  await until(() => globalThis.tecos.screen()[0]?.includes("TBUG DEBUG"));
+  for (let run = 0; run < 2; run++) {
+    await press("F5");
+    await flying();
+    await press("q");
+    await until(() => globalThis.tecos.screen().some(row => row.includes("Program ended")));
+    await until(() => globalThis.tecos.screen().some(row => row.includes("Fn+5 restart")));
+  }
   assert.deepEqual(errors, []);
 });
