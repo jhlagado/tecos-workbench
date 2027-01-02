@@ -31,8 +31,15 @@ edStart:
   ld (EdDec),a
   ld a,b
   cp ED_FIND
+%IF Tbug
+  jp nz,edScr0
+  ld (FtLen),a   ; nonzero forces a
+                 ; fresh empty query
+  jp edClear
+%ELSE
   jp z,edClear
   jp edScr0
+%ENDIF
 
 ; Delete the character before the
 ; cursor.
@@ -267,11 +274,6 @@ vwDraw:
 .lcd:
   ld hl,LcdMem
 showRows  EQU   $
-%IF Tbug
-  ld a,(VdpOn)
-  or a
-  jp nz,vdHelp
-%ENDIF
   ld b,0
 
 .out:

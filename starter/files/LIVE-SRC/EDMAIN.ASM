@@ -395,7 +395,7 @@ askRow:
   ret
 
 %IF Tbug
-EndMsg:   DB    "End paused run?     "
+EndMsg:   DB    "Edit resets the CPU "
 DropMsg:  DB    "Drop edits? Ent/Esc "
 
 ; The question at HL on the LCD, B its
@@ -421,7 +421,7 @@ askShow:
   jp vShow
 
 AskKeys:
-  DB    "Enter yes  Esc no   "
+  DB    "Enter apply Esc undo"
 %ELSE
 EndMsg:   DB    "End run? Enter/Esc  "
 DropMsg:  DB    "Enter drops edits   "

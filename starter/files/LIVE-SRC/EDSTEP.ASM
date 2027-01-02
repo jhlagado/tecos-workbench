@@ -6,7 +6,11 @@ prepNote:
   ld bc,$0302
   jp TEC_SVC
 %ENDIF
+%IF Tbug
+PrepRow:  DB    "Checking program... "
+%ELSE
 PrepRow:  DB    "Preparing...        "
+%ENDIF
 
 fill:
   ld (de),a

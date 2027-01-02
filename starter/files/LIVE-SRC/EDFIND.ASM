@@ -137,7 +137,15 @@ fdText:
 ftComp:
   ex de,hl
   call fdText
+%IF Tbug
+                 ; list all on opening
+  or a
+  jr z,.match
+%ENDIF
   call cmpBytes
+%IF Tbug
+.match:
+%ENDIF
   ex de,hl
   ret
 
@@ -380,11 +388,25 @@ pcFind:
   ex de,hl
 
 .line:
+%IF Tbug
+; An EQU has no bytes. At a boundary,
+; skip zero-length rows until the
+; first byte or the insertion point.
+  call cpLines
+  jr c,.bytes
+  ex de,hl       ; end line
+  ld a,b
+  or c
+  jr nz,fdBad
+  jr fdGo
+.bytes:
+%ELSE
   ld a,b
   or c
   jr z,fdGo      ; exact start or EOF
   call cpLines
   jr nc,fdBad
+%ENDIF
   add hl,de
   push hl
   call lnAt      ; preserves BC

@@ -82,5 +82,9 @@ loadNote:
 
 showNote:
   jp progress
+%IF Tbug
+LoadRow:  DB    "Opening editor...   "
+%ELSE
 LoadRow:  DB    "Loading...          "
+%ENDIF
 

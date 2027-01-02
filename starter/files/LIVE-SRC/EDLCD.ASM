@@ -147,6 +147,9 @@ vwRun:
 
 .key:
   call keyNext   ; A the key, C Shift
+%IF Tbug
+.picked:
+%ENDIF
   ld b,a         ; and the rest.
 
 ; F1 helps anywhere. F2 and F3, as a
@@ -163,10 +166,28 @@ vwRun:
   jr z,.ctrl
   ld a,b
   cp K_5-4
+%IF Tbug
+  ret nz
+  ld a,(VdpOn)
+  or a
+  jp z,edHelp
+  call gate
+  DB 1
+  call edMenu
+  or a
+  ret z
+  push af        ; restore Find's rows
+  push bc        ; before using them
+  call toVwDraw
+  pop bc
+  pop af
+  jr .picked
+%ELSE
   jp z,edHelp  ; F1
   sub K_5-3      ; F2 0, F3 1
   cp 2
   ret nc
+%ENDIF
 
 .ctrl:
 %IF Tbug
@@ -301,12 +322,9 @@ vwRun:
 .chord:          ; Ctrl chords, as
   ld a,b         ; the Debugger's,
 %IF Tbug
-  bit 2,c        ; with no Fn.
-  jr z,.control
-  cp K_5-3
-  jp z,toRename
-  ret
 .control:
+  cp K_N
+  jp z,toRename
   cp K_T
   jp z,toView
   cp K_D
@@ -508,6 +526,25 @@ helpHint  EQU   $
   jr .found
 
 .hitKey:
+%IF Tbug
+  cp K_LEFT      ; Up and Down first
+  jp c,fdMove
+  bit 1,c
+  ld a,b
+  jr z,.query
+  cp K_N
+  jr nz,.refKey
+  call fdRun
+  jp c,.found
+  call toFit
+  jp toRename
+
+.refKey:
+  cp K_RIGHT+1
+  ret nc
+  call fdRef
+  jp .found
+%ELSE
   sub K_UP
   cp 2
   ld a,b
@@ -542,6 +579,8 @@ helpHint  EQU   $
   ld (FdSkip),hl
   ret
 
+%ENDIF
+
 .query:
   ld hl,0
   ld (FdSkip),hl
@@ -558,7 +597,11 @@ helpHint  EQU   $
 
 .cancel:
   ld (hl),0
+%IF Tbug
+  jp vdSync
+%ELSE
   ret
+%ENDIF
 
 .tab:
   cp 9           ; Tab alone completes.
@@ -950,11 +993,18 @@ helpRead:
   ld hl,OutBuf+2
   ld a,(hl)
   inc hl
+%IF Tbug
+  xor $A6        ; NC read, Z help page
+%ELSE
   cp $A6
+%ENDIF
   ret
 
 .bad:
   inc a
+%IF Tbug
+  scf            ; open or read failed
+%ENDIF
   ret
 
 %IF Tbug
@@ -963,41 +1013,5 @@ HlpName:  DB    0,"TBUG    HLP"
 HlpName:  DB    0,"LIVE    HLP"
 %ENDIF
 
-; Report without entering a draft.
-; Clear carry so paste returns to fit.
-
-tooLong:
-  ld a,11        ; past the draft limit
-  call edErr
-  or a           ; paste returns to fit
-  ret
-
-; The message, the string at HL.
-
-msgStr:
-  push hl
-  call msgOpen
-  pop hl
-  call puts
-  jr msgClose
-
-; Make the message by putc, to msgClose.
-
-msgOpen:
-  ld hl,VwMsg
-  ld b,20
-  call blankB
-  ld (LcdEnd),hl
-  ld hl,VwMsg
-  ld (LcdOut),hl
-  xor a
-  ld (LcdSkip),a
-  ret
-
-msgClose:
-  ld a,1
-  ld (VwMsgOn),a
-  ret
-
-%INCLUDE "edkeys.asm"
+%INCLUDE "EDLCD2.ASM"
 
