@@ -138,23 +138,6 @@ test("Create starter card reaches the prompt and TBUG opens FLIGHT", { timeout: 
     return /^TBUG EDIT +FLIGHT/.test(rows[0]) && /CALL INIT/.test(rows[1]) &&
       /Cursor 0100/.test(rows.at(-1)) && /CALL FLY/.test(rows[3]);
   });
-  // One keydown must move several instructions. Workbench suppresses
-  // host repeats so this exercises the editor's matrix countdown.
-  await page.waitForTimeout(500);
-  await page.keyboard.down("ArrowDown");
-  try {
-    await until(() => /Cursor 01(06|08|09|0C)/.test(globalThis.tecos.screen()[23]));
-  } finally {
-    await page.keyboard.up("ArrowDown");
-  }
-  await page.waitForTimeout(250);
-  await page.keyboard.down("ArrowUp");
-  try {
-    await until(() => /Cursor 0100/.test(globalThis.tecos.screen()[23]));
-  } finally {
-    await page.keyboard.up("ArrowUp");
-  }
-  await page.waitForTimeout(300);
   const listing = await page.evaluate(() => globalThis.tecos.screen().slice(1, 5));
   assert(!listing.some(row => row.includes(">")));
   // Colour glyphs in labels do not appear in the plain text snapshot.
@@ -183,7 +166,29 @@ test("Create starter card reaches the prompt and TBUG opens FLIGHT", { timeout: 
   await until(() => /CALL FLY/.test(globalThis.tecos.screen()[3]));
   await press("Escape");
   await until(() => /^TBUG EDIT/.test(globalThis.tecos.screen()[0]));
+  // One keydown must move several instructions. Workbench suppresses
+  // host repeats so this exercises the editor's matrix countdown.
+  await page.waitForTimeout(500);
+  await page.keyboard.down("ArrowDown");
+  try {
+    await until(() => /Cursor 01(06|08|09|0C)/.test(globalThis.tecos.screen()[23]));
+  } finally {
+    await page.keyboard.up("ArrowDown");
+  }
+  await page.waitForTimeout(250);
+  await page.keyboard.down("ArrowUp");
+  try {
+    await until(() => /Cursor 0100/.test(globalThis.tecos.screen()[23]));
+  } finally {
+    await page.keyboard.up("ArrowUp");
+  }
+  await page.waitForTimeout(300);
   await press("F3");
+  // Holding Up may reach the ORG row above CALL INIT. It has no
+  // instruction address. Return to the PC without executing anything.
+  await until(() => /^TBUG DEBUG +FLIGHT/.test(globalThis.tecos.screen()[0]));
+  await page.waitForTimeout(800);
+  await press("Control+F5");
   await until(() => {
     const rows = globalThis.tecos.screen();
     return /^TBUG DEBUG +FLIGHT/.test(rows[0]) && /PC +0100 +Cursor +0100/.test(rows.at(-1));
