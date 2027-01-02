@@ -165,7 +165,7 @@ test("Create starter card reaches the prompt and TBUG opens FLIGHT", { timeout: 
   await until(() => globalThis.tecos.screen()[0]?.includes("Stack"));
   await press("Escape");
   await until(() => globalThis.tecos.screen()[0]?.includes("TBUG DEBUG"));
-  await press("Tab");
+  await press("Shift+Tab");
   await untilLcd(page, lines => lines[0]?.includes("PC 0103"), "the main registers");
   await press("F1");
   await until(() => globalThis.tecos.screen().some(row => row.includes("Watches")));
@@ -175,8 +175,10 @@ test("Create starter card reaches the prompt and TBUG opens FLIGHT", { timeout: 
   await until(() => globalThis.tecos.screen()[0]?.includes("Registers"));
   await press("Escape");
   await until(() => globalThis.tecos.screen()[0]?.includes("TBUG DEBUG"));
-  await press("Shift+F1");
+  await press("Control+F1");
   await until(() => globalThis.tecos.screen().some(row => row.includes("HELP 1/9")));
+  await until(() => globalThis.tecos.screen().some(row => row.includes("Ctrl+Enter to Code")));
+  await until(() => globalThis.tecos.screen().some(row => row.includes("Shift+Enter to Mem")));
   await press("Escape");
   await until(() => globalThis.tecos.screen()[0]?.includes("TBUG DEBUG"));
   await press("Control+l");
