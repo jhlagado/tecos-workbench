@@ -6,6 +6,9 @@
 ; SymIds holds the slots on screen.
 
 lcdSym:
+%IF Tbug
+  call lsClear
+%ENDIF
   call symFill
   ld b,0
 
@@ -54,13 +57,24 @@ lcdSym:
   ld a,b
   ld (SymCnt),a
   call lcdDone
+
+%IF Tbug
+  ld a,(SymSel)
+  jp listShow
+%ELSE
   jp lcdFlags
+%ENDIF
 
 ; Add labels after the last one listed.
 
 symFill:
   ld a,(SymCnt)
+
+%IF Tbug
+  cp LROWS
+%ELSE
   cp 4
+%ENDIF
   ret nc
   ld hl,$FFFF
   sub 1
@@ -99,15 +113,27 @@ symNav:
   call labPrev
   ret c
   push hl
+
+%IF Tbug
+  ld hl,SymLast-1
+  ld de,SymLast+1
+  ld bc,2*LROWS-2
+%ELSE
   ld hl,SymIds+5
   ld de,SymIds+7
   ld bc,6
+%ENDIF
   lddr
   pop hl
   ld (SymIds),hl
   ld hl,SymCnt
   ld a,(hl)
+
+%IF Tbug
+  cp LROWS
+%ELSE
   cp 4
+%ENDIF
   jr nc,.show
   inc (hl)
 
@@ -126,20 +152,42 @@ symNav:
   jr .show
 
 .on:
+
+%IF Tbug
+  cp LROWS-1
+  ret nz
+%ELSE
   cp 3
-  ret nz         ; The list ended on
+  ret nz
+%ENDIF         ; The list ended on
                  ; screen.
+
+%IF Tbug
+  ld hl,(SymLast)
+%ELSE
   ld hl,(SymIds+6)
+%ENDIF
   call labNext
   ret c          ; No label for a new
                  ; bottom row.
   push hl
   ld hl,SymIds+2
   ld de,SymIds
+
+%IF Tbug
+  ld bc,2*LROWS-2
+  ldir
+%ELSE
   ld bc,6
   ldir
+%ENDIF
   pop hl
+
+%IF Tbug
+  ld (SymLast),hl
+%ELSE
   ld (SymIds+6),hl
+%ENDIF
   jr .show
 
 ; Space and A take the selected label's
@@ -191,6 +239,9 @@ symFind:
   ld (LinBuf+1),a   ; no lines kept
   call textAsk
 %IF Tbug
+  push af
+  call crcMake
+  pop af
   jr c,.show
 %ELSE
   jp c,lcdStop
@@ -384,7 +435,12 @@ FdChr     EQU   $+1
 .restart:
   ld (SkipN),hl
   push hl
+
+%IF Tbug
+  call lsClear
+%ELSE
   call lcdClear
+%ENDIF
   ld h,b         ; lcdClear leaves B=0
   ld l,b
   ld (Hits),hl
@@ -402,7 +458,12 @@ FdChr     EQU   $+1
 .addr:
   push de        ; DEC keeps NZ
   jr nz,.start
+
+%IF Tbug
+  ld de,CrcHi
+%ELSE
   ld de,LcdMem
+%ENDIF
   ld a,'>'
   ld (de),a
   call incW
@@ -517,7 +578,12 @@ FdChr     EQU   $+1
   jr nz,.row
   ld (Choice),hl
   ld a,'>'
+
+%IF Tbug
+  ld (CrcHi+5),a
+%ELSE
   ld (LcdMem+5),a
+%ENDIF
   xor a
 
 .row:
@@ -536,8 +602,14 @@ FdChr     EQU   $+1
   inc (hl)
   ld a,(hl)
   pop hl
+
+%IF Tbug
+  cp LROWS
+  jr c,.look
+%ELSE
   cp 3
   jr c,.look
+%ENDIF
 
 .draw:
   pop hl

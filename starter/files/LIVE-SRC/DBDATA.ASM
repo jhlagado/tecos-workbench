@@ -87,8 +87,16 @@ CdLine    EQU   GuestAt+1
 CdCnt     EQU   CdLine+1
 LcdSkip   EQU   CdCnt+1
 LcdClip   EQU   LcdSkip+1
+
+%IF Tbug
+; The first 38 bytes of entry code
+; have finished before the first key.
+SymIds    EQU   tdbBody
+SymSel    EQU   LcdClip+1
+%ELSE
 SymIds    EQU   LcdClip+1
 SymSel    EQU   SymIds+8
+%ENDIF
 SymCnt    EQU   SymSel+1
 SyOk      EQU   SymCnt+1
 CgOwned   EQU   SyOk+1

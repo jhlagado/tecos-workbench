@@ -52,8 +52,16 @@ lcdText:
 ; use columns 6 to 18. A selects the
 ; row. Return its start in HL.
 
+
+%IF Tbug
+lcdAddr:
+  ld hl,CrcHi-20
+  ld de,20
+  call stepTo
+%ELSE
 lcdAddr:
   call lcdRowAt
+%ENDIF
   push hl
   ld e,6         ; lcdRowAt left D zero.
   add hl,de
@@ -83,6 +91,9 @@ outSet:
 
 lcdRow:
   call lcdRowAt
+%IF Tbug
+rowSpan:
+%ENDIF
   push hl        ; DE is 20.
 
 ; LcdOut at HL, LcdEnd DE past it; HL

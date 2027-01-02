@@ -15,6 +15,17 @@ RegTab:
 ; down the right edge.
 
 regView:
+
+%IF Tbug
+  call lsClear
+  ld bc,12
+  ld de,CrcHi
+  jr regStart
+regRows:
+  ld de,LcdMem
+regStart:
+  ld hl,RegTab
+%ELSE
   ld a,(RegSel)
   and $FE
   sub 6
@@ -26,16 +37,13 @@ regView:
   add a,8
   ld c,a         ; and the one past the
                  ; last.
-%IF Tbug
-
-regRows:
-%ENDIF
   ld a,b
   add a,a
   add a,b        ; Three letters each.
   ld hl,RegTab
   call addA
   ld de,LcdMem
+%ENDIF
 
 .reg:
   push bc
@@ -63,14 +71,29 @@ regRows:
   ld a,b
   cp c
   jr nz,.reg
+%IF Tbug
+  ld a,(ToLcd)
+  or a
+  jr nz,lcdFlags
+  ld hl,CrcHi+19
+  call flagsAt
+  ld a,(RegSel)
+  srl a
+  jp listShow
+%ENDIF
 
 ; One flag per row, from the stopped
 ; program's F register.
 
 lcdFlags:
+  ld hl,LcdMem+19
+%IF Tbug
+  call flagsAt
+  jp lcdShow
+flagsAt:
+%ENDIF
   ld a,(RegAF)
   ld c,a
-  ld hl,LcdMem+19
   ld de,FlTab
   ld b,4
 
@@ -88,7 +111,11 @@ lcdFlags:
   ld a,20
   call addA
   djnz .flag
+%IF Tbug
+  ret
+%ELSE
   jp lcdShow
+%ENDIF
 
 FlTab:    DB    $40,"Z",$01,"C",$80,"S"
           DB    $04,"P"
@@ -176,8 +203,15 @@ wordEdit:
 ; back to the top.
 
 lcdStack:
+
+%IF Tbug
+  call lsClear
+  ld hl,'P'*256+'S'
+  ld (CrcHi),hl
+%ELSE
   ld hl,'P'*256+'S'
   ld (LcdMem),hl    ; SP on the top row.
+%ENDIF
   ld hl,(RegSP)
 StkSP     EQU   $+1
   ld de,0        ; The SP the stack view
@@ -189,7 +223,12 @@ StkSP     EQU   $+1
   ld (StkSel),a
 
 .same:
+
+%IF Tbug
+  ld de,CrcHi+3
+%ELSE
   ld de,LcdMem+3
+%ENDIF
   ld b,0
 
 .row:
@@ -211,18 +250,33 @@ StkSP     EQU   $+1
   pop hl
   inc b
   ld a,b
+
+%IF Tbug
+  cp LROWS
+  jr nz,.row
+  ld a,(StkSel)
+  jp listShow
+%ELSE
   cp 4
   jr nz,.row
   jp lcdFlags
+%ENDIF
 
 stkNav:
   ld hl,StkSel
   cp K_UP
   jr z,.up
   ld a,(hl)      ; Down.
+
+%IF Tbug
+  cp LROWS-1
+  ret z
+  inc (hl)
+%ELSE
   cp 3
   ret z
   inc (hl)
+%ENDIF
   jr .show
 
 .up:
@@ -250,7 +304,11 @@ stkEnter:
   call cpHD
   jr nc,.denied
   inc hl
+%IF Tbug
+  jp wordEdit
+%ELSE
   jr wordEdit
+%ENDIF
 
 .denied:
   call noWrite
@@ -368,6 +426,11 @@ isText:
 ; width in bytes.
 
 memWidth:
+%IF Tbug
+  call vWidth    ; The VDP has 19 rows
+  ld bc,8*256+152   ; of eight.
+  ret z
+%ENDIF
   ld bc,4*256+16
   call isText
   ret nz
@@ -385,6 +448,7 @@ memTop:
   call memWidth
   ld hl,(LcdOff)
   call memAlign
+%IF Tbug == 0
   xor a
   sub c
   ld e,a
@@ -394,6 +458,7 @@ memTop:
   ex de,hl
 
 .limit:
+%ENDIF
   ex de,hl
   pop hl
   push hl
@@ -439,6 +504,9 @@ memAlign:
 ; Four rows of Hex or Text, with a
 ; gutter before each byte.
 
+%IF Tbug
+%INCLUDE "memlcd.asm"
+%ELSE
 lcdBytes:
   call memTop    ; HL the top.
   ld a,(MmCur)
@@ -529,6 +597,7 @@ MmMark    EQU   $+1
   cp 32
   jr nz,.row
   jp lcdShow
+%ENDIF
 
 ; Arrows move a byte sideways or a row
 ; vertically. Ctrl+Up and Ctrl+Down move
@@ -544,6 +613,17 @@ memNav:
   ld b,c         ; A screen, not a row.
 
 .row:
+%IF Tbug
+  ld a,(KeyNow)
+  ld de,1
+  cp K_LEFT
+  jr nc,.side
+  ld e,b
+
+.side:
+  rrca           ; Up and Left are odd.
+  jr nc,.forward
+%ELSE
   ld a,(KeyNow)
   ld de,1
   cp K_LEFT
@@ -553,6 +633,7 @@ memNav:
   ld e,b
   cp K_UP
   jr nz,.forward
+%ENDIF
 
 .back:
   or a
@@ -585,6 +666,9 @@ viewEdit:
   cp V_MEM-1
   ret nz
 
+%IF Tbug
+%INCLUDE "memory.asm"
+%ELSE
 ; Memory: each two hex digits write a
 ; byte at the cursor and move on. Esc or
 ; Enter leaves, dropping a lone digit.
@@ -663,6 +747,7 @@ memEdit:
   ld hl,0
   ld (MmEdit),hl    ; And MmPend.
   jp lcdStop
+%ENDIF
 
 noWrite:
   call say

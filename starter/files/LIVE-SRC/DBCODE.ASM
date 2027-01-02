@@ -89,7 +89,17 @@ cdSet:
 ; to show the part cut off.
 
 lcdCNav:
+%IF Tbug
+  ld hl,(KeyNow)
+  bit 1,h
+  jr z,.plain
+  cp K_LEFT
+  jr nc,.refs    ; Left and Up are odd.
+  jp codePage
+.plain:
+%ENDIF
   call cdPan
+.refs:
   call cdDefNav
   ld hl,CdSel
 %IF Tbug
@@ -279,6 +289,20 @@ wordAt:
 ; absolute address or a labelled
 ; immediate word.
 
+%IF Tbug
+; Code is a VDP view. Only Ctrl+Enter
+; follows a direct transfer.
+cdTarget:
+  call markCode
+  ret c
+  call cdType
+  ret c
+  call tDecode
+  ret c
+  call decTo
+  ret nc
+  jr cdPush
+%ELSE
 cdEnter:
   ld a,(KeyNow+1)
   rra            ; Shift+Enter: the
@@ -310,6 +334,8 @@ cdEnter:
 
 .mem:
   jp memPush
+
+%ENDIF
 
 ; Follow an address in Memory or Text.
 ; Other views open Code.

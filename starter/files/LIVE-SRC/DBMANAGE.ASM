@@ -171,7 +171,10 @@ offer:
   ld (hl),'R'
 
 .back:
-  jp beginDbg
+; Find and the name cache reuse the
+; startup code. Start a fresh service.
+  ld a,'B'
+  jp doneIO
 %ELSE
   ld a,(StopTag)
   or a

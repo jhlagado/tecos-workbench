@@ -13,8 +13,8 @@ diskWhy:
 needAsm:
   ld de,NeedTas
   jp report
-NeedTas:  DB    "Assemble the ASM file"
-          DB    13,10,"with TAS first.",13,10,"$"
+NeedTas:  DB    "Run TAS on the ASM file."
+          DB    13,10,"$"
 %ENDIF
 supRun:
   ld a,'O'
@@ -121,6 +121,9 @@ supRun:
   cp 'N'
   jr z,.advance
 %IF Tbug
+  cp 'B'         ; Aborted Editor entry.
+  ld hl,ROUTE
+  jp z,.next
   cp '!'
   jp z,diskWhy
   cp 'A'

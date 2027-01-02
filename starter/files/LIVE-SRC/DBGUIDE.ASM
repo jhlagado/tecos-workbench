@@ -38,10 +38,6 @@ fldHelp:
   ld a,20
   ld (MsgN),a
 %IF Tbug
-  call vWidth
-  jp nz,lcdShow
-  ld hl,LcdMem
-  ld bc,3
   jp vFind
 %ELSE
   jp lcdShow
@@ -51,7 +47,11 @@ fldHelp:
   ld a,(LcdView)
   add a,NVIEW    ; entry by view
   call guide
+%IF Tbug
+  jp lcdStop
+%ELSE
   jp lcdShow
+%ENDIF
 
 %IF Tbug
 HlpName:  DB    1,"TBUG    "
