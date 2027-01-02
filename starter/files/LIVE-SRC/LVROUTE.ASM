@@ -17,6 +17,9 @@ named:
   inc a
 .home:
   ld (LIVEFCB),a
+%IF Tbug
+  ld (TbExt),a
+%ENDIF
   ld hl,OVTYPE
   ld de,LIVEFCB+9
   ld bc,3

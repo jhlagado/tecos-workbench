@@ -1141,6 +1141,13 @@ vConst:
 ; would not read it as a name.
 
 nmSlot:
+%IF Tbug
+  call rnLegal
+  ret c
+  jr rnLookup
+
+rnLegal:
+%ENDIF
   ld hl,FmOper   ; a register or
                  ; condition
   ld b,FMOPN
@@ -1154,6 +1161,11 @@ nmSlot:
   ld a,1
   ccf
   ret c
+%IF Tbug
+  ret
+
+rnLookup:
+%ENDIF
   push de
   call intern
   pop de

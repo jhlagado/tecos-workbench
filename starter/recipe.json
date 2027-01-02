@@ -1,7 +1,7 @@
 {
   "schema": "tecos-file-recipe-v1",
   "id": "starter",
-  "revision": "228",
+  "revision": "229",
   "name": "Tecos starter",
   "instruction": "Start on A:WORK with B:STORE. Both are empty. CD lists volumes. CD BASIC then BASIC TIMES opens BASIC. F5 runs, F9 saves and builds, F10 or Ctrl-Q quits. BASIC CAVERNS opens Caverns with the room descriptions on disk. CD ASM then LIVE HELLO opens the LIVE example. CD CMDR-SRC, CD TED-SRC or CD TAS-SRC then BUILD assembles the project. BUILD on BASIC-SRC makes BASIC.COM, BASC.COM and BASC.RTL. BUILD on UTIL-SRC makes the shell, HEX, VOL, XFER, ZIP, UNZIP, HELP, MENU and the services. BUILD on TECOS-SRC makes the ROM image, TECOS.ROM. BUILD on LIVE-SRC makes LIVE, its banks, LIVEX and HELLO. C:SYSTEM holds the shell, tools and display services. Use CD WORK to return to WORK.",
   "profile": "tecos",
@@ -447,8 +447,8 @@
           "name": "TBUG.HLP",
           "url": "files/TBUG.HLP",
           "drive": "SYSTEM",
-          "bytes": 6528,
-          "sha256": "246b3935604109f060c45a7adb7ec6ab30522263423e73dcc8ef61cdfeb27e9f"
+          "bytes": 6656,
+          "sha256": "bacae37c3cde68d4c42c29edd1da49d1a5917aa5667b273000e983452982f103"
         }
       ]
     },
@@ -461,8 +461,22 @@
           "name": "TBUG.SVC",
           "url": "files/TBUG.SVC",
           "drive": "SYSTEM",
-          "bytes": 1026,
-          "sha256": "6e040256f368c26477c64ceb5e9f1f40caff1dd2f77868f1277440c01a6f2c46"
+          "bytes": 1120,
+          "sha256": "e0b20642e6ab6c258cdecd164b794aafcaf4783df556349923ce14ae599d9120"
+        }
+      ]
+    },
+    {
+      "id": "system-tbug_cmt-svc",
+      "name": "TBUG_CMT.SVC",
+      "description": "TBUG symbolic debugger for the 32-column VDP",
+      "files": [
+        {
+          "name": "TBUG_CMT.SVC",
+          "url": "files/TBUG_CMT.SVC",
+          "drive": "SYSTEM",
+          "bytes": 3584,
+          "sha256": "91caf214379b29aada07c09fe2f24cb61c0f8e0c9a7cec8bca0ed2973e282027"
         }
       ]
     },
@@ -475,8 +489,8 @@
           "name": "TBUG_DBG.SVC",
           "url": "files/TBUG_DBG.SVC",
           "drive": "SYSTEM",
-          "bytes": 16156,
-          "sha256": "4f15651c2187d34bc2eece4ad903c33386b3462e14d13cc1880a83d75cf09a0d"
+          "bytes": 16174,
+          "sha256": "27a4419ccd3834680e65c1568b36ef80bf2131edf633cae0d515b55b804d533c"
         }
       ]
     },
@@ -489,8 +503,8 @@
           "name": "TBUG_DSK.SVC",
           "url": "files/TBUG_DSK.SVC",
           "drive": "SYSTEM",
-          "bytes": 10535,
-          "sha256": "0cf2c08491760974115da06233a683e8a7056d6eb780fc482f5855223881f9e0"
+          "bytes": 10550,
+          "sha256": "a09856797f89974352755cbeaa635c0efbf5b071d7414153db03ede094c134c7"
         }
       ]
     },
@@ -503,8 +517,8 @@
           "name": "TBUG_ED.SVC",
           "url": "files/TBUG_ED.SVC",
           "drive": "SYSTEM",
-          "bytes": 8822,
-          "sha256": "33e7473a89d0b585c3fd5a4688fccdbd66d8e5ad0d4c2753442b856459769065"
+          "bytes": 8813,
+          "sha256": "fedc84f4ac420b2bef17c7fd81723bfbbf9e8b653b37f88e5a99bada42ca1358"
         }
       ]
     },
@@ -518,7 +532,7 @@
           "url": "files/TBUG_OV1.SVC",
           "drive": "SYSTEM",
           "bytes": 3510,
-          "sha256": "da6964546498859895d8792237b0a581e1326161ee6f2a2e19365cc8ff409feb"
+          "sha256": "affee67a46bcf115d1539b8d0e9de44fc97775ecad093c6bae8c57e017b95273"
         }
       ]
     },
@@ -531,8 +545,8 @@
           "name": "TBUG_OV2.SVC",
           "url": "files/TBUG_OV2.SVC",
           "drive": "SYSTEM",
-          "bytes": 3278,
-          "sha256": "b5efdf4336694a0e1abea73f199846acac1d30345ea72d4085c16454fb8478e8"
+          "bytes": 3277,
+          "sha256": "b56b82c3b4b837389382544215d305167f2a958cb01754ceda344e64655729d8"
         }
       ]
     },
@@ -545,8 +559,8 @@
           "name": "TBUG_OV3.SVC",
           "url": "files/TBUG_OV3.SVC",
           "drive": "SYSTEM",
-          "bytes": 3028,
-          "sha256": "8247e8bc87dd2851002f2a6275856a29dbbec70dc90ad1c715489fa9fc6adbf9"
+          "bytes": 3363,
+          "sha256": "d9004289d646febce0c01d04c7c4baa030df9eb2b94dc8dfead691cb6af74332"
         }
       ]
     },
@@ -559,8 +573,8 @@
           "name": "TBUG_OV4.SVC",
           "url": "files/TBUG_OV4.SVC",
           "drive": "SYSTEM",
-          "bytes": 3530,
-          "sha256": "a2a4e7e2b69f3f8c8ab4e89d74bace6d00a0fdde7a485136eed76b5bfeb62e39"
+          "bytes": 3531,
+          "sha256": "ba9faf4d37cff2a43b01a79c033bf676174b732b975adf28fa00e0b9433760e6"
         }
       ]
     },
@@ -573,8 +587,8 @@
           "name": "TBUG_SAV.SVC",
           "url": "files/TBUG_SAV.SVC",
           "drive": "SYSTEM",
-          "bytes": 12942,
-          "sha256": "10a05fa1ec179048b6d53b86df432efb9588b1502ee89da2320db020947a881c"
+          "bytes": 13458,
+          "sha256": "2be0fbe3abd0b9655a37cb10dc12e2776f28763a42d2d9abd92c7b1d510e69fd"
         }
       ]
     },
@@ -1105,8 +1119,8 @@
           "name": "ABI.INC",
           "url": "files/CMDR-SRC/ABI.INC",
           "drive": "CMDR-SRC",
-          "bytes": 16280,
-          "sha256": "7da5b5571c49862dfe459d1fc53e8afc83e4598f3fa252174947f7a61e88775d"
+          "bytes": 16353,
+          "sha256": "5c13c93401c85001fff0d4f16714050f7e8d5fb4b8161b336aef5113ba7965cd"
         }
       ]
     },
@@ -1162,7 +1176,7 @@
           "url": "files/CMDR-SRC/BUILD.CMD",
           "drive": "CMDR-SRC",
           "bytes": 292,
-          "sha256": "f136d6eb01a8310a36bc0f83d8b5994419ae70299acaeeb02facd7e5c7adea1c"
+          "sha256": "74dee4a48dc501157b3646abc566b594e69a451aec60e21aaa4511f5d83e2ff7"
         }
       ]
     },
@@ -1792,7 +1806,7 @@
           "url": "files/TED-SRC/BUILD.CMD",
           "drive": "TED-SRC",
           "bytes": 259,
-          "sha256": "eb30deb85e2dc8411016081be6306f47c7fe8e84250f40c2b172ab363a0b0510"
+          "sha256": "0dd48c315226d6cd56e1a505adcd0116ea2e2c358ae217e3346e1eebdc6708c3"
         }
       ]
     },
@@ -2239,8 +2253,8 @@
           "name": "SETABI.INC",
           "url": "files/TED-SRC/SETABI.INC",
           "drive": "TED-SRC",
-          "bytes": 16280,
-          "sha256": "7da5b5571c49862dfe459d1fc53e8afc83e4598f3fa252174947f7a61e88775d"
+          "bytes": 16353,
+          "sha256": "5c13c93401c85001fff0d4f16714050f7e8d5fb4b8161b336aef5113ba7965cd"
         }
       ]
     },
@@ -2365,8 +2379,8 @@
           "name": "ABI.INC",
           "url": "files/TAS-SRC/ABI.INC",
           "drive": "TAS-SRC",
-          "bytes": 16280,
-          "sha256": "7da5b5571c49862dfe459d1fc53e8afc83e4598f3fa252174947f7a61e88775d"
+          "bytes": 16353,
+          "sha256": "5c13c93401c85001fff0d4f16714050f7e8d5fb4b8161b336aef5113ba7965cd"
         }
       ]
     },
@@ -2394,7 +2408,7 @@
           "url": "files/TAS-SRC/BUILD.CMD",
           "drive": "TAS-SRC",
           "bytes": 259,
-          "sha256": "b91bfe8fcaac34fc6426df488a52824e3d502236149c79dcbcd856514ada36d8"
+          "sha256": "6a74102dec0e6d48712250f10a5ab015a7447f1f1c942f39c98de0aa5d82e0e8"
         }
       ]
     },
@@ -2883,8 +2897,8 @@
           "name": "ABI.INC",
           "url": "files/BASIC-SRC/ABI.INC",
           "drive": "BASIC-SRC",
-          "bytes": 16280,
-          "sha256": "7da5b5571c49862dfe459d1fc53e8afc83e4598f3fa252174947f7a61e88775d"
+          "bytes": 16353,
+          "sha256": "5c13c93401c85001fff0d4f16714050f7e8d5fb4b8161b336aef5113ba7965cd"
         }
       ]
     },
@@ -6005,8 +6019,8 @@
           "name": "ABI.INC",
           "url": "files/UTIL-SRC/ABI.INC",
           "drive": "UTIL-SRC",
-          "bytes": 16280,
-          "sha256": "7da5b5571c49862dfe459d1fc53e8afc83e4598f3fa252174947f7a61e88775d"
+          "bytes": 16353,
+          "sha256": "5c13c93401c85001fff0d4f16714050f7e8d5fb4b8161b336aef5113ba7965cd"
         }
       ]
     },
@@ -6733,8 +6747,8 @@
           "name": "ABI.INC",
           "url": "files/LIVE-SRC/ABI.INC",
           "drive": "LIVE-SRC",
-          "bytes": 16280,
-          "sha256": "7da5b5571c49862dfe459d1fc53e8afc83e4598f3fa252174947f7a61e88775d"
+          "bytes": 16353,
+          "sha256": "5c13c93401c85001fff0d4f16714050f7e8d5fb4b8161b336aef5113ba7965cd"
         }
       ]
     },
@@ -6795,6 +6809,20 @@
       ]
     },
     {
+      "id": "live-src-crc-asm",
+      "name": "CRC.ASM",
+      "description": "LIVE source",
+      "files": [
+        {
+          "name": "CRC.ASM",
+          "url": "files/LIVE-SRC/CRC.ASM",
+          "drive": "LIVE-SRC",
+          "bytes": 370,
+          "sha256": "9ac30cf482c9f7dc6c2ac025fde460c3e4136e2487e12f54e831db7eaba18a6d"
+        }
+      ]
+    },
+    {
       "id": "live-src-dbclab-asm",
       "name": "DBCLAB.ASM",
       "description": "LIVE source",
@@ -6817,8 +6845,8 @@
           "name": "DBCMDS.ASM",
           "url": "files/LIVE-SRC/DBCMDS.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 4316,
-          "sha256": "f17438f7c94f447c7e56e3c8842e201b2572c15bf5ab8eb8c58861f98c014ed3"
+          "bytes": 4352,
+          "sha256": "cbcbace10c9f09bb6b1d83efc4cd4d6fc5e4300821851d122d2e34b942109d31"
         }
       ]
     },
@@ -6831,8 +6859,8 @@
           "name": "DBCODE.ASM",
           "url": "files/LIVE-SRC/DBCODE.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 10211,
-          "sha256": "4789e7a409fbcceb19460ce1b733002a0feafa4f12bae3211679cfe5636b62a9"
+          "bytes": 10454,
+          "sha256": "d204ae03a7afff1b9894430079af3a2417f7b89c4242b94312e98f5ca8a3eec0"
         }
       ]
     },
@@ -6845,8 +6873,8 @@
           "name": "DBCON.ASM",
           "url": "files/LIVE-SRC/DBCON.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 4405,
-          "sha256": "cbb96eb57798bdcbf203d2aac32c5e954f925fbd6bc0f94c76bcfae5640086db"
+          "bytes": 4525,
+          "sha256": "51392ad4eb4f4ed400161b86a2c5c6e998e1cff194bc36c27dcdf82d6b169e23"
         }
       ]
     },
@@ -6929,8 +6957,8 @@
           "name": "DBFIND.ASM",
           "url": "files/LIVE-SRC/DBFIND.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 9353,
-          "sha256": "6be7a4c6750f7a4dc6244b2159e20039217309308fa8e939bfd808a34fb1697b"
+          "bytes": 9429,
+          "sha256": "5d2537b85f4a4d083661d818b0b29a4ff00a200ea09d809c1c3fd31fd9ab3bd5"
         }
       ]
     },
@@ -6943,8 +6971,8 @@
           "name": "DBGUIDE.ASM",
           "url": "files/LIVE-SRC/DBGUIDE.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 1696,
-          "sha256": "57ddcf5de62f2cdde8c0b15bd4acc9f83851f5a3bbe8ab50c0de3ecaa8049b7d"
+          "bytes": 1887,
+          "sha256": "97df71e095350fb07d745b2b32d8bd5e6e7167c6e5ce00f38ad60b0bd075ffce"
         }
       ]
     },
@@ -6957,8 +6985,8 @@
           "name": "DBINSP.ASM",
           "url": "files/LIVE-SRC/DBINSP.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 9930,
-          "sha256": "2b61ae9063e2b0ef17ce861b6102c3216955d330ad9a0ae48eb9453822628924"
+          "bytes": 10224,
+          "sha256": "fe287d4cecd2e390b8aa9c0d6d0ab10aea9e20631cc95fdabe9fb96c80569423"
         }
       ]
     },
@@ -6971,8 +6999,8 @@
           "name": "DBKEYS.ASM",
           "url": "files/LIVE-SRC/DBKEYS.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 5538,
-          "sha256": "c1fe6cdba15db1b6529a189bda23f67a2b3a2246d3d8749e8041799938da3e86"
+          "bytes": 5672,
+          "sha256": "a2e86b5c05d6d6a6359d70a59eaa8bacdd3efd6f37688f478295da175033044f"
         }
       ]
     },
@@ -6985,8 +7013,8 @@
           "name": "DBLCD.ASM",
           "url": "files/LIVE-SRC/DBLCD.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 8103,
-          "sha256": "baa9df2b52ef6f416cf37ef8b8e9bd7bbf814628e0824de9efeb11d5a79a49b0"
+          "bytes": 8594,
+          "sha256": "be3edd49b618e5629a00845d9dc0fc45a050e8a9a16703210051b75298e670fe"
         }
       ]
     },
@@ -7027,8 +7055,8 @@
           "name": "DBMANAGE.ASM",
           "url": "files/LIVE-SRC/DBMANAGE.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 9096,
-          "sha256": "43d0376ae8817ba661ce8f1deac4550263f38e979001f45a3726ce8ad4952627"
+          "bytes": 9586,
+          "sha256": "f21a7c3eae1578471a2ca02beb43627e06070008625c18b0c98fc39f652e7b32"
         }
       ]
     },
@@ -7041,8 +7069,8 @@
           "name": "DBNAMES.ASM",
           "url": "files/LIVE-SRC/DBNAMES.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 8240,
-          "sha256": "0128855f994dd827d0dfec2e7e1324a676f55d60623a295842632b70af6c134d"
+          "bytes": 8349,
+          "sha256": "4592c08cd15a3c820b2373c31ab63a5e805a4e2c196af34a754fc5cd789ade97"
         }
       ]
     },
@@ -7055,8 +7083,8 @@
           "name": "DBPROJ.ASM",
           "url": "files/LIVE-SRC/DBPROJ.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 16249,
-          "sha256": "aeac74620792abcd3338e76ee2584cd42873ab361302aecda072ba3295ef2343"
+          "bytes": 16165,
+          "sha256": "32c3e5a6aa9cfa1cc9ae2b4564719eea7b181dfe30fc93c7baac8040c621fccf"
         }
       ]
     },
@@ -7069,8 +7097,8 @@
           "name": "DBPROJ2.ASM",
           "url": "files/LIVE-SRC/DBPROJ2.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 3785,
-          "sha256": "f249428bf34c5fd03de7f56f2bd353a21c9027d0f316a6465501b4dc8439e5f7"
+          "bytes": 3611,
+          "sha256": "ba651564a780062a03db7cc6b76183bfaa7b62b61cebe53cdabf6d468567cdb1"
         }
       ]
     },
@@ -7083,8 +7111,8 @@
           "name": "DBRUN.ASM",
           "url": "files/LIVE-SRC/DBRUN.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 16330,
-          "sha256": "2b2a991385cb15bcc05c42935725e6a6c0660fd968eed34daeeeef743f6af699"
+          "bytes": 16306,
+          "sha256": "2b3569ca279dc59486f950514187278238db94b36015ca4ca3438a2cad32bb37"
         }
       ]
     },
@@ -7097,8 +7125,8 @@
           "name": "DBRUN2.ASM",
           "url": "files/LIVE-SRC/DBRUN2.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 4543,
-          "sha256": "8869038c91fe2aabee9460d73fa554cfff018ce313bbfdbe9fc7b12f39d129d4"
+          "bytes": 4778,
+          "sha256": "0c386aa4fc4d6400cdddc0d80a34536c6b3d8f989018956211323c50c9a76bb7"
         }
       ]
     },
@@ -7111,8 +7139,8 @@
           "name": "DBSYMS.ASM",
           "url": "files/LIVE-SRC/DBSYMS.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 6130,
-          "sha256": "ee8f0f895a0a1de785dbd3f455a59c1af1db91f0bb3159a72ff9845b578e2077"
+          "bytes": 6211,
+          "sha256": "f0de52640a22eafe8fac51ca1d351bb3c15c2689c3449fb390c00e844e0b88b0"
         }
       ]
     },
@@ -7139,8 +7167,8 @@
           "name": "DEBUG.ASM",
           "url": "files/LIVE-SRC/DEBUG.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 4817,
-          "sha256": "aa3398ee723a3eec5d63831d765061301b347c65aa719a5b76f021b8d251a916"
+          "bytes": 4859,
+          "sha256": "7ddea034637ee9d941ca1b2d36bab87a3e9bb5e9c1e054874ce4c6b8c14e9d77"
         }
       ]
     },
@@ -7153,8 +7181,8 @@
           "name": "DISK.ASM",
           "url": "files/LIVE-SRC/DISK.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 687,
-          "sha256": "b83c74e17491ebed50015d6a8ac0d4a003df91770a7e1a129d364d8425f21c02"
+          "bytes": 729,
+          "sha256": "b0e1e5f6e477e9f5ae0e86efdc48d66d8bb80fc09c0d9dac39e7e274d95c1fcb"
         }
       ]
     },
@@ -7195,8 +7223,8 @@
           "name": "DKIMP1.ASM",
           "url": "files/LIVE-SRC/DKIMP1.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 16356,
-          "sha256": "5d7ee5679ddd275b761b6fd1bbc7cbae3496e664ce61a08f59d1748f91e1ac3d"
+          "bytes": 16180,
+          "sha256": "97acc437b61722552ed15335733c80a137e68560af7fef96f792d149e84aa3cc"
         }
       ]
     },
@@ -7209,8 +7237,8 @@
           "name": "DKIMP1B.ASM",
           "url": "files/LIVE-SRC/DKIMP1B.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 2056,
-          "sha256": "cc85746002e2eb16c0b32e262480328ac6795fad320a10081cbd1bec70eee4c5"
+          "bytes": 2479,
+          "sha256": "448667ca737e32cab8e7a277aaf0cc99963255e58343991b44ee95627f7d38ca"
         }
       ]
     },
@@ -7237,8 +7265,8 @@
           "name": "DKPAIR.ASM",
           "url": "files/LIVE-SRC/DKPAIR.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 10192,
-          "sha256": "41560be4f92d902e2d8633cfdeb026744f66939de2894a4235c9c4b135152ec7"
+          "bytes": 11130,
+          "sha256": "e819c1a834c6c08dbf31ad74eca30e6a833a2669a0553db15b2958a24e30ddd3"
         }
       ]
     },
@@ -7265,8 +7293,8 @@
           "name": "DKSETS.ASM",
           "url": "files/LIVE-SRC/DKSETS.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 12016,
-          "sha256": "a37647012e376f6bba05905700558a6661c85909a598de693d3b217f84774560"
+          "bytes": 12143,
+          "sha256": "ed5055005409a2f5bbe2adfa9cb908fe7673c196e919e64aec5776345d0fb82f"
         }
       ]
     },
@@ -7279,8 +7307,8 @@
           "name": "E1ASM.ASM",
           "url": "files/LIVE-SRC/E1ASM.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 16176,
-          "sha256": "9d3e664205cc99daa55f48e8d2c44a598627d2ea9fe16925ed64e4f029ba48d9"
+          "bytes": 16284,
+          "sha256": "ec1b762220aa7f44beb570327a5a63b355ec968083fe066b36e64cfcae8ff55b"
         }
       ]
     },
@@ -7307,8 +7335,8 @@
           "name": "E1MAIN.ASM",
           "url": "files/LIVE-SRC/E1MAIN.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 7207,
-          "sha256": "4e5a986851fb3b7c23296813268a19548d56c17d89ef64fa69de5ebc2d2e9f3f"
+          "bytes": 7235,
+          "sha256": "6e65f6b8129522a41b1a7f3ee1133ee6cc1d7cef40e7bb26421866d2901d1c38"
         }
       ]
     },
@@ -7335,8 +7363,8 @@
           "name": "E2PROJ.ASM",
           "url": "files/LIVE-SRC/E2PROJ.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 16352,
-          "sha256": "45cbfb9f888512094116fc9791e906f2a261e28b0f0a45068675fa9d9e041a5d"
+          "bytes": 16350,
+          "sha256": "75325da5e701a82bc956ce59d7756308741b3c31904fb4c7512bab67280c9cf3"
         }
       ]
     },
@@ -7349,8 +7377,8 @@
           "name": "E2PROJ2.ASM",
           "url": "files/LIVE-SRC/E2PROJ2.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 4834,
-          "sha256": "e848ed8d83701937d42b1515dbd6111ba0d3df0fd69c24070c0bb0607ab51e27"
+          "bytes": 4986,
+          "sha256": "e6d23b5168ea8ee5979c0883a2580447b650d135a82029e3f8328a84f87aefa6"
         }
       ]
     },
@@ -7377,8 +7405,8 @@
           "name": "E3FIND.ASM",
           "url": "files/LIVE-SRC/E3FIND.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 6309,
-          "sha256": "6ca568caab9282b73dd943331f9a4e125bd99acc29f2f73c598e47246cc1c786"
+          "bytes": 7003,
+          "sha256": "dc5da80379c2d37affae2e02a2d69d99257a22455ca05792d4065d832805d80a"
         }
       ]
     },
@@ -7391,8 +7419,8 @@
           "name": "E3LCD.ASM",
           "url": "files/LIVE-SRC/E3LCD.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 9566,
-          "sha256": "217fc542941ad6aad4143a59669590a3e6c495f8aaaad92f98aca8558d24a5b1"
+          "bytes": 10317,
+          "sha256": "495fedd73564cd91c28e00e26a633564b60435d3adf3b10234ed799b28c2c6f4"
         }
       ]
     },
@@ -7405,8 +7433,8 @@
           "name": "E4CLIP.ASM",
           "url": "files/LIVE-SRC/E4CLIP.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 3331,
-          "sha256": "af635d238e68d97bf69b7842b4c6ce7c0df07d2b4e4bacec18c7f57f965b7386"
+          "bytes": 3393,
+          "sha256": "c0aae6f3f613f696df42b8899c72f09af486fb931503b2674add20087657a78b"
         }
       ]
     },
@@ -7419,8 +7447,8 @@
           "name": "E4ROWS.ASM",
           "url": "files/LIVE-SRC/E4ROWS.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 16348,
-          "sha256": "573402ad0758fe3b2bf543e5e6351a7897048d966e017673d7152fd68a5a906b"
+          "bytes": 16290,
+          "sha256": "65b487d37100013b9079b057d14032cc21ca5a9d8d33633733f253324266061e"
         }
       ]
     },
@@ -7433,8 +7461,8 @@
           "name": "E4ROWS2.ASM",
           "url": "files/LIVE-SRC/E4ROWS2.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 3902,
-          "sha256": "8ef585c49723d93e45b1efee967c41e899205e9b421a033909a11bbf904451ea"
+          "bytes": 4005,
+          "sha256": "39ce7df301d00f385b99b1ec44a2e8ecd5982b1539c72d97d3a59bb414912f63"
         }
       ]
     },
@@ -7461,8 +7489,8 @@
           "name": "EDBANK2.ASM",
           "url": "files/LIVE-SRC/EDBANK2.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 283,
-          "sha256": "a2fa6ad5788ab446922720c6ca891798dd0f68d8972901eff20617d4977826af"
+          "bytes": 325,
+          "sha256": "dba2fa63afa30ec376f5e8f4cebe7c865fdf0ca26aa8b138b07a7e98618f0929"
         }
       ]
     },
@@ -7489,8 +7517,8 @@
           "name": "EDBANK4.ASM",
           "url": "files/LIVE-SRC/EDBANK4.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 282,
-          "sha256": "72037aca173599d956d9744cd68811696ce0705fe64bbfe6606e33beb94be4e3"
+          "bytes": 324,
+          "sha256": "b2625763990891a0bd189c00ed44ddac04e17dce82920ed9035614a1d17ef2a1"
         }
       ]
     },
@@ -7503,8 +7531,8 @@
           "name": "EDBANKS.ASM",
           "url": "files/LIVE-SRC/EDBANKS.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 5012,
-          "sha256": "59a4812cad332cd81a0e1ec6de0ef9f7f36cfcb9b7b8d46851fe83fefbe0e7d7"
+          "bytes": 5179,
+          "sha256": "ec363e02e5c49a1077065e266f5fd58f891f579c2e8a6445a2c4092f92471ddb"
         }
       ]
     },
@@ -7517,8 +7545,8 @@
           "name": "EDCACHE.ASM",
           "url": "files/LIVE-SRC/EDCACHE.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 4300,
-          "sha256": "c21e7e4edec59f27fbb405933805e69950a00151ab05d99627dc483cc65eada8"
+          "bytes": 4341,
+          "sha256": "2c6fc8718c5400c89735b71b451e098c6638fd534724852d8ea390b0d37a6864"
         }
       ]
     },
@@ -7545,8 +7573,8 @@
           "name": "EDFIND.ASM",
           "url": "files/LIVE-SRC/EDFIND.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 6182,
-          "sha256": "38a1e5f5b1fa85662bd9cbaf7ddb2cb1f89c5ad580124b9f99b50034b7cae86d"
+          "bytes": 6240,
+          "sha256": "a64a6f3f4a47d7a581dd174997f8422484b51afc9bf4285d78a213aebb114959"
         }
       ]
     },
@@ -7559,8 +7587,8 @@
           "name": "EDITOR.ASM",
           "url": "files/LIVE-SRC/EDITOR.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 954,
-          "sha256": "bc5343a3da740f894568c0c50cd5a5dbab0ce49dff459902d8da564074133f22"
+          "bytes": 996,
+          "sha256": "3eb456e595af163e4a222dac1ba9ee2b292ffca9f09e248bce8cc2f754b638a2"
         }
       ]
     },
@@ -7573,8 +7601,8 @@
           "name": "EDKEYS.ASM",
           "url": "files/LIVE-SRC/EDKEYS.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 2288,
-          "sha256": "3451af91058694359bbd243a938488301afe0ae2b0fe34e59e24e6281c4e922c"
+          "bytes": 2452,
+          "sha256": "691c0162344d6cbeea7af7b48cbd3ba47ca4699078960470f1793535c3cde96f"
         }
       ]
     },
@@ -7587,8 +7615,8 @@
           "name": "EDLCD.ASM",
           "url": "files/LIVE-SRC/EDLCD.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 14597,
-          "sha256": "ddddc23b5f19fc08f3746563b308ea3feca0c2208432c9234c828fd143dd5d6f"
+          "bytes": 15368,
+          "sha256": "57d9446a5163f6478e91403877f3e243dc8e6220f4805d383fcf67ddb37a02b6"
         }
       ]
     },
@@ -7615,8 +7643,8 @@
           "name": "EDMAIN.ASM",
           "url": "files/LIVE-SRC/EDMAIN.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 7549,
-          "sha256": "6f1e95fe9bcbfd94bfe70456c24fa769ac3f2c08738a10c1db30a5f4dc9dd130"
+          "bytes": 7901,
+          "sha256": "4f34ab75e8d330678651d77c002807b710ca07bcb19d126130df25d3c5419d8f"
         }
       ]
     },
@@ -7629,8 +7657,8 @@
           "name": "EDPROJ.ASM",
           "url": "files/LIVE-SRC/EDPROJ.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 11512,
-          "sha256": "fd63ed5876a957c90f73375d4156e3948fb70cc2d0e6c6545a517fe7653abd80"
+          "bytes": 10921,
+          "sha256": "3457af0342a6b464a3e4fbc10297c421a037a78568b8c5c453c721a4f37ea067"
         }
       ]
     },
@@ -7643,8 +7671,8 @@
           "name": "EDSTEP.ASM",
           "url": "files/LIVE-SRC/EDSTEP.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 1259,
-          "sha256": "edc6a725583e905cbd25eb8d16d5af867e6381c2d9f7c7c85ad332df60a59637"
+          "bytes": 1298,
+          "sha256": "bfe150a58222a0e266df5d9191771359845756d849df51013af1822db4901770"
         }
       ]
     },
@@ -7671,8 +7699,8 @@
           "name": "EDWORK.ASM",
           "url": "files/LIVE-SRC/EDWORK.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 6679,
-          "sha256": "c467097372d6a1485130e6ab785cc293e1405413b30d48633c36a4afc015602f"
+          "bytes": 7085,
+          "sha256": "80caffae3915a4432375007b4e644955a37aa04aa019cf30638c202b1492c4e7"
         }
       ]
     },
@@ -7845,6 +7873,20 @@
       ]
     },
     {
+      "id": "live-src-layout-asm",
+      "name": "LAYOUT.ASM",
+      "description": "LIVE source",
+      "files": [
+        {
+          "name": "LAYOUT.ASM",
+          "url": "files/LIVE-SRC/LAYOUT.ASM",
+          "drive": "LIVE-SRC",
+          "bytes": 393,
+          "sha256": "bea695febb8069202a06c55cb2ceedd2af64f3c0d2a7b91fc7e9e7687d6a0704"
+        }
+      ]
+    },
+    {
       "id": "live-src-list-asm",
       "name": "LIST.ASM",
       "description": "LIVE source",
@@ -7867,8 +7909,8 @@
           "name": "LIVE.ASM",
           "url": "files/LIVE-SRC/LIVE.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 3535,
-          "sha256": "a2d8f1d278293aeaa377777706aeb052f3ae1a4e2c219a7650678da517ab9e27"
+          "bytes": 3554,
+          "sha256": "aad422f7edcbe9461e2b45831d36340428d111cb9cad4c422b73c3b3b69de783"
         }
       ]
     },
@@ -7923,8 +7965,8 @@
           "name": "LVROUTE.ASM",
           "url": "files/LIVE-SRC/LVROUTE.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 1045,
-          "sha256": "447ea352e7881c99779632d838c1a54941d0027e8f67b7136d5c01f5a900f368"
+          "bytes": 1079,
+          "sha256": "9b0d52507e0aa53f629a2e09d4a3e8caf35634c2fdd7ef30678393a356221567"
         }
       ]
     },
@@ -7937,8 +7979,8 @@
           "name": "LVSWAP.ASM",
           "url": "files/LIVE-SRC/LVSWAP.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 3141,
-          "sha256": "72f4195a3210581dcfd50abd70ad9e3cca2962aa69ebaa3fa0e1af09de333c4b"
+          "bytes": 3543,
+          "sha256": "fe317eebf51b8c99d11234ac5af334c50e4d40405e19876ce10d53c6b001b9db"
         }
       ]
     },
@@ -8091,8 +8133,8 @@
           "name": "SAVE.ASM",
           "url": "files/LIVE-SRC/SAVE.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 2289,
-          "sha256": "cbcfd33126ddab49c31e8ca592370470526fec910b1b3d852258734d58d51c89"
+          "bytes": 2331,
+          "sha256": "0b94dd319cbb3b20c33a2bb382f6c13e85219693a3b449b2cf306a21cdba4f05"
         }
       ]
     },
@@ -8133,8 +8175,22 @@
           "name": "SVPAIR.ASM",
           "url": "files/LIVE-SRC/SVPAIR.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 9976,
-          "sha256": "ca2660d1291ab5f8475f11e530ae77cc0ce382461a9cef484aa107cb0d36634e"
+          "bytes": 10103,
+          "sha256": "3951793ecf520e230179dd84636cf0e2d3f5aa12f02fe9cf61fd6666f5677fd8"
+        }
+      ]
+    },
+    {
+      "id": "live-src-svrefs-asm",
+      "name": "SVREFS.ASM",
+      "description": "LIVE source",
+      "files": [
+        {
+          "name": "SVREFS.ASM",
+          "url": "files/LIVE-SRC/SVREFS.ASM",
+          "drive": "LIVE-SRC",
+          "bytes": 2895,
+          "sha256": "bfaa1fcd7252bd55cdeffc93d7d7e6c74184c05af1a83fd27e4bd7c048ffe05a"
         }
       ]
     },
@@ -8147,8 +8203,8 @@
           "name": "SVSRC1.ASM",
           "url": "files/LIVE-SRC/SVSRC1.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 16275,
-          "sha256": "f6cc6e7f59df2099cdf00e2249eb397a012c8618ae0b299ab08cd9b6c195d314"
+          "bytes": 16214,
+          "sha256": "53d02392d1f3f8db2fb15e32132e81db80f3d3c44aa8197491eac0738b80f609"
         }
       ]
     },
@@ -8161,8 +8217,8 @@
           "name": "SVSRC1B.ASM",
           "url": "files/LIVE-SRC/SVSRC1B.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 3792,
-          "sha256": "6810926d9be484e98ab56ee8792889faa8d73839fef7ede958c8a9ac9e1a02ee"
+          "bytes": 4367,
+          "sha256": "0b977e0fd26a75f583f25058460c7bf52bf5c894c80bfd91e52b7cfebea12081"
         }
       ]
     },
@@ -8175,22 +8231,8 @@
           "name": "SVSRC2.ASM",
           "url": "files/LIVE-SRC/SVSRC2.ASM",
           "drive": "LIVE-SRC",
-          "bytes": 16209,
-          "sha256": "132ed7b0d0017e9d152bd1ce18a33019171289c8f4454694fbebd39917796cc4"
-        }
-      ]
-    },
-    {
-      "id": "live-src-svsrc3-asm",
-      "name": "SVSRC3.ASM",
-      "description": "LIVE source",
-      "files": [
-        {
-          "name": "SVSRC3.ASM",
-          "url": "files/LIVE-SRC/SVSRC3.ASM",
-          "drive": "LIVE-SRC",
-          "bytes": 2469,
-          "sha256": "0aac3f73863b54fd985fcf69c38664051d28cbb8e82331f3d32ba6a7b745d92c"
+          "bytes": 16193,
+          "sha256": "9eccb1f1b56a61d9ef38387e21f5e1da12681d5511ad0bcf7d238bfe5e24f2c4"
         }
       ]
     },
@@ -8233,6 +8275,20 @@
           "drive": "LIVE-SRC",
           "bytes": 11652,
           "sha256": "04cd8e38e65561e7eb1ba33f6ad35e6998a07d39494bf845040a245f57e32e9e"
+        }
+      ]
+    },
+    {
+      "id": "live-src-symprobe-asm",
+      "name": "SYMPROBE.ASM",
+      "description": "LIVE source",
+      "files": [
+        {
+          "name": "SYMPROBE.ASM",
+          "url": "files/LIVE-SRC/SYMPROBE.ASM",
+          "drive": "LIVE-SRC",
+          "bytes": 734,
+          "sha256": "a242296dfc74dcadbc193ba9fe696a166f4a331984701a89678bf2528998a70d"
         }
       ]
     },
@@ -8287,8 +8343,8 @@
           "name": "ABI.INC",
           "url": "files/TECOS-SRC/ABI.INC",
           "drive": "TECOS-SRC",
-          "bytes": 16280,
-          "sha256": "7da5b5571c49862dfe459d1fc53e8afc83e4598f3fa252174947f7a61e88775d"
+          "bytes": 16353,
+          "sha256": "5c13c93401c85001fff0d4f16714050f7e8d5fb4b8161b336aef5113ba7965cd"
         }
       ]
     },

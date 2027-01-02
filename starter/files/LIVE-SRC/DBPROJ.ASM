@@ -13,8 +13,8 @@ ProjBase  EQU   Hdr-PROJSIZE
 ; header's words.
 
 Vals      EQU   StopEnd
-States    EQU   Vals+3072
-Cks       EQU   States+512
+States    EQU   Vals+ValBytes
+Cks       EQU   States+StBytes
 CkN       EQU   Cks+480
 PjLen     EQU   CkN+2
 LinCount  EQU   PjLen+4
@@ -28,7 +28,7 @@ MapId     EQU   LinCount
 
 ; State that no copy of the map meets.
 
-MapWork   EQU   ProjBase+4096
+MapWork   EQU   ProjBase+MapBytes
 LinMark   EQU   MapWork+37
 TeaFile   EQU   MapWork+96
 LinFile   EQU   TeaFile+36
@@ -199,44 +199,7 @@ readTea:
   scf
   ret
 
-crcBytes:
-
-.byte:
-  ld a,(de)
-  inc de
-  xor h
-  ld b,a
-  rrca
-  rrca
-  rrca
-  rrca
-  and 15
-  xor b          ; x ^= x >> 4
-  ld b,a
-  rlca
-  rlca
-  rlca
-  rlca
-  and $F0
-  xor l
-  ld h,a
-  ld a,b
-  rlca
-  rlca
-  rlca
-  rlca
-  rlca
-  ld l,a
-  and 31
-  xor h
-  ld h,a
-  ld a,l
-  and $E0
-  xor b
-  ld l,a
-  dec c
-  jr nz,.byte
-  ret
+%INCLUDE "crc.asm"
 
 ; Checkpoint A of 0 to 71. DE is its
 ; address, HL the place of its first
@@ -586,8 +549,10 @@ rowInit:
   ld (rowSp),sp
   xor a
   ld (rowCount),a
+%IF Tbug == 0
   ld hl,65535
 
+%ENDIF
   ld hl,0
   ld de,dirFcb
   call rowSeek
@@ -693,7 +658,7 @@ coLoad:
   call fOpen
   ret c
   ld de,Vals
-  ld b,32
+  ld b,MapBytes/128
 
 .next:
   push bc
@@ -722,6 +687,7 @@ coLoad:
 
 ; HL is the CRC of the tables.
 
+%IF Tbug == 0
 coSum:
   ld de,Vals
   ld hl,0
@@ -735,6 +701,7 @@ coSum:
   dec a
   jr nz,.part
   ret
+%ENDIF
 
 ; After a run. Damaged tables come back
 ; from the copy. If neither will do, go
@@ -1137,6 +1104,12 @@ linAt:
   push af
   call pkBlock
   jp recAt
+
+; HL counts blocks of 32 lines. Return
+; its lines, with LinMark their address
+; and first reference. Each pass reads
+; one block, from the last one read or
+; from the checkpoint before HL.
 
 %INCLUDE "DBPROJ2.ASM"
 

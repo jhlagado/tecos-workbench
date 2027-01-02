@@ -14,6 +14,24 @@ entry:
   ld (CcpSp),sp
   ld sp,StackTop
   call operate
+%IF Tbug
+  or a
+  jr nz,.return
+  ld hl,(WhyPtr)
+  ld a,h
+  or l
+  jr z,.return
+  ld a,(hl)      ; empty BDOS string
+  cp '$'
+  ld a,0         ; generic failure
+  jr z,.return
+  ld de,(Context)
+  ld e,136
+  ld bc,32
+  ldir
+  ld a,'!'
+.return:
+%ENDIF
   push af
   ld de,$80
   ld c,F_DMA
@@ -409,6 +427,15 @@ fresh:
   ld (hl),a
   inc hl
   ld (hl),a
+%IF Tbug
+  push hl
+  ld hl,PanelOff
+  add hl,de
+  ld (hl),a
+  inc hl
+  ld (hl),a
+  pop hl
+%ENDIF
   ld de,217-132
   add hl,de
   ld a,(CoGood)
@@ -462,12 +489,19 @@ donePair:
 ; returns its error. During reload
 ; leave the guest console alone.
 
+%IF Tbug
+WhyPtr:   DW    0
+%ENDIF
 pairWhy:
   ld a,(Action)
   or a
   jr nz,.done
+%IF Tbug
+  ld (WhyPtr),de
+%ELSE
   ld c,9
   call BDOS
+%ENDIF
 
 .done:
   scf
@@ -479,7 +513,17 @@ create:
   jr nz,.present
   ld hl,TbgType
   call rawFind
+%IF Tbug
+  jr nz,.present
+  ld hl,AsmType
+  call rawFind
+%ENDIF
   jr z,.offer
+%IF Tbug
+  call finish
+  ld a,'A'
+  ret
+%ENDIF
 
 .present:
   ld de,NoImage
@@ -511,7 +555,11 @@ create:
   call imNew
   jr c,failed
   call seed
+%IF Tbug
+  jp c,failed
+%ELSE
   jr c,failed
+%ENDIF
   ld a,'C'       ; LIVE_SAV publishes it
   ret
 
@@ -525,6 +573,27 @@ create:
   ld de,Ask
   ld bc,8
   ldir
+%IF Tbug
+  ld c,0
+  call $BF40
+  ld a,l
+  cp 32
+  jr nz,.local
+  ld hl,Ask
+  ld de,$0904
+  ld bc,20*256+31
+  call $BF40
+  jr c,.cancel
+  ld hl,Ask+20
+  ld de,$0A04
+  ld bc,20*256+31
+  call $BF40
+  jr c,.cancel
+  ld c,11
+  call BDOS
+  jr .release
+.local:
+%ENDIF
   ld hl,Ask
   ld bc,$0202
   call $BF40     ; advance by one row
@@ -561,6 +630,9 @@ create:
 
 ; A new COM can always return to CCP.
 
+%IF Tbug
+AsmType:  DB    "ASM"
+%ENDIF
 seed:
   call pjLoad
   ret c

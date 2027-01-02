@@ -175,7 +175,11 @@ cdDefNav:
   jr z,.pick
   ld a,(hl)
   or a
+%IF Tbug
+  jr z,.key
+%ELSE
   jr z,.pick
+%ENDIF
   ld a,(KeyNow)
   sub K_UP
   ld c,a
@@ -476,6 +480,10 @@ Pick      EQU   EditView+5
 ; Keep the last edit after exit.
 
 editPick:
+%IF Tbug
+  ld hl,EditView
+  res 6,(hl)     ; ordinary entry
+%ENDIF
   call whyA
   ret nz
   call mapOkA

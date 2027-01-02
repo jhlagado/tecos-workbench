@@ -2,7 +2,11 @@
 ; holds the image and its work.
 
 TARGET    EQU   $0100
+%IF Tbug
+SESSION   EQU   $-43*256
+%ELSE
 SESSION   EQU   $-38*256
+%ENDIF
 EDITEND   EQU   SESSION-256
 Panel     EQU   SESSION+7
 LiveTag   EQU   SESSION+55
@@ -25,7 +29,11 @@ Hdr:      DB    'D',0,0,1
           DW    0,0,XTRA,0
           DB    0,0,0
           DW    0
+%IF Tbug
+          DB    "TBUG_ED "
+%ELSE
           DB    "LIVE_ED "
+%ENDIF
 
 Record:   DW    0
           DB    "LIVFILE ",3
@@ -100,6 +108,9 @@ entry:
   call vwRun
 endEdit   EQU   $
   push af
+%IF Tbug
+  call vLeave
+%ENDIF
   ld b,1         ; return guest panel
   call .panel
   pop de
@@ -218,7 +229,7 @@ coIo:
 
 .open:
   ld hl,Vals
-  ld b,32
+  ld b,MapBytes/128
 
 .next:
   push bc
@@ -258,11 +269,11 @@ coIo:
 coSum:
   ld de,Vals
   ld hl,0
-  ld a,16
+  ld a,CrcRuns
 
 .part:
   push af
-  ld c,255
+  ld c,CrcSpan
   call crcBytes
   pop af
   dec a
@@ -332,7 +343,11 @@ endAsk:
 askRow:
   push hl
   push bc
+%IF Tbug
+  call rowOut
+%ELSE
   call TEC_SVC
+%ENDIF
   call keyFree
 
 .key:
@@ -354,7 +369,11 @@ askRow:
   pop bc
   push bc
   jr nz,.key     ; keep resident text
+%IF Tbug
+  call rowOut
+%ELSE
   call TEC_SVC
+%ENDIF
   call keyNext
   pop bc
   pop hl
@@ -427,7 +446,11 @@ putHex2:
   cp 10          ; 0-9 to '0'-'9', and
   sbc a,$69      ; 10-15 to 'A'-'F', by
   daa            ; the decimal adjust.
+%IF Tbug
+  jp numPut
+%ELSE
   jr putc
+%ENDIF
 
 ; Print HL in decimal, no leading zeros.
 
@@ -446,7 +469,11 @@ putDec:
   call .one
   ld a,l
   add a,'0'
+%IF Tbug
+  call numPut
+%ELSE
   call putc
+%ENDIF
   pop hl
   pop de
   pop bc
@@ -469,5 +496,9 @@ putDec:
 
 .show:
   inc b
+%IF Tbug
+  jp numPut
+%ELSE
   jr putc
+%ENDIF
 

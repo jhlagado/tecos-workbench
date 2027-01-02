@@ -1,3 +1,5 @@
+Tbug      EQU   0
+%INCLUDE "layout.asm"
 ; LIVE_ED: the Editor. It edits the
 ; program at 0100h a line at a time,
 ; with its rows and names in files. This

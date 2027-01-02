@@ -1,3 +1,14 @@
+.one:
+  ld c,(hl)      ; The byte it replaced.
+  dec hl
+  ld d,(hl)      ; Its address.
+  dec hl
+  ld e,(hl)
+  dec hl         ; The entry before.
+  ld a,(de)      ; Still the breakpoint?
+
+; The loader sets the vector here.
+
   cp RSTOP       ; Test.
   ld a,c
   jr z,.put      ; Yes: put that back.

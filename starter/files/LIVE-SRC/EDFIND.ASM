@@ -195,6 +195,9 @@ ftRead:
   ld e,(hl)
   inc hl
   ld d,(hl)
+%IF Tbug
+  res 7,d
+%ENDIF
   ld hl,(FtLow)
   or a
   sbc hl,de
@@ -428,6 +431,9 @@ fdRunRes:
   inc hl
   ld h,(hl)
   ld l,a
+%IF Tbug
+  res 7,h
+%ENDIF
   or h
   jr z,.top
   dec hl

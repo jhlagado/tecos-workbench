@@ -510,6 +510,10 @@ geKey:
   cp $DB
   ret nc
   call geSpare
+%IF Tbug
+  ld a,1
+  ld (CmDrop),a
+%ENDIF
   ld de,(gePend)
   ld a,(hl)
   add a,e
@@ -1137,16 +1141,6 @@ gePutH:
   ld b,0
   jr z,.none
   ld b,$40
-
-.none:
-  ld a,(geTag)
-  inc a
-  jr z,.long
-  dec a
-  and $BF
-  or b
-  call gePut
-  jr .slot
 
 %INCLUDE "E4ROWS2.ASM"
 

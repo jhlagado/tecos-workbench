@@ -152,6 +152,9 @@ vwDraw:
   ld a,(VwSource)
   and 2
   ld (VwBase),a
+%IF Tbug
+  call vdClear
+%ELSE
   ld hl,LcdMem
 
 ; The spare row absorbs overflow.
@@ -160,6 +163,7 @@ vwDraw:
 
   ld b,VWHIGH*20
   call blankB
+%ENDIF
   xor a
   ld (VwR),a
   ld (VwClip),a
@@ -179,8 +183,12 @@ vwDraw:
   call lsSeek
 
 .line:
+%IF Tbug
+  call vdLeft
+%ELSE
   ld a,(VwR)
   cp VWHIGH
+%ENDIF
   jr nc,.show
   ld a,(VwEd)
   or a
@@ -218,6 +226,11 @@ vwDraw:
 .show:
 
 .said:
+%IF Tbug
+  ld a,(VdpOn)
+  or a
+  jp nz,cmPage
+%ENDIF
   ld a,(VwMsgOn)
   or a
   jr z,.lcd
@@ -237,6 +250,11 @@ vwDraw:
 .lcd:
   ld hl,LcdMem
 showRows  EQU   $
+%IF Tbug
+  ld a,(VdpOn)
+  or a
+  jp nz,vdHelp
+%ENDIF
   ld b,0
 
 .out:
@@ -359,7 +377,11 @@ vwLine:
   scf
   call vwOpen
   pop hl
+%IF Tbug
+  call equRow
+%ELSE
   call lsEqu
+%ENDIF
   jr .close      ; The row ends.
 
 .label:
@@ -399,7 +421,11 @@ vwLine:
 
 .name:
   pop hl
+%IF Tbug
+  call labRow
+%ELSE
   call lsLabel
+%ENDIF
   call vwClose
   ld a,(LnLen)
   or a
@@ -425,10 +451,18 @@ vwLine:
 vwOpen:
   push hl
   push af
+%IF Tbug
+  call vdLeft
+%ELSE
   ld a,(VwR)
   cp VWHIGH
+%ENDIF
   jr c,.row
+%IF Tbug
+  ld a,e
+%ELSE
   ld a,VWHIGH
+%ENDIF
 
 .row:
   call lcdRow
@@ -452,6 +486,9 @@ vwOpen:
                  ; digits.
   pop af
   pop hl
+%IF Tbug
+  call rowKeep
+%ENDIF
   ld a,(VwSource)   ; Keep equate carry.
   bit 0,a
   jr z,.address
@@ -480,10 +517,17 @@ vwOpen:
   or a
   sbc hl,de
   pop de
+%IF Tbug
+  call rowTint
+%ENDIF
   jr nz,.text
   ld a,(de)      ; Source view combines
   cp '*'         ; selection and mark.
+%IF Tbug
+  ld a,(VdMark)  ; Edit gutter
+%ELSE
   ld a,SELMARK   ; Edit gutter
+%ENDIF
   jr nz,.cursor
   ld a,'+'
 
@@ -512,13 +556,25 @@ vwOpen:
 ; LCD row A to HL. Keeps A and C.
 
 lcdRow:
+%IF Tbug
+  ld hl,LcdMem
+  ld de,(VdStep)
+%ELSE
   ld hl,LcdMem-20
   ld de,20
+%ENDIF
   ld b,a
   inc b
+%IF Tbug
+  jr .test
+%ENDIF
 
 .step:
   add hl,de
+%IF Tbug
+
+.test:
+%ENDIF
   djnz .step
   ret
 
@@ -526,8 +582,12 @@ lcdRow:
 ; console again.
 
 vwClose:
+%IF Tbug
+  call rowDone
+%ELSE
   ld a,(VwMine)
   or a
+%ENDIF
   jr z,.next
   ld a,(LcdClip)
   or a
@@ -590,10 +650,21 @@ vwLoad:
   ld de,(VwSaved)
   or a
   sbc hl,de
+%IF Tbug
+  ld a,h
+  or a
+%ELSE
   ld a,l
   and $FC        ; offsets 0..3
   or h
+%ENDIF
   jr nz,.fresh
+%IF Tbug
+  ld a,(VdRows)
+  cp l
+  jr c,.fresh
+  jr z,.fresh
+%ENDIF
   ld hl,VwSaved
   ld de,VwTop
   ld bc,4

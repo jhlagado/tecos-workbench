@@ -1,3 +1,5 @@
+Tbug      EQU   0
+%INCLUDE "layout.asm"
 ; LIVE_DBG: the Debugger. It shows the
 ; stopped program on the character LCD
 ; and takes keys from the matrix,

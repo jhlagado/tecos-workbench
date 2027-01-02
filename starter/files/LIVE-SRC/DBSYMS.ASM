@@ -338,14 +338,22 @@ valAt:
 stAt:
   push hl
   push bc
+%IF Tbug
+  ld b,h
+%ELSE
   ld a,h
   srl a          ; 512 slots to a bank
   ld b,a
+%ENDIF
   inc b
+%IF Tbug
+  ld h,HIGH(States)
+%ELSE
   ld a,h
   and 1
   add a,HIGH(States)
   ld h,a
+%ENDIF
   ld a,(hl)
   jr .in
 

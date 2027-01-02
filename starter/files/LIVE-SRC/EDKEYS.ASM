@@ -148,15 +148,32 @@ keyPoll:
 
 vwWidth:
   ld a,(VwEd)
+%IF Tbug
+  sub ED_FIND
+  jr z,vwNarrow
+%ELSE
   cp ED_FIND
   ld a,VWCELLS
   ret z
+%ENDIF
 
 vwRoom:
   ld a,(VwSource)
+%IF Tbug
+
+vwNarrow:
+%ENDIF
   rra
+%IF Tbug
+  ld a,(VdRoom)
+%ELSE
   ld a,19
+%ENDIF
   ret c
+%IF Tbug
+  sub 5
+%ELSE
   ld a,VWCELLS
+%ENDIF
   ret
 

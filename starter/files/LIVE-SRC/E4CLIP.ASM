@@ -81,8 +81,12 @@ clCopy:
   jr .abort
 
 .last:
+%IF Tbug
+  call nz,.emit  ; Skip empty rows.
+%ELSE
   jr z,.bad      ; Empty would copy 256.
   call .emit
+%ENDIF
   pop hl
   dec hl
   jr .line

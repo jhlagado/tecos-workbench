@@ -8,7 +8,11 @@
 ; reads the project again. WorkEnd must
 ; be at most TblBase.
 
+%IF Tbug
+STSIZE    EQU   256
+%ELSE
 STSIZE    EQU   512
+%ENDIF
 
 ; Shared with the copy on the card, in
 ; this order, at the slot's bottom.
@@ -29,7 +33,11 @@ PjLen     EQU   CkN+2
 ; PjSum is the image's
 
 CoreEnd   EQU   PjLen+14
+%IF Tbug
+WkBase    EQU   StopEnd+3584
+%ELSE
 WkBase    EQU   CoreEnd+2
+%ENDIF
 LINEMAX   EQU   126
 OUTMAX    EQU   128
 
@@ -256,7 +264,9 @@ RefBuf    EQU   AsRefs
 ; never overlap. End-run confirmation
 ; writes straight to the display.
 
+%IF Tbug == 0
 LcdMem    EQU   AsBytes
+%ENDIF
 LcdKeys   EQU   LcdClip+1
 KeyLast   EQU   LcdKeys+8
 VwTop     EQU   KeyLast+1
@@ -332,6 +342,18 @@ EdScr     EQU   EdCur+1
 
 EdBuf     EQU   EdScr+1
 WorkEnd   EQU   EdBuf+80
+%IF Tbug
+LcdMem    EQU   WorkEnd
+VDHIGH    EQU   22
+VdLine    EQU   WorkEnd+VDHIGH*32
+VdRows    EQU   VdLine+32
+VdStep    EQU   VdRows+2
+VdRoom    EQU   VdStep+2
+VdProm    EQU   VdRoom+1
+VdMark    EQU   VdProm+1
+VdGame    EQU   VdMark+1
+VdEnd     EQU   VdGame+12
+%ENDIF
 
 XTRA      EQU   0
 

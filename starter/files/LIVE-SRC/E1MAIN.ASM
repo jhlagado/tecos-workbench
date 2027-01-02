@@ -219,6 +219,9 @@ pkImage:
   ld c,a
   ld b,0
   ldir
+%IF Tbug
+rnDirty:
+%ENDIF
   ld a,1         ; needs Save
   ld (SESSION+131),a
   ld hl,RcOk

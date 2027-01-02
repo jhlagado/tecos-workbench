@@ -1,3 +1,26 @@
+.safe:
+  cp 8
+  jp nc,.rest    ; Not known: the rest
+  or a           ; is skipped.
+  jr nz,.form
+  call sByte     ; A number's style:
+  cp 3           ; a character in a
+  jr nz,.minus   ; word, $10, sets bit 4
+  ld a,(ImFb)    ; and one in a byte,
+  rrca           ; $30, does not.
+  cpl
+
+.minus:
+  bit 4,a
+  jr z,.unsigned
+  ld (ImText),a
+
+.unsigned:
+  cp 1
+  jr z,.style
+  cp $21
+  call nz,rich
+
 .style:
   ld a,(ImFb)    ; and in no field its
   and $70        ; value.

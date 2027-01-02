@@ -1,3 +1,4 @@
+Tbug      EQU   0
 ; LIVE.SVC: the part that stays. It
 ; loads one child at a time, the Disk,
 ; the Debugger, the Editor or the

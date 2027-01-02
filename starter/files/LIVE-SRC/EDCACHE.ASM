@@ -245,8 +245,12 @@ ioAsk:
   ld c,48        ; what was written
   call BDOS
   ld hl,IoMsg
+%IF Tbug
+  call noteOut
+%ELSE
   ld bc,$0302
   call TEC_SVC
+%ENDIF
   call keyFree
 
 .key:

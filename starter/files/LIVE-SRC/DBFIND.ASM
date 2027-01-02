@@ -26,7 +26,11 @@ lcdSym:
   jr c,.end
   call bpHas     ; A breakpoint there
   jr c,.mark0    ; marks column 0.
+%IF Tbug
+  ld a,'*'
+%ELSE
   ld a,$A5
+%ENDIF
   ld (de),a
 
 .mark0:
@@ -517,7 +521,11 @@ FdChr     EQU   $+1
   pop hl
   ld hl,LcdMem
   ld bc,3
+%IF Tbug
+  call vFind
+%ELSE
   call lcdRows
+%ENDIF
   ld a,(Pending)
   or a
   jr z,.key

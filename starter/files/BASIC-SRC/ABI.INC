@@ -452,6 +452,9 @@ HWBLCW EQU $20   ; CON LCD's choice
 HWBVDC EQU $40   ; VDP the console
 HWBWRD EQU $80   ; LCD row 3 ROM word
 
+; Active unclaimed VDP, A=0 only.
+VDPFLP EQU 12   ; show page, AF/HL
+
 ; Version 2 VDP table offsets. Hold the
 ; claim before calling these direct
 ; entries. Unlike numbered dispatch,

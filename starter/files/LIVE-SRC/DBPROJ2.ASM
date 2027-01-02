@@ -1,9 +1,3 @@
-; HL counts blocks of 32 lines. Return
-; its lines, with LinMark their address
-; and first reference. Each pass reads
-; one block, from the last one read or
-; from the checkpoint before HL.
-
 pkBlock:
   ld de,(LinBuf)
   call cpHD
@@ -243,11 +237,13 @@ bpFile:
   ld h,'5'
   ret
 
+%IF Tbug == 0
 bpSum:
   ld de,SvcArena
   ld hl,0
   ld c,22
   jp crcBytes
+%ENDIF
 
 bpCheck:
   ld hl,(SvcArena)

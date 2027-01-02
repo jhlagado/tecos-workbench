@@ -30,7 +30,15 @@ fldHelp:
   call guide
   ld a,20
   ld (MsgN),a
+%IF Tbug
+  call vWidth
+  jp nz,lcdShow
+  ld hl,LcdMem
+  ld bc,3
+  jp vFind
+%ELSE
   jp lcdShow
+%ENDIF
 
 .edit:
   ld a,(LcdView)
@@ -38,7 +46,11 @@ fldHelp:
   call guide
   jp lcdShow
 
+%IF Tbug
+HlpName:  DB    1,"TBUG    "
+%ELSE
 HlpName:  DB    1,"LIVE    "
+%ENDIF
 
 ; A gives the first record. Carry on
 ; missing or incompatible help.
@@ -78,7 +90,11 @@ guide:
   cp $A5
   jr nz,.bad
   inc hl
+%IF Tbug
+  call vGuide
+%ELSE
   call lcdDraw
+%ENDIF
 
 .key:
   call keyNext

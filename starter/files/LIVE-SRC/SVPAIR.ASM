@@ -391,7 +391,11 @@ RamTail   EQU   $100+RamSize
 otherSet:
   ld hl,Scratch+1
   ld de,AllFiles+1
+%IF Tbug
+  ld b,9
+%ELSE
   ld b,8
+%ENDIF
 
 .flip:
   ld a,(hl)
@@ -576,13 +580,20 @@ OldT:     DB    "X10"
 ; Old markers own X06 and Scratch.
 
 AllFiles: DB    "X21X22X23X24X25X34X31"
+%IF Tbug
+          DB    "X35X36"
+%ELSE
           DB    "X35"
+%ENDIF
 RamType:  DB    "X06"
 Scratch:  DB    "X01X02X03X04"
 Breaks:   DB    "X05"
 Source:   DB    "X14"
 Original: DB    "X11"
 Copy:     DB    "X15"
+%IF Tbug
+Notes:    DB    "X16"
+%ENDIF
           DB    "$$$"
 NextC:    DB    "X07"
 NextT:    DB    "X08",0

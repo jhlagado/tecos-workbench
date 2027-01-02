@@ -1,3 +1,14 @@
+; A value TAS refuses is a range fault
+; of its row, sign 2.
+
+xRng:
+  ld sp,(XStk)
+  ld hl,0
+  ld a,2
+  ret
+
+; B opcode. Preserve DE and B.
+
 xPop:
   ld a,(XDepth)
   or a

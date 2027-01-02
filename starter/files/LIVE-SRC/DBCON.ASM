@@ -151,11 +151,15 @@ hex2:
 ; One digit.
 
 .digit:
+%IF Tbug
+  jp numDig
+%ELSE
   and $0F        ; Four bits.
   cp 10          ; The DAA trick:
   sbc a,$69      ; 0-9 or A-F,
   daa            ; as ASCII.
   jr putc        ; Print it.
+%ENDIF
 
 ; Code's numbers: HL with carry, else A,
 ; in decimal after F3, otherwise as four
@@ -210,13 +214,21 @@ decN:
   or l
   call nz,.digits   ; Higher digits.
   pop af
+%IF Tbug
+  jp numDig
+%ELSE
   add a,'0'
   jr putc
+%ENDIF
 
 ; Print A, 0 to 255, in decimal.
 ; In A.
 
 dec8:
+%IF Tbug
+  or a
+  jr decN
+%ELSE
 
 ; Emit a bit, mode, restart or
 ; index magnitude. At most two
@@ -239,6 +251,7 @@ dec8:
 .digit:
   add a,'0'
   jr putc
+%ENDIF
 
 ; Print the string after the call, its
 ; last character marked with bit 7, and

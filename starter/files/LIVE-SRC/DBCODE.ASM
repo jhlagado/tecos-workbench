@@ -57,7 +57,7 @@ cdFollow:
 ; Start Code's screen at HL with the
 ; selection on its first row, browsing:
 ; PC is left alone.
-; In HL.
+; In HL. Changes A and HL.
 
 cdSet:
   ld (CdTop),hl
@@ -65,6 +65,11 @@ cdSet:
                  ; row
   ld (CdSel),hl  ; selected: CdSel, then
                  ; CdFree.
+%IF Tbug
+; The marked row may not be this one.
+  ld a,l
+  ld (CacheN),a
+%ENDIF
   ret
 
 ; Up and Down move the selection, then
@@ -76,6 +81,9 @@ lcdCNav:
   call cdPan
   call cdDefNav
   ld hl,CdSel
+%IF Tbug
+  ld b,(hl)
+%ENDIF
   cp K_DOWN
   jr z,.down
   ld a,(hl)      ; Up.
@@ -94,6 +102,11 @@ lcdCNav:
 .free:
   ld (CdFree),a  ; Not zero either way:
                  ; browsing.
+%IF Tbug
+; Only a stopped VDP can be in Code.
+; lcdCode switches the LCD to Registers.
+  jp vMove
+%ENDIF
 
 .show:
   jp lcdStop

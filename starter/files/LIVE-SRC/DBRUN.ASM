@@ -378,6 +378,9 @@ step1:
   xor a          ; Build the
                  ; breakpoints.
   ld (ActN),a    ; Empty.
+%IF Tbug
+  ld (HoldLcd),a
+%ENDIF
 
 ; A call?
 
@@ -412,6 +415,9 @@ StepIn    EQU   $+1
 ; program's memory.
 
 .succs:
+%IF Tbug
+  call keepLcd
+%ENDIF
   ld a,(SucRec)  ; How many.
   or a           ; None?
   jr z,stepRun   ; Run.
@@ -452,6 +458,9 @@ offTo:
 
 runTo:
   xor a
+%IF Tbug
+  ld (HoldLcd),a
+%ENDIF
   ld (ActN),a
 
 runAdd:
@@ -493,10 +502,18 @@ goNow:
   call toBoot    ; at us.
   ld a,h         ; Not 0. The guest may
   ld (Change),a  ; write anywhere.
+%IF Tbug
+HoldLcd   EQU   $+1
+  ld a,0
+  or a
+  call z,lcdPlay
+%ELSE
   call lcdPlay
+%ENDIF
   ld hl,0        ; Not broken in yet.
   ld (BrkIn),hl
 
+%IF Tbug == 0
 ; Before ABI 6.10 TEC_SVC could change
 ; the project's volume.
 
@@ -506,6 +523,7 @@ goNow:
   call noIndex
 
 .svcSafe:
+%ENDIF
   ld hl,(RegPC)  ; Resume at PC
 
 ; through a JP set here.
@@ -733,17 +751,6 @@ bpOut:
   call addA
 
 ; One breakpoint, from the last.
-
-.one:
-  ld c,(hl)      ; The byte it replaced.
-  dec hl
-  ld d,(hl)      ; Its address.
-  dec hl
-  ld e,(hl)
-  dec hl         ; The entry before.
-  ld a,(de)      ; Still the breakpoint?
-
-; The loader sets the vector here.
 
 %INCLUDE "DBRUN2.ASM"
 

@@ -69,7 +69,14 @@ K_BS      EQU   8
 K_ENTER   EQU   10
 K_ESC     EQU   12
 K_5       EQU   24  ; Fn+5: F5.
+%IF Tbug
+K_A       EQU   36
+%ENDIF
 K_C       EQU   38
+%IF Tbug
+K_D       EQU   39
+K_T       EQU   55
+%ENDIF
 K_F       EQU   41
 K_N       EQU   49
 K_V       EQU   57
@@ -111,9 +118,16 @@ vwRun:
   jr .scan
 
 .hint:
+%IF Tbug
+  ld a,(VdpOn)
+  or a
+%ENDIF
   call z,msgStr
 
 .scan:
+%IF Tbug
+  call rnEntry
+%ENDIF
   call keyScan   ; What is held now is
   ld (KeyLast),a    ; not a press.
 
@@ -163,9 +177,14 @@ vwRun:
   ld a,c
   and KM_CTRL+KM_FN
   jr nz,.chord
+%IF Tbug
+  call cmKey
+  ret z
+%ELSE
   ld a,b
   cp K_ENTER
   jp z,edBegin
+%ENDIF
   sub K_UP       ; Up or Down.
   cp 2
   jp c,.vert
@@ -239,8 +258,21 @@ vwRun:
 
 .chord:          ; Ctrl chords, as
   ld a,b         ; the Debugger's,
+%IF Tbug
+  bit 2,c        ; with no Fn.
+  jr z,.control
+  cp K_5-3
+  jp z,toRename
+  ret
+.control:
+  cp K_T
+  jp z,edView
+  cp K_D
+  jp z,edView
+%ELSE
   bit 2,c        ; and F2 and F3.
   jp nz,edView
+%ENDIF
   cp K_ENTER     ; Ctrl+Enter: a new
                  ; line
   jr nz,.ctrlC   ; above.
@@ -248,6 +280,21 @@ vwRun:
   jp toEdNew
 
 .ctrlC:
+%IF Tbug
+  cp K_A         ; Ctrl+A selects all
+  jr nz,.copy
+  ld hl,(PjLines)
+  ld a,h
+  or l
+  ret z
+  dec hl         ; Last row before EOF.
+  ld (VwMark),hl
+  ld (VwMkOn),a  ; H or L was nonzero.
+  ld hl,0
+  jp .move       ; Cursor on first row.
+
+.copy:
+%ENDIF
   cp K_C         ; Ctrl+C: copy.
   jr nz,.ctrlX
   call toClCopy
@@ -578,7 +625,11 @@ helpHint  EQU   $
   bit 1,c
   jr z,.single
   ld hl,(VwSel)
+%IF Tbug
+  ld de,(VdRows)
+%ELSE
   ld de,VWHIGH
+%ENDIF
   ld a,b
   cp K_UP
   jr z,.pageUp
@@ -852,7 +903,11 @@ helpRead:
   inc a
   ret
 
+%IF Tbug
+HlpName:  DB    0,"TBUG    HLP"
+%ELSE
 HlpName:  DB    0,"LIVE    HLP"
+%ENDIF
 
 ; Report without entering a draft.
 ; Clear carry so paste returns to fit.

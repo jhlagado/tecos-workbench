@@ -9,7 +9,12 @@ fdRun:
   or a
   jp z,fdBad
   ld a,(LcdMem+5)
+%IF Tbug
+  ld hl,VdMark
+  cp (hl)
+%ELSE
   cp SELMARK
+%ENDIF
   jp z,fdRunPic
   call fdHex
   jp nz,fdRunNam
@@ -258,12 +263,22 @@ ftOver:
 ; selected row is always at the top.
 
 fdList:
+%IF Tbug
+  ld a,(VdProm)
+  ld (VwCurR),a
+  call lcdRow
+  ex de,hl
+%ENDIF
   ld hl,FindMsg
+%IF Tbug == 0
   ld de,LcdMem+60
+%ENDIF
   ld bc,6
   ldir
+%IF Tbug == 0
   ld a,3
   ld (VwCurR),a
+%ENDIF
   ld a,(EdLen)
   or a
   jr nz,.text
@@ -288,7 +303,11 @@ fdList:
   push de
   ld de,LcdMem+1
   call lcdW
+%IF Tbug
+  ld a,(VdMark)
+%ELSE
   ld a,SELMARK
+%ENDIF
   ld (LcdMem),a
   ld hl,VwR
   inc (hl)
@@ -301,11 +320,19 @@ fdList:
 .names:
   ld a,(EdBuf)
   cp 'A'
+%IF Tbug
+  jp c,.done
+%ELSE
   jr c,.done
+%ENDIF
   call ftFill
 
 .at:
+%IF Tbug
+  jp c,.done     ; a key came
+%ELSE
   jr c,.done     ; a key came
+%ENDIF
   pop hl
   push hl        ; matches to pass
   ld de,(FtBase)
@@ -321,7 +348,16 @@ fdList:
   inc a
   jr nz,.draw    ; every match is here
   push hl
+%IF Tbug
+  ld a,(VdProm)
+  add a,a
+  add a,a
+  add a,a
+  ld e,a
+  ld d,0
+%ELSE
   ld de,3*8
+%ENDIF
   add hl,de
   ex de,hl
   ld hl,(FtEnd)
@@ -363,7 +399,11 @@ fdList:
   call lcdRow
   or a
   jr nz,.addr
+%IF Tbug
+  ld a,(VdMark)
+%ELSE
   ld a,SELMARK
+%ENDIF
   ld (LcdMem+5),a
 
 .addr:
@@ -384,8 +424,16 @@ fdList:
   pop hl
   ld c,8
   add hl,bc
+%IF Tbug
+  ld a,(VdProm)
+  ld e,a
+%ENDIF
   ld a,(VwR)
+%IF Tbug
+  cp e
+%ELSE
   cp 3
+%ENDIF
   jr c,.draw
 
 .done:
@@ -395,13 +443,20 @@ fdList:
 ; The notes for Edit's own work.
 
 loadNote:
+%IF Tbug
+  call vdInit
+%ENDIF
   ld hl,LoadRow
   call showNote
   jp coRead
 
 showNote:
+%IF Tbug
+  jp noteOut
+%ELSE
   ld bc,$0302
   jp TEC_SVC
+%ENDIF
 LoadRow:  DB    "Loading...          "
 
 ; The names file is read once, in its
@@ -416,7 +471,11 @@ LoadRow:  DB    "Loading...          "
 ; The bytes after it are not in the
 ; file.
 
+%IF Tbug
+FTMAX     EQU   82
+%ELSE
 FTMAX     EQU   135
+%ENDIF
 
 ; its query letters kept next slot
 
@@ -429,6 +488,10 @@ FtEnd     EQU   FtPos+2
 
 FtLow     EQU   FtEnd+2
 FtBase    EQU   FtLow+2
+%IF Tbug
+FtTab     EQU   VdEnd
+%ELSE
 FtTab     EQU   FtBase+2
+%ENDIF
 FtLim     EQU   FtTab+FTMAX*8
 

@@ -46,7 +46,11 @@ bpFind:
   ld hl,BpTab    ; The table.
   ld b,NBP       ; All slots.
 
+%IF Tbug
+slotFind:
+%ELSE
 ; One slot.
+%ENDIF
 
 .one:
   ld a,(hl)      ; Low byte.

@@ -297,16 +297,23 @@ imMain:
   ld a,h
   cp 8
   jr c,.cap
+%IF Tbug == 0
   jr nz,.full
   ld h,6
   jr .cap
+%ENDIF
 
 .full:
   ld hl,1344+64
   sbc hl,de      ; NC at .full
   ld hl,TooMany
   ret c
+%IF Tbug
+  ld hl,NoRoom
+  ret
+%ELSE
   ld hl,SYMMAX
+%ENDIF
 
 .capped:
   ld (ImCap),hl
@@ -491,7 +498,14 @@ Batch     EQU   $1700
 BatchEnd  EQU   Batch+SYMMAX*14
 
 btClear:
+%IF Tbug
+  ld a,(PjCap+1)
+  cp 5
+  ccf
+  ret c    ; 1, 2, 4 or 6
+%ELSE
   ld a,(PjCap+1)    ; 1, 2, 4 or 6
+%ENDIF
   ld c,a
   add a,a
   add a,a
@@ -658,7 +672,7 @@ xtWrite:
 ; failure here is not one of the import.
 
 CoBuf     EQU   $400
-CoLen     EQU   4096
+CoLen     EQU   MapBytes
 
 coWrite:
   call coMark    ; at a whole block
@@ -668,7 +682,7 @@ coWrite:
   ld (hl),0
   ldir
   exx
-  ld hl,CoBuf+3072  ; states
+  ld hl,CoBuf+ValBytes
   ld c,1
   exx
   ld hl,Batch+8  ; kind, sign, value
@@ -702,9 +716,13 @@ coWrite:
   djnz .add
   ld (hl),a
   inc hl
+%IF Tbug
+  bit 0,h        ; 256 slots a bank
+%ELSE
   bit 1,h        ; 512 slots a bank
+%ENDIF
   jr z,.same
-  ld h,CoBuf/256+12
+  ld h,CoBuf/256+ValBytes/256
   sla c
   sla c
 
@@ -718,7 +736,7 @@ coWrite:
   cp d
   jr nz,.slot
   ld hl,CkBuf
-  ld de,CoBuf+3584
+  ld de,CoBuf+ValBytes+StBytes
   ld bc,480
   ldir
   ld a,(CoN)
@@ -752,11 +770,11 @@ coWrite:
 coSum:
   ld de,CoBuf
   ld hl,0
-  ld a,16
+  ld a,CrcRuns
 
 .part:
   push af
-  ld c,255
+  ld c,CrcSpan
   call crcBytes
   pop af
   dec a
@@ -1151,29 +1169,6 @@ imStmt:
   jr c,.safe
   ld a,E_LINE
   jp asErr
-
-.safe:
-  cp 8
-  jp nc,.rest    ; Not known: the rest
-  or a           ; is skipped.
-  jr nz,.form
-  call sByte     ; A number's style:
-  cp 3           ; a character in a
-  jr nz,.minus   ; word, $10, sets bit 4
-  ld a,(ImFb)    ; and one in a byte,
-  rrca           ; $30, does not.
-  cpl
-
-.minus:
-  bit 4,a
-  jr z,.unsigned
-  ld (ImText),a
-
-.unsigned:
-  cp 1
-  jr z,.style
-  cp $21
-  call nz,rich
 
 %INCLUDE "DKIMP1B.ASM"
 

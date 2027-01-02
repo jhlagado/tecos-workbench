@@ -1,7 +1,11 @@
 prepNote:
   ld hl,PrepRow
+%IF Tbug
+  jp noteOut
+%ELSE
   ld bc,$0302
   jp TEC_SVC
+%ENDIF
 PrepRow:  DB    "Preparing...        "
 
 fill:

@@ -1,3 +1,47 @@
+wKeyOf:
+  ld hl,(WTag)
+  ld de,$DB00
+  or a
+  sbc hl,de
+  ret nc
+  add hl,de
+  push hl
+  call wCell
+  bit 6,(hl)
+  pop hl
+  jr z,.none
+  call symAt
+  ld de,14
+  add hl,de
+  ld a,(hl)
+  inc hl
+  ld h,(hl)
+  ld l,a
+  ret
+
+.none:
+  ld hl,0
+  ret
+
+; ALIGN's filler must still end at its
+; boundary, and an ORG or a filler of
+; unknown boundary stay where they were.
+
+wPlaced:
+  ld a,(WKind)
+  cp 7
+  jr z,.fill
+  cp 8
+  ret nz
+
+.same:
+  ld hl,(WPC)
+  ld de,(WOld)
+  or a
+  sbc hl,de
+  jp nz,wBad
+  ret
+
 .fill:
   ld hl,(WHeadAt)
   inc hl
@@ -207,6 +251,9 @@ wNewRow:
   call wItems
 
 .done:
+%IF Tbug
+  call cmNew
+%ENDIF
   pop hl
   ld (WCount),hl
   ret

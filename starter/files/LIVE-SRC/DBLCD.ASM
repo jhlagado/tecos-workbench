@@ -7,9 +7,15 @@
 
 ExitLcd:
   ISTR "Program ended"
+%IF Tbug
+  ISTR "Fn+5 restart"
+  ISTR "Fn+0 Quit TBUG"
+  ISTR "Fn+4 Edit"
+%ELSE
   ISTR "Ctrl+F5 restart"
   ISTR "F10 Quit LIVE"
   ISTR "E Edit"
+%ENDIF
 
 ; Write B rows of text at HL into the
 ; cleared LcdMem, from row 0. Each row's
@@ -55,7 +61,9 @@ lcdAddr:
   ld e,13
   jr lcdSpan
 
+%IF Tbug == 0
 %INCLUDE "dbclab.asm"
+%ENDIF
 
 ; End a formatted row: putc writes to
 ; the message row again.
@@ -127,7 +135,11 @@ lcdStop:
   call lcdPause
   call lcdClear
   call whyA
+%IF Tbug
+  jp z,vModal    ; A is VW_DRAW.
+%ELSE
   jp z,viewGo    ; A is VW_DRAW.
+%ENDIF
   ld hl,ExitLcd
   ld b,3
   inc b          ; and the Edit row
@@ -137,6 +149,11 @@ lcdShow:
   ld hl,LcdMem
 
 lcdDraw:
+%IF Tbug
+  call vWidth
+  jp z,vWindow
+lcdLocal:
+%ENDIF
   ld bc,4        ; From row B, C rows.
   call lcdRows
   ret c
@@ -171,6 +188,11 @@ lcdMsg:
   ld hl,MsgBuf
 
 rowOut:
+%IF Tbug
+  call vWidth
+  jp z,vNotice
+rowLocal:
+%ENDIF
   ld c,2         ; TN_LCD
   jp TEC_SVC
 
@@ -303,7 +325,11 @@ lcdDigit:
 ; Clear all four character rows.
 
 lcdClear:
+%IF Tbug
+  ; Keep the VDP page.    ; The last Code draw
+%ELSE
   call cgFree    ; The last Code draw
+%ENDIF
                  ; kept the program's
                  ; CGRAM here.
 
@@ -412,6 +438,10 @@ lcdPause:
   ret z
   xor a
   ld (LcdOwn),a
+%IF Tbug
+  ld (HoldLcd),a ; It ran with the
+                 ; display.
+%ENDIF
 
 ; GuestLcd takes the program's four rows
 ; and its address, and the panel is left
@@ -436,7 +466,11 @@ insSnap:
 insNote:
   ld hl,InsRow
   ld b,3
+%IF Tbug
+  jp rowLocal
+%ELSE
   jp rowOut
+%ENDIF
 
 ; Keep the program's LCD across debugger
 ; stops through Tecos's TN_LSAV (ABI

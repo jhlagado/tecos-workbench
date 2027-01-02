@@ -82,6 +82,9 @@ wOrder:
   ret
 
 wBody:
+%IF Tbug
+  call cmBegin
+%ENDIF
   call wSlots
   call wrOpen
   jr c,wBad
@@ -148,6 +151,12 @@ wSlots:
   ldi
   ldi
   inc hl
+%IF Tbug
+  bit 7,(hl)
+  jr z,.normal
+  ld (RnAny),a
+.normal:
+%ENDIF
   inc hl
   ld a,(hl)
   inc hl
@@ -192,7 +201,11 @@ wSlots:
   ld hl,(WNames)
   ld de,(WGlobals)
   sbc hl,de
+%IF Tbug
+  jp c,wBad
+%ELSE
   jr c,wBad
+%ENDIF
 
 ; Bound directory walks by the map.
 
@@ -471,6 +484,9 @@ wStream:
   ld (WTail),a
   rla
   ld (WGone),a
+%IF Tbug
+  call cmRead
+%ENDIF
   call wRefs
   ld a,(WGone)
   or a
@@ -497,12 +513,20 @@ wStream:
   ld a,(WKind)
   cp 14
   call c,wBound
+%IF Tbug
+  call cmKept
+%ENDIF
   jp .next
 
 ; A dropped statement's comment goes
 ; too, unless a new one took its place.
 
 .note:
+%IF Tbug
+  call cmNote
+  jp c,.next
+  ld a,(WKind)
+%ENDIF
   cp 17
   push af
   call z,wIfLine
@@ -785,7 +809,14 @@ wRef:
   bit 6,(hl)
   inc hl
   jr z,.done
+%IF Tbug
+  pop de
+  call rnCase
+%ENDIF
   inc hl
+%IF Tbug
+  ret
+%ENDIF
 
 .done:
   pop de
@@ -983,15 +1014,28 @@ wRefs:
   add hl,bc
   ex (sp),hl
   pop de         ; past the text
+%IF Tbug
+  dec hl
+  ld (RnLen),hl
+  inc hl
+%ENDIF
   ld a,(de)
   push af
+%IF Tbug
+  ld (RnEnd),de
+%ELSE
   push de
+%ENDIF
   xor a
   ld (de),a
   ld a,(WGone)
   or a
   call z,wText
+%IF Tbug
+  ld hl,(RnEnd)
+%ELSE
   pop hl
+%ENDIF
   pop af
   ld (hl),a
   jr .fields
@@ -1165,50 +1209,6 @@ wPeekRow:
 ; before the row read. A label's count
 ; is in its slot, any other row's in its
 ; key.
-
-wKeyOf:
-  ld hl,(WTag)
-  ld de,$DB00
-  or a
-  sbc hl,de
-  ret nc
-  add hl,de
-  push hl
-  call wCell
-  bit 6,(hl)
-  pop hl
-  jr z,.none
-  call symAt
-  ld de,14
-  add hl,de
-  ld a,(hl)
-  inc hl
-  ld h,(hl)
-  ld l,a
-  ret
-
-.none:
-  ld hl,0
-  ret
-
-; ALIGN's filler must still end at its
-; boundary, and an ORG or a filler of
-; unknown boundary stay where they were.
-
-wPlaced:
-  ld a,(WKind)
-  cp 7
-  jr z,.fill
-  cp 8
-  ret nz
-
-.same:
-  ld hl,(WPC)
-  ld de,(WOld)
-  or a
-  sbc hl,de
-  jp nz,wBad
-  ret
 
 %INCLUDE "SVSRC1B.ASM"
 

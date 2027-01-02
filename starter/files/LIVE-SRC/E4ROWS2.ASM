@@ -1,3 +1,13 @@
+.none:
+  ld a,(geTag)
+  inc a
+  jr z,.long
+  dec a
+  and $BF
+  or b
+  call gePut
+  jr .slot
+
 .long:
   dec a
   call gePut

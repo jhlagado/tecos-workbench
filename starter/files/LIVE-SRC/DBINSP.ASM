@@ -26,6 +26,10 @@ regView:
   add a,8
   ld c,a         ; and the one past the
                  ; last.
+%IF Tbug
+
+regRows:
+%ENDIF
   ld a,b
   add a,a
   add a,b        ; Three letters each.
@@ -64,6 +68,9 @@ regView:
 ; program's F register.
 
 lcdFlags:
+%IF Tbug
+FlagsOf   EQU   $+1
+%ENDIF
   ld a,(RegAF)
   ld c,a
   ld hl,LcdMem+19
@@ -119,6 +126,11 @@ regAddr:
 ; nonempty input in place.
 
 wordMark:
+%IF Tbug
+  ld a,(ToLcd)
+  or a
+  ret nz
+%ENDIF
   ld a,'>'
   ld (de),a
   ld a,(WordType)
@@ -253,6 +265,10 @@ stkAddr:
 
 stkSlot:
   ld a,(StkSel)
+%IF Tbug
+
+stkAt:
+%ENDIF
   add a,a
   ld hl,(RegSP)
   jp addA
@@ -347,6 +363,11 @@ memPut:
 ; in A.
 
 isText:
+%IF Tbug
+  ld a,(ToLcd)
+  or a
+  ret nz
+%ENDIF
   ld a,(LcdView)
   cp V_TEXT
   ret
@@ -413,6 +434,11 @@ memTop:
   call memAlign
 
 .save:
+%IF Tbug
+  ld a,(ToLcd)
+  or a
+  ret nz
+%ENDIF
   ld (LcdOff),hl
   ret
 
@@ -475,6 +501,9 @@ MmMark    EQU   $+1
   call isText
   ld a,(hl)
   inc hl
+%IF Tbug
+  call memCell
+%ELSE
   jr z,.text
   call lcdHex
   jr .next
@@ -491,6 +520,7 @@ MmMark    EQU   $+1
 .put:
   ld (de),a
   inc de
+%ENDIF
 
 .next:
   inc b

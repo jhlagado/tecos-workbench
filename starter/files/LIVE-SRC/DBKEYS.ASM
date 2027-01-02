@@ -155,10 +155,19 @@ keyScan:
   add a,8
   ld e,a
   inc hl
+%IF Tbug == 0
   dec b
   jr z,.none
+%ENDIF
   ld a,(hl)
+%IF Tbug
+  djnz .row
+  ld a,KNONE
+  cp a           ; Z: none.
+  ret
+%ELSE
   jr .row
+%ENDIF
 
 .bit:
   rrca
@@ -169,11 +178,13 @@ keyScan:
 .found:
   ld a,e         ; At least 3, so NZ.
   or a
+%IF Tbug == 0
   ret
 
 .none:
   ld a,KNONE
   cp a           ; Z: none.
+%ENDIF
   ret
 
 ; Wait for a key to go down and return

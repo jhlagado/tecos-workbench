@@ -1,3 +1,4 @@
+Tbug      EQU   0
 ; LIVE_SAV: every save of NAME.COM and
 ; NAME.TBG. LIVE loads it after the Disk
 ; makes a new project and for each save.
@@ -68,6 +69,7 @@ BDOS      EQU   5
 %INCLUDE "svtbg.asm"
 %INCLUDE "svwalk.asm"
 %INCLUDE "svsrc1.asm"
+%INCLUDE "svrefs.asm"
 %INCLUDE "svsrc2.asm"
 %INCLUDE "cache.asm"
 %INCLUDE "list.asm"

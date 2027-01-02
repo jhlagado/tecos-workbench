@@ -119,6 +119,13 @@ toFit:
   call gate
   DB 3
   jp fitSel
+%IF Tbug
+
+toRename:
+  call gate
+  DB 1
+  jp rnLine
+%ENDIF
 
 toEdLine:
   call gate
@@ -247,7 +254,11 @@ reject:
   ret
 
 choice:   DB    0
+%IF Tbug
+fcb:      DB    0,"TBUG_OV1","SVC"
+%ELSE
 fcb:      DB    0,"LIVE_OV1","SVC"
+%ENDIF
           DS    24
 
 ; Share LIVE's ownership token. The
@@ -362,8 +373,12 @@ finish:
 ; re-entering endEdit through ioAsk.
 
   ld hl,blocked
+%IF Tbug
+  call noteOut
+%ELSE
   ld bc,$0302
   call TEC_SVC
+%ENDIF
 
 .wait:
   call keyPoll

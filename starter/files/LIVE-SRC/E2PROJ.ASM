@@ -102,6 +102,11 @@ setValue:
 spinLine:
   ld a,l
   and 127
+%IF Tbug
+  ret nz
+  ld a,(VdpOn)
+  or a
+%ENDIF
   ret nz
   push hl
   ld bc,$E716    ; LCMD row 3 col 19
@@ -268,7 +273,11 @@ recon:
   or a
   jp nz,xBad
   ld a,h         ; 1, 2, 4 or 6
+%IF Tbug
+  cp 4
+%ELSE
   cp 6
+%ENDIF
   jr z,.sized
   jp nc,xBad
   dec a
@@ -635,12 +644,20 @@ tblKind:
   or a
   jr nz,.byte
   ld a,h
+%IF Tbug
+  cp 4
+%ELSE
   cp 6           ; 1536 slots
   ret z
   cp 4           ; 1024 slots
+%ENDIF
   jr nz,.byte
+%IF Tbug
+  ret
+%ELSE
   ld de,OutBuf
   jr .byte
+%ENDIF
 
 xBind:
   ld hl,(WkOff)
@@ -1207,17 +1224,6 @@ xRead:
   ld a,(iy+0)
   inc iy
   ret
-
-; A value TAS refuses is a range fault
-; of its row, sign 2.
-
-xRng:
-  ld sp,(XStk)
-  ld hl,0
-  ld a,2
-  ret
-
-; B opcode. Preserve DE and B.
 
 %INCLUDE "E2PROJ2.ASM"
 

@@ -1,232 +1,10 @@
-wOpen:
-  ld hl,WOut+1
-  ld (ExPtr),hl
-  ret
-
-; Kind A, no bytes yet.
-
-wBegin:
-  call rPut
-  xor a
-  jp rPut
-
-; The name of slot WTag, defined here. A
-; private may come from any scope.
-
-wNamed:
-  ld de,(WTag)
-  call wDefine
-  ld hl,(WTag)
-  call wRefOut
-  ld a,(WLabId+1)
-  rla
-  ret nc
-  ld a,1
-  ld (WCross),a
-  ld de,(WTag)
-  jp wClash
-
-; As rRef: the reference to slot HL.
-
-wRefOut:
-  ex de,hl
-  call wNum
-  ld (WLabId),hl
-  ld a,c
-  call rPut
-  ld a,b
-  jp rPut
-
-; End the record, of all the row's
-; bytes, A or none.
-
-wCounted:
-  ld a,(WLen)
-
-wCountOf:
-  ld (WOut+2),a
-  jr wEnded
-
-wClose:
-  xor a
-
-wEnded:
-  ld l,a
-  ld h,0
-  ld (WCount),hl
-  call wMarkAt
-  ld a,(ExPtr)
-  sub 128
-  ld hl,WOut
-  ld (hl),a
-  ld b,a
-  call wEmit
-  ld a,(WOut+1)
-  and 31
-  call wPlace
-  jp wBound
-
-; The row's first bytes, at WCode, from
-; the staged image, for fmFind.
-
-wFetch:
-  ld hl,NextC
-  ld de,RenFcb
-  call imOpen
-  jp c,wBad
-  ld hl,WCode
-  ld (LnAddr),hl
-  ld de,WCode
-  ld hl,(WPC)
-  dec h
-  ld b,4
-
-.byte:
-  push bc
-  push de
-  call wPeek
-  ld a,c
-  pop de
-  ld (de),a
-  inc de
-  pop bc
-  djnz .byte
-  ret
-
-; Every row left is fresh.
-
-wRest:
-  call wPeekRow
-  ret c
-  jp nz,wBad
-  call wNewRow
-  jr wRest
-
-; The privates by their new numbers,
-; each with its value and flags. They
-; are read from record WFrom on, in any
-; order.
-
-wPrivs:
-  ld hl,(WFrom)
-  ld (WPRec),hl
-  ld hl,(WGlobals)
-  ld (WPAt),hl
-  ld de,(WNewG)
-
-.next:
-  ld hl,(WNext1)
-  or a
-  sbc hl,de
-  ret z
-  push de
-
-.find:           ; most are the next one
-  ld hl,(WPAt)
-  ld de,(WNames)
-  or a
-  sbc hl,de
-  add hl,de
-  jr c,.try
-  ld hl,(WGlobals)
-
-.try:
-  push hl
-  inc hl
-  ld (WPAt),hl
-  dec hl
-  call wSlot
-  call wOrdAt
-  pop bc
-  ex de,hl
-  ex (sp),hl     ; its slot, for ours
-  or a
-  sbc hl,de
-  add hl,de
-  jr z,.found
-  ex (sp),hl
-  jr .find
-
-.found:
-  inc hl
-  ex (sp),hl
-  push hl
-  ld h,b
-  ld l,c
-  ld de,(WGlobals)
-  or a
-  sbc hl,de
-  ld a,l
-  ld b,3
-
-.eighth:         ; eight to a record
-  srl h
-  rr l
-  djnz .eighth
-  ld de,(WPRec)
-  add hl,de
-  ex de,hl
-  ld hl,(WFrom)
-  scf
-  sbc hl,de
-  jr z,.have     ; read last
-  ld (WFrom),de
-  push af
-  call wRead
-  pop af
-
-.have:
-  and 7
-  rlca
-  rlca
-  rlca
-  rlca
-  ld l,a
-  ld h,WIn/256
-  pop de
-  call wName
-  pop de
-  jr .next
-
-; The old globals, each with its value
-; and flags, read from record WFrom.
-
-wDir:
-  ld hl,WIn+128
-  ld (WSrc),hl
-  ld hl,0
-
-.next:
-  ld de,(WGlobals)
-  or a
-  sbc hl,de
-  ret z
-  add hl,de
-  push hl
-  call wSlot
-  push de
-  ld hl,(WSrc)
-  bit 7,l
-  jr z,.have
-  call wRead
-  ld hl,WIn
-
-.have:
-  push hl
-  ld de,16
-  add hl,de
-  ld (WSrc),hl
-  pop hl
-  pop de
-  call wName
-  pop hl
-  inc hl
-  jr .next
-
 ; Write the 16-byte name at HL, of slot
 ; DE, unless it has gone.
 
 wName:
+%IF Tbug
+  call rnWrite
+%ENDIF
   push hl
   ex de,hl
   call wCell
@@ -593,6 +371,10 @@ wIfLine:
   ld a,(hl)
   cp '%'
   ret nz
+%IF Tbug
+  ld l,3
+  ld (RnLen),hl
+%ENDIF
   ld l,7         ; past %IF
 
 ; The names in the text at HL, 0-ended.
@@ -619,9 +401,17 @@ wText:
   dec hl
   call wWord
   jr z,.other
+%IF Tbug
+  ld (RnPast),hl
+%ELSE
   push hl
+%ENDIF
   call wGlobal
+%IF Tbug
+  ld hl,(RnPast)
+%ELSE
   pop hl
+%ENDIF
   jr wText
 
 .other:
@@ -667,15 +457,26 @@ wText:
 
 .private:
   call wWord
+%IF Tbug
+  ld (RnPast),hl
+%ELSE
   push hl
+%ENDIF
   call wPrivate
+%IF Tbug
+  ld hl,(RnPast)
+%ELSE
   pop hl
+%ENDIF
   jr wText
 
 ; WSpelt from HL in capitals, padded
 ; with zeros. HL past it, and Z if none.
 
 wWord:
+%IF Tbug
+  ld (RnStart),hl
+%ENDIF
   ld de,WSpelt
   ld b,8
 
@@ -747,6 +548,11 @@ wPrivate:
 ; those that moved.
 
 wGlobal:
+%IF Tbug
+  ld a,(RnAny)
+  or a
+  jr nz,.find
+%ENDIF
   ld a,(WKind)
   cp 17
   jr z,.find
@@ -770,6 +576,9 @@ wGlobal:
 wUse:
   push hl
   call wSlot
+%IF Tbug
+  call rnText
+%ENDIF
   ld (WUsed),de
   ld hl,WMoved
   call wBit
@@ -901,6 +710,11 @@ wFind:
   ld a,(WKind)
   cp 17
   jr z,.read
+%IF Tbug
+  ld a,(RnAny)
+  or a
+  jr nz,.read
+%ENDIF
   ld de,(WGlobals)
   or a
   sbc hl,de
@@ -1204,5 +1018,184 @@ wFresh:
 .byte:
   ld d,$30
 
-%INCLUDE "SVSRC3.ASM"
+.last:
+  dec e
+  ld hl,WRow
+  ld a,(hl)
+  ld (hl),6
+  inc hl
+  inc hl
+  inc hl
+  ld (hl),e
+  inc hl
+  cp 6           ; one field before,
+  jr nz,.fresh
+  ld a,(hl)      ; a number, in the
+  cp d           ; same kind of field
+  jr nz,.fresh
+  inc hl
+  cp $30         ; A character, style 3,
+  ld a,(hl)      ; stays one only in a
+  adc a,0        ; byte. Bit 4 is a
+                 ; minus.
+  and $14
+  ret z
+  dec hl
+
+.fresh:
+  ld (hl),d
+  inc hl
+  ld (hl),0
+  ret
+
+; C the image's byte HL. HL to the next.
+
+wPeek:
+  push hl
+  ld a,l
+  and 127
+  push af
+  add hl,hl
+  ld l,h
+  ld h,0
+  rl h
+  ld de,RenFcb
+  ld bc,WIn+128  ; free half of the page
+  call recRead
+  jp c,wBad
+  ld hl,-1
+  ld (WHad),hl
+  pop af
+  ld hl,WIn+128
+  add a,l
+  ld l,a
+  ld c,(hl)
+  pop hl
+  inc hl
+  ret
+
+wNext:
+  ld hl,(WLine)
+  ld de,(PjLines)
+  or a
+  sbc hl,de
+  jp nc,wBad
+  add hl,de
+  inc hl
+  ld (WLine),hl
+  dec hl
+  call rowAt
+  jp c,wBad
+  ld hl,rowData
+  ld a,(hl)
+  ld (WLen),a
+  inc hl
+  ld a,(hl)
+  ld (WFlags),a
+  inc hl
+  ld e,(hl)
+  inc hl
+  ld d,(hl)
+  ld (WTag),de
+  ret
+
+; Save the current scope and file
+; before advancing to the next PC.
+
+wMarkAt:
+  ld a,(WSince)
+  cp 32
+  jr nc,.mark
+  ld hl,(WStart)
+  ld de,(WLast)
+  or a
+  sbc hl,de
+  ld a,h
+  cp 2
+  jr c,.advance
+
+.mark:
+  ld hl,(WMark)
+  ld a,h
+  cp WLabels/256
+  jp nc,wBad
+  ld de,(WPC)
+  ld (hl),e
+  inc hl
+  ld (hl),d
+  inc hl
+  ex de,hl
+  ld hl,(WStart)
+  ld (WLast),hl
+  ld hl,WStart
+  ld bc,3
+  ldir
+  ld hl,WScope
+  ld bc,2
+  ldir
+  ld hl,WOrdinal
+  ld bc,2
+  ldir
+  ld hl,(WFile)
+  ld a,l
+  or a
+  jp z,wBad
+  ld a,(hl)
+  ld (de),a
+  inc de
+  ex de,hl
+  ld de,(WLabN)
+  ld (hl),e
+  inc hl
+  ld (hl),d
+  inc hl
+  ld b,4
+  call zeroB
+  ld (WMark),hl
+  xor a
+  ld (WSince),a
+
+.advance:
+  ld hl,WSince
+  inc (hl)
+  ld hl,(WOrdinal)
+  inc hl
+  ld (WOrdinal),hl
+  ld hl,(WPC)
+  ld de,(WCount)
+  add hl,de
+  jp c,wBad
+  ld (WPC),hl
+  ret
+
+wFinish:
+  ld hl,(WKey)
+  ld de,$DB00
+  or a
+  sbc hl,de
+  ld de,(rowHead+7)
+  or a
+  sbc hl,de
+  jp nz,wBad
+  ld a,(CErr)
+  or a
+  jp nz,wBad
+  ld hl,(WFile)
+  ld a,l
+  or a
+  jp nz,wBad
+  ld hl,(WLine)
+  ld de,(PjLines)
+  sbc hl,de
+  jp nz,wBad
+  ld hl,(WPC)
+  dec h
+  ld de,(PjLen)
+  sbc hl,de
+  jp nz,wBad
+  ld hl,(WSize)
+  ld (NmRec+20),hl
+  ld a,(WBank)
+  ld (NmRec+22),a
+  jp wPad
 

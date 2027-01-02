@@ -48,12 +48,27 @@ idxSetup:
   ld hl,(SESSION+100)
   ld a,h
   or l
+%IF Tbug
+  jr z,startIO
+%ELSE
   jp z,startIO
+%ENDIF
   jp idxSnap
+%IF Tbug == 0
           DS    40-($-idxSetup)
+%ENDIF
 
 ioProj:
+%IF Tbug
+  call vWidth    ; first visit: hex, and
+  ld a,$81       ; no addresses on the
+  jr z,.view     ; VDP page
+  dec a
+
+.view:
+%ELSE
   ld a,$80       ; first visit, hex
+%ENDIF
   ld (SESSION+453),a
   call teaOpen
   jp z,ioFail    ; require staged set
@@ -80,6 +95,9 @@ ioProj:
 ; to GuestAt, all behind this point.
 
   push hl
+%IF Tbug
+SnapAt    EQU   $
+%ENDIF
   call insSnap
   call getImage
   pop hl
@@ -126,7 +144,12 @@ offer:
   ld hl,Leave
   inc b          ; one more row
   call lcdText
+%IF Tbug
+  ld hl,LcdMem
+  call vAsk
+%ELSE
   call lcdShow
+%ENDIF
   call askName
   call keyFree
 
@@ -231,7 +254,14 @@ isDirty:
 ; Esc's history overlays this space,
 ; once the raw COM reader's.
 
+%IF Tbug
+DrawPage  EQU   Hdr-PROJSIZE+2816-768
+rawCom    EQU   DrawPage
+CrcHi     EQU   DrawPage+256
+CrcLo     EQU   CrcHi+256
+%ELSE
 rawCom:   DS    67
+%ENDIF
 
 ; Disk errors must return to LIVE rather
 ; than warm boot in the middle of the
@@ -360,7 +390,11 @@ chkHead:
   dec d
   ret z
   ld a,d         ; 1, 3 or 5
+%IF Tbug
+  cp 4
+%ELSE
   cp 6
+%ENDIF
   ccf
   ret c
   rra

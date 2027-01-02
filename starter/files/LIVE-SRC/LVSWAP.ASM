@@ -6,6 +6,16 @@ BootRoot  EQU   LIVEBASE+SUP_ROOT
 BootTop   EQU   LIVEBASE+SUP_TOP
 BootGen   EQU   LIVEBASE+SUP_GEN
 
+%IF Tbug
+diskWhy:
+  ld de,LIVEBASE+136
+  jp report
+needAsm:
+  ld de,NeedTas
+  jp report
+NeedTas:  DB    "Assemble the ASM file"
+          DB    13,10,"with TAS first.",13,10,"$"
+%ENDIF
 supRun:
   ld a,'O'
 
@@ -110,6 +120,12 @@ supRun:
   ld a,d
   cp 'N'
   jr z,.advance
+%IF Tbug
+  cp '!'
+  jp z,diskWhy
+  cp 'A'
+  jp z,needAsm
+%ENDIF
   cp 'D'         ; disk service done
   ret z
 
@@ -185,9 +201,16 @@ swap:
   scf
   ret
 
+%IF Tbug
+DiskFile: DB    "TBUG_DSK"
+SavFile:  DB    "TBUG_SAV"
+DbgFile:  DB    "TBUG_DBG"
+EdFile:   DB    "TBUG_ED "
+%ELSE
 DiskFile: DB    "LIVE_DSK"
 SavFile:  DB    "LIVE_SAV"
 DbgFile:  DB    "LIVE_DBG"
 EdFile:   DB    "LIVE_ED "
+%ENDIF
 ToolId:   DB    "LIVFILE "
 

@@ -5,7 +5,11 @@ ov4:
   DW 0,0,0,0
   DB 0,0,0
   DW 0
+%IF Tbug
+  DB "TBUG_OV4"
+%ELSE
   DB "LIVE_OV4"
+%ENDIF
 
 ov4I:
   ld hl,0
