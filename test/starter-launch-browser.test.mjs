@@ -33,7 +33,7 @@ test("Create starter card reaches the prompt and TBUG opens FLIGHT", { timeout: 
   if (!process.env.RELEASE_SITE) web();
   const server = await serve({ directory: process.env.RELEASE_SITE || DIST });
   t.after(() => server.close());
-  const browser = await fromTecos("playwright").chromium.launch();
+  const browser = await fromTecos("playwright").chromium.launch({ args: ["--js-flags=--optimize-for-size", "--disable-gpu"] });
   t.after(() => browser.close());
   const page = await browser.newPage();
   const errors = [];
@@ -52,13 +52,20 @@ test("Create starter card reaches the prompt and TBUG opens FLIGHT", { timeout: 
   assert.deepEqual(TBUG.filter((name) => !system.includes(name)), [], "missing from SYSTEM");
   assert.deepEqual(files("WORK"), []);
 
-  const until = (test) => page.waitForFunction(test, null, { timeout: 60_000 });
+  const until = (test) => page.waitForFunction(test, null, { timeout: 30_000 }).catch(async error => {
+    const rows = await page.evaluate(() => globalThis.tecos.screen());
+    throw new Error([test, ...rows].join("\n"), { cause: error });
+  });
   await page.getByTestId("lcd").click();
   await page.keyboard.type("con vdp 32\n", { delay: 85 });
   await until(() => globalThis.tecos.screen().some((row) => /^A:WORK>\s*$/.test(row)));
   await page.keyboard.type("c:\n", { delay: 85 });
   await until(() => globalThis.tecos.screen().some((row) => /^C:SYSTEM>\s*$/.test(row)));
-  const press = (key) => page.keyboard.press(key, { delay: 100 });
+  // Allow the matrix to see the release between successive Enter chords.
+  const press = async (key) => {
+    await page.keyboard.press(key, { delay: 100 });
+    await page.waitForTimeout(160);
+  };
   const prompt = () => until(() => globalThis.tecos.screen().some(row => /^C:SYSTEM>\s*$/.test(row)));
   await page.keyboard.type("tbnote\n", { delay: 85 });
   await until(() => globalThis.tecos.screen().some(row => row.includes("C read comments")));
@@ -89,6 +96,10 @@ test("Create starter card reaches the prompt and TBUG opens FLIGHT", { timeout: 
   }).catch(async (error) => {
     throw new Error(`TBUG FLIGHT did not open:\n${(await page.evaluate(() => globalThis.tecos.screen())).join("\n")}`, { cause: error });
   });
+  const code = await page.evaluate(() => globalThis.tecos.screen().join("\n"));
+  for (const operand of ["IM1VEC", "IM1DST", "OPJP", "VDPSTAT", "VDPCTRL"]) {
+    assert(code.includes(operand), code);
+  }
   await untilLcd(page, (lines) => lines[0]?.includes("PC 0100"), "the program counter on the LCD");
   await press("Tab");
   await untilLcd(page, (lines) => /^[0-9A-F]{4} [0-9A-F]{4}/.test(lines[0]), "the top of the stack");
@@ -114,46 +125,68 @@ test("Create starter card reaches the prompt and TBUG opens FLIGHT", { timeout: 
     const rows = globalThis.tecos.screen();
     return rows[0]?.includes("TBUG DEBUG") && rows.some(row => row.includes("CALL INIT")) && rows.at(-1)?.includes("0100");
   });
-  await press("F3");
+  await page.waitForTimeout(1200);
+  await press("Enter");
   await until(() => globalThis.tecos.screen()[0]?.includes("Registers"));
+  await page.waitForTimeout(350);
   await press("Shift+Enter");
   await until(() => globalThis.tecos.screen()[0]?.includes("Memory"));
-  // From Memory, Ctrl+E must open the document at the Code selection.
-  await press("Control+e");
+  // Fn+4 opens the document at the Code selection even from Memory.
+  await press("F4");
   await until(() => {
     const rows = globalThis.tecos.screen();
-    return rows[0]?.includes("TBUG EDIT") && rows.some(row => row.includes("CALL INIT")) && rows[0].includes("Esc to Debug");
+    return /^TBUG EDIT +FLIGHT/.test(rows[0]) && /CALL INIT/.test(rows[1]) &&
+      !rows.at(-1).includes("PC ") && /FRAME:/.test(rows[2]);
   });
-  // FRAME and CALL FLY share an address. The selected row must
-  // still change, and moving back must restore the original listing.
-  await until(() => {
-    const rows = globalThis.tecos.screen();
-    return rows.at(-1).includes("Cursor 0100") && !rows.some(row => row.includes("Loading"));
-  });
-  const listing = await page.evaluate(() => globalThis.tecos.screen());
-  for (const [key, row] of [["ArrowDown", 2], ["ArrowDown", 3], ["ArrowUp", 2], ["ArrowUp", 1]]) {
-    await press(key);
-    await page.waitForFunction(i => {
-      const rows = globalThis.tecos.screen();
-      return rows[i].includes(">") && rows.at(-1).includes(i === 1 ? "Cursor 0100" : "Cursor 0103");
-    }, row, { timeout: 10000 });
+  // One keydown must move several instructions. Workbench suppresses
+  // host repeats so this exercises the editor's matrix countdown.
+  await page.waitForTimeout(500);
+  await page.keyboard.down("ArrowDown");
+  try {
+    await until(() => /Cursor 01(06|08|09|0C)/.test(globalThis.tecos.screen()[23]));
+  } finally {
+    await page.keyboard.up("ArrowDown");
   }
-  assert.deepEqual(await page.evaluate(() => globalThis.tecos.screen()), listing);
-  // Esc cancels a draft. The listing has its own exit to the debugger.
+  await page.waitForTimeout(250);
+  await page.keyboard.down("ArrowUp");
+  try {
+    await until(() => /Cursor 0100/.test(globalThis.tecos.screen()[23]));
+  } finally {
+    await page.keyboard.up("ArrowUp");
+  }
+  await page.waitForTimeout(300);
+  const listing = await page.evaluate(() => globalThis.tecos.screen().slice(1, 5));
+  assert(!listing.some(row => row.includes(">")));
+  // Move through two rows at the same address. Typing reveals the cursor.
+  for (const [key, text] of [["ArrowDown", "FRAME:"], ["ArrowDown", "CALL FLY"],
+    ["ArrowUp", "FRAME:"], ["ArrowUp", "CALL INIT"]]) {
+    await press(key);
+    await press("z");
+    await page.waitForFunction(text => globalThis.tecos.screen().some(
+      row => row.toUpperCase().includes("Z" + text)), text, { timeout: 10000 });
+    await press("Escape");
+    await page.waitForFunction(rows => rows.every(
+      (line, i) => globalThis.tecos.screen()[i + 1] === line), listing);
+  }
   await press("Enter");
-  await until(() => /^TBUG EDIT LINE +Esc cancel/.test(globalThis.tecos.screen()[0]));
+  await press("j");
+  await press("Tab");
+  await until(() => /JP/i.test(globalThis.tecos.screen()[2]));
   await press("Escape");
-  await until(() => /^TBUG EDIT +FLIGHT +Esc to Debug/.test(globalThis.tecos.screen()[0]));
+  await until(() => /FRAME:/.test(globalThis.tecos.screen()[2]));
   await press("Escape");
+  await until(() => /^TBUG EDIT/.test(globalThis.tecos.screen()[0]));
+  await press("F3");
   await until(() => {
     const rows = globalThis.tecos.screen();
     return /^TBUG DEBUG +FLIGHT/.test(rows[0]) && /PC +0100 +Cursor +0100/.test(rows.at(-1));
   });
   // Stop away from entry so an accidental restart is visible too.
+  await page.waitForTimeout(750);
   await press("F7");
   const stopped = await untilLcd(page, lines => lines[0]?.includes("PC 0103"), "return from INIT");
   for (const key of ["F5", "F6", "F7", "F8"]) {
-    await press("F3");
+    await press("Enter");
     await until(() => globalThis.tecos.screen()[0]?.includes("Registers"));
     await press("Control+" + key);
     await until(() => {
@@ -172,7 +205,7 @@ test("Create starter card reaches the prompt and TBUG opens FLIGHT", { timeout: 
   await until(() => globalThis.tecos.screen()[0]?.includes("TBUG DEBUG"));
   await press("Shift+Tab");
   await untilLcd(page, lines => /^[0-9A-F]{4} [0-9A-F]{4}/.test(lines[0]), "stack after empty watches");
-  await press("F3");
+  await press("Enter");
   await until(() => globalThis.tecos.screen()[0]?.includes("Stack"));
   await press("Escape");
   await until(() => globalThis.tecos.screen()[0]?.includes("TBUG DEBUG"));
@@ -197,17 +230,18 @@ test("Create starter card reaches the prompt and TBUG opens FLIGHT", { timeout: 
   assert.deepEqual(await lcdScreen(page), stopped, "direct navigation preserves the LCD");
   // SAVED is a three-byte buffer for the IM 1 vector. Select it
   // by name so this check survives changes to the example's layout.
-  for (let i = 0; i < 20; i++) {
+  for (let i = 0; i < 64; i++) {
     const rows = await page.evaluate(() => globalThis.tecos.screen());
     if (rows.some(row => />.*SAVED/i.test(row))) break;
-    assert.ok(i < 19, rows.join("\n"));
+    assert.ok(i < 63, rows.join("\n"));
     await press("ArrowDown");
     await page.waitForTimeout(300);
   }
   await press("Space");
   await untilLcd(page, lines => /^SAVED +[0-9A-F]{2}( [0-9A-F]{2}){2} *$/i.test(lines[0]), "three bytes at SAVED");
-  await press("F3");
+  await press("Control+w");
   await until(() => globalThis.tecos.screen()[0]?.includes("Watches"));
+  await page.waitForTimeout(350);
   await press("Shift+Enter");
   await until(() => globalThis.tecos.screen()[0]?.includes("Memory"));
   await press("Control+F5");
