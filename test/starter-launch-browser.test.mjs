@@ -151,9 +151,16 @@ test("Create starter card reaches the prompt and TBUG opens FLIGHT", { timeout: 
     });
     assert.deepEqual(await lcdScreen(page), stopped, key + " with Ctrl preserves the stopped registers");
   }
-  // With no watches the reverse cycle goes straight to Stack.
+  // Empty watches remain available on both displays.
   await press("Shift+Tab");
-  await untilLcd(page, lines => /^[0-9A-F]{4} [0-9A-F]{4}/.test(lines[0]), "stack instead of empty watches");
+  await untilLcd(page, lines => lines.some(row => /no watches/i.test(row)), "empty watches");
+  await press("F3");
+  await until(() => globalThis.tecos.screen()[0]?.includes("Watches"));
+  await until(() => globalThis.tecos.screen().some(row => /no watches/i.test(row)));
+  await press("Escape");
+  await until(() => globalThis.tecos.screen()[0]?.includes("TBUG DEBUG"));
+  await press("Shift+Tab");
+  await untilLcd(page, lines => /^[0-9A-F]{4} [0-9A-F]{4}/.test(lines[0]), "stack after empty watches");
   await press("F3");
   await until(() => globalThis.tecos.screen()[0]?.includes("Stack"));
   await press("Escape");
