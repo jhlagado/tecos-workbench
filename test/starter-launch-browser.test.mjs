@@ -108,6 +108,21 @@ test("Create starter card reaches the prompt and TBUG opens FLIGHT", { timeout: 
     const rows = globalThis.tecos.screen();
     return rows[0]?.includes("TBUG EDIT") && rows.some(row => row.includes("CALL INIT")) && rows[0].includes("Esc to Debug");
   });
+  // FRAME and CALL FLY share an address. The selected row must
+  // still change, and moving back must restore the original listing.
+  await until(() => {
+    const rows = globalThis.tecos.screen();
+    return rows.at(-1).includes("Cursor 0100") && !rows.some(row => row.includes("Loading"));
+  });
+  const listing = await page.evaluate(() => globalThis.tecos.screen());
+  for (const [key, row] of [["ArrowDown", 2], ["ArrowDown", 3], ["ArrowUp", 2], ["ArrowUp", 1]]) {
+    await press(key);
+    await page.waitForFunction(i => {
+      const rows = globalThis.tecos.screen();
+      return rows[i].includes(">") && rows.at(-1).includes(i === 1 ? "Cursor 0100" : "Cursor 0103");
+    }, row, { timeout: 10000 });
+  }
+  assert.deepEqual(await page.evaluate(() => globalThis.tecos.screen()), listing);
   // Esc cancels a draft. The listing has its own exit to the debugger.
   await press("Enter");
   await until(() => /^TBUG EDIT LINE +Esc cancel/.test(globalThis.tecos.screen()[0]));
