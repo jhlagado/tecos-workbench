@@ -13,7 +13,8 @@ import { LIBRARY, serve } from "./lib/serve.mjs";
 import { storedImage } from "./lib/workbench.mjs";
 
 const TBUG = ["TBUG.SVC", "TBUG_ED.SVC", "TBUG_OV1.SVC", "TBUG_OV2.SVC", "TBUG_OV3.SVC", "TBUG_OV4.SVC",
-  "TBUG_DBG.SVC", "TBUG_CMT.SVC", "TBUG_DSK.SVC", "TBUG_SAV.SVC", "TBUG.HLP", "FLIGHT.COM", "FLIGHT.TBG"];
+  "TBUG_DBG.SVC", "TBUG_CMT.SVC", "TBUG_DSK.SVC", "TBUG_SAV.SVC", "TBUG.HLP", "FLIGHT.COM", "FLIGHT.TBG",
+  "TBLIST.COM", "TBLIST.TBG", "TBNOTE.COM", "TBNOTE.TBG"];
 
 /** The only card's id in a library that began empty. */
 const onlyCard = (page) =>
@@ -57,6 +58,22 @@ test("Create starter card reaches the prompt and TBUG opens FLIGHT", { timeout: 
   await until(() => globalThis.tecos.screen().some((row) => /^A:WORK>\s*$/.test(row)));
   await page.keyboard.type("c:\n", { delay: 85 });
   await until(() => globalThis.tecos.screen().some((row) => /^C:SYSTEM>\s*$/.test(row)));
+  const press = (key) => page.keyboard.press(key, { delay: 100 });
+  const prompt = () => until(() => globalThis.tecos.screen().some(row => /^C:SYSTEM>\s*$/.test(row)));
+  await page.keyboard.type("tbnote\n", { delay: 85 });
+  await until(() => globalThis.tecos.screen().some(row => row.includes("C read comments")));
+  await press("c");
+  await until(() => globalThis.tecos.screen().some(row => row.includes("5 and 1")));
+  await press("Escape");
+  await until(() => globalThis.tecos.screen()[0]?.includes("TBUG list"));
+  await press("Escape");
+  await prompt();
+  await page.keyboard.type("tblist\n", { delay: 85 });
+  await until(() => globalThis.tecos.screen()[0]?.includes("stop 1"));
+  await press("Enter");
+  await until(() => globalThis.tecos.screen()[0]?.includes("stop 2"));
+  await press("Escape");
+  await prompt();
   await page.keyboard.type("tbug flight\n", { delay: 85 });
   await until(() => {
     const rows = globalThis.tecos.screen();
@@ -65,7 +82,6 @@ test("Create starter card reaches the prompt and TBUG opens FLIGHT", { timeout: 
     throw new Error(`TBUG FLIGHT did not open:\n${(await page.evaluate(() => globalThis.tecos.screen())).join("\n")}`, { cause: error });
   });
   await untilLcd(page, (lines) => lines[0]?.includes("PC 0100"), "the program counter on the LCD");
-  const press = (key) => page.keyboard.press(key, { delay: 100 });
   await press("Tab");
   await untilLcd(page, (lines) => lines.some(line => line.includes("AF'")), "alternate registers");
   assert.match((await page.evaluate(() => globalThis.tecos.screen()))[0], /TBUG DEBUG/);
