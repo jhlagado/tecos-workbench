@@ -62,9 +62,16 @@ CutCell   EQU   $+1
 
 keyScan:
   ld hl,LcdKeys
+%IF Tbug
+  push hl
+%ENDIF
   ld c,TN_KEYS
   call TEC_SVC
+%IF Tbug
+  pop hl
+%ELSE
   ld hl,LcdKeys
+%ENDIF
   ld a,(hl)
   and KM_SHIFT+2+KM_FN
   ld c,a         ; The modifiers.
@@ -101,8 +108,7 @@ keyScan:
   cp a
   ret
 
-; A, the next key pressed: a key held
-; since the last is not pressed again.
+; Wait for release without repeating.
 
 keyFree:
   xor a
@@ -129,8 +135,36 @@ keyNext:
 
 .wait:
   call keyPoll
+%IF Tbug
+  ret nz         ; first press
+  ld hl,KeyDelay
+  ld a,c
+  or a
+  jr nz,.cancel  ; modifier disarms
+  or (hl)
+  jr z,.wait
+
+; One held-arrow scan takes about
+; 1.2 ms at 4 MHz including this wait.
+
+  ld b,0
+.delay:
+  djnz .delay
+  dec (hl)
+  jr nz,.wait
+  ld (hl),36
+  ld a,e         ; keyScan kept the key
+  ret
+
+.cancel:
+  ld (hl),0
+  jr .wait
+
+KeyDelay: DB    0
+%ELSE
   jr z,.wait
   ret
+%ENDIF
 
 ; NZ for a new press. Track releases
 ; too, including during a Find scan.
@@ -141,6 +175,24 @@ keyPoll:
   cp (hl)
   ret z
   ld (hl),a
+%IF Tbug
+
+; Only an unmodified arrow arms repeat.
+; A release clears it even during Find.
+
+  ld hl,KeyDelay
+  ld (hl),0
+  sub K_UP
+  cp 4
+  jr nc,.done
+  ld a,c
+  or a
+  jr nz,.done
+  ld (hl),250
+
+.done:
+  ld a,(KeyLast)
+%ENDIF
   cp KNONE
   ret
 

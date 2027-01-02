@@ -282,8 +282,13 @@ VwR       EQU   VwMine+1
 
 VwBase    EQU   VwR+1
 
-; Editing. One byte is spare, then
-; FdKey has two.
+; Editing. One byte is VdCol, the
+; column Up and Down keep on a VDP,
+; then FdKey has two.
+
+%IF Tbug
+VdCol     EQU   VwR+2
+%ENDIF
 
 VwEd      EQU   VwR+5
 VwUp      EQU   VwEd+1
@@ -364,6 +369,7 @@ VdSelR    EQU   VdInfo+22*3
 VdSelN    EQU   VdSelR+1
 VdKind    EQU   VdSelN+1
 VdKept    EQU   VdKind+1
+VdOrg     EQU   VdKept+2
 %ENDIF
 
 XTRA      EQU   0

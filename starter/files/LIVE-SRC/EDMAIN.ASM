@@ -344,7 +344,7 @@ askRow:
   push hl
   push bc
 %IF Tbug
-  call rowOut
+  call askShow
 %ELSE
   call TEC_SVC
 %ENDIF
@@ -394,8 +394,38 @@ askRow:
   scf
   ret
 
+%IF Tbug
+EndMsg:   DB    "End paused run?     "
+DropMsg:  DB    "Drop edits? Ent/Esc "
+
+; The question at HL on the LCD, B its
+; row. A VDP reverses rows 22 and 23.
+; The error to keep is on 22 already.
+
+askShow:
+  ld a,(VdpOn)
+  or a
+  jp z,rowOut
+  xor a
+  ld (VdKeep),a
+  ld d,23
+  bit 0,b        ; row 2: drop
+  jr z,.last
+  dec d
+  call revNote
+  ld hl,AskKeys
+  ld d,23
+
+.last:
+  call revNote
+  jp vShow
+
+AskKeys:
+  DB    "Enter yes  Esc no   "
+%ELSE
 EndMsg:   DB    "End run? Enter/Esc  "
 DropMsg:  DB    "Enter drops edits   "
+%ENDIF
 
 ; Console output and line input through
 ; the BDOS. Each keeps BC, DE and HL

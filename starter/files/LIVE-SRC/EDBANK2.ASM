@@ -22,6 +22,18 @@ ov2R:
 ov2B:
 %INCLUDE "e2proj.asm"
 %INCLUDE "e2files.asm"
+%IF Tbug
+%INCLUDE "ckmark.asm"
+%INCLUDE "wrnew.asm"
+
+; Tab or Backspace while completing.
+
+cpKey:
+  ld a,b
+  cp 9
+  jp nz,cpUndo
+%INCLUDE "e3clip.asm"
+%ENDIF
 
 ov2E:
   DS 31-((ov2E-ov2B+7)&31)

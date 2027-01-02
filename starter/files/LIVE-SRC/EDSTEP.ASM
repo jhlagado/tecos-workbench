@@ -1,7 +1,7 @@
 prepNote:
   ld hl,PrepRow
 %IF Tbug
-  jp noteOut
+  jp progress
 %ELSE
   ld bc,$0302
   jp TEC_SVC
@@ -20,20 +20,9 @@ fill:
 BpTab     EQU   SESSION+496
 BpFlag:   DB    0
 
-; A changed layout invalidates
-; address breakpoints.
-
-clearPts:
-  ld hl,BpTab
-  ld b,16
-
-.scan:
-  ld (hl),0
-  inc hl
-  djnz .scan
-  or h           ; NZ, NC
-  ld (BpFlag),a
-  ret
+%IF Tbug == 0
+%INCLUDE "clrpts.asm"
+%ENDIF
 
 ; Compare HL with DE: carry when below,
 ; zero when equal.

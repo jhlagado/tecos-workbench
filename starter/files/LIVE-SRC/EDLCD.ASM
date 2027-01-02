@@ -41,6 +41,12 @@
 ; clipboard. In an edit, Tab at the end
 ; of the line completes the word before
 ; it; e3clip.asm has it.
+;
+; TBUG on the VDP edits continuously:
+; a cursor is always in the listing and
+; typing there starts a draft. Its keys
+; are vdKey's, in edbank3.asm. LIVE and
+; the LCD console keep the keys above.
 
 ; The ROM's services.
 
@@ -78,6 +84,9 @@ K_D       EQU   39
 K_T       EQU   55
 %ENDIF
 K_F       EQU   41
+%IF Tbug
+K_K       EQU   46
+%ENDIF
 K_N       EQU   49
 K_V       EQU   57
 K_X       EQU   59
@@ -126,7 +135,7 @@ vwRun:
 
 .scan:
 %IF Tbug
-  call rnEntry
+  call toRnEnt
 %ENDIF
   call keyScan   ; What is held now is
   ld (KeyLast),a    ; not a press.
@@ -160,6 +169,11 @@ vwRun:
   ret nc
 
 .ctrl:
+%IF Tbug
+  ld a,(VdpOn)
+  or a
+  jr nz,.dispatch
+%ENDIF
   ld a,(VwEd)
   or a
   jr z,.dispatch
@@ -170,6 +184,34 @@ vwRun:
   ld d,a         ; for no action
   xor a          ; A message lasts until
   ld (VwMsgOn),a    ; the next key.
+%IF Tbug
+  ld a,(VdpOn)
+  or a
+  jr z,.mode
+
+; vdKey: Z, done; carry, save the draft
+; and take the key again; else go on.
+
+.vdp:
+  push de        ; D the message
+  call vdKey
+  pop de
+  ret z
+  jr nc,.mode
+  push bc
+  call edCommit
+  jr c,.held     ; stay on the line
+  call edOff
+  call toFit     ; bank 3 again
+  pop bc
+  jr .vdp
+
+.held:
+  pop bc
+  ret
+
+.mode:
+%ENDIF
   ld hl,VwEd
   ld a,(hl)
   or a
@@ -266,9 +308,9 @@ vwRun:
   ret
 .control:
   cp K_T
-  jp z,edView
+  jp z,toView
   cp K_D
-  jp z,edView
+  jp z,toView
 %ELSE
   bit 2,c        ; and F2 and F3.
   jp nz,edView
@@ -527,7 +569,11 @@ helpHint  EQU   $
   ld hl,EdCur
   cp (hl)
   jr nz,.ecomp
+%IF Tbug
+  call toCp
+%ELSE
   call cpNext
+%ENDIF
   jr .moved
 
 .ecomp:
@@ -539,7 +585,11 @@ helpHint  EQU   $
   jr z,.eesc
   cp K_BS
   jr nz,.eesc
+%IF Tbug
+  call toCp
+%ELSE
   call cpUndo
+%ENDIF
   jr .moved
 
 .eesc:

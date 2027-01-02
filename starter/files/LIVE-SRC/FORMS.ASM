@@ -320,14 +320,15 @@ FmOper:          ; Operand 1 is the
   DB "(IY",169
 %IF LIVEX+EDITOR
 
-; The class of each operand: 1 keyword,
-; 2 value, 3 (value), 4 (IX+d), 5
-; (IY+d), 6 a number as a keyword.
+; TBUG_ED keeps it in bank 1. LIVEX
+; does not define Tbug.
 
-FmOpCl:
-  DB 1,2,1,1,1,2,1,1,1,1,2,1,1,1,1,1
-  DB 3,1,1,1,1,1,1,6,6,3,6,6,1,1,6,1
-  DB 6,1,6,1,6,6,6,6,6,6,6,6,1,1,1,1
-  DB 4,1,1,5,1
+%IF LIVEX
+%INCLUDE "fmopcl.asm"
+%ELSE
+%IF Tbug == 0
+%INCLUDE "fmopcl.asm"
+%ENDIF
+%ENDIF
 %ENDIF
 

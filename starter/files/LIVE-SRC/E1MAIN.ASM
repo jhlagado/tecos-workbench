@@ -91,7 +91,11 @@ ramEdit:
 
 .end:
   jp endAsk
+%IF Tbug
+PatchMsg: DB    "Patch applied",0
+%ELSE
 PatchMsg: DB    "Patched. Esc",0
+%ENDIF
 
 ; Skip spaces at HL. A the byte there,
 ; Z at the text's end.

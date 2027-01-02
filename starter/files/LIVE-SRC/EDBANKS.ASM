@@ -52,12 +52,20 @@ active:   DB    0
 
 toLoadNo:
   call gate
+%IF Tbug
+  DB 4
+%ELSE
   DB 3
+%ENDIF
   jp loadNote
 
 toShowNo:
   call gate
+%IF Tbug
+  DB 4
+%ELSE
   DB 3
+%ENDIF
   jp showNote
 
 toApAdd:
@@ -72,7 +80,11 @@ toRecon:
 
 toVwLoad:
   call gate
+%IF Tbug
+  DB 4
+%ELSE
   DB 3
+%ENDIF
   jp vwLoad
 
 toFault:
@@ -84,6 +96,26 @@ toVwDraw:
   call gate
   DB 3
   jp vwDraw
+
+%IF Tbug
+
+; Tab completion, Tab or Backspace in B.
+
+toCp:
+  call gate
+  DB 2
+  jp cpKey
+
+toView:
+  call gate
+  DB 4
+  jp edView
+
+toRnEnt:
+  call gate
+  DB 3
+  jp rnEntry
+%ENDIF
 
 toEdNew:
   call gate

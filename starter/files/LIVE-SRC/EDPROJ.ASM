@@ -762,19 +762,9 @@ pjInit:
   ccf
   ret
 
-ckMark:
-  ld a,(WkLine)
-  and 127
-  ret nz
-  ld hl,CkN
-  ld a,(hl)
-  inc (hl)
-  call ckByte
-  ex de,hl
-  ld hl,WkLine
-  ld bc,CKSZ
-  ldir
-  ret
+%IF Tbug == 0
+%INCLUDE "ckmark.asm"
+%ENDIF
 
 ; Intern the name at DE: HL its symbol,
 ; added if new. E_FULL if no room.

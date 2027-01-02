@@ -440,24 +440,20 @@ fdList:
   pop hl
   ret
 
+%IF Tbug == 0
 ; The notes for Edit's own work.
 
 loadNote:
-%IF Tbug
-  call vdInit
-%ENDIF
   ld hl,LoadRow
   call showNote
   jp coRead
 
 showNote:
-%IF Tbug
-  jp noteOut
-%ELSE
   ld bc,$0302
   jp TEC_SVC
-%ENDIF
 LoadRow:  DB    "Loading...          "
+
+%ENDIF
 
 ; The names file is read once, in its
 ; own order. FtTab keeps the matches in

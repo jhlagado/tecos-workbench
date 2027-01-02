@@ -22,6 +22,11 @@ ov4R:
 ov4B:
 %INCLUDE "e4rows.asm"
 %INCLUDE "e4clip.asm"
+%IF Tbug
+%INCLUDE "clrpts.asm"
+%INCLUDE "vwload.asm"
+%INCLUDE "edview.asm"
+%ENDIF
 
 ov4E:
   DS 31-((ov4E-ov4B+7)&31)
