@@ -138,6 +138,7 @@ test("Create starter card reaches the prompt and TBUG opens FLIGHT", { timeout: 
     return /^EDIT +FLIGHT/.test(rows[0]) && /CALL INIT/.test(rows[1]) &&
       /Cursor 0100/.test(rows.at(-1)) && /CALL FLY/.test(rows[3]);
   });
+  await page.waitForTimeout(600);
   const listing = await page.evaluate(() => globalThis.tecos.screen().slice(1, 5));
   assert(!listing.some(row => row.includes(">")));
   // Colour glyphs in labels do not appear in the plain text snapshot.
@@ -157,7 +158,9 @@ test("Create starter card reaches the prompt and TBUG opens FLIGHT", { timeout: 
   await until(() => /ZCALL INIT/i.test(globalThis.tecos.screen()[1]));
   await press("Escape");
   await page.waitForFunction(rows => rows.every(
-    (line, i) => globalThis.tecos.screen()[i + 1] === line), listing);
+    (line, i) => globalThis.tecos.screen()[i + 1] === line), listing, { timeout: 5000 }).catch(async error => {
+    throw new Error(["Before typing", ...listing, "After Escape", ...await page.evaluate(() => globalThis.tecos.screen())].join("\n"), { cause: error });
+  });
   await press("Enter");
   await press("j");
   await press("Tab");
