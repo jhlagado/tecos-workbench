@@ -558,7 +558,11 @@ opCls:
 .ind:
   ld c,3
   push bc
+%IF Tbug
+  call vBase     ; Same as the listing.
+%ELSE
   call vParse
+%ENDIF
   pop bc
   jr .set
 

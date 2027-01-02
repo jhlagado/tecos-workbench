@@ -100,9 +100,11 @@ NoEqu:
   DB "PST",210,"IST",210
 
 ; vParse for mnemonic C's immediate, in
-; the draft's base unless C jumps.
+; the draft base for absolute values.
+; LIVE keeps jump targets in hex.
 
 vImm:
+%IF Tbug == 0
   ld a,c
   sub FMJP
   cp 2           ; JP or CALL
@@ -111,6 +113,8 @@ vImm:
   or 2
   cp 10          ; JR or DJNZ
   jr z,vParse
+%ENDIF
+vBase:
   ld a,(EdDec)
   or a
   jr z,vParse    ; Hex.

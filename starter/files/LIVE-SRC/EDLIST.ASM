@@ -827,9 +827,11 @@ lsIns:
   pop af
 
 ; Put operand A, with its field. After
-; F3 a bare n or nn is decimal.
+; F3 LIVE changes bare n and nn. TBUG
+; also changes ports and addresses.
 
 lsOper:
+%IF Tbug == 0
   push af
   and $FB        ; 2 nn or 6 n
   cp 2
@@ -840,6 +842,7 @@ lsOper:
 .imm:
   ld (VwDec),a
   pop af
+%ENDIF
   call opMap
   call opPtr
 
@@ -877,6 +880,10 @@ lsSlot:
   ld a,d
   cp 1
   jr z,.word
+%IF Tbug
+  ld a,(hl)
+  jp datB        ; Byte or port.
+%ELSE
   ld a,(VwDec)
   or a
   ld a,(hl)
@@ -884,6 +891,7 @@ lsSlot:
   ld l,a
   ld h,0
   jp putDec
+%ENDIF
 
 .word:
   ld e,(hl)
@@ -899,10 +907,14 @@ lsSlot:
   jr z,.flow
   cp FMCALL
   jr z,.flow
+%IF Tbug
+  jp datW        ; Direct or indirect.
+%ELSE
   ld a,(VwDec)
   or a
   jp z,putHex4
   jp putDec
+%ENDIF
 
 .flow:
   push hl
@@ -921,7 +933,11 @@ lsSlot:
 
 .far:
   pop hl
+%IF Tbug
+  jp datW
+%ELSE
   jp putHex4
+%ENDIF
 
 .rel:
   call fldRef

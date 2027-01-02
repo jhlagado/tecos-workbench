@@ -372,6 +372,12 @@ byteName:
   ret
 
 .hex:
+%IF Tbug
+  pop af         ; Byte or port number.
+  pop hl
+  or a           ; NC selects a byte.
+  jp numOut
+%ELSE
   ld a,(DecKind)
   or a           ; n, not (n): Z.
   pop hl         ; H the byte.
@@ -379,6 +385,7 @@ byteName:
   pop hl
   jp z,numOut    ; NC: a byte.
   jp hex2
+%ENDIF
 
 dispName:
   bit 4,b
@@ -660,6 +667,11 @@ openLive:
   ld hl,(PjSyms)
   ld a,h
   or l
+%IF Tbug
+  sub 1          ; Carry if no symbols.
+  sbc a,a
+  inc a          ; Watches need 0 or 1.
+%ENDIF
   ld (SyOk),a
   jp bpLoad
 
@@ -1118,20 +1130,6 @@ rowNext:
   ld b,2
   call rowCopy
   jr .refs
-
-.none:
-  ld a,255       ; normalised NONE
-  ld (de),a
-  inc de
-  ld (de),a
-  inc de
-%ENDIF
-
-.refs:
-  ld a,(rowData+1)
-  and 15
-  jr z,rowReady
-  ld b,a
 
 %INCLUDE "DBPROJ2.ASM"
 

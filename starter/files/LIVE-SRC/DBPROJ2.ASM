@@ -1,3 +1,17 @@
+.none:
+  ld a,255       ; normalised NONE
+  ld (de),a
+  inc de
+  ld (de),a
+  inc de
+%ENDIF
+
+.refs:
+  ld a,(rowData+1)
+  and 15
+  jr z,rowReady
+  ld b,a
+
 .field:
   push bc
   call rowGet

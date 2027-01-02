@@ -99,7 +99,11 @@ wide:
   or a           ; reach?
   ld a,l         ; The distance.
   pop hl         ; The value.
+%IF Tbug
+  jr nz,.num     ; Absolute target.
+%ELSE
   jr nz,.hex     ; Past it.
+%ENDIF
   sub 126        ; Carry: behind.
   push af        ; Keep both.
   ld a,'$'       ; From $.
@@ -110,6 +114,10 @@ wide:
   jp sgn         ; Sign and size.
 
 .num:
+%IF Tbug
+  scf            ; All word operands.
+  call numOut
+%ELSE
   ld a,(DecKind)
   cp K_NN        ; Only nn can be
   scf            ; decimal.
@@ -119,6 +127,7 @@ wide:
 
 .hex:
   call hex4      ; As xxxx.
+%ENDIF
 
 .done:
   pop hl         ; The bytes.
