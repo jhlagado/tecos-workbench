@@ -9,8 +9,7 @@ ExitLcd:
   ISTR "Program ended"
 %IF Tbug
   ISTR "Fn+5 restart"
-  ISTR "Fn+0 Quit TBUG"
-  ISTR "Fn+4 Edit"
+  ISTR "Fn+1 Commands"
 %ELSE
   ISTR "Ctrl+F5 restart"
   ISTR "F10 Quit LIVE"
@@ -142,7 +141,9 @@ lcdStop:
 %ENDIF
   ld hl,ExitLcd
   ld b,3
+%IF Tbug == 0
   inc b          ; and the Edit row
+%ENDIF
   call lcdPage
 
 lcdShow:

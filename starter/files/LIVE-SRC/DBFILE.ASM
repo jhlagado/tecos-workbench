@@ -82,10 +82,14 @@ nameOf:
 fOpen:
   ld c,15        ; Open.
   call fCall
+%IF Tbug
+  add a,1        ; Carry only for FFh.
+%ELSE
   inc a          ; $FF means not found:
   scf            ; carry
   ret z          ; if so.
   or a           ; Found.
+%ENDIF
   ret            ; No carry.
 
 ; Name WorkFcb from the drive and eleven

@@ -14,8 +14,15 @@ lcdHelp:
 .open:
   call guide
   jp nc,lcdStop
+%IF Tbug
+noHelp:
+%ENDIF
   call say
+%IF Tbug
+  ISTR "No help"
+%ELSE
   ISTR "No help file"
+%ENDIF
   jp lcdStop
 
 ; Keep the field and selection intact.
@@ -55,7 +62,12 @@ HlpName:  DB    1,"LIVE    "
 ; A gives the first record. Carry on
 ; missing or incompatible help.
 
+%IF Tbug
+; Open the file and keep A in D.
+hlpOpen:
+%ELSE
 guide:
+%ENDIF
   push af
   call userIn
   ld a,'H'
@@ -67,6 +79,13 @@ guide:
   call fOpen
   pop de         ; D first record
   jp c,fileEnd
+%IF Tbug
+  ret
+
+guide:
+  call hlpOpen
+  ret c
+%ENDIF
   push de
 
 ; Borrow the reference record. Find
@@ -122,6 +141,9 @@ guide:
   scf
 
 .done:
+%IF Tbug
+hlpEnd:
+%ENDIF
   push af
   call savClose
   pop af

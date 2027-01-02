@@ -68,9 +68,6 @@ regRows:
 ; program's F register.
 
 lcdFlags:
-%IF Tbug
-FlagsOf   EQU   $+1
-%ENDIF
   ld a,(RegAF)
   ld c,a
   ld hl,LcdMem+19
@@ -363,11 +360,6 @@ memPut:
 ; in A.
 
 isText:
-%IF Tbug
-  ld a,(ToLcd)
-  or a
-  ret nz
-%ENDIF
   ld a,(LcdView)
   cp V_TEXT
   ret
@@ -434,11 +426,6 @@ memTop:
   call memAlign
 
 .save:
-%IF Tbug
-  ld a,(ToLcd)
-  or a
-  ret nz
-%ENDIF
   ld (LcdOff),hl
   ret
 

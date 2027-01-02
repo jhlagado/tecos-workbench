@@ -108,6 +108,14 @@ readMap:
 
 .file:
   push bc
+%IF Tbug
+  push de
+  ld a,(hl)
+  inc hl
+  call ldDE
+  ex (sp),hl
+  ex de,hl
+%ELSE
   ld a,(hl)
   inc hl
   ld c,(hl)
@@ -117,6 +125,7 @@ readMap:
   push hl
   ld h,b
   ld l,c
+%ENDIF
   call openMap
   pop hl
   pop bc
@@ -156,10 +165,14 @@ readMap:
   scf
   ret z
 
+%IF Tbug
+  ld (rowWant),hl
+%ELSE
   ld hl,65535
   ld (LinBuf),hl
   ld hl,(LinCount)
   ld (rowWant),hl
+%ENDIF
   ld hl,(RefCount)
   ld (rowWant+2),hl
   call rowInit
@@ -170,6 +183,9 @@ SymBuf    EQU   openMap
 
 .build:
   ld a,$FF       ; no name record yet
+%IF Tbug
+  ld (LinBuf+1),a
+%ENDIF
   ld (SymBuf+1),a
 
 ; Check the saved sum and every code
@@ -225,9 +241,16 @@ markAt:
 ; A flags, BC first reference.
 
 lineFor:
+%IF Tbug
+  ld a,h
+  or a
+  scf
+  ret z
+%ELSE
   ld de,TPA
   call cpHD
   ret c
+%ENDIF
   call cpEnd
   ccf
   ret c
@@ -284,12 +307,22 @@ lineFor:
 .group:
   call pkBlock
   ret c
+%IF Tbug
+  push hl
+  ld hl,(LineAddr)
+  ld de,(LinMark)
+  sbc hl,de
+  ex de,hl       ; distance to target
+  ld bc,(LinMark+2)
+  pop hl
+%ELSE
   ld hl,(LineAddr)
   ld de,(LinMark)
   sbc hl,de
   ex de,hl       ; distance to target
   ld bc,(LinMark+2)
   ld hl,LinBuf+2
+%ENDIF
   ld a,32
 
 .scan:
@@ -411,6 +444,84 @@ getField:
   cp 16
   ccf
   ret c
+%IF Tbug
+  inc e
+  dec e
+  scf
+  ret nz         ; inside a line
+  push af
+  ld de,(LsAt)
+  ld hl,(FieldAt)
+  or a
+  sbc hl,de
+  pop af
+  ld d,a
+  ld e,l
+
+.loop:
+  ld h,b
+  ld l,c
+  push bc
+  push de
+  call refAt
+  pop de
+  pop bc
+  ret c
+  ld a,e
+  cp (hl)
+  jr z,.match
+  inc bc
+  dec d
+  jr nz,.loop
+  scf
+  ret
+
+.match:
+  inc hl
+  ld a,(FieldFmt)
+  ld c,a
+  cp (hl)
+  scf
+  ret nz
+  inc hl
+  ld a,(hl)
+  or a
+  scf
+  ret nz
+  call ld2DE
+  ex de,hl
+  call cpCap
+  ccf
+  ret c
+  call stAt
+  or a
+  scf
+  ret z          ; not defined
+  push hl
+  call valAt
+  ld hl,(FieldVal)
+  ld a,c
+  cp 3
+  jr c,.word
+  ld a,d
+  or a
+  jr z,.word
+  inc a
+  jr nz,.miss
+  bit 7,l
+  jr z,.miss
+  ld h,d         ; Signed byte EQU
+
+.word:
+  call cpHD
+  jr nz,.miss
+  pop hl
+  ld a,c
+  cp 4
+  ld a,'+'
+  call z,putc
+  jp nmPrint
+%ELSE
   ld (FieldTag),a
   ld a,e
   or a
@@ -484,6 +595,7 @@ getField:
   ld a,'+'
   call z,putc
   jp nmPrint
+%ENDIF
 
 .miss:
   pop hl
@@ -523,11 +635,20 @@ openLive:
 
 .plain:
   ld (Change),a
+%IF Tbug
+  ld de,NameFcb
+  ld a,(LiveDisk)
+  inc a
+  ld (de),a
+  inc de
+  ld hl,SESSION+92
+%ELSE
   ld a,(LiveDisk)
   inc a
   ld (NameFcb),a
   ld hl,SESSION+92
   ld de,NameFcb+1
+%ENDIF
   ld bc,8
   ldir
   call userIn
@@ -612,6 +733,14 @@ pkSize:
   ld bc,127
   add hl,bc
   adc a,0
+%IF Tbug
+  ld c,a
+  ld a,l
+  add a,a
+  ld l,h
+  ld h,c
+  adc hl,hl
+%ELSE
   ld b,7
 
 .round:
@@ -619,6 +748,7 @@ pkSize:
   rr h
   rr l
   djnz .round
+%ENDIF
   push hl
   push de
   ld c,35
@@ -731,6 +861,88 @@ coTest:
 rowAt:
   ld (rowSp),sp
   ld de,(rowHead)
+%IF Tbug
+  call cpHD
+  jp nc,rowBad
+  ld a,(rowCount)
+  or a
+  jr z,.seek
+  ld de,(rowIndex)
+  call cpHD
+  jp z,rowNext   ; consecutive line
+
+.seek:
+  ld a,l
+  and 127
+  ld (rowSkip),a
+  xor l
+  ld l,a
+  ld (rowIndex),hl
+  ex de,hl
+  ld hl,(rowHead)
+  or a
+  sbc hl,de      ; rows from start
+  push de
+  ld de,129
+  call cpHD      ; C if last block
+  pop de
+  ld a,l
+  jr c,.count
+  ld a,128
+
+.count:
+  ld (rowCount),a
+  push af
+  ld a,e
+  add a,a
+  ld l,d
+  ld h,0
+  adc hl,hl      ; block number
+  ld d,h
+  ld e,l
+  add hl,hl
+  add hl,de      ; directory offset
+  ld de,128
+  add hl,de
+  xor a
+  ld de,dirFcb
+  call rowSeek
+  ld de,rowStart
+  call dirCopy3
+  pop af
+  ld hl,hotEnd
+  jr c,.end      ; last block
+  ld de,rowStart+6
+  call dirCopy3
+
+; Next start must precede stream end.
+
+  ld hl,(rowStart+6)
+  ld de,(hotEnd)
+  or a
+  sbc hl,de
+  ld a,(rowStart+8)
+  ld hl,hotEnd+2
+  sbc a,(hl)
+  jp nc,rowBad
+  ld hl,rowStart+6
+
+.end:
+  call ldDE
+  ld a,(hl)
+  ex de,hl
+  ld de,(rowStart)
+  or a
+  sbc hl,de
+  ld (rowLeft),hl
+  ld hl,rowStart+2
+  sbc a,(hl)     ; must fit 16 bits
+  jp nz,rowBad
+  ld a,(hl)
+  ex de,hl
+  ld de,dataFcb
+  call rowSeek
+%ELSE
   or a
   sbc hl,de
   jp nc,rowBad
@@ -834,6 +1046,7 @@ dirCopy:
   inc de
   djnz dirCopy
   ret
+%ENDIF
 
 rowNext:
   ld de,rowData
@@ -865,6 +1078,29 @@ rowNext:
 .flags:
   ld (de),a
   inc de
+%IF Tbug
+  bit 6,c
+  jr nz,.slot
+
+.none:
+  ld a,255       ; normalised NONE
+  ld (de),a
+  inc de
+  ld (de),a
+  inc de
+  jr .refs
+
+.long:
+  call rowCopy2
+  call rowGet
+  or a
+  jr z,.none
+  dec a
+  jr nz,rowBad
+
+.slot:
+  call rowCopy2
+%ELSE
   bit 6,c
   jr z,.none
   jr .slot
@@ -889,227 +1125,13 @@ rowNext:
   inc de
   ld (de),a
   inc de
+%ENDIF
 
 .refs:
   ld a,(rowData+1)
   and 15
   jr z,rowReady
   ld b,a
-
-.field:
-  push bc
-  call rowGet
-  cp 255
-  jr z,.literal
-  cp $F0
-  jr nc,rowBad
-  ld c,a
-  and 15
-  ld (de),a
-  inc de
-  ld a,c
-  rrca
-  rrca
-  rrca
-  rrca
-  and 15
-  ld (de),a
-  inc de
-  xor a
-  ld (de),a
-  inc de
-  inc a
-  ld (de),a
-  inc de
-  ld b,2
-  call rowCopy
-  xor a
-  ld (de),a
-  inc de
-  ld (de),a
-  inc de
-  jr .more
-
-.literal:
-  ld b,8
-  call rowCopy
-
-.more:
-  pop bc
-  djnz .field
-
-rowReady:
-  ld hl,(rowIndex)
-  inc hl
-  ld (rowIndex),hl
-  ld hl,rowCount
-  dec (hl)
-  jr nz,.more
-  ld hl,(rowLeft)
-  ld a,h
-  or l
-  jr nz,rowBad
-
-.more:
-  ld hl,rowSkip
-  ld a,(hl)
-  or a
-  ret z
-  dec (hl)
-  jp rowNext
-
-; The files are in doubt, so FFh. The
-; next E walks every row. A state of 0
-; stays, for its sum is an old one.
-
-noIndex:
-  ld a,(SESSION+217)
-  and 1
-  neg
-  ld (SESSION+217),a
-  ret
-
-; A failed read retires the index.
-
-rowLost:
-  call noIndex
-
-rowBad:
-  xor a
-  ld (rowCount),a
-  ld sp,(rowSp)
-  scf
-  ret
-
-rowCopy:
-  call rowGet
-  ld (de),a
-  inc de
-  djnz rowCopy
-  ret
-
-; A:HL byte offset, DE opened FCB.
-; Rotate the low offset bit of each
-; higher byte into the record number.
-
-rowSeek:
-  ld (rowFile),de
-  ld c,a
-  ld a,l
-  and 127
-  ld (rowPos),a
-  ld a,l
-  add a,a
-  ld l,h
-  ld h,c
-  adc hl,hl
-  sbc a,a
-  and 1
-  ex de,hl
-  ld bc,33
-  add hl,bc
-  ld (hl),e
-  inc hl
-  ld (hl),d
-  inc hl
-  ld (hl),a
-  xor a
-  ld (rowAvail),a
-  ret
-
-rowGet:
-  ld hl,(rowLeft)
-  ld a,h
-  or l
-  jr z,rowBad
-  dec hl
-  ld (rowLeft),hl
-
-; Keep BC, DE and HL across refills.
-
-rowByte:
-  push hl
-  ld a,(rowAvail)
-  or a
-  jr nz,.take
-  push bc
-  push de
-  call mapUser
-  ld de,rowBuf
-  call dmaAt
-  ld de,(rowFile)
-  ld c,33
-  call bdos
-  push af
-  call mapOkA
-  call nz,fileEnd
-  pop af
-  or a
-  jr nz,rowLost
-  ld hl,(rowFile)
-  ld de,33
-  add hl,de
-  inc (hl)
-  jr nz,.filled
-  inc hl
-  inc (hl)
-
-.filled:
-  pop de
-  pop bc
-  ld a,(rowPos)
-  ld hl,rowBuf
-  add a,l
-  ld l,a
-  jr nc,.ptr
-  inc h
-
-.ptr:
-  ld (rowPtr),hl
-  ld a,(rowPos)
-  neg
-  add a,128
-  ld (rowAvail),a
-  xor a
-  ld (rowPos),a
-
-.take:
-  ld hl,rowAvail
-  dec (hl)
-  ld hl,(rowPtr)
-  ld a,(hl)
-  inc hl
-  ld (rowPtr),hl
-  pop hl
-  ret
-
-rowHead   EQU   MapWork+0
-hotEnd    EQU   rowHead+4
-rowWant   EQU   MapWork+10
-rowStart  EQU   MapWork+14
-rowIndex  EQU   MapWork+23
-rowSkip   EQU   MapWork+25
-rowLeft   EQU   MapWork+26
-rowSp     EQU   MapWork+28
-rowFile   EQU   MapWork+30
-rowPtr    EQU   MapWork+32
-rowCount  EQU   MapWork+34
-rowPos    EQU   MapWork+35
-rowAvail  EQU   MapWork+36
-rowBuf    EQU   RefBuf+2
-
-linAt:
-  ld b,5
-  call recOf
-  push af
-  call pkBlock
-  jp recAt
-
-; HL counts blocks of 32 lines. Return
-; its lines, with LinMark their address
-; and first reference. Each pass reads
-; one block, from the last one read or
-; from the checkpoint before HL.
 
 %INCLUDE "DBPROJ2.ASM"
 

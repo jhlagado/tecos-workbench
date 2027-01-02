@@ -190,7 +190,11 @@ symFind:
   dec a
   ld (LinBuf+1),a   ; no lines kept
   call textAsk
+%IF Tbug
+  jr c,.show
+%ELSE
   jp c,lcdStop
+%ENDIF
 
 ; A bare hex word puts the address
 ; first. A matching name below it
@@ -226,10 +230,15 @@ symFind:
 
 .select:
   ld (SymIds),hl
+%IF Tbug
+  ld hl,$0100    ; count 1, selected 0
+  ld (SymSel),hl
+%ELSE
   ld a,1         ; the rest follow
   ld (SymCnt),a
   xor a          ; selected.
   ld (SymSel),a
+%ENDIF
 
 .show:
   jp lcdStop
@@ -299,8 +308,13 @@ filter:
   ld hl,AskBuf
   call addA
   ld a,(hl)      ; the new letter
+%IF Tbug
+  exx
+  ld c,a
+%ELSE
   ld (FdChr),a
   exx
+%ENDIF
   ld hl,FdPairs  ; each match
   ld d,h
   ld e,l         ; those kept
@@ -318,8 +332,12 @@ filter:
   jr c,.missed
   exx
   ld a,(hl)
+%IF Tbug
+  cp c
+%ELSE
 FdChr     EQU   $+1
   cp 0
+%ENDIF
   inc hl
   jr nz,.drop
   ld a,(hl)      ; its second letter
@@ -347,7 +365,11 @@ FdChr     EQU   $+1
 
 .clear:
   ld de,FdMasks
+%IF Tbug
+  ld b,128
+%ELSE
   ld b,192
+%ENDIF
   call zFill
 
 .again:

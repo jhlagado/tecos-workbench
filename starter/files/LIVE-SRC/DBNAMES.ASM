@@ -310,6 +310,16 @@ cdHead:
   call lcdDone
   pop af
   pop hl
+%IF Tbug
+  push hl        ; Next instruction.
+  jr c,.store
+  sbc hl,hl      ; EQU has no address.
+
+.store:
+  ld (CdRows),hl
+  ld a,h
+  pop hl
+%ELSE
   ld de,0
   jr nc,.store
   ld d,h
@@ -318,6 +328,7 @@ cdHead:
 .store:
   ld (CdRows),de
   ld a,d
+%ENDIF
   or a           ; NZ skips repeat
   ret
 
@@ -362,11 +373,15 @@ srSeek:
   ld hl,0
   jr c,.save
   ld hl,(LinBuf)    ; both tag bytes
+%IF Tbug
+  call pkFirst
+%ELSE
   ld b,5
 
 .shift:
   add hl,hl
   djnz .shift
+%ENDIF
   ld a,(SrcLeft)
   neg
   add a,32
@@ -430,6 +445,14 @@ srData:
   ld a,b
   cp 2
   ret c
+%IF Tbug
+  call ldDE
+  push hl
+  ex de,hl
+  scf            ; A word.
+  call numOut
+  pop hl
+%ELSE
   push hl
   ld a,(hl)
   inc hl
@@ -440,6 +463,7 @@ srData:
   pop hl
   inc hl
   inc hl
+%ENDIF
   dec b
   jr .more
 
@@ -528,8 +552,10 @@ editPick:
   ld (EditView+1),hl
   ld (EditView+3),hl
   ld hl,EditView
+%IF Tbug == 0
   bit 7,(hl)     ; first visit
   ret z
+%ENDIF
   res 7,(hl)     ; keep Code's view
   ret
 

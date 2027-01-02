@@ -243,8 +243,12 @@ BrkIn     EQU   $+1
   or l           ; command it serves
   scf            ; stop.
   ret nz
+%IF Tbug
+  call whyA      ; At a breakpoint?
+%ELSE
   ld a,(Why)     ; At a breakpoint?
   or a           ; WHYBP is 0.
+%ENDIF
   scf            ; An exit, which the
                  ; caller
   ret nz         ; shows.
@@ -417,7 +421,23 @@ StepIn    EQU   $+1
 .succs:
 %IF Tbug
   call keepLcd
-%ENDIF
+  ld hl,SucRec
+  ld a,(hl)
+  or a
+  jr z,stepRun
+  ld b,a
+  inc hl
+  inc hl
+
+.one:
+  call ldDE
+  push hl
+  ex de,hl
+  call stepAt
+  pop hl
+  djnz .one
+  jr stepRun
+%ELSE
   ld a,(SucRec)  ; How many.
   or a           ; None?
   jr z,stepRun   ; Run.
@@ -436,6 +456,7 @@ StepIn    EQU   $+1
   ld hl,(SucRec+4)
   call stepAt    ; Break there.
   jr stepRun
+%ENDIF
 
 ; One step into calls, off PC, then run
 ; to OvX unless the step arrived there.
@@ -663,6 +684,9 @@ actAdd:
   ld de,ActList  ; The list.
   ld a,(ActN)    ; Its length.
   ld b,a         ; Count.
+%IF Tbug
+  ld c,a
+%ENDIF
   or a           ; Empty?
   jr z,.add      ; Add it.
 
@@ -687,7 +711,11 @@ actAdd:
 ; Append it.
 
 .add:
+%IF Tbug
+  ld a,c         ; Full?
+%ELSE
   ld a,(ActN)    ; Full?
+%ENDIF
   cp NACT        ; At the limit?
   jr nc,.done    ; Then not.
   inc a          ; One more.
@@ -736,21 +764,6 @@ bpIn:
 ; over keeps the program's byte, and
 ; OwAt is its address, for the stop to
 ; report.
-
-bpOut:
-  xor a          ; None overwritten
-  ld (OwAt+1),a  ; yet.
-  ld a,(ActN)    ; How many.
-  or a           ; None?
-  ret z          ; Nothing to do.
-  ld b,a         ; Count.
-  ld c,a         ; The last entry's
-  add a,a        ; last byte: three
-  add a,c        ; bytes each.
-  ld hl,ActList-1
-  call addA
-
-; One breakpoint, from the last.
 
 %INCLUDE "DBRUN2.ASM"
 

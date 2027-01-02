@@ -1,3 +1,26 @@
+bpOut:
+  xor a          ; None overwritten
+  ld (OwAt+1),a  ; yet.
+%IF Tbug
+  ld hl,ActN
+  ld a,(hl)      ; How many.
+  or a           ; None?
+  ret z          ; Nothing to do.
+  ld (hl),0      ; Empty the list.
+%ELSE
+  ld a,(ActN)    ; How many.
+  or a           ; None?
+  ret z          ; Nothing to do.
+%ENDIF
+  ld b,a         ; Count.
+  ld c,a         ; The last entry's
+  add a,a        ; last byte: three
+  add a,c        ; bytes each.
+  ld hl,ActList-1
+  call addA
+
+; One breakpoint, from the last.
+
 .one:
   ld c,(hl)      ; The byte it replaced.
   dec hl
@@ -21,8 +44,10 @@
 .put:
   ld (de),a      ; Restored.
   djnz .one      ; All.
+%IF Tbug == 0
   xor a          ; The list is empty.
   ld (ActN),a    ; Kept.
+%ENDIF
   ret            ; Return.
 
 ; Add the permanent breakpoints to the
@@ -56,6 +81,12 @@ actPerm:
 ; Out carry.
 
 selfStep:
+%IF Tbug
+  ld hl,(SucRec+2)
+  call cpPc
+  scf
+  ret nz
+%ELSE
   ld hl,(RegPC)  ; PC.
 
 ; The first successor.
@@ -65,6 +96,7 @@ selfStep:
   sbc hl,de      ; The same?
   scf            ; No: run it.
   ret nz         ; Return.
+%ENDIF
 
 ; The flow.
 
@@ -91,6 +123,31 @@ selfStep:
 ; taken or not?
 
 .loop:
+%IF Tbug
+  sub 9          ; A return to PC, as
+  cp 3           ; when a recursive
+  jr nc,.jumps   ; call returns to the
+  dec a          ; address O stops at,
+  jr nz,.pop     ; is no loop. RET cc?
+  call condTrue  ; Taken?
+  jr nc,.next    ; No: on.
+
+.pop:
+  ld hl,(RegSP)  ; Pop the return
+  inc hl         ; address, which is
+  inc hl         ; PC.
+  ld (RegSP),hl
+  or a           ; Done.
+  ret            ; No carry.
+
+; JR $, JP $ or JR cc,$.
+
+.jumps:
+  cp $FB         ; JR cc (4-9)?
+  jr z,.cond     ; Test it.
+  cp $F9         ; JP cc (2-9)?
+  jr nz,.self    ; No: JR $ or JP $.
+%ELSE
   cp 9           ; A return to PC, as
   jr c,.jumps    ; when a recursive
   cp 12          ; call returns to the
@@ -115,6 +172,7 @@ selfStep:
   jr z,.cond     ; Test it.
   cp 2           ; JP cc?
   jr nz,.self    ; No: JR $ or JP $.
+%ENDIF
 
 ; The condition, from F.
 
@@ -170,11 +228,17 @@ condTrue:
 .clear:
   xor b          ; Odd conditions want
                  ; it set:
+%IF Tbug
+  rra
+  ccf
+  ret
+%ELSE
   and 1          ; matching
   ret nz         ; is "true" when they
                  ; differ.
   scf            ; Matched.
   ret            ; Carry.
+%ENDIF
 
 ; The flag each condition pair tests: Z,
 ; C, P/V, S.

@@ -4,6 +4,16 @@
 ; F3 switches hex and decimal. The
 ; Editor shares both in EditView.
 
+%IF Tbug
+cdBase:
+  ld a,(LcdView)
+  or a
+  ret nz         ; Code only.
+  ld hl,EditView
+  ld a,(hl)
+  xor 2
+  ld (hl),a
+%ELSE
 cdAddrs:
   ld c,1
   jr cdBits
@@ -21,6 +31,7 @@ cdBits:
   ld (hl),a
   dec c
   jr z,cdDraw    ; F2 says nothing.
+%ENDIF
   and 2
   jr z,.hex
   call say

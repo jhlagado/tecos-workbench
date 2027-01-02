@@ -1,3 +1,278 @@
+.field:
+  push bc
+  call rowGet
+  cp 255
+  jr z,.literal
+  cp $F0
+  jr nc,rowBad
+  ld c,a
+  and 15
+  ld (de),a
+  inc de
+%IF Tbug
+  xor c
+  rrca
+  rrca
+  rrca
+  rrca
+%ELSE
+  ld a,c
+  rrca
+  rrca
+  rrca
+  rrca
+  and 15
+%ENDIF
+  ld (de),a
+  inc de
+  xor a
+  ld (de),a
+  inc de
+  inc a
+  ld (de),a
+  inc de
+%IF Tbug
+  call rowCopy2
+%ELSE
+  ld b,2
+  call rowCopy
+%ENDIF
+  xor a
+  ld (de),a
+  inc de
+  ld (de),a
+  inc de
+  jr .more
+
+.literal:
+  ld b,8
+  call rowCopy
+
+.more:
+  pop bc
+  djnz .field
+
+rowReady:
+  ld hl,(rowIndex)
+  inc hl
+  ld (rowIndex),hl
+  ld hl,rowCount
+  dec (hl)
+  jr nz,.more
+  ld hl,(rowLeft)
+  ld a,h
+  or l
+  jr nz,rowBad
+
+.more:
+  ld hl,rowSkip
+  ld a,(hl)
+  or a
+  ret z
+  dec (hl)
+  jp rowNext
+
+; The files are in doubt, so FFh. The
+; next E walks every row. A state of 0
+; stays, for its sum is an old one.
+
+noIndex:
+  ld a,(SESSION+217)
+  and 1
+  neg
+  ld (SESSION+217),a
+  ret
+
+; A failed read retires the index.
+
+rowLost:
+  call noIndex
+
+rowBad:
+  xor a
+  ld (rowCount),a
+  ld sp,(rowSp)
+  scf
+  ret
+
+%IF Tbug
+rowCopy2:
+  ld b,2
+%ENDIF
+rowCopy:
+  call rowGet
+  ld (de),a
+  inc de
+  djnz rowCopy
+  ret
+%IF Tbug
+
+dirCopy3:
+  ld b,3
+dirCopy:
+  call rowByte
+  ld (de),a
+  inc de
+  djnz dirCopy
+  ret
+%ENDIF
+
+; A:HL byte offset, DE opened FCB.
+; Rotate the low offset bit of each
+; higher byte into the record number.
+
+rowSeek:
+  ld (rowFile),de
+  ld c,a
+  ld a,l
+  and 127
+  ld (rowPos),a
+  ld a,l
+  add a,a
+  ld l,h
+  ld h,c
+  adc hl,hl
+  sbc a,a
+  and 1
+  ex de,hl
+  ld bc,33
+  add hl,bc
+%IF Tbug
+  call stDE
+%ELSE
+  ld (hl),e
+  inc hl
+  ld (hl),d
+  inc hl
+%ENDIF
+  ld (hl),a
+  xor a
+  ld (rowAvail),a
+  ret
+
+rowGet:
+  ld hl,(rowLeft)
+  ld a,h
+  or l
+  jr z,rowBad
+  dec hl
+  ld (rowLeft),hl
+
+; Keep BC, DE and HL across refills.
+
+rowByte:
+  push hl
+  ld a,(rowAvail)
+  or a
+  jr nz,.take
+  push bc
+  push de
+%IF Tbug
+  ld hl,rowBuf
+  ld de,(rowFile)
+  call rdRec
+  jr nz,rowLost
+  ld hl,(rowFile)
+  ld de,33
+  add hl,de
+  inc (hl)
+  jr nz,.filled
+  inc hl
+  inc (hl)
+
+.filled:
+  ld hl,rowPos
+  ld c,(hl)
+  ld (hl),0
+  ld a,128
+  sub c
+  inc hl
+  ld (hl),a
+  ld a,c
+  pop de
+  pop bc
+  ld hl,rowBuf
+  call addA
+  ld (rowPtr),hl
+%ELSE
+  call mapUser
+  ld de,rowBuf
+  call dmaAt
+  ld de,(rowFile)
+  ld c,33
+  call bdos
+  push af
+  call mapOkA
+  call nz,fileEnd
+  pop af
+  or a
+  jr nz,rowLost
+  ld hl,(rowFile)
+  ld de,33
+  add hl,de
+  inc (hl)
+  jr nz,.filled
+  inc hl
+  inc (hl)
+
+.filled:
+  pop de
+  pop bc
+  ld a,(rowPos)
+  ld hl,rowBuf
+  add a,l
+  ld l,a
+  jr nc,.ptr
+  inc h
+
+.ptr:
+  ld (rowPtr),hl
+  ld a,(rowPos)
+  neg
+  add a,128
+  ld (rowAvail),a
+  xor a
+  ld (rowPos),a
+%ENDIF
+
+.take:
+  ld hl,rowAvail
+  dec (hl)
+  ld hl,(rowPtr)
+  ld a,(hl)
+  inc hl
+  ld (rowPtr),hl
+  pop hl
+  ret
+
+rowHead   EQU   MapWork+0
+hotEnd    EQU   rowHead+4
+rowWant   EQU   MapWork+10
+rowStart  EQU   MapWork+14
+rowIndex  EQU   MapWork+23
+rowSkip   EQU   MapWork+25
+rowLeft   EQU   MapWork+26
+rowSp     EQU   MapWork+28
+rowFile   EQU   MapWork+30
+rowPtr    EQU   MapWork+32
+rowCount  EQU   MapWork+34
+rowPos    EQU   MapWork+35
+rowAvail  EQU   MapWork+36
+rowBuf    EQU   RefBuf+2
+
+linAt:
+  ld b,5
+  call recOf
+  push af
+  call pkBlock
+  jp recAt
+
+; HL counts blocks of 32 lines. Return
+; its lines, with LinMark their address
+; and first reference. Each pass reads
+; one block, from the last one read or
+; from the checkpoint before HL.
+
 pkBlock:
   ld de,(LinBuf)
   call cpHD
@@ -195,6 +470,13 @@ cached:
   call addA
   call stDE
   ld (hl),0
+%IF Tbug
+  ld h,b
+  ld l,c
+  inc hl
+  pop de
+  call rdRec
+%ELSE
   push bc
   call mapUser
   pop de
@@ -208,6 +490,7 @@ cached:
   call mapOkA
   call nz,fileEnd
   pop af
+%ENDIF
   pop de
   pop hl
   jr nz,.fail
@@ -226,6 +509,27 @@ cached:
   call noIndex
   scf
   ret
+%IF Tbug
+
+; Read random record from FCB DE into
+; DMA HL. Return Z when ok.
+
+rdRec:
+  push de
+  push hl
+  call mapUser
+  pop de
+  call dmaAt
+  pop de
+  ld c,33
+  call bdos
+  push af
+  call mapOkA
+  call nz,fileEnd
+  pop af
+  or a
+  ret
+%ENDIF
 
 ; NAME.LBP keeps the breakpoints. Bind
 ; to the exact length and line map. Also

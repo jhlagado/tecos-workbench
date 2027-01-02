@@ -71,7 +71,9 @@ ioProj:
 %ENDIF
   ld (SESSION+453),a
   call teaOpen
+%IF Tbug == 0
   jp z,ioFail    ; require staged set
+%ENDIF
 
 .load:
   call header
@@ -161,12 +163,23 @@ offer:
 ; Cancel the Editor visit. The vectors
 ; are back and the stop is still here.
 
+%IF Tbug
+  ld hl,StopTag
+  ld a,(hl)
+  or a
+  jr z,.back
+  ld (hl),'R'
+
+.back:
+  jp beginDbg
+%ELSE
   ld a,(StopTag)
   or a
   jp z,beginDbg
   ld a,'R'
   ld (StopTag),a
   jp beginDbg
+%ENDIF
 
 .exit:
   cp K_0
@@ -229,13 +242,19 @@ quitIO:
 
 reopen:
   call teaOpen
+%IF Tbug == 0
   jp z,ioFail
+%ENDIF
   call header
   ld hl,(HeadBuf+6)
   inc h
   call cpEnd     ; saved program extent
   ret z
+%IF Tbug
+  jr ioFail
+%ELSE
   jp ioFail
+%ENDIF
 
 Keep:     ISTR  "Keep RAM data? Enter"
 Changed:  ISTR  "Code or refs changed"
@@ -318,6 +337,25 @@ header:
   ld de,1345
   call below
   ld hl,Files+6
+%IF Tbug
+  ld de,LinesF
+  call openAt
+  ld de,LinesF
+  ld c,35
+  call BDOSV
+  ld a,(LinesF+35)
+  or a
+  jr nz,ioFail
+  ld hl,(HeadBuf+14)
+  ld a,h
+  or l
+  ret z
+  dec hl
+  ld b,3
+  call recOf
+  ld de,(LinesF+33)
+  jr below
+%ELSE
   ld de,(HeadBuf+14)
   ld b,3         ; eight slots
 
@@ -353,6 +391,7 @@ table:
   pop hl
   jr nc,ioFail
   ret
+%ENDIF
 
 ; HL points to the project header.
 ; Both loaders check the signature,
@@ -511,12 +550,20 @@ walkRam:
   inc hl
 
 .end:
+%IF Tbug
+  push de
+  ld de,(SESSION+100)
+  call cpHD
+  pop de
+  ret z
+%ELSE
   ld a,(SESSION+100)
   cp l
   jr nz,.more
   ld a,(SESSION+101)
   cp h
   ret z
+%ENDIF
 
 .more:
   ld a,l
@@ -589,6 +636,29 @@ openExt:
   ld de,TargetF
 
 openAt:
+%IF Tbug
+  push de
+  push hl
+  ld b,36
+  call zFill
+  pop hl
+  pop de
+  push de
+  inc de
+  push hl
+  ld hl,SESSION+92
+  ld bc,8
+  ldir
+  pop hl
+  ld c,3
+  ldir
+  pop de
+  ld c,15
+  call BDOSV
+  inc a
+  jp z,ioFail
+  ret
+%ELSE
   ld c,15
 
 prepare:
@@ -617,6 +687,7 @@ prepare:
   ret nz
   ld a,b         ; B=0 only if absent
   jr ioOk
+%ENDIF
 
 compare:
   ld a,(de)
