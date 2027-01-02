@@ -1,9 +1,9 @@
 {
   "schema": "tecos-file-recipe-v1",
   "id": "starter",
-  "revision": "229",
+  "revision": "230",
   "name": "Tecos starter",
-  "instruction": "Start on A:WORK with B:STORE. Both are empty. CD lists volumes. CD BASIC then BASIC TIMES opens BASIC. F5 runs, F9 saves and builds, F10 or Ctrl-Q quits. BASIC CAVERNS opens Caverns with the room descriptions on disk. CD ASM then LIVE HELLO opens the LIVE example. CD CMDR-SRC, CD TED-SRC or CD TAS-SRC then BUILD assembles the project. BUILD on BASIC-SRC makes BASIC.COM, BASC.COM and BASC.RTL. BUILD on UTIL-SRC makes the shell, HEX, VOL, XFER, ZIP, UNZIP, HELP, MENU and the services. BUILD on TECOS-SRC makes the ROM image, TECOS.ROM. BUILD on LIVE-SRC makes LIVE, its banks, LIVEX and HELLO. C:SYSTEM holds the shell, tools and display services. Use CD WORK to return to WORK.",
+  "instruction": "Start on A:WORK with B:STORE. Both are empty. CD lists volumes. CD BASIC then BASIC TIMES opens BASIC. F5 runs, F9 saves and builds, F10 or Ctrl-Q quits. BASIC CAVERNS opens Caverns with the room descriptions on disk. CD ASM then LIVE HELLO opens the LIVE example. CD CMDR-SRC, CD TED-SRC or CD TAS-SRC then BUILD assembles the project. BUILD on BASIC-SRC makes BASIC.COM, BASC.COM and BASC.RTL. BUILD on UTIL-SRC makes the shell, HEX, VOL, XFER, ZIP, UNZIP, HELP, MENU and the services. BUILD on TECOS-SRC makes the ROM image, TECOS.ROM. BUILD on LIVE-SRC makes LIVE, its banks, LIVEX and HELLO. C:SYSTEM holds the shell, tools and display services. Use CD WORK to return to WORK. For the TBUG demos, run CON VDP 32 then C: then TBNOTE or TBLIST. In TBNOTE press C to read comments.",
   "profile": "tecos",
   "drives": 3,
   "volumes": [
@@ -435,6 +435,62 @@
           "drive": "SYSTEM",
           "bytes": 11970,
           "sha256": "241265f9766268e83a871893ddabd401378d0d255fe7783a36661be0506cf8f0"
+        }
+      ]
+    },
+    {
+      "id": "system-tblist-com",
+      "name": "TBLIST.COM",
+      "description": "On C: run CON VDP 32 then TBLIST. Press Enter to continue to the second breakpoint.",
+      "files": [
+        {
+          "name": "TBLIST.COM",
+          "url": "files/TBLIST.COM",
+          "drive": "SYSTEM",
+          "bytes": 6071,
+          "sha256": "33585c8074c55776e961001b932ccf813376be12ddb4343410a5b933343dc67a"
+        }
+      ]
+    },
+    {
+      "id": "system-tblist-tbg",
+      "name": "TBLIST.TBG",
+      "description": "On C: run CON VDP 32 then TBLIST. Press Enter to continue to the second breakpoint.",
+      "files": [
+        {
+          "name": "TBLIST.TBG",
+          "url": "files/TBLIST.TBG",
+          "drive": "SYSTEM",
+          "bytes": 27648,
+          "sha256": "2698d18944f0864c836e5c67020de75ed37c361bee48c655c8fcd984d39151c7"
+        }
+      ]
+    },
+    {
+      "id": "system-tbnote-com",
+      "name": "TBNOTE.COM",
+      "description": "On C: run CON VDP 32 then TBNOTE. Press C to read its comment.",
+      "files": [
+        {
+          "name": "TBNOTE.COM",
+          "url": "files/TBNOTE.COM",
+          "drive": "SYSTEM",
+          "bytes": 7624,
+          "sha256": "2f4c753c5029809e8713a9241ae514dafeaf7fca527ab515fbb821423083e7c8"
+        }
+      ]
+    },
+    {
+      "id": "system-tbnote-tbg",
+      "name": "TBNOTE.TBG",
+      "description": "On C: run CON VDP 32 then TBNOTE. Press C to read its comment.",
+      "files": [
+        {
+          "name": "TBNOTE.TBG",
+          "url": "files/TBNOTE.TBG",
+          "drive": "SYSTEM",
+          "bytes": 56832,
+          "sha256": "187820b408f644a2d383029ac76f2f66c9dac07067ecb0e1c89c02f20f93040a"
         }
       ]
     },
@@ -1176,7 +1232,7 @@
           "url": "files/CMDR-SRC/BUILD.CMD",
           "drive": "CMDR-SRC",
           "bytes": 292,
-          "sha256": "74dee4a48dc501157b3646abc566b594e69a451aec60e21aaa4511f5d83e2ff7"
+          "sha256": "8663d65f37d9a44aff114779dbcf6f8ad662d8538caf3735c3f09ac50f8a6d46"
         }
       ]
     },
@@ -1806,7 +1862,7 @@
           "url": "files/TED-SRC/BUILD.CMD",
           "drive": "TED-SRC",
           "bytes": 259,
-          "sha256": "0dd48c315226d6cd56e1a505adcd0116ea2e2c358ae217e3346e1eebdc6708c3"
+          "sha256": "d3e2d1963bcc1296907ccbd3ed2b5c512b014cc26d390664543696112d611b6a"
         }
       ]
     },
@@ -2408,7 +2464,7 @@
           "url": "files/TAS-SRC/BUILD.CMD",
           "drive": "TAS-SRC",
           "bytes": 259,
-          "sha256": "6a74102dec0e6d48712250f10a5ab015a7447f1f1c942f39c98de0aa5d82e0e8"
+          "sha256": "e10f25a3857cfbeb411f11c27bd3628caa6e00ab2b4518b09ff06a5b8167aaf1"
         }
       ]
     },

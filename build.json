@@ -1,11 +1,11 @@
 {
   "format": "tecos-workbench-build-v1",
   "workbench": {
-    "commit": "1b4afe58edcd4aa218bff1b28c116da6a3769ead",
+    "commit": "9118e6a958a606fff34efb2827083ed65f75ddb3",
     "clean": true
   },
   "tecos": {
-    "commit": "cc6e1d4a61013c884f557a6465fc48aac31ac3e9",
+    "commit": "b6c6b40465e0e9b2b998c1ee768f21c94c9370e7",
     "clean": true
   },
   "files": {
@@ -15,7 +15,7 @@
     "assets/index-2hLZkifi.js": "71b8ce62149f59874114ebf787421febcc38df6b63e7bee2bc875d0b0478f33a",
     "favicon.ico": "e2d694095b941357b0fef993109f7d4b33aea42ef04f5cf8c2c6b78a02581e49",
     "favicon.svg": "5d25785e0003d79b41f327fe2d5189b8e476664902fa927b736edfa828aa51aa",
-    "index.html": "ac4cf67f562258465481b7cdcf318a5d281eab7cd51f528754910dd7478df07a",
+    "index.html": "ed66e2e2ab365bc1b206cd780f2e6933a572cb2a0a85f29feb82cc7e112ce15a",
     "roms/tecos.bin": "9bc0c00b291d046ef22076761a517c581ff61a563cc7944f99a971a6a430243c",
     "roms/tecos.hex": "5927f3103fd25dec650515ef2591db11aa0641c7dc2f81abd444d07356b6c3e6",
     "roms/tecos.rom": "9bc0c00b291d046ef22076761a517c581ff61a563cc7944f99a971a6a430243c",
@@ -256,7 +256,7 @@
     "starter/files/CMDR-SRC/ASSOC.ASM": "63c854435fa4500575a3f234b7417ee66b2136b43c7dd7be133217a99be98c6e",
     "starter/files/CMDR-SRC/BAR.ASM": "afaa5616d921b2c5cb71898725904550fce2c9857e75b87e2a652c18a53f7310",
     "starter/files/CMDR-SRC/BATCH.ASM": "670e6bbc73d4d79e031d895603cab14574dfb5ee525fa8ade8f28654b1f09b48",
-    "starter/files/CMDR-SRC/BUILD.CMD": "74dee4a48dc501157b3646abc566b594e69a451aec60e21aaa4511f5d83e2ff7",
+    "starter/files/CMDR-SRC/BUILD.CMD": "8663d65f37d9a44aff114779dbcf6f8ad662d8538caf3735c3f09ac50f8a6d46",
     "starter/files/CMDR-SRC/CLEAN.CMD": "d88b306e261d3853d267f6fb68ec3610cfca258dc72787d637613a32891deac5",
     "starter/files/CMDR-SRC/CLIP.ASM": "5fa5e43fa3370324913fa5dc5f8b2e2e780327ad48e7de8a74b35ace2edf5df5",
     "starter/files/CMDR-SRC/CMDR.ASM": "b2ee3d37418cb4611d01529f2a6ec49f01c2675043a51d152325ff148b1a34ee",
@@ -458,7 +458,7 @@
     "starter/files/STARTUP.CMD": "0032e36e5616595d73274cde098b1bf60073d3f8c87976d903ddda05aa480aed",
     "starter/files/TAS-SRC/ABI.INC": "5c13c93401c85001fff0d4f16714050f7e8d5fb4b8161b336aef5113ba7965cd",
     "starter/files/TAS-SRC/ARITH.ASM": "31e70415d000073d1024fbb77ddc97d40aa4719fa3c70c2d3b326672035205de",
-    "starter/files/TAS-SRC/BUILD.CMD": "6a74102dec0e6d48712250f10a5ab015a7447f1f1c942f39c98de0aa5d82e0e8",
+    "starter/files/TAS-SRC/BUILD.CMD": "e10f25a3857cfbeb411f11c27bd3628caa6e00ab2b4518b09ff06a5b8167aaf1",
     "starter/files/TAS-SRC/CLEAN.CMD": "d88b306e261d3853d267f6fb68ec3610cfca258dc72787d637613a32891deac5",
     "starter/files/TAS-SRC/COND.ASM": "7cb230a5f9be7ac5db1f2f4e17079a132cfc211131cfb282ea05e455b5da8151",
     "starter/files/TAS-SRC/DATA.ASM": "2981530286aa32cf496f9f008a2f8f326f3de9bdbd14e73baaa0d25f9d35f50a",
@@ -494,6 +494,10 @@
     "starter/files/TAS-SRC/TBGFLD.ASM": "426b52c3758a1eb963c57499f48c10b301d8710d2f4bbcfb3533737b31f3959e",
     "starter/files/TAS-SRC/WIN.ASM": "1cd45868cb2b1dc107b60648ca710d2d586e83a4b5282ea5bbc7af3b828245bd",
     "starter/files/TAS.COM": "241265f9766268e83a871893ddabd401378d0d255fe7783a36661be0506cf8f0",
+    "starter/files/TBLIST.COM": "33585c8074c55776e961001b932ccf813376be12ddb4343410a5b933343dc67a",
+    "starter/files/TBLIST.TBG": "2698d18944f0864c836e5c67020de75ed37c361bee48c655c8fcd984d39151c7",
+    "starter/files/TBNOTE.COM": "2f4c753c5029809e8713a9241ae514dafeaf7fca527ab515fbb821423083e7c8",
+    "starter/files/TBNOTE.TBG": "187820b408f644a2d383029ac76f2f66c9dac07067ecb0e1c89c02f20f93040a",
     "starter/files/TBUG.HLP": "bacae37c3cde68d4c42c29edd1da49d1a5917aa5667b273000e983452982f103",
     "starter/files/TBUG.SVC": "e0b20642e6ab6c258cdecd164b794aafcaf4783df556349923ce14ae599d9120",
     "starter/files/TBUG_CMT.SVC": "91caf214379b29aada07c09fe2f24cb61c0f8e0c9a7cec8bca0ed2973e282027",
@@ -563,7 +567,7 @@
     "starter/files/TED-SRC/ABI.INC": "9fc909e659d88011fc014ee7515bcc9d80e13aed8032f80d51fe15f1f5fb26a4",
     "starter/files/TED-SRC/BDOS.ASM": "30b827d0f9ecc9631c3331d904fb213090bf1f4a1bf720a067644477ba4f38e6",
     "starter/files/TED-SRC/BUFFER.ASM": "868c7d76631b57e1292270929e0b1e2cff09281e361ecaade5c750b45f4151af",
-    "starter/files/TED-SRC/BUILD.CMD": "0dd48c315226d6cd56e1a505adcd0116ea2e2c358ae217e3346e1eebdc6708c3",
+    "starter/files/TED-SRC/BUILD.CMD": "d3e2d1963bcc1296907ccbd3ed2b5c512b014cc26d390664543696112d611b6a",
     "starter/files/TED-SRC/CLEAN.CMD": "d88b306e261d3853d267f6fb68ec3610cfca258dc72787d637613a32891deac5",
     "starter/files/TED-SRC/CLIPIO.ASM": "14676ecd10c18bda7548b0ea67e6299b80cbada7d6e80603765d4955be64ad0e",
     "starter/files/TED-SRC/COMMAND.ASM": "ea107555d0fe2fe7e797f373041b9469ddf4838b7d23cb26142d8b2f8649e823",
@@ -663,6 +667,6 @@
     "starter/files/VOL.COM": "5fed9ce839f278dcb42994d9cdb486aae2935d1895f2e5d22b9e190ce53a010e",
     "starter/files/XFER.COM": "be5be74b2f19ac67dafc4c0cbc1c44cc5cfaf93ce41b0e9f9463c7467552bb70",
     "starter/files/ZIP.COM": "39e399e16acd4ac1dc8757e630c1f7b9e2c2f636d3f4783506e2895f1fb6b1ac",
-    "starter/recipe.json": "d6903ef2ea0fa6aea6442180a8449290b4b241b5d808efef8d90850376597f4c"
+    "starter/recipe.json": "fdce054c4f4b3fd08ffd93feebde0f15764432f8071c58b0633eff1ee04ac2ba"
   }
 }
