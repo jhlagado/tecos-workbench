@@ -149,6 +149,18 @@ vwRows:
 ; selected row is cut off.
 
 vwDraw:
+%IF Tbug
+  ld hl,VdKeep
+  bit 2,(hl)
+  ld (hl),0
+  jr z,.draw     ; vdMove painted it
+
+.held:
+  call vdHold
+  jp cmPage
+
+.draw:
+%ENDIF
   ld a,(VwSource)
   and 2
   ld (VwBase),a
@@ -229,7 +241,11 @@ vwDraw:
 %IF Tbug
   ld a,(VdpOn)
   or a
-  jp nz,cmPage
+  jr z,.onLcd
+  call vdShow
+  jp .held
+
+.onLcd:
 %ENDIF
   ld a,(VwMsgOn)
   or a
@@ -422,6 +438,14 @@ vwLine:
 .name:
   pop hl
 %IF Tbug
+  ld a,(LnLen)
+  cp 1
+  ld a,2         ; its code follows
+  jr nc,.kind
+  add a,a        ; alone
+
+.kind:
+  ld (VdKind),a
   call labRow
 %ELSE
   call lsLabel
@@ -517,9 +541,6 @@ vwOpen:
   or a
   sbc hl,de
   pop de
-%IF Tbug
-  call rowTint
-%ENDIF
   jr nz,.text
   ld a,(de)      ; Source view combines
   cp '*'         ; selection and mark.
@@ -682,6 +703,10 @@ vwLoad:
 ; cursor or a message.
 
 vwOrigin:
+%IF Tbug
+  call orgAt
+  ret nz
+%ELSE
   ld a,(VwSource)
   rra
   ret nc
@@ -690,6 +715,7 @@ vwOrigin:
   or h
   or l
   ret nz
+%ENDIF
   ld hl,.org
   ld de,LcdMem+1
   ld bc,8

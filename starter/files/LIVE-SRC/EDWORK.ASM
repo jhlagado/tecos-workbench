@@ -353,6 +353,17 @@ VdProm    EQU   VdRoom+1
 VdMark    EQU   VdProm+1
 VdGame    EQU   VdMark+1
 VdEnd     EQU   VdGame+12
+
+; Above Find's names: three bytes for
+; each row drawn, the first row and the
+; rows of the selection, a label's flags
+; and the line selected.
+
+VdInfo    EQU   TblBase-80
+VdSelR    EQU   VdInfo+22*3
+VdSelN    EQU   VdSelR+1
+VdKind    EQU   VdSelN+1
+VdKept    EQU   VdKind+1
 %ENDIF
 
 XTRA      EQU   0

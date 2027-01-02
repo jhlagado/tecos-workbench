@@ -644,6 +644,10 @@ helpHint  EQU   $
   jr .move
 
 .single:
+%IF Tbug
+  ld hl,VdKeep
+  set 1,(hl)
+%ENDIF
   ld a,b
   cp K_UP
   jr z,.up

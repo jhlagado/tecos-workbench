@@ -46,6 +46,7 @@ lcdPut:
 
 .clip:
   dec hl
+CutCell   EQU   $+1
   ld (hl),CUTCH
   ld a,1
   ld (LcdClip),a
