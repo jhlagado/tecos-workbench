@@ -113,7 +113,7 @@ test("Create starter card reaches the prompt and TBUG opens FLIGHT", { timeout: 
   await press("Control+Enter");
   await until(() => {
     const line = globalThis.tecos.screen().at(-1);
-    return /PC +0100 +Cursor +01B4/.test(line);
+    return /PC +0100 +Cursor +0220/.test(line);
   });
   await press("Escape");
   await until(() => globalThis.tecos.screen().at(-1)?.includes("Cursor 0100"));
@@ -136,7 +136,7 @@ test("Create starter card reaches the prompt and TBUG opens FLIGHT", { timeout: 
   await until(() => {
     const rows = globalThis.tecos.screen();
     return /^TBUG EDIT +FLIGHT/.test(rows[0]) && /CALL INIT/.test(rows[1]) &&
-      !rows.at(-1).includes("PC ") && /FRAME:/.test(rows[2]);
+      /Cursor 0100/.test(rows.at(-1)) && /CALL FLY/.test(rows[3]);
   });
   // One keydown must move several instructions. Workbench suppresses
   // host repeats so this exercises the editor's matrix countdown.
@@ -157,23 +157,30 @@ test("Create starter card reaches the prompt and TBUG opens FLIGHT", { timeout: 
   await page.waitForTimeout(300);
   const listing = await page.evaluate(() => globalThis.tecos.screen().slice(1, 5));
   assert(!listing.some(row => row.includes(">")));
-  // Move through two rows at the same address. Typing reveals the cursor.
-  for (const [key, text] of [["ArrowDown", "FRAME:"], ["ArrowDown", "CALL FLY"],
-    ["ArrowUp", "FRAME:"], ["ArrowUp", "CALL INIT"]]) {
-    await press(key);
-    await press("z");
-    await page.waitForFunction(text => globalThis.tecos.screen().some(
-      row => row.toUpperCase().includes("Z" + text)), text, { timeout: 10000 });
-    await press("Escape");
-    await page.waitForFunction(rows => rows.every(
-      (line, i) => globalThis.tecos.screen()[i + 1] === line), listing);
+  // Colour glyphs in labels do not appear in the plain text snapshot.
+  // Check that both rows at 0103 lead to the instruction at 0106.
+  for (const [key, address] of [
+    ["ArrowDown", "0103"], ["ArrowDown", "0103"], ["ArrowDown", "0106"],
+    ["ArrowUp", "0103"], ["ArrowUp", "0103"], ["ArrowUp", "0100"],
+  ]) {
+    await page.keyboard.press(key, { delay: 40 });
+    await page.waitForTimeout(300);
+    await page.waitForFunction(a => globalThis.tecos.screen()[23].includes("Cursor " + a), address,
+      { timeout: 5000 }).catch(async error => {
+        throw new Error([key, address, ...await page.evaluate(() => globalThis.tecos.screen())].join("\n"), { cause: error });
+      });
   }
+  await press("z");
+  await until(() => /ZCALL INIT/i.test(globalThis.tecos.screen()[1]));
+  await press("Escape");
+  await page.waitForFunction(rows => rows.every(
+    (line, i) => globalThis.tecos.screen()[i + 1] === line), listing);
   await press("Enter");
   await press("j");
   await press("Tab");
   await until(() => /JP/i.test(globalThis.tecos.screen()[2]));
   await press("Escape");
-  await until(() => /FRAME:/.test(globalThis.tecos.screen()[2]));
+  await until(() => /CALL FLY/.test(globalThis.tecos.screen()[3]));
   await press("Escape");
   await until(() => /^TBUG EDIT/.test(globalThis.tecos.screen()[0]));
   await press("F3");
