@@ -86,7 +86,7 @@ test("Create starter card reaches the prompt and TBUG opens FLIGHT", { timeout: 
   });
   await untilLcd(page, (lines) => lines[0]?.includes("PC 0100"), "the program counter on the LCD");
   await press("Tab");
-  await untilLcd(page, (lines) => lines.some(line => line.includes("AF'")), "alternate registers");
+  await untilLcd(page, (lines) => /^[0-9A-F]{4} [0-9A-F]{4}/.test(lines[0]), "the top of the stack");
   assert.match((await page.evaluate(() => globalThis.tecos.screen()))[0], /TBUG DEBUG/);
   await press("Shift+Tab");
   await untilLcd(page, (lines) => lines[0]?.includes("PC 0100"), "main registers");
@@ -102,8 +102,8 @@ test("Create starter card reaches the prompt and TBUG opens FLIGHT", { timeout: 
   await until(() => globalThis.tecos.screen()[0]?.includes("Registers"));
   await press("Shift+Enter");
   await until(() => globalThis.tecos.screen()[0]?.includes("Memory"));
-  // From Memory, Fn+4 must open the document at the Code selection.
-  await press("F4");
+  // From Memory, Ctrl+E must open the document at the Code selection.
+  await press("Control+e");
   await until(() => {
     const rows = globalThis.tecos.screen();
     return rows[0]?.includes("TBUG EDIT") && rows.some(row => row.includes("CALL INIT")) && rows[0].includes("Esc to Debug");
@@ -131,17 +131,40 @@ test("Create starter card reaches the prompt and TBUG opens FLIGHT", { timeout: 
     });
     assert.deepEqual(await lcdScreen(page), stopped, key + " with Ctrl preserves the stopped registers");
   }
+  // With no watches the reverse cycle goes straight to Stack.
   await press("Shift+Tab");
-  await untilLcd(page, lines => lines[0]?.trim() === "No comment", "Comments on the LCD");
+  await untilLcd(page, lines => /^[0-9A-F]{4} [0-9A-F]{4}/.test(lines[0]), "stack instead of empty watches");
   await press("F3");
-  await until(() => globalThis.tecos.screen()[0]?.includes("TBUG COMMENT"));
+  await until(() => globalThis.tecos.screen()[0]?.includes("Stack"));
   await press("Escape");
   await until(() => globalThis.tecos.screen()[0]?.includes("TBUG DEBUG"));
-  await press("Shift+Tab");
-  await untilLcd(page, lines => lines.map(row => row.trim()).join("") === "1234", "four watch slots");
+  await press("Tab");
+  await untilLcd(page, lines => lines[0]?.includes("PC 0103"), "the main registers");
+  await press("F1");
+  await until(() => globalThis.tecos.screen().some(row => row.includes("Watches")));
+  await press("ArrowDown");
+  await press("ArrowUp");
+  await press("Enter");
+  await until(() => globalThis.tecos.screen()[0]?.includes("Registers"));
+  await press("Escape");
+  await until(() => globalThis.tecos.screen()[0]?.includes("TBUG DEBUG"));
+  await press("Control+l");
+  await until(() => globalThis.tecos.screen()[0]?.includes("Labels"));
+  assert.deepEqual(await lcdScreen(page), stopped, "direct navigation preserves the LCD");
+  // SAVED is a three-byte buffer for the IM 1 vector. Select it
+  // by name so this check survives changes to the example's layout.
+  for (let i = 0; i < 20; i++) {
+    const rows = await page.evaluate(() => globalThis.tecos.screen());
+    if (rows.some(row => />.*SAVED/i.test(row))) break;
+    assert.ok(i < 19, rows.join("\n"));
+    await press("ArrowDown");
+    await page.waitForTimeout(300);
+  }
+  await press("Space");
+  await untilLcd(page, lines => /^SAVED +[0-9A-F]{2}( [0-9A-F]{2}){2} *$/i.test(lines[0]), "three bytes at SAVED");
   await press("F3");
   await until(() => globalThis.tecos.screen()[0]?.includes("Watches"));
-  await press("Escape");
-  await until(() => globalThis.tecos.screen()[0]?.includes("TBUG DEBUG"));
+  await press("Shift+Enter");
+  await until(() => globalThis.tecos.screen()[0]?.includes("Memory"));
   assert.deepEqual(errors, []);
 });
