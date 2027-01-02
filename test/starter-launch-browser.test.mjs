@@ -92,7 +92,7 @@ test("Create starter card reaches the prompt and TBUG opens FLIGHT", { timeout: 
   await page.keyboard.type("tbug flight\n", { delay: 85 });
   await until(() => {
     const rows = globalThis.tecos.screen();
-    return rows[0]?.includes("TBUG DEBUG") && rows.some((row) => /CALL\s+INIT\b/.test(row));
+    return rows[0]?.includes("DEBUG") && rows.some((row) => /CALL\s+INIT\b/.test(row));
   }).catch(async (error) => {
     throw new Error(`TBUG FLIGHT did not open:\n${(await page.evaluate(() => globalThis.tecos.screen())).join("\n")}`, { cause: error });
   });
@@ -103,11 +103,11 @@ test("Create starter card reaches the prompt and TBUG opens FLIGHT", { timeout: 
   await untilLcd(page, (lines) => lines[0]?.includes("PC 0100"), "the program counter on the LCD");
   await press("Tab");
   await untilLcd(page, (lines) => /^[0-9A-F]{4} [0-9A-F]{4}/.test(lines[0]), "the top of the stack");
-  assert.match((await page.evaluate(() => globalThis.tecos.screen()))[0], /TBUG DEBUG/);
+  assert.match((await page.evaluate(() => globalThis.tecos.screen()))[0], /DEBUG/);
   await press("Enter");
   await until(() => globalThis.tecos.screen()[0]?.includes("Stack"));
   await press("Escape");
-  await until(() => globalThis.tecos.screen()[0]?.includes("TBUG DEBUG"));
+  await until(() => globalThis.tecos.screen()[0]?.includes("DEBUG"));
   await press("Shift+Tab");
   await untilLcd(page, (lines) => lines[0]?.includes("PC 0100"), "main registers");
   await press("Control+Enter");
@@ -123,7 +123,7 @@ test("Create starter card reaches the prompt and TBUG opens FLIGHT", { timeout: 
   await press("Control+Enter");
   await until(() => {
     const rows = globalThis.tecos.screen();
-    return rows[0]?.includes("TBUG DEBUG") && rows.some(row => row.includes("CALL INIT")) && rows.at(-1)?.includes("0100");
+    return rows[0]?.includes("DEBUG") && rows.some(row => row.includes("CALL INIT")) && rows.at(-1)?.includes("0100");
   });
   await page.waitForTimeout(1200);
   await press("Enter");
@@ -135,7 +135,7 @@ test("Create starter card reaches the prompt and TBUG opens FLIGHT", { timeout: 
   await press("F4");
   await until(() => {
     const rows = globalThis.tecos.screen();
-    return /^TBUG EDIT +FLIGHT/.test(rows[0]) && /CALL INIT/.test(rows[1]) &&
+    return /^EDIT +FLIGHT/.test(rows[0]) && /CALL INIT/.test(rows[1]) &&
       /Cursor 0100/.test(rows.at(-1)) && /CALL FLY/.test(rows[3]);
   });
   const listing = await page.evaluate(() => globalThis.tecos.screen().slice(1, 5));
@@ -165,7 +165,7 @@ test("Create starter card reaches the prompt and TBUG opens FLIGHT", { timeout: 
   await press("Escape");
   await until(() => /CALL FLY/.test(globalThis.tecos.screen()[3]));
   await press("Escape");
-  await until(() => /^TBUG EDIT/.test(globalThis.tecos.screen()[0]));
+  await until(() => /^EDIT/.test(globalThis.tecos.screen()[0]));
   // One keydown must move several instructions. Workbench suppresses
   // host repeats so this exercises the editor's matrix countdown.
   await page.waitForTimeout(500);
@@ -183,15 +183,15 @@ test("Create starter card reaches the prompt and TBUG opens FLIGHT", { timeout: 
     await page.keyboard.up("ArrowUp");
   }
   await page.waitForTimeout(300);
-  await press("F3");
+  await press("Control+q");
   // Holding Up may reach the ORG row above CALL INIT. It has no
   // instruction address. Return to the PC without executing anything.
-  await until(() => /^TBUG DEBUG +FLIGHT/.test(globalThis.tecos.screen()[0]));
+  await until(() => /^DEBUG +FLIGHT/.test(globalThis.tecos.screen()[0]));
   await page.waitForTimeout(800);
   await press("Control+F5");
   await until(() => {
     const rows = globalThis.tecos.screen();
-    return /^TBUG DEBUG +FLIGHT/.test(rows[0]) && /PC +0100 +Cursor +0100/.test(rows.at(-1));
+    return /^DEBUG +FLIGHT/.test(rows[0]) && /PC +0100 +Cursor +0100/.test(rows.at(-1));
   });
   // Stop away from entry so an accidental restart is visible too.
   await page.waitForTimeout(750);
@@ -203,7 +203,7 @@ test("Create starter card reaches the prompt and TBUG opens FLIGHT", { timeout: 
     await press("Control+" + key);
     await until(() => {
       const rows = globalThis.tecos.screen();
-      return rows[0]?.includes("TBUG DEBUG") && /PC +0103.*Cursor +0103/i.test(rows.at(-1));
+      return rows[0]?.includes("DEBUG") && /PC +0103.*Cursor +0103/i.test(rows.at(-1));
     });
     assert.deepEqual(await lcdScreen(page), stopped, key + " with Ctrl preserves the stopped registers");
   }
@@ -214,13 +214,13 @@ test("Create starter card reaches the prompt and TBUG opens FLIGHT", { timeout: 
   await until(() => globalThis.tecos.screen()[0]?.includes("Watches"));
   await until(() => globalThis.tecos.screen().some(row => /no watches/i.test(row)));
   await press("Escape");
-  await until(() => globalThis.tecos.screen()[0]?.includes("TBUG DEBUG"));
+  await until(() => globalThis.tecos.screen()[0]?.includes("DEBUG"));
   await press("Shift+Tab");
   await untilLcd(page, lines => /^[0-9A-F]{4} [0-9A-F]{4}/.test(lines[0]), "stack after empty watches");
   await press("Enter");
   await until(() => globalThis.tecos.screen()[0]?.includes("Stack"));
   await press("Escape");
-  await until(() => globalThis.tecos.screen()[0]?.includes("TBUG DEBUG"));
+  await until(() => globalThis.tecos.screen()[0]?.includes("DEBUG"));
   await press("Shift+Tab");
   await untilLcd(page, lines => lines[0]?.includes("PC 0103"), "the main registers");
   await press("F1");
@@ -230,13 +230,13 @@ test("Create starter card reaches the prompt and TBUG opens FLIGHT", { timeout: 
   await press("Enter");
   await until(() => globalThis.tecos.screen()[0]?.includes("Registers"));
   await press("Escape");
-  await until(() => globalThis.tecos.screen()[0]?.includes("TBUG DEBUG"));
+  await until(() => globalThis.tecos.screen()[0]?.includes("DEBUG"));
   await press("Control+F1");
   await until(() => globalThis.tecos.screen().some(row => row.includes("Keyboard")));
   await until(() => globalThis.tecos.screen().some(row => row.includes("Ctrl+Enter to code")));
   await until(() => globalThis.tecos.screen().some(row => row.includes("Shift+Enter memory")));
   await press("Escape");
-  await until(() => globalThis.tecos.screen()[0]?.includes("TBUG DEBUG"));
+  await until(() => globalThis.tecos.screen()[0]?.includes("DEBUG"));
   await press("Control+l");
   await until(() => globalThis.tecos.screen()[0]?.includes("Labels"));
   assert.deepEqual(await lcdScreen(page), stopped, "direct navigation preserves the LCD");
@@ -257,7 +257,7 @@ test("Create starter card reaches the prompt and TBUG opens FLIGHT", { timeout: 
   await press("Shift+Enter");
   await until(() => globalThis.tecos.screen()[0]?.includes("Memory"));
   await press("Control+F5");
-  await until(() => globalThis.tecos.screen()[0]?.includes("TBUG DEBUG"));
+  await until(() => globalThis.tecos.screen()[0]?.includes("DEBUG"));
   for (let run = 0; run < 2; run++) {
     await press("F5");
     await flying();
