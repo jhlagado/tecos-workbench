@@ -93,9 +93,20 @@ test("Create starter card reaches the prompt and TBUG opens FLIGHT", { timeout: 
   await press("Tab");
   await untilLcd(page, (lines) => /^[0-9A-F]{4} [0-9A-F]{4}/.test(lines[0]), "the top of the stack");
   assert.match((await page.evaluate(() => globalThis.tecos.screen()))[0], /TBUG DEBUG/);
+  await press("Enter");
+  await until(() => globalThis.tecos.screen()[0]?.includes("Stack"));
+  await press("Escape");
+  await until(() => globalThis.tecos.screen()[0]?.includes("TBUG DEBUG"));
   await press("Shift+Tab");
   await untilLcd(page, (lines) => lines[0]?.includes("PC 0100"), "main registers");
-  await press("F3");
+  await press("Control+Enter");
+  await until(() => {
+    const line = globalThis.tecos.screen().at(-1);
+    return /PC +0100 +Cursor +01B4/.test(line);
+  });
+  await press("Escape");
+  await until(() => globalThis.tecos.screen().at(-1)?.includes("Cursor 0100"));
+  await press("Enter");
   await until(() => globalThis.tecos.screen()[0]?.includes("Registers"));
   // Follow the same register both ways without running the program.
   await press("Control+Enter");
@@ -154,7 +165,7 @@ test("Create starter card reaches the prompt and TBUG opens FLIGHT", { timeout: 
   // Empty watches remain available on both displays.
   await press("Shift+Tab");
   await untilLcd(page, lines => lines.some(row => /no watches/i.test(row)), "empty watches");
-  await press("F3");
+  await press("Enter");
   await until(() => globalThis.tecos.screen()[0]?.includes("Watches"));
   await until(() => globalThis.tecos.screen().some(row => /no watches/i.test(row)));
   await press("Escape");
@@ -176,9 +187,9 @@ test("Create starter card reaches the prompt and TBUG opens FLIGHT", { timeout: 
   await press("Escape");
   await until(() => globalThis.tecos.screen()[0]?.includes("TBUG DEBUG"));
   await press("Control+F1");
-  await until(() => globalThis.tecos.screen().some(row => row.includes("HELP 1/9")));
-  await until(() => globalThis.tecos.screen().some(row => row.includes("Ctrl+Enter to Code")));
-  await until(() => globalThis.tecos.screen().some(row => row.includes("Shift+Enter to Mem")));
+  await until(() => globalThis.tecos.screen().some(row => row.includes("Keyboard")));
+  await until(() => globalThis.tecos.screen().some(row => row.includes("Ctrl+Enter to code")));
+  await until(() => globalThis.tecos.screen().some(row => row.includes("Shift+Enter memory")));
   await press("Escape");
   await until(() => globalThis.tecos.screen()[0]?.includes("TBUG DEBUG"));
   await press("Control+l");
